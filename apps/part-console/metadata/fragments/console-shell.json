@@ -32,7 +32,12 @@
       {
         "id": "shell-body",
         "part": "",
-        "fragment": "shell-body"
+        "fragment": "shell-body",
+        "slots": {
+          "content": {
+            "slot": "content"
+          }
+        }
       },
       {
         "id": "shell-toast-wrap",

@@ -30,10 +30,15 @@ import {
   run_toggle_rail_domain,
   run_open_governance_kind,
   run_navigate_home,
+  useDerive_account_view,
+  run_account_submit,
+  type IState_forms,
+  useDerive_members_outbox_view,
+  run_auth_create_pat,
+  run_confirm_open,
   run_dismiss_toast,
   useDerive_command_palette_view,
   run_close_palette,
-  type IState_forms,
   run_create_tenant,
   run_close_dialog_if_ok,
   run_close_dialog,
@@ -58,21 +63,41 @@ import { ShadcnRadioCard as Part_shadcn_radio_card } from '@migaia/part-plugin-s
 import { ShadcnRadioGroup as Part_shadcn_radio_group } from '@migaia/part-plugin-shadcn/parts/radio-group'
 import { ShadcnNavToggle as Part_shadcn_nav_toggle } from '@migaia/part-plugin-shadcn/parts/nav-toggle'
 import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn/parts/heading'
+import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
+import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
+import { ShadcnLabel as Part_shadcn_label } from '@migaia/part-plugin-shadcn/parts/label'
+import { ShadcnSelectTrigger as Part_shadcn_select_trigger } from '@migaia/part-plugin-shadcn/parts/select-trigger'
+import { ShadcnSelectItem as Part_shadcn_select_item } from '@migaia/part-plugin-shadcn/parts/select-item'
+import { ShadcnSelectContent as Part_shadcn_select_content } from '@migaia/part-plugin-shadcn/parts/select-content'
+import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
+import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
+import { ShadcnTableHead as Part_shadcn_table_head } from '@migaia/part-plugin-shadcn/parts/table-head'
+import { ShadcnTableRow as Part_shadcn_table_row } from '@migaia/part-plugin-shadcn/parts/table-row'
+import { ShadcnTableHeader as Part_shadcn_table_header } from '@migaia/part-plugin-shadcn/parts/table-header'
+import { ShadcnTableCell as Part_shadcn_table_cell } from '@migaia/part-plugin-shadcn/parts/table-cell'
+import { ShadcnTableBody as Part_shadcn_table_body } from '@migaia/part-plugin-shadcn/parts/table-body'
+import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
 import { ShadcnToastClose as Part_shadcn_toast_close } from '@migaia/part-plugin-shadcn/parts/toast-close'
 import { ShadcnToast as Part_shadcn_toast } from '@migaia/part-plugin-shadcn/parts/toast'
 import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plugin-shadcn/parts/dialog-title'
 import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
 import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-plugin-shadcn/parts/dialog-header'
-import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
 import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
-import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_tenantMenuOpen = (s: IState_ui) => s.tenantMenuOpen
 const sel_session_theme = (s: IState_session) => s.theme
 const sel_session_locale = (s: IState_session) => s.locale
 const sel_ui_menuOpen = (s: IState_ui) => s.menuOpen
+const sel_forms_newEmail = (s: IState_forms) => s.newEmail
+const sel_forms_emailPassword = (s: IState_forms) => s.emailPassword
+const sel_forms_currentPassword = (s: IState_forms) => s.currentPassword
+const sel_forms_newPassword = (s: IState_forms) => s.newPassword
+const sel_forms_confirmPassword = (s: IState_forms) => s.confirmPassword
+const sel_forms_tokenName = (s: IState_forms) => s.tokenName
+const sel_forms_tokenAccess = (s: IState_forms) => s.tokenAccess
+const sel_forms_createdToken = (s: IState_forms) => s.createdToken
 const sel_ui_paletteQuery = (s: IState_ui) => s.paletteQuery
 const sel_ui_paletteOpen = (s: IState_ui) => s.paletteOpen
 const sel_forms_newTenantName = (s: IState_forms) => s.newTenantName
@@ -1878,12 +1903,2061 @@ const Node_profile_shell__shell_body__shell_missing_workspace = memo(
   }
 )
 
+/** Node "profile-head-title" · part shadcn:heading · pages/profile-outbox.json */
+const Node_profile_head_title = memo(function Node_profile_head_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_heading level={'1'} text={t('console:nav.profile')} />
+})
+
+/** Node "profile-head-subtitle" · part shadcn:text · pages/profile-outbox.json */
+const Node_profile_head_subtitle = memo(function Node_profile_head_subtitle() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:profile.subtitle')} className={'ts-page-sub'} />
+})
+
+/** Node "profile-head-text" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_head_text = memo(function Node_profile_head_text() {
+  return (
+    <Part_shadcn_stack gap={'1'}>
+      <Node_profile_head_title />
+      <Node_profile_head_subtitle />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "profile-head" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_head = memo(function Node_profile_head() {
+  return (
+    <Part_shadcn_stack direction={'row'} align={'end'} gap={'6'} className={'ts-page-head'}>
+      <Node_profile_head_text />
+    </Part_shadcn_stack>
+  )
+})
+
+/**
+ * Node "profile-account-section__profile-account-section-title" · part shadcn:heading ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_account_section__profile_account_section_title = memo(
+  function Node_profile_account_section__profile_account_section_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_heading level={'3'} text={t('console:account.profileTitle')} />
+  }
+)
+
+/**
+ * Node "profile-account-section__profile-account-section-description" · part shadcn:text ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_account_section__profile_account_section_description = memo(
+  function Node_profile_account_section__profile_account_section_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:account.profileDesc')} className={'ts-set-desc'} />
+  }
+)
+
+/**
+ * Node "profile-account-section__profile-account-section-intro" · part shadcn:stack ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_account_section__profile_account_section_intro = memo(
+  function Node_profile_account_section__profile_account_section_intro() {
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_profile_account_section__profile_account_section_title />
+        <Node_profile_account_section__profile_account_section_description />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "profile-account-section__profile-name" · part console-auth-field ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_account_section__profile_name = memo(
+  function Node_profile_account_section__profile_name() {
+    const t = useT(i18n)
+    const bind_value = (useDerive_account_view() as any)?.['profileName']
+    const store_forms = useStore_forms()
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_forms.setField('profileName', detail)
+          store_forms.setField('accountError', '')
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    return (
+      <Part_console_auth_field
+        fieldId={'profile-name'}
+        label={t('console:account.nameLabel')}
+        autoComplete={'name'}
+        value={bind_value}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/**
+ * Node "profile-account-section__profile-email-current" · part console-auth-field ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_account_section__profile_email_current = memo(
+  function Node_profile_account_section__profile_email_current() {
+    const t = useT(i18n)
+    const bind_value = (useDerive_account_view() as any)?.['email']
+    return (
+      <Part_console_auth_field
+        fieldId={'profile-email-current'}
+        label={t('console:account.emailLabel')}
+        disabled={true}
+        value={bind_value}
+      />
+    )
+  }
+)
+
+/**
+ * Node "profile-account-section__profile-name-form-error-lead" · part shadcn:text ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_account_section__profile_name_form_error_lead = memo(
+  function Node_profile_account_section__profile_name_form_error_lead() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+  }
+)
+
+/**
+ * Node "profile-account-section__profile-name-form-error-message" · part shadcn:text ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_account_section__profile_name_form_error_message = memo(
+  function Node_profile_account_section__profile_name_form_error_message() {
+    const bind_text = (useDerive_account_view() as any)?.['errorSaveProfile']
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+  }
+)
+
+const ATTRS_profile_account_section__profile_name_form_error = { role: 'alert' } as const
+/**
+ * Node "profile-account-section__profile-name-form-error" · part shadcn:stack ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_account_section__profile_name_form_error = memo(
+  function Node_profile_account_section__profile_name_form_error() {
+    const cond_0 = (useDerive_account_view() as any)?.['errorSaveProfile']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'3'}
+        align={'start'}
+        attrs={ATTRS_profile_account_section__profile_name_form_error}
+        className={'ts-alert'}
+      >
+        <Node_profile_account_section__profile_name_form_error_lead />
+        <Node_profile_account_section__profile_name_form_error_message />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "profile-account-section__profile-name-form-submit" · part console-action-btn ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_account_section__profile_name_form_submit = memo(
+  function Node_profile_account_section__profile_name_form_submit() {
+    const t = useT(i18n)
+    const bind_ariaBusy = (useDerive_account_view() as any)?.['busySaveProfile']
+    return (
+      <Part_console_action_btn
+        label={t('console:account.saveProfileBtn')}
+        variant={'default'}
+        type={'submit'}
+        testId={'profile-name-form-submit'}
+        ariaBusy={bind_ariaBusy}
+      />
+    )
+  }
+)
+
+/**
+ * Node "profile-account-section__profile-name-form" · part console-form-box ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_account_section__profile_name_form = memo(
+  function Node_profile_account_section__profile_name_form() {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const genRef_submit = useRef(0)
+    const store_forms = useStore_forms()
+    const onSubmit = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_submit.current
+        try {
+          await run_account_submit({ action: 'saveProfile' }, { forms: store_forms })
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    return (
+      <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
+        <Node_profile_account_section__profile_name />
+        <Node_profile_account_section__profile_email_current />
+        <Node_profile_account_section__profile_name_form_error />
+        <Node_profile_account_section__profile_name_form_submit />
+      </Part_console_form_box>
+    )
+  }
+)
+
+/**
+ * Node "profile-account-section__profile-account-section-body" · part shadcn:stack ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_account_section__profile_account_section_body = memo(
+  function Node_profile_account_section__profile_account_section_body() {
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_profile_account_section__profile_name_form />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/** Node "profile-account-section" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_account_section = memo(function Node_profile_account_section() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
+      <Node_profile_account_section__profile_account_section_intro />
+      <Node_profile_account_section__profile_account_section_body />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "profile-email-section-title" · part shadcn:heading · pages/profile-outbox.json */
+const Node_profile_email_section_title = memo(function Node_profile_email_section_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_heading level={'3'} text={t('console:account.emailTitle')} />
+})
+
+/** Node "profile-email-section-description" · part shadcn:text · pages/profile-outbox.json */
+const Node_profile_email_section_description = memo(
+  function Node_profile_email_section_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:account.emailDesc')} className={'ts-set-desc'} />
+  }
+)
+
+/** Node "profile-email-section-intro" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_email_section_intro = memo(function Node_profile_email_section_intro() {
+  return (
+    <Part_shadcn_stack gap={'0'}>
+      <Node_profile_email_section_title />
+      <Node_profile_email_section_description />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "profile-new-email" · part console-auth-field · pages/profile-outbox.json */
+const Node_profile_new_email = memo(function Node_profile_new_email() {
+  const t = useT(i18n)
+  const store_forms = useStore_forms()
+  const bind_value = useSelect(store_forms, sel_forms_newEmail)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_forms.setField('newEmail', detail)
+        store_forms.setField('accountError', '')
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return (
+    <Part_console_auth_field
+      fieldId={'profile-new-email'}
+      label={t('console:account.newEmailLabel')}
+      type={'email'}
+      autoComplete={'email'}
+      placeholder={t('console:account.newEmailExample')}
+      value={bind_value}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "profile-email-password" · part console-auth-field · pages/profile-outbox.json */
+const Node_profile_email_password = memo(function Node_profile_email_password() {
+  const t = useT(i18n)
+  const store_forms = useStore_forms()
+  const bind_value = useSelect(store_forms, sel_forms_emailPassword)
+  const onChange = useCallback(
+    async (detail?: unknown) => {
+      try {
+        store_forms.setField('emailPassword', detail)
+        store_forms.setField('accountError', '')
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return (
+    <Part_console_auth_field
+      fieldId={'profile-email-password'}
+      label={t('console:account.currentPasswordLabel')}
+      type={'password'}
+      autoComplete={'current-password'}
+      value={bind_value}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "profile-email-form-error-lead" · part shadcn:text · pages/profile-outbox.json */
+const Node_profile_email_form_error_lead = memo(function Node_profile_email_form_error_lead() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+})
+
+/** Node "profile-email-form-error-message" · part shadcn:text · pages/profile-outbox.json */
+const Node_profile_email_form_error_message = memo(
+  function Node_profile_email_form_error_message() {
+    const bind_text = (useDerive_account_view() as any)?.['errorChangeEmail']
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+  }
+)
+
+const ATTRS_profile_email_form_error = { role: 'alert' } as const
+/** Node "profile-email-form-error" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_email_form_error = memo(function Node_profile_email_form_error() {
+  const cond_0 = (useDerive_account_view() as any)?.['errorChangeEmail']
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack
+      direction={'row'}
+      gap={'3'}
+      align={'start'}
+      attrs={ATTRS_profile_email_form_error}
+      className={'ts-alert'}
+    >
+      <Node_profile_email_form_error_lead />
+      <Node_profile_email_form_error_message />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "profile-email-form-submit" · part console-action-btn · pages/profile-outbox.json */
+const Node_profile_email_form_submit = memo(function Node_profile_email_form_submit() {
+  const t = useT(i18n)
+  const bind_ariaBusy = (useDerive_account_view() as any)?.['busyChangeEmail']
+  return (
+    <Part_console_action_btn
+      label={t('console:account.changeEmailBtn')}
+      variant={'default'}
+      type={'submit'}
+      testId={'profile-email-form-submit'}
+      ariaBusy={bind_ariaBusy}
+    />
+  )
+})
+
+/** Node "profile-email-form" · part console-form-box · pages/profile-outbox.json */
+const Node_profile_email_form = memo(function Node_profile_email_form() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const genRef_submit = useRef(0)
+  const store_forms = useStore_forms()
+  const onSubmit = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        await run_account_submit({ action: 'changeEmail' }, { forms: store_forms })
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [store_forms]
+  )
+  return (
+    <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
+      <Node_profile_new_email />
+      <Node_profile_email_password />
+      <Node_profile_email_form_error />
+      <Node_profile_email_form_submit />
+    </Part_console_form_box>
+  )
+})
+
+/** Node "profile-email-section-body" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_email_section_body = memo(function Node_profile_email_section_body() {
+  return (
+    <Part_shadcn_stack gap={'0'}>
+      <Node_profile_email_form />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "profile-email-section" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_email_section = memo(function Node_profile_email_section() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
+      <Node_profile_email_section_intro />
+      <Node_profile_email_section_body />
+    </Part_shadcn_stack>
+  )
+})
+
+/**
+ * Node "profile-password-section__profile-password-section-title" · part shadcn:heading ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_password_section__profile_password_section_title = memo(
+  function Node_profile_password_section__profile_password_section_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_heading level={'3'} text={t('console:account.passwordTitle')} />
+  }
+)
+
+/**
+ * Node "profile-password-section__profile-password-section-description" · part shadcn:text ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_password_section__profile_password_section_description = memo(
+  function Node_profile_password_section__profile_password_section_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:account.passwordDesc')} className={'ts-set-desc'} />
+  }
+)
+
+/**
+ * Node "profile-password-section__profile-password-section-intro" · part shadcn:stack ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_password_section__profile_password_section_intro = memo(
+  function Node_profile_password_section__profile_password_section_intro() {
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_profile_password_section__profile_password_section_title />
+        <Node_profile_password_section__profile_password_section_description />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "profile-password-section__profile-current-password" · part console-auth-field ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_password_section__profile_current_password = memo(
+  function Node_profile_password_section__profile_current_password() {
+    const t = useT(i18n)
+    const store_forms = useStore_forms()
+    const bind_value = useSelect(store_forms, sel_forms_currentPassword)
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_forms.setField('currentPassword', detail)
+          store_forms.setField('accountError', '')
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    return (
+      <Part_console_auth_field
+        fieldId={'profile-current-password'}
+        label={t('console:account.currentPasswordLabel')}
+        type={'password'}
+        autoComplete={'current-password'}
+        value={bind_value}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/**
+ * Node "profile-password-section__profile-new-password" · part console-auth-field ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_password_section__profile_new_password = memo(
+  function Node_profile_password_section__profile_new_password() {
+    const t = useT(i18n)
+    const store_forms = useStore_forms()
+    const bind_value = useSelect(store_forms, sel_forms_newPassword)
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_forms.setField('newPassword', detail)
+          store_forms.setField('accountError', '')
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    return (
+      <Part_console_auth_field
+        fieldId={'profile-new-password'}
+        label={t('console:account.newPasswordLabel')}
+        type={'password'}
+        autoComplete={'new-password'}
+        value={bind_value}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/**
+ * Node "profile-password-section__profile-confirm-password" · part console-auth-field ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_password_section__profile_confirm_password = memo(
+  function Node_profile_password_section__profile_confirm_password() {
+    const t = useT(i18n)
+    const store_forms = useStore_forms()
+    const bind_value = useSelect(store_forms, sel_forms_confirmPassword)
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_forms.setField('confirmPassword', detail)
+          store_forms.setField('accountError', '')
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    return (
+      <Part_console_auth_field
+        fieldId={'profile-confirm-password'}
+        label={t('console:account.confirmPasswordLabel')}
+        type={'password'}
+        autoComplete={'new-password'}
+        value={bind_value}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/**
+ * Node "profile-password-section__profile-password-form-error-lead" · part shadcn:text ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_password_section__profile_password_form_error_lead = memo(
+  function Node_profile_password_section__profile_password_form_error_lead() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+  }
+)
+
+/**
+ * Node "profile-password-section__profile-password-form-error-message" · part shadcn:text ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_password_section__profile_password_form_error_message = memo(
+  function Node_profile_password_section__profile_password_form_error_message() {
+    const bind_text = (useDerive_account_view() as any)?.['errorChangePassword']
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+  }
+)
+
+const ATTRS_profile_password_section__profile_password_form_error = { role: 'alert' } as const
+/**
+ * Node "profile-password-section__profile-password-form-error" · part shadcn:stack ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_password_section__profile_password_form_error = memo(
+  function Node_profile_password_section__profile_password_form_error() {
+    const cond_0 = (useDerive_account_view() as any)?.['errorChangePassword']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'3'}
+        align={'start'}
+        attrs={ATTRS_profile_password_section__profile_password_form_error}
+        className={'ts-alert'}
+      >
+        <Node_profile_password_section__profile_password_form_error_lead />
+        <Node_profile_password_section__profile_password_form_error_message />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "profile-password-section__profile-password-form-submit" · part console-action-btn ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_password_section__profile_password_form_submit = memo(
+  function Node_profile_password_section__profile_password_form_submit() {
+    const t = useT(i18n)
+    const bind_ariaBusy = (useDerive_account_view() as any)?.['busyChangePassword']
+    return (
+      <Part_console_action_btn
+        label={t('console:account.changePasswordBtn')}
+        variant={'default'}
+        type={'submit'}
+        testId={'profile-password-form-submit'}
+        ariaBusy={bind_ariaBusy}
+      />
+    )
+  }
+)
+
+/**
+ * Node "profile-password-section__profile-password-form" · part console-form-box ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_password_section__profile_password_form = memo(
+  function Node_profile_password_section__profile_password_form() {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const genRef_submit = useRef(0)
+    const store_forms = useStore_forms()
+    const onSubmit = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_submit.current
+        try {
+          await run_account_submit({ action: 'changePassword' }, { forms: store_forms })
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    return (
+      <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
+        <Node_profile_password_section__profile_current_password />
+        <Node_profile_password_section__profile_new_password />
+        <Node_profile_password_section__profile_confirm_password />
+        <Node_profile_password_section__profile_password_form_error />
+        <Node_profile_password_section__profile_password_form_submit />
+      </Part_console_form_box>
+    )
+  }
+)
+
+/**
+ * Node "profile-password-section__profile-password-section-body" · part shadcn:stack ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_password_section__profile_password_section_body = memo(
+  function Node_profile_password_section__profile_password_section_body() {
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_profile_password_section__profile_password_form />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/** Node "profile-password-section" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_password_section = memo(function Node_profile_password_section() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
+      <Node_profile_password_section__profile_password_section_intro />
+      <Node_profile_password_section__profile_password_section_body />
+    </Part_shadcn_stack>
+  )
+})
+
+/**
+ * Node "profile-default-tenant-section__profile-default-tenant-section-title" · part shadcn:heading
+ * · pages/profile-outbox.json
+ */
+const Node_profile_default_tenant_section__profile_default_tenant_section_title = memo(
+  function Node_profile_default_tenant_section__profile_default_tenant_section_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_heading level={'3'} text={t('console:account.defaultTenantTitle')} />
+  }
+)
+
+/**
+ * Node "profile-default-tenant-section__profile-default-tenant-section-description" · part
+ * shadcn:text · pages/profile-outbox.json
+ */
+const Node_profile_default_tenant_section__profile_default_tenant_section_description = memo(
+  function Node_profile_default_tenant_section__profile_default_tenant_section_description() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text text={t('console:account.defaultTenantDesc')} className={'ts-set-desc'} />
+    )
+  }
+)
+
+/**
+ * Node "profile-default-tenant-section__profile-default-tenant-section-intro" · part shadcn:stack ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_default_tenant_section__profile_default_tenant_section_intro = memo(
+  function Node_profile_default_tenant_section__profile_default_tenant_section_intro() {
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_profile_default_tenant_section__profile_default_tenant_section_title />
+        <Node_profile_default_tenant_section__profile_default_tenant_section_description />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "profile-default-tenant-section__profile-default-tenant-label" · part shadcn:label ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_default_tenant_section__profile_default_tenant_label = memo(
+  function Node_profile_default_tenant_section__profile_default_tenant_label() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_label
+        text={t('console:account.defaultTenantLabel')}
+        htmlFor={'profile-default-tenant-trigger'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "profile-default-tenant-section__profile-default-tenant-trigger" · part
+ * shadcn:select-trigger · pages/profile-outbox.json
+ */
+const Node_profile_default_tenant_section__profile_default_tenant_trigger = memo(
+  function Node_profile_default_tenant_section__profile_default_tenant_trigger() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_select_trigger
+        placeholder={t('console:account.defaultTenantNone')}
+        id={'profile-default-tenant-trigger'}
+        testId={'profile-default-tenant-select'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "profile-default-tenant-section__profile-default-tenant-option" · part shadcn:select-item ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_default_tenant_section__profile_default_tenant_option = memo(
+  function Node_profile_default_tenant_section__profile_default_tenant_option(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_value = (item as any)?.['id']
+    const bind_text = (item as any)?.['label']
+    return <Part_shadcn_select_item value={bind_value} text={bind_text} />
+  }
+)
+
+/**
+ * Node "profile-default-tenant-section__profile-default-tenant-options" · part
+ * shadcn:select-content · pages/profile-outbox.json
+ */
+const Node_profile_default_tenant_section__profile_default_tenant_options = memo(
+  function Node_profile_default_tenant_section__profile_default_tenant_options() {
+    const tplRows = (useDerive_account_view() as any)?.['tenantOptions']
+    return (
+      <Part_shadcn_select_content>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_profile_default_tenant_section__profile_default_tenant_option
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_select_content>
+    )
+  }
+)
+
+/**
+ * Node "profile-default-tenant-section__profile-default-tenant-select" · part shadcn:select ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_default_tenant_section__profile_default_tenant_select = memo(
+  function Node_profile_default_tenant_section__profile_default_tenant_select() {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const bind_value = (useDerive_account_view() as any)?.['defaultTenant']
+    const genRef_change = useRef(0)
+    const store_forms = useStore_forms()
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        const __gen = ++genRef_change.current
+        try {
+          store_forms.setField('defaultTenant', detail)
+          await run_account_submit({ action: 'setDefaultTenant' }, { forms: store_forms })
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    return (
+      <Part_shadcn_select value={bind_value} onChange={onChange}>
+        <Node_profile_default_tenant_section__profile_default_tenant_trigger />
+        <Node_profile_default_tenant_section__profile_default_tenant_options />
+      </Part_shadcn_select>
+    )
+  }
+)
+
+/**
+ * Node "profile-default-tenant-section__profile-default-tenant-error-lead" · part shadcn:text ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_default_tenant_section__profile_default_tenant_error_lead = memo(
+  function Node_profile_default_tenant_section__profile_default_tenant_error_lead() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+  }
+)
+
+/**
+ * Node "profile-default-tenant-section__profile-default-tenant-error-message" · part shadcn:text ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_default_tenant_section__profile_default_tenant_error_message = memo(
+  function Node_profile_default_tenant_section__profile_default_tenant_error_message() {
+    const bind_text = (useDerive_account_view() as any)?.['errorSetDefaultTenant']
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+  }
+)
+
+const ATTRS_profile_default_tenant_section__profile_default_tenant_error = {
+  role: 'alert'
+} as const
+/**
+ * Node "profile-default-tenant-section__profile-default-tenant-error" · part shadcn:stack ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_default_tenant_section__profile_default_tenant_error = memo(
+  function Node_profile_default_tenant_section__profile_default_tenant_error() {
+    const cond_0 = (useDerive_account_view() as any)?.['errorSetDefaultTenant']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'3'}
+        align={'start'}
+        attrs={ATTRS_profile_default_tenant_section__profile_default_tenant_error}
+        className={'ts-alert'}
+      >
+        <Node_profile_default_tenant_section__profile_default_tenant_error_lead />
+        <Node_profile_default_tenant_section__profile_default_tenant_error_message />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "profile-default-tenant-section__profile-default-tenant-section-body" · part shadcn:stack ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_default_tenant_section__profile_default_tenant_section_body = memo(
+  function Node_profile_default_tenant_section__profile_default_tenant_section_body() {
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_profile_default_tenant_section__profile_default_tenant_label />
+        <Node_profile_default_tenant_section__profile_default_tenant_select />
+        <Node_profile_default_tenant_section__profile_default_tenant_error />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/** Node "profile-default-tenant-section" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_default_tenant_section = memo(function Node_profile_default_tenant_section() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
+      <Node_profile_default_tenant_section__profile_default_tenant_section_intro />
+      <Node_profile_default_tenant_section__profile_default_tenant_section_body />
+    </Part_shadcn_stack>
+  )
+})
+
+/**
+ * Node "profile-pat-section__profile-pat-section-title" · part shadcn:heading ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_pat_section__profile_pat_section_title = memo(
+  function Node_profile_pat_section__profile_pat_section_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_heading level={'3'} text={t('console:profile.tokenSecTitle')} />
+  }
+)
+
+/**
+ * Node "profile-pat-section__profile-pat-section-description" · part shadcn:text ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_pat_section__profile_pat_section_description = memo(
+  function Node_profile_pat_section__profile_pat_section_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:profile.tokenSecDesc')} className={'ts-set-desc'} />
+  }
+)
+
+/**
+ * Node "profile-pat-section__profile-pat-section-intro" · part shadcn:stack ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_pat_section__profile_pat_section_intro = memo(
+  function Node_profile_pat_section__profile_pat_section_intro() {
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_profile_pat_section__profile_pat_section_title />
+        <Node_profile_pat_section__profile_pat_section_description />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "profile-pat-section__profile-pat-name" · part console-auth-field ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_pat_section__profile_pat_name = memo(
+  function Node_profile_pat_section__profile_pat_name() {
+    const t = useT(i18n)
+    const store_forms = useStore_forms()
+    const bind_value = useSelect(store_forms, sel_forms_tokenName)
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_forms.setField('tokenName', detail)
+          store_forms.setField('accountError', '')
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    return (
+      <Part_console_auth_field
+        fieldId={'profile-pat-name'}
+        label={t('console:profile.tokenNameLabel')}
+        placeholder={t('console:profile.tokenNameExample')}
+        value={bind_value}
+        onChange={onChange}
+      />
+    )
+  }
+)
+
+/**
+ * Node "profile-pat-section__profile-pat-access-label" · part shadcn:text ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_pat_section__profile_pat_access_label = memo(
+  function Node_profile_pat_section__profile_pat_access_label() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text text={t('console:profile.tokenAccessLabel')} className={'ts-field-label'} />
+    )
+  }
+)
+
+/**
+ * Node "profile-pat-section__profile-pat-access-option-text" · part shadcn:text ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_pat_section__profile_pat_access_option_text = memo(
+  function Node_profile_pat_section__profile_pat_access_option_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_text = (item as any)?.['label']
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+  }
+)
+
+/**
+ * Node "profile-pat-section__profile-pat-access-option" · part shadcn:radio-card ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_pat_section__profile_pat_access_option = memo(
+  function Node_profile_pat_section__profile_pat_access_option(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_radio_card
+        value={(item as any)?.['id'] as any}
+        disabled={(item as any)?.['disabled'] as any}
+        className={'ts-choice'}
+      >
+        <Node_profile_pat_section__profile_pat_access_option_text
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_radio_card>
+    )
+  }
+)
+
+/**
+ * Node "profile-pat-section__profile-pat-access" · part shadcn:radio-group ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_pat_section__profile_pat_access = memo(
+  function Node_profile_pat_section__profile_pat_access() {
+    const t = useT(i18n)
+    const store_forms = useStore_forms()
+    const bind_value = useSelect(store_forms, sel_forms_tokenAccess)
+    const attr_aria_label = t('console:profile.tokenAccessLabel')
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_forms.setField('tokenAccess', detail)
+          store_forms.setField('accountError', '')
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    const tplRows = (useDerive_members_outbox_view() as any)?.['tokenAccessOptions']
+    return (
+      <Part_shadcn_radio_group
+        orientation={'horizontal'}
+        value={bind_value}
+        attrs={attrs}
+        className={'ts-choices ts-choices-compact'}
+        onChange={onChange}
+      >
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_profile_pat_section__profile_pat_access_option
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_radio_group>
+    )
+  }
+)
+
+/**
+ * Node "profile-pat-section__profile-pat-submit" · part console-action-btn ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_pat_section__profile_pat_submit = memo(
+  function Node_profile_pat_section__profile_pat_submit() {
+    const t = useT(i18n)
+    return (
+      <Part_console_action_btn
+        label={t('console:profile.createPatBtn')}
+        variant={'primary'}
+        type={'submit'}
+      />
+    )
+  }
+)
+
+/** Node "profile-pat-section__profile-pat-form" · part console-form-box · pages/profile-outbox.json */
+const Node_profile_pat_section__profile_pat_form = memo(
+  function Node_profile_pat_section__profile_pat_form() {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const genRef_submit = useRef(0)
+    const store_forms = useStore_forms()
+    const onSubmit = useCallback(
+      async (detail?: unknown) => {
+        const __gen = ++genRef_submit.current
+        try {
+          await run_auth_create_pat(detail, { forms: store_forms })
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    return (
+      <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
+        <Node_profile_pat_section__profile_pat_name />
+        <Node_profile_pat_section__profile_pat_access_label />
+        <Node_profile_pat_section__profile_pat_access />
+        <Node_profile_pat_section__profile_pat_submit />
+      </Part_console_form_box>
+    )
+  }
+)
+
+/**
+ * Node "profile-pat-section__profile-pat-secret-label" · part shadcn:text ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_pat_section__profile_pat_secret_label = memo(
+  function Node_profile_pat_section__profile_pat_secret_label() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:profile.tokenSecretLabel')} />
+  }
+)
+
+/**
+ * Node "profile-pat-section__profile-pat-secret-value" · part shadcn:input ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_pat_section__profile_pat_secret_value = memo(
+  function Node_profile_pat_section__profile_pat_secret_value() {
+    const store_forms = useStore_forms()
+    const bind_value = useSelect(store_forms, sel_forms_createdToken)
+    return <Part_shadcn_input readOnly={true} testId={'profile-pat-secret'} value={bind_value} />
+  }
+)
+
+/** Node "profile-pat-section__profile-pat-secret" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_pat_section__profile_pat_secret = memo(
+  function Node_profile_pat_section__profile_pat_secret() {
+    const store_forms = useStore_forms()
+    const cond_0 = useSelect(store_forms, sel_forms_createdToken)
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack gap={'2'}>
+        <Node_profile_pat_section__profile_pat_secret_label />
+        <Node_profile_pat_section__profile_pat_secret_value />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "profile-pat-section__profile-token-list-title" · part shadcn:heading ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_pat_section__profile_token_list_title = memo(
+  function Node_profile_pat_section__profile_token_list_title() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_heading
+        level={'4'}
+        text={t('console:account.tokensListTitle')}
+        className={'mt-6'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "profile-pat-section__profile-token-row-label" · part shadcn:text ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_pat_section__profile_token_row_label = memo(
+  function Node_profile_pat_section__profile_token_row_label(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_text = (item as any)?.['label']
+    return <Part_shadcn_text text={bind_text} />
+  }
+)
+
+/**
+ * Node "profile-pat-section__profile-token-row-detail" · part shadcn:text ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_pat_section__profile_token_row_detail = memo(
+  function Node_profile_pat_section__profile_token_row_detail(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_text = (item as any)?.['access']
+    return <Part_shadcn_text text={bind_text} className={'ts-set-desc'} />
+  }
+)
+
+/**
+ * Node "profile-pat-section__profile-token-row-expiry" · part shadcn:text ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_pat_section__profile_token_row_expiry = memo(
+  function Node_profile_pat_section__profile_token_row_expiry(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_text = (item as any)?.['detail']
+    return <Part_shadcn_text text={bind_text} className={'ts-set-desc'} />
+  }
+)
+
+/**
+ * Node "profile-pat-section__profile-token-row-text" · part shadcn:stack ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_pat_section__profile_token_row_text = memo(
+  function Node_profile_pat_section__profile_token_row_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_profile_pat_section__profile_token_row_label item={item} itemIndex={itemIndex} />
+        <Node_profile_pat_section__profile_token_row_detail item={item} itemIndex={itemIndex} />
+        <Node_profile_pat_section__profile_token_row_expiry item={item} itemIndex={itemIndex} />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "profile-pat-section__profile-token-revoke-btn" · part console-action-btn ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_pat_section__profile_token_revoke_btn = memo(
+  function Node_profile_pat_section__profile_token_revoke_btn(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const genRef_press = useRef(0)
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_confirm_open({
+            kind: 'revokeToken',
+            value: (item as any)?.['id'],
+            name: (item as any)?.['label']
+          })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_console_action_btn
+        label={t('console:account.revokeTokenBtn')}
+        variant={'ghost'}
+        size={'sm'}
+        testId={'profile-token-revoke-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+const ATTRS_profile_pat_section__profile_token_row = { role: 'listitem' } as const
+/** Node "profile-pat-section__profile-token-row" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_pat_section__profile_token_row = memo(
+  function Node_profile_pat_section__profile_token_row(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        align={'center'}
+        justify={'between'}
+        gap={'4'}
+        attrs={ATTRS_profile_pat_section__profile_token_row}
+        className={'member-row px-[14px] py-[10px] border-b border-[var(--line-soft)]'}
+      >
+        <Node_profile_pat_section__profile_token_row_text item={item} itemIndex={itemIndex} />
+        <Node_profile_pat_section__profile_token_revoke_btn item={item} itemIndex={itemIndex} />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/** Node "profile-pat-section__profile-token-list" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_pat_section__profile_token_list = memo(
+  function Node_profile_pat_section__profile_token_list() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_account_view() as any)?.['hasTokens']
+    const attr_aria_label = t('console:account.tokensListTitle')
+    const attrs = useMemo(
+      () => ({ role: 'list', 'aria-label': attr_aria_label }),
+      [attr_aria_label]
+    )
+    const tplRows = (useDerive_account_view() as any)?.['tokenRows']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack gap={'0'} attrs={attrs} className={'member-list'}>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_profile_pat_section__profile_token_row
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/** Node "profile-pat-section__profile-token-empty" · part shadcn:text · pages/profile-outbox.json */
+const Node_profile_pat_section__profile_token_empty = memo(
+  function Node_profile_pat_section__profile_token_empty() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_account_view() as any)?.['hasTokens']
+    if (cond_0) return null
+    return <Part_shadcn_text text={t('console:account.tokensEmpty')} className={'ts-set-desc'} />
+  }
+)
+
+/**
+ * Node "profile-pat-section__profile-pat-section-body" · part shadcn:stack ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_pat_section__profile_pat_section_body = memo(
+  function Node_profile_pat_section__profile_pat_section_body() {
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_profile_pat_section__profile_pat_form />
+        <Node_profile_pat_section__profile_pat_secret />
+        <Node_profile_pat_section__profile_token_list_title />
+        <Node_profile_pat_section__profile_token_list />
+        <Node_profile_pat_section__profile_token_empty />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/** Node "profile-pat-section" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_pat_section = memo(function Node_profile_pat_section() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
+      <Node_profile_pat_section__profile_pat_section_intro />
+      <Node_profile_pat_section__profile_pat_section_body />
+    </Part_shadcn_stack>
+  )
+})
+
+/**
+ * Node "profile-outbox-section__profile-outbox-section-title" · part shadcn:heading ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_outbox_section__profile_outbox_section_title = memo(
+  function Node_profile_outbox_section__profile_outbox_section_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_heading level={'3'} text={t('console:profile.outboxTitle')} />
+  }
+)
+
+/**
+ * Node "profile-outbox-section__profile-outbox-section-intro" · part shadcn:stack ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_outbox_section__profile_outbox_section_intro = memo(
+  function Node_profile_outbox_section__profile_outbox_section_intro() {
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_profile_outbox_section__profile_outbox_section_title />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "profile-outbox-section__profile-outbox-table-h-to" · part shadcn:table-head ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_outbox_section__profile_outbox_table_h_to = memo(
+  function Node_profile_outbox_section__profile_outbox_table_h_to() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:profile.colTo')} />
+  }
+)
+
+/**
+ * Node "profile-outbox-section__profile-outbox-table-h-subject" · part shadcn:table-head ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_outbox_section__profile_outbox_table_h_subject = memo(
+  function Node_profile_outbox_section__profile_outbox_table_h_subject() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:profile.colSubject')} />
+  }
+)
+
+/**
+ * Node "profile-outbox-section__profile-outbox-table-h-when" · part shadcn:table-head ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_outbox_section__profile_outbox_table_h_when = memo(
+  function Node_profile_outbox_section__profile_outbox_table_h_when() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_table_head
+        text={t('console:builds.colTime')}
+        align={'right'}
+        className={'ts-actions'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "profile-outbox-section__profile-outbox-table-head-row" · part shadcn:table-row ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_outbox_section__profile_outbox_table_head_row = memo(
+  function Node_profile_outbox_section__profile_outbox_table_head_row() {
+    return (
+      <Part_shadcn_table_row>
+        <Node_profile_outbox_section__profile_outbox_table_h_to />
+        <Node_profile_outbox_section__profile_outbox_table_h_subject />
+        <Node_profile_outbox_section__profile_outbox_table_h_when />
+      </Part_shadcn_table_row>
+    )
+  }
+)
+
+/**
+ * Node "profile-outbox-section__profile-outbox-table-header" · part shadcn:table-header ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_outbox_section__profile_outbox_table_header = memo(
+  function Node_profile_outbox_section__profile_outbox_table_header() {
+    return (
+      <Part_shadcn_table_header>
+        <Node_profile_outbox_section__profile_outbox_table_head_row />
+      </Part_shadcn_table_header>
+    )
+  }
+)
+
+/**
+ * Node "profile-outbox-section__profile-outbox-table-c-to-text" · part shadcn:text ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_outbox_section__profile_outbox_table_c_to_text = memo(
+  function Node_profile_outbox_section__profile_outbox_table_c_to_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['to'] as any}
+        className={'font-bold'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "profile-outbox-section__profile-outbox-table-c-to" · part shadcn:table-cell ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_outbox_section__profile_outbox_table_c_to = memo(
+  function Node_profile_outbox_section__profile_outbox_table_c_to(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell>
+        <Node_profile_outbox_section__profile_outbox_table_c_to_text
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
+
+/**
+ * Node "profile-outbox-section__profile-outbox-table-c-subject" · part shadcn:table-cell ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_outbox_section__profile_outbox_table_c_subject = memo(
+  function Node_profile_outbox_section__profile_outbox_table_c_subject(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_table_cell text={(item as any)?.['subject'] as any} placeholder={'—'} />
+  }
+)
+
+/**
+ * Node "profile-outbox-section__profile-outbox-table-c-when" · part shadcn:table-cell ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_outbox_section__profile_outbox_table_c_when = memo(
+  function Node_profile_outbox_section__profile_outbox_table_c_when(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell
+        text={(item as any)?.['when'] as any}
+        align={'right'}
+        placeholder={'—'}
+        className={'ts-actions'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "profile-outbox-section__profile-outbox-table-row" · part shadcn:table-row ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_outbox_section__profile_outbox_table_row = memo(
+  function Node_profile_outbox_section__profile_outbox_table_row(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_row>
+        <Node_profile_outbox_section__profile_outbox_table_c_to item={item} itemIndex={itemIndex} />
+        <Node_profile_outbox_section__profile_outbox_table_c_subject
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_profile_outbox_section__profile_outbox_table_c_when
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_table_row>
+    )
+  }
+)
+
+/**
+ * Node "profile-outbox-section__profile-outbox-table-body" · part shadcn:table-body ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_outbox_section__profile_outbox_table_body = memo(
+  function Node_profile_outbox_section__profile_outbox_table_body() {
+    const tplRows = (useDerive_members_outbox_view() as any)?.['outboxRows']
+    return (
+      <Part_shadcn_table_body>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_profile_outbox_section__profile_outbox_table_row
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_table_body>
+    )
+  }
+)
+
+/**
+ * Node "profile-outbox-section__profile-outbox-table" · part shadcn:table ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_outbox_section__profile_outbox_table = memo(
+  function Node_profile_outbox_section__profile_outbox_table() {
+    const cond_0 = (useDerive_members_outbox_view() as any)?.['hasOutbox']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_table className={'ts-table'}>
+        <Node_profile_outbox_section__profile_outbox_table_header />
+        <Node_profile_outbox_section__profile_outbox_table_body />
+      </Part_shadcn_table>
+    )
+  }
+)
+
+/**
+ * Node "profile-outbox-section__profile-outbox-empty-title" · part shadcn:heading ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_outbox_section__profile_outbox_empty_title = memo(
+  function Node_profile_outbox_section__profile_outbox_empty_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_heading level={'3'} text={t('console:profile.outboxTitle')} />
+  }
+)
+
+/**
+ * Node "profile-outbox-section__profile-outbox-empty-description" · part shadcn:text ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_outbox_section__profile_outbox_empty_description = memo(
+  function Node_profile_outbox_section__profile_outbox_empty_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:profile.outboxEmpty')} className={'ts-empty-desc'} />
+  }
+)
+
+/**
+ * Node "profile-outbox-section__profile-outbox-empty" · part shadcn:stack ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_outbox_section__profile_outbox_empty = memo(
+  function Node_profile_outbox_section__profile_outbox_empty() {
+    const cond_0 = (useDerive_members_outbox_view() as any)?.['hasOutbox']
+    if (cond_0) return null
+    return (
+      <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
+        <Node_profile_outbox_section__profile_outbox_empty_title />
+        <Node_profile_outbox_section__profile_outbox_empty_description />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "profile-outbox-section__profile-outbox-section-body" · part shadcn:stack ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_outbox_section__profile_outbox_section_body = memo(
+  function Node_profile_outbox_section__profile_outbox_section_body() {
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_profile_outbox_section__profile_outbox_table />
+        <Node_profile_outbox_section__profile_outbox_empty />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/** Node "profile-outbox-section" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_outbox_section = memo(function Node_profile_outbox_section() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
+      <Node_profile_outbox_section__profile_outbox_section_intro />
+      <Node_profile_outbox_section__profile_outbox_section_body />
+    </Part_shadcn_stack>
+  )
+})
+
+/**
+ * Node "profile-session-section__profile-session-section-title" · part shadcn:heading ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_session_section__profile_session_section_title = memo(
+  function Node_profile_session_section__profile_session_section_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_heading level={'3'} text={t('console:account.sessionsTitle')} />
+  }
+)
+
+/**
+ * Node "profile-session-section__profile-session-section-description" · part shadcn:text ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_session_section__profile_session_section_description = memo(
+  function Node_profile_session_section__profile_session_section_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:account.sessionsDesc')} className={'ts-set-desc'} />
+  }
+)
+
+/**
+ * Node "profile-session-section__profile-session-section-intro" · part shadcn:stack ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_session_section__profile_session_section_intro = memo(
+  function Node_profile_session_section__profile_session_section_intro() {
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_profile_session_section__profile_session_section_title />
+        <Node_profile_session_section__profile_session_section_description />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "profile-session-section__profile-session-row-name" · part shadcn:text ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_session_section__profile_session_row_name = memo(
+  function Node_profile_session_section__profile_session_row_name(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_text = (item as any)?.['name']
+    return <Part_shadcn_text text={bind_text} />
+  }
+)
+
+/**
+ * Node "profile-session-section__profile-session-row-detail" · part shadcn:text ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_session_section__profile_session_row_detail = memo(
+  function Node_profile_session_section__profile_session_row_detail(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_text = (item as any)?.['detail']
+    return <Part_shadcn_text text={bind_text} className={'ts-set-desc'} />
+  }
+)
+
+/**
+ * Node "profile-session-section__profile-session-row-text" · part shadcn:stack ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_session_section__profile_session_row_text = memo(
+  function Node_profile_session_section__profile_session_row_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_profile_session_section__profile_session_row_name item={item} itemIndex={itemIndex} />
+        <Node_profile_session_section__profile_session_row_detail
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "profile-session-section__profile-session-revoke-btn" · part console-action-btn ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_session_section__profile_session_revoke_btn = memo(
+  function Node_profile_session_section__profile_session_revoke_btn(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const genRef_press = useRef(0)
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_confirm_open({
+            kind: 'revokeSession',
+            value: (item as any)?.['publicId'],
+            name: (item as any)?.['revokeName']
+          })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    if (!(item as any)?.['canRevoke']) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:account.revokeSessionBtn')}
+        variant={'ghost'}
+        size={'sm'}
+        testId={'profile-session-revoke-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+const ATTRS_profile_session_section__profile_session_row = { role: 'listitem' } as const
+/**
+ * Node "profile-session-section__profile-session-row" · part shadcn:stack ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_session_section__profile_session_row = memo(
+  function Node_profile_session_section__profile_session_row(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        align={'center'}
+        justify={'between'}
+        gap={'4'}
+        attrs={ATTRS_profile_session_section__profile_session_row}
+        className={'member-row px-[14px] py-[10px] border-b border-[var(--line-soft)]'}
+      >
+        <Node_profile_session_section__profile_session_row_text item={item} itemIndex={itemIndex} />
+        <Node_profile_session_section__profile_session_revoke_btn
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "profile-session-section__profile-session-list" · part shadcn:stack ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_session_section__profile_session_list = memo(
+  function Node_profile_session_section__profile_session_list() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_account_view() as any)?.['hasSessions']
+    const attr_aria_label = t('console:account.sessionsTitle')
+    const attrs = useMemo(
+      () => ({ role: 'list', 'aria-label': attr_aria_label }),
+      [attr_aria_label]
+    )
+    const tplRows = (useDerive_account_view() as any)?.['sessionRows']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack gap={'0'} attrs={attrs} className={'member-list'}>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_profile_session_section__profile_session_row
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "profile-session-section__profile-session-revoke-others-btn" · part console-action-btn ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_session_section__profile_session_revoke_others_btn = memo(
+  function Node_profile_session_section__profile_session_revoke_others_btn() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const cond_0 = (useDerive_account_view() as any)?.['hasOtherSessions']
+    const genRef_press = useRef(0)
+    const onPress = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_confirm_open({ kind: 'revokeOtherSessions' })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:account.revokeOthersBtn')}
+        variant={'secondary'}
+        testId={'profile-session-revoke-others-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "profile-session-section__profile-logout-btn" · part console-action-btn ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_session_section__profile_logout_btn = memo(
+  function Node_profile_session_section__profile_logout_btn() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const genRef_press = useRef(0)
+    const onPress = useCallback(async (detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_auth_logout(detail)
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_action_btn
+        label={t('console:profile.logoutBtn')}
+        variant={'danger'}
+        testId={'profile-logout-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "profile-session-section__profile-session-section-body" · part shadcn:stack ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_session_section__profile_session_section_body = memo(
+  function Node_profile_session_section__profile_session_section_body() {
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_profile_session_section__profile_session_list />
+        <Node_profile_session_section__profile_session_revoke_others_btn />
+        <Node_profile_session_section__profile_logout_btn />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/** Node "profile-session-section" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_session_section = memo(function Node_profile_session_section() {
+  return (
+    <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
+      <Node_profile_session_section__profile_session_section_intro />
+      <Node_profile_session_section__profile_session_section_body />
+    </Part_shadcn_stack>
+  )
+})
+
+const ATTRS_profile_outbox_content = { 'data-testid': 'console-profile-view' } as const
+/** Node "profile-outbox-content" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_outbox_content = memo(function Node_profile_outbox_content() {
+  return (
+    <Part_shadcn_stack
+      attrs={ATTRS_profile_outbox_content}
+      className={'ts-stack flex flex-col gap-5'}
+    >
+      <Node_profile_head />
+      <Node_profile_account_section />
+      <Node_profile_email_section />
+      <Node_profile_password_section />
+      <Node_profile_default_tenant_section />
+      <Node_profile_pat_section />
+      <Node_profile_outbox_section />
+      <Node_profile_session_section />
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "profile-shell__shell-body__shell-content" · part shadcn:stack · pages/profile-outbox.json */
 const Node_profile_shell__shell_body__shell_content = memo(
   function Node_profile_shell__shell_body__shell_content() {
     const cond_0 = (useDerive_shell_view() as any)?.['workspaceMissing']
     if (cond_0) return null
-    return <Part_shadcn_stack gap={'0'} />
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_profile_outbox_content />
+      </Part_shadcn_stack>
+    )
   }
 )
 

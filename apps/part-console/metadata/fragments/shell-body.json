@@ -4,6 +4,11 @@
     "zh": "页面主体",
     "en": "Shell body"
   },
+  "slots": {
+    "content": {
+      "required": true
+    }
+  },
   "root": {
     "id": "shell-body",
     "part": "shadcn:stack",

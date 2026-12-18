@@ -117,19 +117,24 @@ const Node_gallery_shaders_head = memo(function Node_gallery_shaders_head() {
   )
 })
 
-/** Node "gallery-star-field" · part graphics:star-field · pages/dev-gallery.json */
-const Node_gallery_star_field = memo(function Node_gallery_star_field() {
-  return (
-    <Part_graphics_star_field
-      density={48}
-      depth={0.7}
-      twinkle={0.4}
-      height={130}
-      testId={'gallery-star-field'}
-      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
-    />
-  )
-})
+/**
+ * Node "gallery-shaders-grid__gallery-star-field" · part graphics:star-field ·
+ * pages/dev-gallery.json
+ */
+const Node_gallery_shaders_grid__gallery_star_field = memo(
+  function Node_gallery_shaders_grid__gallery_star_field() {
+    return (
+      <Part_graphics_star_field
+        density={48}
+        depth={0.7}
+        twinkle={0.4}
+        height={130}
+        testId={'gallery-star-field'}
+        className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
+      />
+    )
+  }
+)
 
 /**
  * Node "gallery-shaders-grid__gallery-star-field-tile__name" · part shadcn:text ·
@@ -152,26 +157,31 @@ const Node_gallery_shaders_grid__gallery_star_field_tile = memo(
   function Node_gallery_shaders_grid__gallery_star_field_tile() {
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'}>
-        <Node_gallery_star_field />
+        <Node_gallery_shaders_grid__gallery_star_field />
         <Node_gallery_shaders_grid__gallery_star_field_tile__name />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "gallery-radial-map" · part graphics:radial-map · pages/dev-gallery.json */
-const Node_gallery_radial_map = memo(function Node_gallery_radial_map() {
-  return (
-    <Part_graphics_radial_map
-      rings={4}
-      nodes={7}
-      edges={7}
-      height={130}
-      testId={'gallery-radial-map'}
-      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
-    />
-  )
-})
+/**
+ * Node "gallery-shaders-grid__gallery-radial-map" · part graphics:radial-map ·
+ * pages/dev-gallery.json
+ */
+const Node_gallery_shaders_grid__gallery_radial_map = memo(
+  function Node_gallery_shaders_grid__gallery_radial_map() {
+    return (
+      <Part_graphics_radial_map
+        rings={4}
+        nodes={7}
+        edges={7}
+        height={130}
+        testId={'gallery-radial-map'}
+        className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
+      />
+    )
+  }
+)
 
 /**
  * Node "gallery-shaders-grid__gallery-radial-map-tile__name" · part shadcn:text ·
@@ -194,25 +204,27 @@ const Node_gallery_shaders_grid__gallery_radial_map_tile = memo(
   function Node_gallery_shaders_grid__gallery_radial_map_tile() {
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'}>
-        <Node_gallery_radial_map />
+        <Node_gallery_shaders_grid__gallery_radial_map />
         <Node_gallery_shaders_grid__gallery_radial_map_tile__name />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "gallery-trail" · part graphics:trail · pages/dev-gallery.json */
-const Node_gallery_trail = memo(function Node_gallery_trail() {
-  return (
-    <Part_graphics_trail
-      speed={1}
-      showHuman={true}
-      height={130}
-      testId={'gallery-trail'}
-      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
-    />
-  )
-})
+/** Node "gallery-shaders-grid__gallery-trail" · part graphics:trail · pages/dev-gallery.json */
+const Node_gallery_shaders_grid__gallery_trail = memo(
+  function Node_gallery_shaders_grid__gallery_trail() {
+    return (
+      <Part_graphics_trail
+        speed={1}
+        showHuman={true}
+        height={130}
+        testId={'gallery-trail'}
+        className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
+      />
+    )
+  }
+)
 
 /** Node "gallery-shaders-grid__gallery-trail-tile__name" · part shadcn:text · pages/dev-gallery.json */
 const Node_gallery_shaders_grid__gallery_trail_tile__name = memo(
@@ -232,27 +244,32 @@ const Node_gallery_shaders_grid__gallery_trail_tile = memo(
   function Node_gallery_shaders_grid__gallery_trail_tile() {
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'}>
-        <Node_gallery_trail />
+        <Node_gallery_shaders_grid__gallery_trail />
         <Node_gallery_shaders_grid__gallery_trail_tile__name />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "gallery-pivot-glow" · part graphics:pivot-glow · pages/dev-gallery.json */
-const Node_gallery_pivot_glow = memo(function Node_gallery_pivot_glow() {
-  return (
-    <Part_graphics_pivot_glow
-      x={0.5}
-      y={0.5}
-      radius={0.45}
-      intensity={0.8}
-      height={130}
-      testId={'gallery-pivot-glow'}
-      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
-    />
-  )
-})
+/**
+ * Node "gallery-shaders-grid__gallery-pivot-glow" · part graphics:pivot-glow ·
+ * pages/dev-gallery.json
+ */
+const Node_gallery_shaders_grid__gallery_pivot_glow = memo(
+  function Node_gallery_shaders_grid__gallery_pivot_glow() {
+    return (
+      <Part_graphics_pivot_glow
+        x={0.5}
+        y={0.5}
+        radius={0.45}
+        intensity={0.8}
+        height={130}
+        testId={'gallery-pivot-glow'}
+        className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
+      />
+    )
+  }
+)
 
 /**
  * Node "gallery-shaders-grid__gallery-pivot-glow-tile__name" · part shadcn:text ·
@@ -275,25 +292,27 @@ const Node_gallery_shaders_grid__gallery_pivot_glow_tile = memo(
   function Node_gallery_shaders_grid__gallery_pivot_glow_tile() {
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'}>
-        <Node_gallery_pivot_glow />
+        <Node_gallery_shaders_grid__gallery_pivot_glow />
         <Node_gallery_shaders_grid__gallery_pivot_glow_tile__name />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "gallery-grain" · part graphics:grain · pages/dev-gallery.json */
-const Node_gallery_grain = memo(function Node_gallery_grain() {
-  return (
-    <Part_graphics_grain
-      opacity={0.14}
-      scale={1.2}
-      height={130}
-      testId={'gallery-grain'}
-      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
-    />
-  )
-})
+/** Node "gallery-shaders-grid__gallery-grain" · part graphics:grain · pages/dev-gallery.json */
+const Node_gallery_shaders_grid__gallery_grain = memo(
+  function Node_gallery_shaders_grid__gallery_grain() {
+    return (
+      <Part_graphics_grain
+        opacity={0.14}
+        scale={1.2}
+        height={130}
+        testId={'gallery-grain'}
+        className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
+      />
+    )
+  }
+)
 
 /** Node "gallery-shaders-grid__gallery-grain-tile__name" · part shadcn:text · pages/dev-gallery.json */
 const Node_gallery_shaders_grid__gallery_grain_tile__name = memo(
@@ -313,25 +332,27 @@ const Node_gallery_shaders_grid__gallery_grain_tile = memo(
   function Node_gallery_shaders_grid__gallery_grain_tile() {
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'}>
-        <Node_gallery_grain />
+        <Node_gallery_shaders_grid__gallery_grain />
         <Node_gallery_shaders_grid__gallery_grain_tile__name />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "gallery-sheen" · part graphics:sheen · pages/dev-gallery.json */
-const Node_gallery_sheen = memo(function Node_gallery_sheen() {
-  return (
-    <Part_graphics_sheen
-      active={true}
-      intensity={0.5}
-      height={130}
-      testId={'gallery-sheen'}
-      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
-    />
-  )
-})
+/** Node "gallery-shaders-grid__gallery-sheen" · part graphics:sheen · pages/dev-gallery.json */
+const Node_gallery_shaders_grid__gallery_sheen = memo(
+  function Node_gallery_shaders_grid__gallery_sheen() {
+    return (
+      <Part_graphics_sheen
+        active={true}
+        intensity={0.5}
+        height={130}
+        testId={'gallery-sheen'}
+        className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
+      />
+    )
+  }
+)
 
 /** Node "gallery-shaders-grid__gallery-sheen-tile__name" · part shadcn:text · pages/dev-gallery.json */
 const Node_gallery_shaders_grid__gallery_sheen_tile__name = memo(
@@ -351,25 +372,30 @@ const Node_gallery_shaders_grid__gallery_sheen_tile = memo(
   function Node_gallery_shaders_grid__gallery_sheen_tile() {
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'}>
-        <Node_gallery_sheen />
+        <Node_gallery_shaders_grid__gallery_sheen />
         <Node_gallery_shaders_grid__gallery_sheen_tile__name />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "gallery-gradient-field" · part graphics:gradient-field · pages/dev-gallery.json */
-const Node_gallery_gradient_field = memo(function Node_gallery_gradient_field() {
-  return (
-    <Part_graphics_gradient_field
-      speed={0.6}
-      intensity={0.55}
-      height={130}
-      testId={'gallery-gradient-field'}
-      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
-    />
-  )
-})
+/**
+ * Node "gallery-shaders-grid__gallery-gradient-field" · part graphics:gradient-field ·
+ * pages/dev-gallery.json
+ */
+const Node_gallery_shaders_grid__gallery_gradient_field = memo(
+  function Node_gallery_shaders_grid__gallery_gradient_field() {
+    return (
+      <Part_graphics_gradient_field
+        speed={0.6}
+        intensity={0.55}
+        height={130}
+        testId={'gallery-gradient-field'}
+        className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
+      />
+    )
+  }
+)
 
 /**
  * Node "gallery-shaders-grid__gallery-gradient-field-tile__name" · part shadcn:text ·
@@ -395,25 +421,27 @@ const Node_gallery_shaders_grid__gallery_gradient_field_tile = memo(
   function Node_gallery_shaders_grid__gallery_gradient_field_tile() {
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'}>
-        <Node_gallery_gradient_field />
+        <Node_gallery_shaders_grid__gallery_gradient_field />
         <Node_gallery_shaders_grid__gallery_gradient_field_tile__name />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "gallery-dot-grid" · part graphics:dot-grid · pages/dev-gallery.json */
-const Node_gallery_dot_grid = memo(function Node_gallery_dot_grid() {
-  return (
-    <Part_graphics_dot_grid
-      snapStep={16}
-      dotRadius={1.2}
-      height={130}
-      testId={'gallery-dot-grid'}
-      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
-    />
-  )
-})
+/** Node "gallery-shaders-grid__gallery-dot-grid" · part graphics:dot-grid · pages/dev-gallery.json */
+const Node_gallery_shaders_grid__gallery_dot_grid = memo(
+  function Node_gallery_shaders_grid__gallery_dot_grid() {
+    return (
+      <Part_graphics_dot_grid
+        snapStep={16}
+        dotRadius={1.2}
+        height={130}
+        testId={'gallery-dot-grid'}
+        className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
+      />
+    )
+  }
+)
 
 /**
  * Node "gallery-shaders-grid__gallery-dot-grid-tile__name" · part shadcn:text ·
@@ -436,26 +464,28 @@ const Node_gallery_shaders_grid__gallery_dot_grid_tile = memo(
   function Node_gallery_shaders_grid__gallery_dot_grid_tile() {
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'}>
-        <Node_gallery_dot_grid />
+        <Node_gallery_shaders_grid__gallery_dot_grid />
         <Node_gallery_shaders_grid__gallery_dot_grid_tile__name />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "gallery-pulse" · part graphics:pulse · pages/dev-gallery.json */
-const Node_gallery_pulse = memo(function Node_gallery_pulse() {
-  return (
-    <Part_graphics_pulse
-      trigger={1}
-      x={0.5}
-      y={0.5}
-      height={130}
-      testId={'gallery-pulse'}
-      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
-    />
-  )
-})
+/** Node "gallery-shaders-grid__gallery-pulse" · part graphics:pulse · pages/dev-gallery.json */
+const Node_gallery_shaders_grid__gallery_pulse = memo(
+  function Node_gallery_shaders_grid__gallery_pulse() {
+    return (
+      <Part_graphics_pulse
+        trigger={1}
+        x={0.5}
+        y={0.5}
+        height={130}
+        testId={'gallery-pulse'}
+        className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
+      />
+    )
+  }
+)
 
 /** Node "gallery-shaders-grid__gallery-pulse-tile__name" · part shadcn:text · pages/dev-gallery.json */
 const Node_gallery_shaders_grid__gallery_pulse_tile__name = memo(
@@ -475,7 +505,7 @@ const Node_gallery_shaders_grid__gallery_pulse_tile = memo(
   function Node_gallery_shaders_grid__gallery_pulse_tile() {
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'}>
-        <Node_gallery_pulse />
+        <Node_gallery_shaders_grid__gallery_pulse />
         <Node_gallery_shaders_grid__gallery_pulse_tile__name />
       </Part_shadcn_stack>
     )
@@ -503,18 +533,20 @@ const Node_gallery_shaders_grid = memo(function Node_gallery_shaders_grid() {
   )
 })
 
-/** Node "gallery-graph-map" · part graphics:graph-map · pages/dev-gallery.json */
-const Node_gallery_graph_map = memo(function Node_gallery_graph_map() {
-  const t = useT(i18n)
-  return (
-    <Part_graphics_graph_map
-      width={200}
-      height={130}
-      ariaLabel={t('console:map.graphAria')}
-      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
-    />
-  )
-})
+/** Node "gallery-shaders-more__gallery-graph-map" · part graphics:graph-map · pages/dev-gallery.json */
+const Node_gallery_shaders_more__gallery_graph_map = memo(
+  function Node_gallery_shaders_more__gallery_graph_map() {
+    const t = useT(i18n)
+    return (
+      <Part_graphics_graph_map
+        width={200}
+        height={130}
+        ariaLabel={t('console:map.graphAria')}
+        className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
+      />
+    )
+  }
+)
 
 /**
  * Node "gallery-shaders-more__gallery-graph-map-tile__name" · part shadcn:text ·
@@ -537,25 +569,27 @@ const Node_gallery_shaders_more__gallery_graph_map_tile = memo(
   function Node_gallery_shaders_more__gallery_graph_map_tile() {
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'}>
-        <Node_gallery_graph_map />
+        <Node_gallery_shaders_more__gallery_graph_map />
         <Node_gallery_shaders_more__gallery_graph_map_tile__name />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "gallery-shimmer" · part graphics:shimmer · pages/dev-gallery.json */
-const Node_gallery_shimmer = memo(function Node_gallery_shimmer() {
-  return (
-    <Part_graphics_shimmer
-      speed={1}
-      intensity={0.55}
-      height={130}
-      testId={'gallery-shimmer'}
-      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
-    />
-  )
-})
+/** Node "gallery-shaders-more__gallery-shimmer" · part graphics:shimmer · pages/dev-gallery.json */
+const Node_gallery_shaders_more__gallery_shimmer = memo(
+  function Node_gallery_shaders_more__gallery_shimmer() {
+    return (
+      <Part_graphics_shimmer
+        speed={1}
+        intensity={0.55}
+        height={130}
+        testId={'gallery-shimmer'}
+        className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
+      />
+    )
+  }
+)
 
 /**
  * Node "gallery-shaders-more__gallery-shimmer-tile__name" · part shadcn:text ·
@@ -578,26 +612,31 @@ const Node_gallery_shaders_more__gallery_shimmer_tile = memo(
   function Node_gallery_shaders_more__gallery_shimmer_tile() {
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'}>
-        <Node_gallery_shimmer />
+        <Node_gallery_shaders_more__gallery_shimmer />
         <Node_gallery_shaders_more__gallery_shimmer_tile__name />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "gallery-transition" · part graphics:transition · pages/dev-gallery.json */
-const Node_gallery_transition = memo(function Node_gallery_transition() {
-  return (
-    <Part_graphics_transition
-      trigger={1}
-      mode={'dissolve'}
-      durationMs={180}
-      height={130}
-      testId={'gallery-transition'}
-      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
-    />
-  )
-})
+/**
+ * Node "gallery-shaders-more__gallery-transition" · part graphics:transition ·
+ * pages/dev-gallery.json
+ */
+const Node_gallery_shaders_more__gallery_transition = memo(
+  function Node_gallery_shaders_more__gallery_transition() {
+    return (
+      <Part_graphics_transition
+        trigger={1}
+        mode={'dissolve'}
+        durationMs={180}
+        height={130}
+        testId={'gallery-transition'}
+        className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
+      />
+    )
+  }
+)
 
 /**
  * Node "gallery-shaders-more__gallery-transition-tile__name" · part shadcn:text ·
@@ -620,25 +659,27 @@ const Node_gallery_shaders_more__gallery_transition_tile = memo(
   function Node_gallery_shaders_more__gallery_transition_tile() {
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'}>
-        <Node_gallery_transition />
+        <Node_gallery_shaders_more__gallery_transition />
         <Node_gallery_shaders_more__gallery_transition_tile__name />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "gallery-vignette" · part graphics:vignette · pages/dev-gallery.json */
-const Node_gallery_vignette = memo(function Node_gallery_vignette() {
-  return (
-    <Part_graphics_vignette
-      strength={0.55}
-      radius={0.72}
-      height={130}
-      testId={'gallery-vignette'}
-      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
-    />
-  )
-})
+/** Node "gallery-shaders-more__gallery-vignette" · part graphics:vignette · pages/dev-gallery.json */
+const Node_gallery_shaders_more__gallery_vignette = memo(
+  function Node_gallery_shaders_more__gallery_vignette() {
+    return (
+      <Part_graphics_vignette
+        strength={0.55}
+        radius={0.72}
+        height={130}
+        testId={'gallery-vignette'}
+        className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
+      />
+    )
+  }
+)
 
 /**
  * Node "gallery-shaders-more__gallery-vignette-tile__name" · part shadcn:text ·
@@ -661,25 +702,30 @@ const Node_gallery_shaders_more__gallery_vignette_tile = memo(
   function Node_gallery_shaders_more__gallery_vignette_tile() {
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'}>
-        <Node_gallery_vignette />
+        <Node_gallery_shaders_more__gallery_vignette />
         <Node_gallery_shaders_more__gallery_vignette_tile__name />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "gallery-backdrop-blur" · part graphics:backdrop-blur · pages/dev-gallery.json */
-const Node_gallery_backdrop_blur = memo(function Node_gallery_backdrop_blur() {
-  return (
-    <Part_graphics_backdrop_blur
-      strength={0.65}
-      tint={0.3}
-      height={130}
-      testId={'gallery-backdrop-blur'}
-      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
-    />
-  )
-})
+/**
+ * Node "gallery-shaders-more__gallery-backdrop-blur" · part graphics:backdrop-blur ·
+ * pages/dev-gallery.json
+ */
+const Node_gallery_shaders_more__gallery_backdrop_blur = memo(
+  function Node_gallery_shaders_more__gallery_backdrop_blur() {
+    return (
+      <Part_graphics_backdrop_blur
+        strength={0.65}
+        tint={0.3}
+        height={130}
+        testId={'gallery-backdrop-blur'}
+        className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
+      />
+    )
+  }
+)
 
 /**
  * Node "gallery-shaders-more__gallery-backdrop-blur-tile__name" · part shadcn:text ·
@@ -705,26 +751,28 @@ const Node_gallery_shaders_more__gallery_backdrop_blur_tile = memo(
   function Node_gallery_shaders_more__gallery_backdrop_blur_tile() {
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'}>
-        <Node_gallery_backdrop_blur />
+        <Node_gallery_shaders_more__gallery_backdrop_blur />
         <Node_gallery_shaders_more__gallery_backdrop_blur_tile__name />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "gallery-ripple" · part graphics:ripple · pages/dev-gallery.json */
-const Node_gallery_ripple = memo(function Node_gallery_ripple() {
-  return (
-    <Part_graphics_ripple
-      trigger={1}
-      x={0.5}
-      y={0.5}
-      height={130}
-      testId={'gallery-ripple'}
-      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
-    />
-  )
-})
+/** Node "gallery-shaders-more__gallery-ripple" · part graphics:ripple · pages/dev-gallery.json */
+const Node_gallery_shaders_more__gallery_ripple = memo(
+  function Node_gallery_shaders_more__gallery_ripple() {
+    return (
+      <Part_graphics_ripple
+        trigger={1}
+        x={0.5}
+        y={0.5}
+        height={130}
+        testId={'gallery-ripple'}
+        className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
+      />
+    )
+  }
+)
 
 /**
  * Node "gallery-shaders-more__gallery-ripple-tile__name" · part shadcn:text ·
@@ -747,25 +795,30 @@ const Node_gallery_shaders_more__gallery_ripple_tile = memo(
   function Node_gallery_shaders_more__gallery_ripple_tile() {
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'}>
-        <Node_gallery_ripple />
+        <Node_gallery_shaders_more__gallery_ripple />
         <Node_gallery_shaders_more__gallery_ripple_tile__name />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "gallery-focus-glow" · part graphics:focus-glow · pages/dev-gallery.json */
-const Node_gallery_focus_glow = memo(function Node_gallery_focus_glow() {
-  return (
-    <Part_graphics_focus_glow
-      active={true}
-      intensity={0.7}
-      height={130}
-      testId={'gallery-focus-glow'}
-      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
-    />
-  )
-})
+/**
+ * Node "gallery-shaders-more__gallery-focus-glow" · part graphics:focus-glow ·
+ * pages/dev-gallery.json
+ */
+const Node_gallery_shaders_more__gallery_focus_glow = memo(
+  function Node_gallery_shaders_more__gallery_focus_glow() {
+    return (
+      <Part_graphics_focus_glow
+        active={true}
+        intensity={0.7}
+        height={130}
+        testId={'gallery-focus-glow'}
+        className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
+      />
+    )
+  }
+)
 
 /**
  * Node "gallery-shaders-more__gallery-focus-glow-tile__name" · part shadcn:text ·
@@ -788,26 +841,31 @@ const Node_gallery_shaders_more__gallery_focus_glow_tile = memo(
   function Node_gallery_shaders_more__gallery_focus_glow_tile() {
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'}>
-        <Node_gallery_focus_glow />
+        <Node_gallery_shaders_more__gallery_focus_glow />
         <Node_gallery_shaders_more__gallery_focus_glow_tile__name />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "gallery-chart-glow" · part graphics:chart-glow · pages/dev-gallery.json */
-const Node_gallery_chart_glow = memo(function Node_gallery_chart_glow() {
-  return (
-    <Part_graphics_chart_glow
-      activeIndex={1}
-      count={4}
-      intensity={0.65}
-      height={130}
-      testId={'gallery-chart-glow'}
-      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
-    />
-  )
-})
+/**
+ * Node "gallery-shaders-more__gallery-chart-glow" · part graphics:chart-glow ·
+ * pages/dev-gallery.json
+ */
+const Node_gallery_shaders_more__gallery_chart_glow = memo(
+  function Node_gallery_shaders_more__gallery_chart_glow() {
+    return (
+      <Part_graphics_chart_glow
+        activeIndex={1}
+        count={4}
+        intensity={0.65}
+        height={130}
+        testId={'gallery-chart-glow'}
+        className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
+      />
+    )
+  }
+)
 
 /**
  * Node "gallery-shaders-more__gallery-chart-glow-tile__name" · part shadcn:text ·
@@ -830,26 +888,31 @@ const Node_gallery_shaders_more__gallery_chart_glow_tile = memo(
   function Node_gallery_shaders_more__gallery_chart_glow_tile() {
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'}>
-        <Node_gallery_chart_glow />
+        <Node_gallery_shaders_more__gallery_chart_glow />
         <Node_gallery_shaders_more__gallery_chart_glow_tile__name />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "gallery-noise-field" · part graphics:noise-field · pages/dev-gallery.json */
-const Node_gallery_noise_field = memo(function Node_gallery_noise_field() {
-  return (
-    <Part_graphics_noise_field
-      speed={0.5}
-      scale={1.8}
-      intensity={0.45}
-      height={130}
-      testId={'gallery-noise-field'}
-      className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
-    />
-  )
-})
+/**
+ * Node "gallery-shaders-more__gallery-noise-field" · part graphics:noise-field ·
+ * pages/dev-gallery.json
+ */
+const Node_gallery_shaders_more__gallery_noise_field = memo(
+  function Node_gallery_shaders_more__gallery_noise_field() {
+    return (
+      <Part_graphics_noise_field
+        speed={0.5}
+        scale={1.8}
+        intensity={0.45}
+        height={130}
+        testId={'gallery-noise-field'}
+        className={'border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden'}
+      />
+    )
+  }
+)
 
 /**
  * Node "gallery-shaders-more__gallery-noise-field-tile__name" · part shadcn:text ·
@@ -875,7 +938,7 @@ const Node_gallery_shaders_more__gallery_noise_field_tile = memo(
   function Node_gallery_shaders_more__gallery_noise_field_tile() {
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'}>
-        <Node_gallery_noise_field />
+        <Node_gallery_shaders_more__gallery_noise_field />
         <Node_gallery_shaders_more__gallery_noise_field_tile__name />
       </Part_shadcn_stack>
     )

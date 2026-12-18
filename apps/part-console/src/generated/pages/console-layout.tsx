@@ -58,6 +58,7 @@ import { ShadcnRadioCard as Part_shadcn_radio_card } from '@migaia/part-plugin-s
 import { ShadcnRadioGroup as Part_shadcn_radio_group } from '@migaia/part-plugin-shadcn/parts/radio-group'
 import { ShadcnNavToggle as Part_shadcn_nav_toggle } from '@migaia/part-plugin-shadcn/parts/nav-toggle'
 import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn/parts/heading'
+import { RouterOutlet as Part_router_outlet } from '@migaia/part-plugin-router/parts/outlet'
 import { ShadcnToastClose as Part_shadcn_toast_close } from '@migaia/part-plugin-shadcn/parts/toast-close'
 import { ShadcnToast as Part_shadcn_toast } from '@migaia/part-plugin-shadcn/parts/toast'
 import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plugin-shadcn/parts/dialog-title'
@@ -1909,6 +1910,11 @@ const Node_console_layout_shell__shell_body__shell_missing_workspace = memo(
   }
 )
 
+/** Node "console-layout-outlet" · part router:outlet · pages/console-layout.json */
+const Node_console_layout_outlet = memo(function Node_console_layout_outlet() {
+  return <Part_router_outlet />
+})
+
 /**
  * Node "console-layout-shell__shell-body__shell-content" · part shadcn:stack ·
  * pages/console-layout.json
@@ -1917,7 +1923,11 @@ const Node_console_layout_shell__shell_body__shell_content = memo(
   function Node_console_layout_shell__shell_body__shell_content() {
     const cond_0 = (useDerive_shell_view() as any)?.['workspaceMissing']
     if (cond_0) return null
-    return <Part_shadcn_stack gap={'0'} />
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_console_layout_outlet />
+      </Part_shadcn_stack>
+    )
   }
 )
 
