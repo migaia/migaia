@@ -244,6 +244,13 @@ function createWiringProject(http: string | undefined): string {
   putDerives(root)
   putResources(root)
   putOtherUnits(root)
+  putUnit(
+    root,
+    'rules',
+    'map-look',
+    'defineRules',
+    `{ title: 'Map', rules: { camera: { distance: { title: 'Distance', value: 220 } } } }`
+  )
   putPage(root, {
     id: 'home',
     route: '/',
@@ -263,7 +270,11 @@ function createWiringProject(http: string | undefined): string {
     id: 'other',
     route: '/other',
     leaveGuard: 'leave',
-    root: { id: 'other-root', part: 'box', bind: { value: { derive: 'whole' } } }
+    root: {
+      id: 'other-root',
+      part: 'box',
+      bind: { value: { derive: 'whole' }, label: { rules: 'map-look', select: 'camera.distance' } }
+    }
   })
   return root
 }
@@ -468,5 +479,14 @@ describe('model and error wiring', () => {
     expect(wiring).toContain(
       'const raiseAppError = createMergedErrorRaiser([{ source: "acme.app", codes: {"LOCKED":{"message":"Locked","severity":"error"}} }])'
     )
+  })
+
+  it('hands a bound rule to the node as a constant', async () => {
+    /** Generated files of a project whose box reads one rule. */
+    const { file } = await emitWiringProject()
+    expect(file('wiring.ts')).toContain(
+      'export const rules_map_look = {"camera":{"distance":220}} as const'
+    )
+    expect(file('pages/other.tsx')).toContain('rules_map_look["camera"]["distance"]')
   })
 })
