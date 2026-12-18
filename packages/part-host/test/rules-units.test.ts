@@ -124,4 +124,21 @@ describe('rules units', () => {
     const graph = buildGraph(await project(CAMERA, { rules: 'map', select: 'light' }))
     expect(graph.problems).toEqual([expect.stringContaining('map#light')])
   })
+
+  it('may describe a service, whose own source is not client app code', async () => {
+    /** Package of a service with a metadata folder of rules only. */
+    const app = mkdtempSync(join(tmpdir(), 'rules-service-'))
+    roots.push(app)
+    const files = {
+      'src/store.ts': 'export const store = true\n',
+      'metadata/part.project.json': JSON.stringify({ org: 'acme', project: 'service' }),
+      'metadata/rules/map.ts': rules(CAMERA)
+    }
+    for (const [path, content] of Object.entries(files)) {
+      mkdirSync(dirname(join(app, path)), { recursive: true })
+      writeFileSync(join(app, path), content)
+    }
+    const scanned = await scanProject(join(app, 'metadata'))
+    expect(checkProject(scanned, { strict: true })).toEqual([])
+  })
 })
