@@ -1299,7 +1299,12 @@ const Node_profile_shell__shell_avatar_sep_1 = memo(
 const Node_profile_shell__shell_avatar_theme_label = memo(
   function Node_profile_shell__shell_avatar_theme_label() {
     const t = useT(i18n)
-    return <Part_shadcn_text text={t('console:user.theme')} />
+    return (
+      <Part_shadcn_text
+        text={t('console:user.theme')}
+        className={'console-menu-sec text-xs font-medium text-[var(--text-3)]'}
+      />
+    )
   }
 )
 
@@ -1378,7 +1383,7 @@ const Node_profile_shell__shell_avatar_theme_seg = memo(
         orientation={'horizontal'}
         value={bind_value}
         attrs={attrs}
-        className={'ts-choices ts-choices-compact'}
+        className={'ts-choices ts-choices-compact -mx-2 flex-nowrap'}
         onChange={onChange}
       >
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
@@ -1398,11 +1403,10 @@ const Node_profile_shell__shell_avatar_theme_row = memo(
   function Node_profile_shell__shell_avatar_theme_row() {
     return (
       <Part_shadcn_stack
-        direction={'row'}
-        align={'center'}
-        justify={'between'}
-        gap={'2'}
-        className={'px-2.5 py-1.5'}
+        direction={'column'}
+        align={'stretch'}
+        gap={'1'}
+        className={'px-2.5 pt-1 pb-1'}
       >
         <Node_profile_shell__shell_avatar_theme_label />
         <Node_profile_shell__shell_avatar_theme_seg />
@@ -1415,7 +1419,12 @@ const Node_profile_shell__shell_avatar_theme_row = memo(
 const Node_profile_shell__shell_avatar_locale_label = memo(
   function Node_profile_shell__shell_avatar_locale_label() {
     const t = useT(i18n)
-    return <Part_shadcn_text text={t('console:user.locale')} />
+    return (
+      <Part_shadcn_text
+        text={t('console:user.locale')}
+        className={'console-menu-sec text-xs font-medium text-[var(--text-3)]'}
+      />
+    )
   }
 )
 
@@ -1497,7 +1506,7 @@ const Node_profile_shell__shell_avatar_locale_seg = memo(
         orientation={'horizontal'}
         value={bind_value}
         attrs={attrs}
-        className={'ts-choices ts-choices-compact'}
+        className={'ts-choices ts-choices-compact -mx-2 flex-nowrap'}
         onChange={onChange}
       >
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
@@ -1517,11 +1526,10 @@ const Node_profile_shell__shell_avatar_locale_row = memo(
   function Node_profile_shell__shell_avatar_locale_row() {
     return (
       <Part_shadcn_stack
-        direction={'row'}
-        align={'center'}
-        justify={'between'}
-        gap={'2'}
-        className={'px-2.5 py-1.5'}
+        direction={'column'}
+        align={'stretch'}
+        gap={'1'}
+        className={'px-2.5 pt-1 pb-1'}
       >
         <Node_profile_shell__shell_avatar_locale_label />
         <Node_profile_shell__shell_avatar_locale_seg />
@@ -1623,7 +1631,7 @@ const Node_profile_shell__shell_avatar_orgs = memo(
 )
 
 /**
- * Node "profile-shell__shell-avatar-create-tenant-btn" · part console-action-btn ·
+ * Node "profile-shell__shell-avatar-create-tenant-btn" · part shadcn:button ·
  * pages/profile-outbox.json
  */
 const Node_profile_shell__shell_avatar_create_tenant_btn = memo(
@@ -1652,13 +1660,12 @@ const Node_profile_shell__shell_avatar_create_tenant_btn = memo(
       [store_forms]
     )
     return (
-      <Part_console_action_btn
-        label={t('console:tenant.createAction')}
-        ariaLabel={t('console:tenant.createAction')}
+      <Part_shadcn_button
         variant={'ghost'}
-        tabIndex={0}
+        icon={'plus'}
+        label={t('console:tenant.createAction')}
         testId={'avatar-create-tenant'}
-        className={'console-menu-item px-2.5 justify-start w-full'}
+        className={'ts-menu-row'}
         onPress={onPress}
       />
     )
@@ -1672,10 +1679,7 @@ const Node_profile_shell__shell_avatar_sep_3 = memo(
   }
 )
 
-/**
- * Node "profile-shell__shell-avatar-profile-btn" · part console-action-btn ·
- * pages/profile-outbox.json
- */
+/** Node "profile-shell__shell-avatar-profile-btn" · part shadcn:button · pages/profile-outbox.json */
 const Node_profile_shell__shell_avatar_profile_btn = memo(
   function Node_profile_shell__shell_avatar_profile_btn() {
     const t = useT(i18n)
@@ -1700,21 +1704,18 @@ const Node_profile_shell__shell_avatar_profile_btn = memo(
       }
     }, [])
     return (
-      <Part_console_action_btn
-        label={t('console:nav.profile')}
+      <Part_shadcn_button
         variant={'ghost'}
-        tabIndex={0}
-        className={'console-menu-item px-2.5 justify-start w-full'}
+        icon={'user'}
+        label={t('console:nav.profile')}
+        className={'ts-menu-row'}
         onPress={onPress}
       />
     )
   }
 )
 
-/**
- * Node "profile-shell__shell-platform-admin-btn" · part console-action-btn ·
- * pages/profile-outbox.json
- */
+/** Node "profile-shell__shell-platform-admin-btn" · part shadcn:button · pages/profile-outbox.json */
 const Node_profile_shell__shell_platform_admin_btn = memo(
   function Node_profile_shell__shell_platform_admin_btn() {
     const t = useT(i18n)
@@ -1741,23 +1742,19 @@ const Node_profile_shell__shell_platform_admin_btn = memo(
     }, [])
     if (!cond_0) return null
     return (
-      <Part_console_action_btn
-        label={t('console:nav.platformAdmin')}
-        ariaLabel={t('console:nav.platformAdmin')}
+      <Part_shadcn_button
         variant={'ghost'}
-        size={'sm'}
+        icon={'shield'}
+        label={t('console:nav.platformAdmin')}
         testId={'user-menu-platform-admin-btn'}
-        className={'console-menu-item px-2.5 justify-start w-full'}
+        className={'ts-menu-row'}
         onPress={onPress}
       />
     )
   }
 )
 
-/**
- * Node "profile-shell__shell-avatar-signout-btn" · part console-action-btn ·
- * pages/profile-outbox.json
- */
+/** Node "profile-shell__shell-avatar-signout-btn" · part shadcn:button · pages/profile-outbox.json */
 const Node_profile_shell__shell_avatar_signout_btn = memo(
   function Node_profile_shell__shell_avatar_signout_btn() {
     const t = useT(i18n)
@@ -1782,11 +1779,11 @@ const Node_profile_shell__shell_avatar_signout_btn = memo(
       }
     }, [])
     return (
-      <Part_console_action_btn
-        label={t('console:auth.logoutBtn')}
+      <Part_shadcn_button
         variant={'ghost'}
-        tabIndex={0}
-        className={'console-menu-item px-2.5 justify-start w-full'}
+        icon={'logout'}
+        label={t('console:auth.logoutBtn')}
+        className={'ts-menu-row'}
         onPress={onPress}
       />
     )
@@ -1852,7 +1849,7 @@ const Node_profile_shell__shell_avatar_menu_wrap = memo(
           testId={'user-menu'}
           attrs={attrs}
           className={
-            'fixed top-[56px] right-4 z-[60] min-w-[252px] p-2 bg-[var(--surface)] border border-[var(--line)] rounded-[var(--r-panel)] shadow-2xl'
+            'fixed top-[56px] right-4 z-[60] w-72 p-2 bg-[var(--surface)] border border-[var(--line)] rounded-[var(--r-panel)] shadow-2xl'
           }
         >
           <Node_profile_shell__shell_avatar_menu_card />

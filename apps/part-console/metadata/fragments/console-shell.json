@@ -966,7 +966,7 @@
                   {
                     "id": "shell-avatar-menu-wrap",
                     "part": "shadcn:stack",
-                    "className": "fixed top-[56px] right-4 z-[60] min-w-[252px] p-2 bg-[var(--surface)] border border-[var(--line)] rounded-[var(--r-panel)] shadow-2xl",
+                    "className": "fixed top-[56px] right-4 z-[60] w-72 p-2 bg-[var(--surface)] border border-[var(--line)] rounded-[var(--r-panel)] shadow-2xl",
                     "when": {
                       "store": "ui",
                       "select": "menuOpen"
@@ -1057,12 +1057,11 @@
                           {
                             "id": "shell-avatar-theme-row",
                             "part": "shadcn:stack",
-                            "className": "px-2.5 py-1.5",
+                            "className": "px-2.5 pt-1 pb-1",
                             "props": {
-                              "direction": "row",
-                              "align": "center",
-                              "justify": "between",
-                              "gap": "2"
+                              "direction": "column",
+                              "align": "stretch",
+                              "gap": "1"
                             },
                             "children": [
                               {
@@ -1072,12 +1071,13 @@
                                   "text": {
                                     "$t": "console:user.theme"
                                   }
-                                }
+                                },
+                                "className": "console-menu-sec text-xs font-medium text-[var(--text-3)]"
                               },
                               {
                                 "id": "shell-avatar-theme-seg",
                                 "part": "shadcn:radio-group",
-                                "className": "ts-choices ts-choices-compact",
+                                "className": "ts-choices ts-choices-compact -mx-2 flex-nowrap",
                                 "props": {
                                   "orientation": "horizontal"
                                 },
@@ -1148,12 +1148,11 @@
                           {
                             "id": "shell-avatar-locale-row",
                             "part": "shadcn:stack",
-                            "className": "px-2.5 py-1.5",
+                            "className": "px-2.5 pt-1 pb-1",
                             "props": {
-                              "direction": "row",
-                              "align": "center",
-                              "justify": "between",
-                              "gap": "2"
+                              "direction": "column",
+                              "align": "stretch",
+                              "gap": "1"
                             },
                             "children": [
                               {
@@ -1163,12 +1162,13 @@
                                   "text": {
                                     "$t": "console:user.locale"
                                   }
-                                }
+                                },
+                                "className": "console-menu-sec text-xs font-medium text-[var(--text-3)]"
                               },
                               {
                                 "id": "shell-avatar-locale-seg",
                                 "part": "shadcn:radio-group",
-                                "className": "ts-choices ts-choices-compact",
+                                "className": "ts-choices ts-choices-compact -mx-2 flex-nowrap",
                                 "props": {
                                   "orientation": "horizontal"
                                 },
@@ -1313,17 +1313,14 @@
                           },
                           {
                             "id": "shell-avatar-create-tenant-btn",
-                            "part": "console-action-btn",
-                            "className": "console-menu-item px-2.5 justify-start w-full",
+                            "part": "shadcn:button",
+                            "className": "ts-menu-row",
                             "props": {
+                              "variant": "ghost",
+                              "icon": "plus",
                               "label": {
                                 "$t": "console:tenant.createAction"
                               },
-                              "ariaLabel": {
-                                "$t": "console:tenant.createAction"
-                              },
-                              "variant": "ghost",
-                              "tabIndex": 0,
                               "testId": "avatar-create-tenant"
                             },
                             "on": {
@@ -1346,14 +1343,14 @@
                           },
                           {
                             "id": "shell-avatar-profile-btn",
-                            "part": "console-action-btn",
-                            "className": "console-menu-item px-2.5 justify-start w-full",
+                            "part": "shadcn:button",
+                            "className": "ts-menu-row",
                             "props": {
+                              "variant": "ghost",
+                              "icon": "user",
                               "label": {
                                 "$t": "console:nav.profile"
-                              },
-                              "variant": "ghost",
-                              "tabIndex": 0
+                              }
                             },
                             "on": {
                               "press": {
@@ -1373,21 +1370,18 @@
                           },
                           {
                             "id": "shell-platform-admin-btn",
-                            "part": "console-action-btn",
-                            "className": "console-menu-item px-2.5 justify-start w-full",
+                            "part": "shadcn:button",
+                            "className": "ts-menu-row",
                             "when": {
                               "derive": "shell-view",
                               "select": "isOrgAdmin"
                             },
                             "props": {
+                              "variant": "ghost",
+                              "icon": "shield",
                               "label": {
                                 "$t": "console:nav.platformAdmin"
                               },
-                              "ariaLabel": {
-                                "$t": "console:nav.platformAdmin"
-                              },
-                              "variant": "ghost",
-                              "size": "sm",
                               "testId": "user-menu-platform-admin-btn"
                             },
                             "on": {
@@ -1408,14 +1402,14 @@
                           },
                           {
                             "id": "shell-avatar-signout-btn",
-                            "part": "console-action-btn",
-                            "className": "console-menu-item px-2.5 justify-start w-full",
+                            "part": "shadcn:button",
+                            "className": "ts-menu-row",
                             "props": {
+                              "variant": "ghost",
+                              "icon": "logout",
                               "label": {
                                 "$t": "console:auth.logoutBtn"
-                              },
-                              "variant": "ghost",
-                              "tabIndex": 0
+                              }
                             },
                             "on": {
                               "press": {
