@@ -5,12 +5,12 @@
  * answer that arrives after a newer edit of the same cell is dropped, and an answer computed on a
  * source that another answer has since replaced is asked again on the current source.
  */
-import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { runGovEditStructuredText } from '../metadata/effects/gov-edit-structured-text.ts'
 import { localizeCatalogError } from '../metadata/helpers/error-messages.ts'
 import { govTextPath } from '../metadata/helpers/gov-text-edit.ts'
+import { readComposed } from './composed-metadata.ts'
 
 /** One page node, as far as these checks read it. */
 type INode = {
@@ -39,10 +39,7 @@ function findNode(node: INode, id: string): INode | undefined {
 function governancePage(): INode {
   return (
     JSON.parse(
-      readFileSync(
-        join(import.meta.dirname, '..', 'metadata', 'fragments', 'governance-body.json'),
-        'utf8'
-      )
+      readComposed(join(import.meta.dirname, '..', 'metadata', 'fragments', 'governance-body.json'))
     ) as { readonly root: INode }
   ).root
 }

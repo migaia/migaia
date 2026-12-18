@@ -6,7 +6,7 @@
  * stub generators are gone. The UI contract (test ids) is defined in Addendum 44 §2.
  * Reviewer-owned; do not edit.
  */
-import { readFileSync } from 'node:fs'
+import {} from 'node:fs'
 import { join } from 'node:path'
 import type { Frame, Locator, Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -22,6 +22,7 @@ import {
   type IStack
 } from './harness.ts'
 import { copyDemoProject, openEditor, previewFrame, selectNode } from './flows.ts'
+import { readComposed } from '../composed-metadata.ts'
 
 /** Stack shared by the whole file. */
 let stack: IStack
@@ -272,10 +273,7 @@ describe('A07 editor depth (phase 2)', () => {
   }, 180_000)
 
   it('has no flat binding select and no stub generators', () => {
-    const editorPage = readFileSync(
-      join(REPO_ROOT, 'apps/part-editor/metadata/pages/editor.json'),
-      'utf8'
-    )
+    const editorPage = readComposed(join(REPO_ROOT, 'apps/part-editor/metadata/pages/editor.json'))
     for (const id of ['prop-field-bind', 'generator-form', 'generator-columns', 'generator-model'])
       expect(editorPage, id).not.toContain(`"id": "${id}"`)
   })

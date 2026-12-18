@@ -1,0 +1,378 @@
+{
+  "id": "create-proj-footer",
+  "title": {
+    "zh": "新建项目：底部操作",
+    "en": "Create proj footer"
+  },
+  "root": {
+    "id": "create-proj-footer",
+    "part": "shadcn:stack",
+    "className": "ts-wizard-foot",
+    "props": {
+      "direction": "row",
+      "gap": "2",
+      "align": "center"
+    },
+    "children": [
+      {
+        "id": "wizard-cancel-btn",
+        "part": "console-action-btn",
+        "when": {
+          "derive": "workspace-wizard-view",
+          "select": "isStep1"
+        },
+        "props": {
+          "label": {
+            "$t": "console:wizard.cancelBtn"
+          },
+          "variant": "ghost",
+          "type": "button",
+          "testId": "wizard-cancel-btn"
+        },
+        "on": {
+          "press": {
+            "steps": [
+              {
+                "effect": "navigate",
+                "args": {
+                  "path": {
+                    "derive": "shell-view",
+                    "select": "workspacePath"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "wizard-prev-to-1-btn",
+        "part": "console-action-btn",
+        "props": {
+          "label": {
+            "$t": "console:wizard.prevBtn"
+          },
+          "variant": "ghost",
+          "testId": "wizard-prev-btn"
+        },
+        "when": {
+          "derive": "workspace-wizard-view",
+          "select": "isStep2"
+        },
+        "on": {
+          "press": {
+            "steps": [
+              {
+                "set": {
+                  "store": "ui",
+                  "select": "createProjStep"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "wizard-prev-to-2-btn",
+        "part": "console-action-btn",
+        "props": {
+          "label": {
+            "$t": "console:wizard.prevBtn"
+          },
+          "variant": "ghost",
+          "testId": "wizard-prev-btn"
+        },
+        "when": {
+          "derive": "workspace-wizard-view",
+          "select": "isStep3"
+        },
+        "on": {
+          "press": {
+            "steps": [
+              {
+                "set": {
+                  "store": "ui",
+                  "select": "createProjStep"
+                },
+                "value": 2
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "wizard-prev-to-3-btn",
+        "part": "console-action-btn",
+        "props": {
+          "label": {
+            "$t": "console:wizard.prevBtn"
+          },
+          "variant": "ghost",
+          "testId": "wizard-prev-btn"
+        },
+        "when": {
+          "derive": "workspace-wizard-view",
+          "select": "isStep4"
+        },
+        "on": {
+          "press": {
+            "steps": [
+              {
+                "set": {
+                  "store": "ui",
+                  "select": "createProjStep"
+                },
+                "value": 3
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "wizard-prev-to-4-btn",
+        "part": "console-action-btn",
+        "props": {
+          "label": {
+            "$t": "console:wizard.prevBtn"
+          },
+          "variant": "ghost",
+          "testId": "wizard-prev-btn"
+        },
+        "when": {
+          "derive": "workspace-wizard-view",
+          "select": "isStep5"
+        },
+        "on": {
+          "press": {
+            "steps": [
+              {
+                "set": {
+                  "store": "ui",
+                  "select": "createProjStep"
+                },
+                "value": 4
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "wizard-footer-spacer",
+        "part": "shadcn:stack",
+        "className": "flex-1",
+        "props": {
+          "direction": "row"
+        }
+      },
+      {
+        "id": "wizard-next-to-2-btn",
+        "part": "console-action-btn",
+        "props": {
+          "label": {
+            "$t": "console:wizard.nextBtn"
+          },
+          "variant": "primary",
+          "testId": "wizard-next-btn"
+        },
+        "when": {
+          "derive": "workspace-wizard-view",
+          "select": "isStep1"
+        },
+        "on": {
+          "press": {
+            "steps": [
+              {
+                "validateForm": ["newProjectTitle", "newProjectId", "newProjectScope"],
+                "then": [
+                  {
+                    "when": {
+                      "$result": "ok"
+                    },
+                    "set": {
+                      "store": "ui",
+                      "select": "createProjStep"
+                    },
+                    "value": 2
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "wizard-next-to-3-btn",
+        "part": "console-action-btn",
+        "props": {
+          "label": {
+            "$t": "console:wizard.nextBtn"
+          },
+          "variant": "primary",
+          "testId": "wizard-next-btn"
+        },
+        "when": {
+          "derive": "workspace-wizard-view",
+          "select": "isStep2"
+        },
+        "on": {
+          "press": {
+            "steps": [
+              {
+                "validateForm": ["newProjectPreset"],
+                "then": [
+                  {
+                    "when": {
+                      "$result": "ok"
+                    },
+                    "set": {
+                      "store": "ui",
+                      "select": "createProjStep"
+                    },
+                    "value": 3
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "wizard-next-to-4-btn",
+        "part": "console-action-btn",
+        "props": {
+          "label": {
+            "$t": "console:wizard.nextBtn"
+          },
+          "variant": "primary",
+          "testId": "wizard-next-btn"
+        },
+        "when": {
+          "derive": "workspace-wizard-view",
+          "select": "isToolchainStep"
+        },
+        "on": {
+          "press": {
+            "steps": [
+              {
+                "validateForm": ["newProjectPackageManager"],
+                "then": [
+                  {
+                    "when": {
+                      "$and": [
+                        {
+                          "$result": "ok"
+                        },
+                        {
+                          "derive": "wizard-config-view",
+                          "select": "aliasesValid"
+                        }
+                      ]
+                    },
+                    "set": {
+                      "store": "ui",
+                      "select": "createProjStep"
+                    },
+                    "value": 4
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "wizard-next-to-5-btn",
+        "part": "console-action-btn",
+        "props": {
+          "label": {
+            "$t": "console:wizard.nextBtn"
+          },
+          "variant": "primary",
+          "testId": "wizard-next-btn"
+        },
+        "when": {
+          "derive": "workspace-wizard-view",
+          "select": "isStep4"
+        },
+        "on": {
+          "press": {
+            "steps": [
+              {
+                "validateForm": ["newProjectThemeMode"],
+                "then": [
+                  {
+                    "when": {
+                      "$result": "ok"
+                    },
+                    "set": {
+                      "store": "ui",
+                      "select": "createProjStep"
+                    },
+                    "value": 5
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "create-proj-submit",
+        "part": "console-action-btn",
+        "when": {
+          "derive": "workspace-wizard-view",
+          "select": "isLastStep"
+        },
+        "props": {
+          "label": {
+            "$t": "console:project.createBtn"
+          },
+          "variant": "primary",
+          "type": "button",
+          "testId": "create-project-submit-btn"
+        },
+        "bind": {
+          "disabled": {
+            "store": "ui",
+            "select": "dialogBusy"
+          },
+          "ariaBusy": {
+            "store": "ui",
+            "select": "dialogBusy"
+          }
+        },
+        "on": {
+          "press": {
+            "steps": [
+              {
+                "submitForm": true,
+                "then": [
+                  {
+                    "when": {
+                      "$and": [
+                        {
+                          "$result": "ok"
+                        },
+                        {
+                          "derive": "wizard-config-view",
+                          "select": "repoConfigValid"
+                        }
+                      ]
+                    },
+                    "effect": "create-project",
+                    "args": {
+                      "values": {
+                        "$result": "values"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

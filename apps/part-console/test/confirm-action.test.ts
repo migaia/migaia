@@ -7,13 +7,13 @@
  *   ignored;
  * - A refusal stays inside the dialog; success closes it and a toast says what happened.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeConfirmView } from '../metadata/derives/confirm-view.ts'
 import { runConfirmOpen } from '../metadata/effects/confirm-open.ts'
 import { runConfirmRun } from '../metadata/effects/confirm-run.ts'
 import { ConfirmKind } from '../metadata/helpers/confirm-kind.ts'
 import { tConsole } from '../metadata/messages/console.ts'
+import { readComposed } from './composed-metadata.ts'
 
 /** Store handle over a plain record. */
 function store(state: Record<string, unknown>) {
@@ -274,7 +274,7 @@ function findNode(node: INode, id: string): INode | undefined {
 /** Root of metadata document `path`. */
 function rootOf(path: string): INode {
   return (
-    JSON.parse(readFileSync(new URL(`../metadata/${path}`, import.meta.url), 'utf8')) as {
+    JSON.parse(readComposed(new URL(`../metadata/${path}`, import.meta.url))) as {
       readonly root: INode
     }
   ).root

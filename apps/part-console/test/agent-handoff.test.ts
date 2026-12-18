@@ -3,7 +3,7 @@
  * address with a note, shows what the agent does next, and tells how to connect an agent. The panel
  * is its own fragment.
  */
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computeAgentHandoffView } from '../metadata/derives/agent-handoff-view.ts'
 import { runFollowAgent } from '../metadata/effects/follow-agent.ts'
@@ -11,6 +11,7 @@ import { runHandToAgent } from '../metadata/effects/hand-to-agent.ts'
 import { runOpenAgentHandoff } from '../metadata/effects/open-agent-handoff.ts'
 import { initialUi } from '../metadata/stores/ui.ts'
 import { isWhitelisted } from '../src/relay.ts'
+import { readComposed } from './composed-metadata.ts'
 
 /** Address the tests hand over. */
 const STORE = 'store:orders-state'
@@ -154,11 +155,11 @@ describe('hand a map item to the agent', () => {
   it('is a fragment the map panel shows for every item', () => {
     const file = new URL('../metadata/fragments/agent-handoff.json', import.meta.url)
     expect(existsSync(file)).toBe(true)
-    expect(readFileSync(file, 'utf8')).toContain('"studio:remote-watch"')
-    const metadata = ['pages/workspaces-projects.json', 'fragments/map-inspector.json']
+    expect(readComposed(file)).toContain('"studio:remote-watch"')
+    const metadata = ['pages/workspaces-projects.json', 'fragments/project-graph-inspector.json']
       .map((path) => new URL(`../metadata/${path}`, import.meta.url))
       .filter((path) => existsSync(path))
-      .map((path) => readFileSync(path, 'utf8'))
+      .map((path) => readComposed(path))
       .join('\n')
     expect(metadata).toContain('"fragment": "agent-handoff"')
   })

@@ -1,0 +1,204 @@
+{
+  "id": "gov-structured-theme-wrap",
+  "title": {
+    "zh": "主题编辑",
+    "en": "Gov structured theme wrap"
+  },
+  "root": {
+    "id": "gov-structured-theme-wrap",
+    "part": "shadcn:stack",
+    "when": {
+      "derive": "governance-editor-view",
+      "select": "isStructuredTab"
+    },
+    "props": {
+      "gap": "3"
+    },
+    "data": {
+      "testid": "gov-structured-editor"
+    },
+    "children": [
+      {
+        "id": "gov-structured-theme-table",
+        "part": "",
+        "fragment": "gov-structured-theme-table"
+      },
+      {
+        "id": "gov-structured-live-preview-title",
+        "part": "shadcn:text",
+        "className": "console-section-title",
+        "when": {
+          "derive": "governance-editor-view",
+          "select": "isThemeKind"
+        },
+        "props": {
+          "text": {
+            "$t": "console:gov.livePreviewTitle"
+          }
+        }
+      },
+      {
+        "id": "gov-structured-live-preview",
+        "part": "console-theme-preview",
+        "when": {
+          "derive": "governance-editor-view",
+          "select": "isThemeKind"
+        },
+        "bind": {
+          "themes": {
+            "derive": "governance-editor-view",
+            "select": "themePreview"
+          }
+        },
+        "props": {
+          "sample": {
+            "$t": "console:gov.previewSample"
+          }
+        }
+      },
+      {
+        "id": "gov-structured-messages-table",
+        "part": "",
+        "fragment": "gov-structured-messages-table"
+      },
+      {
+        "id": "gov-structured-errors-table",
+        "part": "shadcn:table",
+        "className": "ts-table",
+        "when": {
+          "derive": "governance-editor-view",
+          "select": "isErrorsKind"
+        },
+        "children": [
+          {
+            "id": "gov-structured-errors-table-header",
+            "part": "shadcn:table-header",
+            "children": [
+              {
+                "id": "gov-structured-errors-table-head-row",
+                "part": "shadcn:table-row",
+                "children": [
+                  {
+                    "id": "gov-structured-errors-table-h-code",
+                    "part": "shadcn:table-head",
+                    "props": {
+                      "text": {
+                        "$t": "console:gov.colCode"
+                      }
+                    }
+                  },
+                  {
+                    "id": "gov-structured-errors-table-h-message",
+                    "part": "shadcn:table-head",
+                    "props": {
+                      "text": {
+                        "$t": "console:gov.colMessage"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "gov-structured-errors-table-body",
+            "part": "shadcn:table-body",
+            "template": {
+              "rows": {
+                "derive": "governance-editor-view",
+                "select": "errorRows"
+              },
+              "itemKey": "id"
+            },
+            "children": [
+              {
+                "id": "gov-structured-errors-table-row",
+                "part": "shadcn:table-row",
+                "children": [
+                  {
+                    "id": "gov-structured-errors-table-c-code",
+                    "part": "shadcn:table-cell",
+                    "props": {
+                      "text": {
+                        "$item": "code"
+                      },
+                      "placeholder": "—"
+                    }
+                  },
+                  {
+                    "id": "gov-structured-errors-table-c-message",
+                    "part": "shadcn:table-cell",
+                    "children": [
+                      {
+                        "id": "gov-structured-errors-table-c-message-input",
+                        "part": "shadcn:cell-input",
+                        "props": {
+                          "rowKey": {
+                            "$item": "id"
+                          },
+                          "column": "message",
+                          "value": {
+                            "$item": "message"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "effect": "gov-edit-structured-text",
+                                "args": {
+                                  "table": "errors",
+                                  "change": {
+                                    "$event": true
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gov-structured-contract-table",
+        "part": "",
+        "fragment": "gov-structured-contract-table"
+      },
+      {
+        "id": "gov-structured-meta-error",
+        "part": "shadcn:text",
+        "className": "text-xs text-[var(--danger)]",
+        "bind": {
+          "text": {
+            "store": "ui",
+            "select": "govDraftMetaError"
+          }
+        }
+      },
+      {
+        "id": "gov-structured-save-error",
+        "part": "shadcn:text",
+        "className": "text-xs text-[var(--danger)]",
+        "when": {
+          "store": "ui",
+          "select": "dialogSlugError"
+        },
+        "aria": {
+          "role": "alert"
+        },
+        "bind": {
+          "text": {
+            "store": "ui",
+            "select": "dialogSlugError"
+          }
+        }
+      }
+    ]
+  }
+}

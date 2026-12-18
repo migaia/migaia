@@ -1,0 +1,112 @@
+{
+  "id": "project-graph-inspector-outgoing",
+  "title": {
+    "zh": "用到这些内容",
+    "en": "Project graph inspector outgoing"
+  },
+  "root": {
+    "id": "project-graph-inspector-outgoing",
+    "part": "shadcn:stack",
+    "when": {
+      "derive": "project-map-view",
+      "select": "inspectorHasOutgoing"
+    },
+    "props": {
+      "gap": "2"
+    },
+    "children": [
+      {
+        "id": "project-graph-inspector-outgoing-label",
+        "part": "shadcn:text",
+        "className": "ts-label",
+        "props": {
+          "variant": "inherit",
+          "text": {
+            "$t": "console:map.outgoingLabel"
+          }
+        }
+      },
+      {
+        "id": "project-graph-inspector-outgoing-list",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "1"
+        },
+        "template": {
+          "rows": {
+            "derive": "project-map-view",
+            "select": "inspectorOutgoing"
+          },
+          "itemKey": "key"
+        },
+        "children": [
+          {
+            "id": "project-graph-inspector-outgoing-item",
+            "part": "shadcn:button",
+            "className": "ts-menu-item h-auto min-h-8 justify-start whitespace-normal text-left font-normal",
+            "props": {
+              "variant": "ghost"
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "select-map-node",
+                    "args": {
+                      "value": {
+                        "$item": "id"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "project-graph-inspector-outgoing-item-mono",
+                "part": "shadcn:text",
+                "className": "ts-mono min-w-0 break-all",
+                "when": {
+                  "$item": "mono"
+                },
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$item": "label"
+                  }
+                }
+              },
+              {
+                "id": "project-graph-inspector-outgoing-item-label",
+                "part": "shadcn:text",
+                "className": "min-w-0 break-words",
+                "when": {
+                  "$not": {
+                    "$item": "mono"
+                  }
+                },
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$item": "label"
+                  }
+                }
+              },
+              {
+                "id": "project-graph-inspector-outgoing-item-edge",
+                "part": "shadcn:text",
+                "className": "ts-menu-end shrink-0",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$item": "edgeKind"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

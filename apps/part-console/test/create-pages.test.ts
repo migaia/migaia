@@ -8,13 +8,15 @@ import { runConsoleRouteSync } from '../metadata/helpers/client-sync-route.ts'
 import { INITIAL_ALIAS_ROWS } from '../metadata/helpers/wizard-config.ts'
 import { buildShellCrumbs } from '../metadata/helpers/shell-crumbs.ts'
 import { tConsole } from '../metadata/messages/console.ts'
+import { readComposed } from './composed-metadata.ts'
 
 /** Metadata folder of the console. */
 const METADATA = new URL('../metadata/', import.meta.url)
 
 /** Text of a metadata file. */
 function text(path: string): string {
-  return readFileSync(new URL(path, METADATA), 'utf8')
+  const file = new URL(path, METADATA)
+  return path.endsWith('.json') ? readComposed(file) : readFileSync(file, 'utf8')
 }
 
 /** Metadata node read by this test. */

@@ -1,0 +1,228 @@
+{
+  "id": "assets-delete-dialog",
+  "title": {
+    "zh": "删除素材确认",
+    "en": "Assets delete dialog"
+  },
+  "root": {
+    "id": "assets-delete-dialog",
+    "part": "shadcn:dialog",
+    "when": {
+      "store": "ui",
+      "select": "assetDeleteOpen"
+    },
+    "bind": {
+      "open": {
+        "store": "ui",
+        "select": "assetDeleteOpen"
+      }
+    },
+    "on": {
+      "openChange": {
+        "steps": [
+          {
+            "effect": "close-dialog",
+            "args": {
+              "dialog": "assetDeleteOpen"
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "id": "assets-delete-dialog-content",
+        "part": "shadcn:dialog-content",
+        "className": "ts-dialog ts-dialog-sm",
+        "data": {
+          "testid": "assets-delete-dialog"
+        },
+        "children": [
+          {
+            "id": "assets-delete-dialog-header",
+            "part": "shadcn:dialog-header",
+            "className": "ts-dialog-h",
+            "children": [
+              {
+                "id": "assets-delete-dialog-title",
+                "part": "shadcn:dialog-title",
+                "props": {
+                  "text": {
+                    "$t": "console:assets.deleteConfirmTitle"
+                  }
+                }
+              },
+              {
+                "id": "assets-delete-dialog-description",
+                "part": "shadcn:dialog-description",
+                "bind": {
+                  "text": {
+                    "derive": "assets-view",
+                    "select": "deleteMessage"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "assets-delete-dialog-body",
+            "part": "shadcn:stack",
+            "className": "ts-dialog-b",
+            "props": {
+              "gap": "0"
+            },
+            "children": [
+              {
+                "id": "assets-delete-error",
+                "part": "shadcn:stack",
+                "className": "ts-alert",
+                "when": {
+                  "store": "ui",
+                  "select": "assetDialogError"
+                },
+                "aria": {
+                  "role": "alert"
+                },
+                "props": {
+                  "direction": "row",
+                  "gap": "3",
+                  "align": "start"
+                },
+                "children": [
+                  {
+                    "id": "assets-delete-error-lead",
+                    "part": "shadcn:text",
+                    "className": "ts-alert-lead",
+                    "props": {
+                      "text": {
+                        "$t": "console:common.alertLead"
+                      }
+                    }
+                  },
+                  {
+                    "id": "assets-delete-error-message",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "inherit"
+                    },
+                    "bind": {
+                      "text": {
+                        "store": "ui",
+                        "select": "assetDialogError"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "assets-delete-dialog-actions",
+                "part": "shadcn:stack",
+                "className": "ts-dialog-f",
+                "props": {
+                  "direction": "row",
+                  "gap": "2",
+                  "justify": "end"
+                },
+                "children": [
+                  {
+                    "id": "assets-delete-cancel",
+                    "part": "console-action-btn",
+                    "props": {
+                      "label": {
+                        "$t": "console:assets.cancel"
+                      },
+                      "variant": "ghost"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "close-dialog",
+                            "args": {
+                              "dialog": "assetDeleteOpen"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "assets-delete-confirm",
+                    "part": "console-action-btn",
+                    "when": {
+                      "derive": "assets-view",
+                      "select": "deleteNotInUse"
+                    },
+                    "props": {
+                      "label": {
+                        "$t": "console:assets.deleteBtn"
+                      },
+                      "variant": "danger",
+                      "testId": "assets-delete-confirm"
+                    },
+                    "bind": {
+                      "disabled": {
+                        "store": "ui",
+                        "select": "assetDeleting"
+                      },
+                      "ariaBusy": {
+                        "store": "ui",
+                        "select": "assetDeleting"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "asset-delete"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "assets-delete-force",
+                    "part": "console-action-btn",
+                    "when": {
+                      "derive": "assets-view",
+                      "select": "deleteInUse"
+                    },
+                    "props": {
+                      "label": {
+                        "$t": "console:assets.deleteAnyway"
+                      },
+                      "variant": "danger",
+                      "testId": "assets-delete-force"
+                    },
+                    "bind": {
+                      "disabled": {
+                        "store": "ui",
+                        "select": "assetDeleting"
+                      },
+                      "ariaBusy": {
+                        "store": "ui",
+                        "select": "assetDeleting"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "asset-delete",
+                            "args": {
+                              "force": true
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

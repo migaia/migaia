@@ -1,0 +1,190 @@
+{
+  "id": "profile-account-section",
+  "title": {
+    "zh": "账号信息",
+    "en": "Profile account section"
+  },
+  "root": {
+    "id": "profile-account-section",
+    "part": "shadcn:stack",
+    "className": "ts-set-sec",
+    "props": {
+      "gap": "0"
+    },
+    "children": [
+      {
+        "id": "profile-account-section-intro",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "0"
+        },
+        "children": [
+          {
+            "id": "profile-account-section-title",
+            "part": "shadcn:heading",
+            "props": {
+              "level": "3",
+              "text": {
+                "$t": "console:account.profileTitle"
+              }
+            }
+          },
+          {
+            "id": "profile-account-section-description",
+            "part": "shadcn:text",
+            "className": "ts-set-desc",
+            "props": {
+              "text": {
+                "$t": "console:account.profileDesc"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "profile-account-section-body",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "0"
+        },
+        "children": [
+          {
+            "id": "profile-name-form",
+            "part": "console-form-box",
+            "className": "ts-form",
+            "on": {
+              "submit": {
+                "steps": [
+                  {
+                    "effect": "account-submit",
+                    "args": {
+                      "action": "saveProfile"
+                    }
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "profile-name",
+                "part": "console-auth-field",
+                "props": {
+                  "fieldId": "profile-name",
+                  "label": {
+                    "$t": "console:account.nameLabel"
+                  },
+                  "autoComplete": "name"
+                },
+                "bind": {
+                  "value": {
+                    "derive": "account-view",
+                    "select": "profileName"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "forms",
+                          "select": "profileName"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      },
+                      {
+                        "set": {
+                          "store": "forms",
+                          "select": "accountError"
+                        },
+                        "value": ""
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "profile-email-current",
+                "part": "console-auth-field",
+                "props": {
+                  "fieldId": "profile-email-current",
+                  "label": {
+                    "$t": "console:account.emailLabel"
+                  },
+                  "disabled": true
+                },
+                "bind": {
+                  "value": {
+                    "derive": "account-view",
+                    "select": "email"
+                  }
+                }
+              },
+              {
+                "id": "profile-name-form-error",
+                "part": "shadcn:stack",
+                "className": "ts-alert",
+                "when": {
+                  "derive": "account-view",
+                  "select": "errorSaveProfile"
+                },
+                "aria": {
+                  "role": "alert"
+                },
+                "props": {
+                  "direction": "row",
+                  "gap": "3",
+                  "align": "start"
+                },
+                "children": [
+                  {
+                    "id": "profile-name-form-error-lead",
+                    "part": "shadcn:text",
+                    "className": "ts-alert-lead",
+                    "props": {
+                      "text": {
+                        "$t": "console:common.alertLead"
+                      }
+                    }
+                  },
+                  {
+                    "id": "profile-name-form-error-message",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "inherit"
+                    },
+                    "bind": {
+                      "text": {
+                        "derive": "account-view",
+                        "select": "errorSaveProfile"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "profile-name-form-submit",
+                "part": "console-action-btn",
+                "props": {
+                  "label": {
+                    "$t": "console:account.saveProfileBtn"
+                  },
+                  "variant": "default",
+                  "type": "submit",
+                  "testId": "profile-name-form-submit"
+                },
+                "bind": {
+                  "ariaBusy": {
+                    "derive": "account-view",
+                    "select": "busySaveProfile"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

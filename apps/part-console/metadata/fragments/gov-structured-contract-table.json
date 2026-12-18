@@ -1,0 +1,204 @@
+{
+  "id": "gov-structured-contract-table",
+  "title": {
+    "zh": "契约表格",
+    "en": "Gov structured contract table"
+  },
+  "root": {
+    "id": "gov-structured-contract-table",
+    "part": "shadcn:table",
+    "className": "ts-table",
+    "when": {
+      "derive": "governance-editor-view",
+      "select": "isContractKind"
+    },
+    "children": [
+      {
+        "id": "gov-structured-contract-table-header",
+        "part": "shadcn:table-header",
+        "children": [
+          {
+            "id": "gov-structured-contract-table-head-row",
+            "part": "shadcn:table-row",
+            "children": [
+              {
+                "id": "gov-structured-contract-table-h-field",
+                "part": "shadcn:table-head",
+                "props": {
+                  "text": {
+                    "$t": "console:gov.colField"
+                  }
+                }
+              },
+              {
+                "id": "gov-structured-contract-table-h-value",
+                "part": "shadcn:table-head",
+                "props": {
+                  "text": {
+                    "$t": "console:gov.colValue"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gov-structured-contract-table-body",
+        "part": "shadcn:table-body",
+        "template": {
+          "rows": {
+            "derive": "governance-editor-view",
+            "select": "contractRows"
+          },
+          "itemKey": "id"
+        },
+        "children": [
+          {
+            "id": "gov-structured-contract-table-row",
+            "part": "shadcn:table-row",
+            "children": [
+              {
+                "id": "gov-structured-contract-table-c-field",
+                "part": "shadcn:table-cell",
+                "props": {
+                  "text": {
+                    "$item": "field"
+                  },
+                  "placeholder": "—"
+                }
+              },
+              {
+                "id": "gov-structured-contract-table-c-value",
+                "part": "shadcn:table-cell",
+                "children": [
+                  {
+                    "id": "gov-structured-contract-table-c-value-input",
+                    "part": "shadcn:cell-input",
+                    "when": {
+                      "$item": "isText"
+                    },
+                    "props": {
+                      "rowKey": {
+                        "$item": "id"
+                      },
+                      "column": "value",
+                      "value": {
+                        "$item": "value"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "effect": "gov-edit-structured-text",
+                            "args": {
+                              "table": "contract",
+                              "change": {
+                                "$event": true
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "gov-structured-contract-table-c-value-list",
+                    "part": "shadcn:cell-input",
+                    "when": {
+                      "$item": "isList"
+                    },
+                    "props": {
+                      "rowKey": {
+                        "$item": "id"
+                      },
+                      "column": "list",
+                      "value": {
+                        "$item": "value"
+                      },
+                      "placeholder": {
+                        "$t": "console:gov.listHint"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "effect": "gov-edit-structured-text",
+                            "args": {
+                              "table": "contract",
+                              "change": {
+                                "$event": true
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "aria": {
+                      "label": {
+                        "$item": "field"
+                      }
+                    }
+                  },
+                  {
+                    "id": "gov-structured-contract-table-c-value-flag",
+                    "part": "shadcn:switch",
+                    "when": {
+                      "$item": "isFlag"
+                    },
+                    "aria": {
+                      "label": {
+                        "$item": "field"
+                      }
+                    },
+                    "props": {
+                      "checked": {
+                        "$item": "flag"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "effect": "gov-edit-structured-text",
+                            "args": {
+                              "table": "contract",
+                              "change": {
+                                "rowKey": {
+                                  "$item": "id"
+                                },
+                                "column": "flag",
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "gov-structured-contract-table-c-value-text",
+                    "part": "shadcn:text",
+                    "when": {
+                      "$item": "isSummary"
+                    },
+                    "props": {
+                      "text": {
+                        "$item": "value"
+                      },
+                      "variant": "inherit"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

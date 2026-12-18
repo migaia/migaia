@@ -1,0 +1,41 @@
+{
+  "id": "gallery-tile",
+  "title": {
+    "zh": "材质展示格",
+    "en": "Gallery tile"
+  },
+  "props": {
+    "name": {
+      "type": "string",
+      "required": true
+    }
+  },
+  "slots": {
+    "material": {
+      "required": true
+    }
+  },
+  "root": {
+    "id": "gallery-tile",
+    "part": "shadcn:stack",
+    "props": {
+      "direction": "column",
+      "gap": "2"
+    },
+    "children": [
+      {
+        "slot": "material"
+      },
+      {
+        "id": "name",
+        "part": "shadcn:text",
+        "className": "text-xs text-[var(--text-2)]",
+        "props": {
+          "text": {
+            "$prop": "name"
+          }
+        }
+      }
+    ]
+  }
+}

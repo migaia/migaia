@@ -5,7 +5,6 @@
  * yes/no fields as switches. A new asset without a name is refused with an asset-specific message
  * that clears once a name is typed.
  */
-import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { runGovEditStructuredText } from '../metadata/effects/gov-edit-structured-text.ts'
@@ -13,6 +12,7 @@ import { runGovInspectDraft } from '../metadata/effects/gov-inspect-draft.ts'
 import { runGovOpenCreate } from '../metadata/effects/gov-open-create.ts'
 import { runGovSaveAsset } from '../metadata/effects/gov-save-asset.ts'
 import { buildGovStructuredModel } from '../metadata/helpers/gov-structured.ts'
+import { readComposed } from './composed-metadata.ts'
 
 /** In-memory store with the `get`/`setField` surface effects use. */
 class FakeStore {
@@ -271,10 +271,7 @@ describe('JSON material drafts', () => {
   it('clears the name error when a name is typed', () => {
     /** Name field steps. */
     const page = JSON.parse(
-      readFileSync(
-        join(import.meta.dirname, '..', 'metadata', 'fragments', 'governance-body.json'),
-        'utf8'
-      )
+      readComposed(join(import.meta.dirname, '..', 'metadata', 'fragments', 'governance-body.json'))
     )
     /** Change steps of the name field. */
     const steps = JSON.stringify(findById(page.root, 'gov-draft-name')?.on?.change?.steps)

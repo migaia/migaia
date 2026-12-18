@@ -4,10 +4,10 @@
  * rows, and gives every relation item a key that stays unique when two edges join the same pair of
  * nodes.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { computeProjectMapView } from '../metadata/derives/project-map-view.ts'
 import { runOpenEditor } from '../metadata/effects/open-editor.ts'
+import { readComposed } from './composed-metadata.ts'
 
 /** Loose metadata node shape read from page JSON. */
 type IPageNode = {
@@ -44,9 +44,8 @@ function findNode(node: unknown, id: string): IPageNode | undefined {
 }
 
 /** The workspace projects page node tree. */
-const PROJECTS_PAGE_TEXT = readFileSync(
-  new URL('../metadata/pages/workspaces-projects.json', import.meta.url),
-  'utf8'
+const PROJECTS_PAGE_TEXT = readComposed(
+  new URL('../metadata/pages/workspaces-projects.json', import.meta.url)
 )
 /** Parsed projects page. */
 const PROJECTS_PAGE: unknown = JSON.parse(PROJECTS_PAGE_TEXT)

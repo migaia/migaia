@@ -1,0 +1,457 @@
+{
+  "id": "project-copy-dialog",
+  "title": {
+    "zh": "复制项目",
+    "en": "Project copy dialog"
+  },
+  "root": {
+    "id": "project-copy-dialog",
+    "part": "shadcn:dialog",
+    "bind": {
+      "open": {
+        "store": "ui",
+        "select": "copyProjOpen"
+      }
+    },
+    "on": {
+      "openChange": {
+        "steps": [
+          {
+            "effect": "close-dialog",
+            "args": {
+              "dialog": "copyProjOpen"
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "id": "project-copy-dialog-content",
+        "part": "shadcn:dialog-content",
+        "className": "ts-dialog ts-dialog-lg",
+        "children": [
+          {
+            "id": "project-copy-dialog-header",
+            "part": "shadcn:dialog-header",
+            "className": "ts-dialog-h",
+            "children": [
+              {
+                "id": "project-copy-dialog-title",
+                "part": "shadcn:dialog-title",
+                "props": {
+                  "text": {
+                    "$t": "console:project.copyTitle"
+                  }
+                }
+              },
+              {
+                "id": "project-copy-dialog-description",
+                "part": "shadcn:dialog-description",
+                "props": {
+                  "text": {
+                    "$t": "console:dialog.copyProjectDesc"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "project-copy-dialog-body",
+            "part": "shadcn:stack",
+            "className": "ts-dialog-b",
+            "props": {
+              "gap": "0"
+            },
+            "children": [
+              {
+                "id": "copy-proj-form",
+                "part": "console-form-box",
+                "className": "ts-form",
+                "on": {
+                  "submit": {
+                    "steps": [
+                      {
+                        "effect": "validate-copy"
+                      },
+                      {
+                        "effect": "copy-project"
+                      },
+                      {
+                        "effect": "close-dialog-if-ok",
+                        "args": {
+                          "dialog": "copyProjOpen"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "copy-proj-org-label",
+                    "part": "shadcn:text",
+                    "className": "console-section-title",
+                    "props": {
+                      "text": {
+                        "$t": "console:project.copyTargetOrgLabel"
+                      }
+                    }
+                  },
+                  {
+                    "id": "copy-proj-org-picker",
+                    "data": {
+                      "testid": "copy-target-org-picker"
+                    },
+                    "part": "shadcn:select",
+                    "bind": {
+                      "value": {
+                        "store": "forms",
+                        "select": "copyTargetTenant"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "forms",
+                              "select": "copyTargetTenant"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          },
+                          {
+                            "effect": "load-copy-workspaces",
+                            "args": {
+                              "tenant": {
+                                "$event": true
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "copy-proj-org-picker-trigger",
+                        "part": "shadcn:select-trigger",
+                        "className": "min-w-40",
+                        "aria": {
+                          "label": {
+                            "$t": "console:project.copyTargetOrgLabel"
+                          }
+                        }
+                      },
+                      {
+                        "id": "copy-proj-org-picker-options",
+                        "part": "shadcn:select-content",
+                        "template": {
+                          "rows": {
+                            "derive": "project-dialogs-view",
+                            "select": "copyTenantOptions"
+                          },
+                          "itemKey": "id"
+                        },
+                        "children": [
+                          {
+                            "id": "copy-proj-org-picker-option",
+                            "part": "shadcn:select-item",
+                            "bind": {
+                              "value": {
+                                "$item": "id"
+                              },
+                              "text": {
+                                "$item": "label"
+                              },
+                              "disabled": {
+                                "$item": "disabled"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "copy-proj-ws-label",
+                    "part": "shadcn:text",
+                    "className": "console-section-title",
+                    "props": {
+                      "text": {
+                        "$t": "console:project.copyTargetWsLabel"
+                      }
+                    }
+                  },
+                  {
+                    "id": "copy-proj-ws-picker",
+                    "when": {
+                      "$not": {
+                        "derive": "project-dialogs-view",
+                        "select": "copyWorkspaceEmpty"
+                      }
+                    },
+                    "part": "shadcn:select",
+                    "bind": {
+                      "value": {
+                        "store": "forms",
+                        "select": "copyTargetWorkspace"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "forms",
+                              "select": "copyTargetWorkspace"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          },
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "dialogWorkspaceError"
+                            },
+                            "value": ""
+                          }
+                        ]
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "copy-proj-ws-picker-trigger",
+                        "part": "shadcn:select-trigger",
+                        "className": "min-w-40",
+                        "aria": {
+                          "label": {
+                            "$t": "console:project.copyTargetWsLabel"
+                          }
+                        }
+                      },
+                      {
+                        "id": "copy-proj-ws-picker-options",
+                        "part": "shadcn:select-content",
+                        "template": {
+                          "rows": {
+                            "derive": "project-dialogs-view",
+                            "select": "copyWorkspaceOptions"
+                          },
+                          "itemKey": "id"
+                        },
+                        "children": [
+                          {
+                            "id": "copy-proj-ws-picker-option",
+                            "part": "shadcn:select-item",
+                            "bind": {
+                              "value": {
+                                "$item": "id"
+                              },
+                              "text": {
+                                "$item": "label"
+                              },
+                              "disabled": {
+                                "$item": "disabled"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "copy-proj-ws-empty",
+                    "part": "shadcn:text",
+                    "className": "text-sm text-destructive",
+                    "when": {
+                      "derive": "project-dialogs-view",
+                      "select": "copyWorkspaceEmpty"
+                    },
+                    "data": {
+                      "testid": "copy-target-ws-empty"
+                    },
+                    "bind": {
+                      "text": {
+                        "derive": "project-dialogs-view",
+                        "select": "copyNoWorkspaceText"
+                      }
+                    }
+                  },
+                  {
+                    "id": "copy-proj-title",
+                    "part": "console-auth-field",
+                    "props": {
+                      "fieldId": "copy-proj-title",
+                      "label": {
+                        "$t": "console:project.copyTitleLabel"
+                      },
+                      "placeholder": {
+                        "$t": "console:dialog.copyTitleExample"
+                      }
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "forms",
+                        "select": "copyTargetTitle"
+                      },
+                      "error": {
+                        "store": "ui",
+                        "select": "dialogNameError"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "effect": "copy-title-change",
+                            "args": {
+                              "value": {
+                                "$event": true
+                              }
+                            }
+                          },
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "dialogNameError"
+                            },
+                            "value": ""
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "copy-proj-slug",
+                    "part": "console-auth-field",
+                    "props": {
+                      "fieldId": "copy-proj-slug",
+                      "label": {
+                        "$t": "console:project.copySlugLabel"
+                      },
+                      "placeholder": {
+                        "$t": "console:dialog.copySlugExample"
+                      }
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "forms",
+                        "select": "copyTargetProject"
+                      },
+                      "error": {
+                        "store": "ui",
+                        "select": "dialogSlugError"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "slugTouched"
+                            },
+                            "value": true
+                          },
+                          {
+                            "set": {
+                              "store": "forms",
+                              "select": "copyTargetProject"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          },
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "dialogSlugError"
+                            },
+                            "value": ""
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "copy-proj-form-error",
+                    "part": "shadcn:stack",
+                    "className": "ts-alert",
+                    "when": {
+                      "store": "ui",
+                      "select": "dialogError"
+                    },
+                    "aria": {
+                      "role": "alert"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "gap": "3",
+                      "align": "start"
+                    },
+                    "children": [
+                      {
+                        "id": "copy-proj-form-error-lead",
+                        "part": "shadcn:text",
+                        "className": "ts-alert-lead",
+                        "props": {
+                          "text": {
+                            "$t": "console:common.alertLead"
+                          }
+                        }
+                      },
+                      {
+                        "id": "copy-proj-form-error-message",
+                        "part": "shadcn:text",
+                        "props": {
+                          "variant": "inherit"
+                        },
+                        "bind": {
+                          "text": {
+                            "store": "ui",
+                            "select": "dialogError"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "copy-proj-submit",
+                    "part": "console-action-btn",
+                    "props": {
+                      "label": {
+                        "$t": "console:project.copySubmitBtn"
+                      },
+                      "variant": "primary",
+                      "type": "submit",
+                      "testId": "copy-project-submit-btn"
+                    },
+                    "bind": {
+                      "disabled": {
+                        "store": "ui",
+                        "select": "dialogBusy"
+                      },
+                      "ariaBusy": {
+                        "store": "ui",
+                        "select": "dialogBusy"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "data": {
+          "testid": "copy-project-dialog"
+        }
+      }
+    ],
+    "when": {
+      "store": "ui",
+      "select": "copyProjOpen"
+    }
+  }
+}

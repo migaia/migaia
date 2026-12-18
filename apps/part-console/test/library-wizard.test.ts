@@ -2,9 +2,9 @@
  * "Create library project" on the materials page opens the workspace's new-project wizard at its
  * first step, with the project kind already set to library.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { runOpenLibraryWizard } from '../metadata/effects/open-library-wizard.ts'
+import { readComposed } from './composed-metadata.ts'
 
 /** Addresses the effect opened. */
 const opened = vi.hoisted(() => [] as string[])
@@ -40,17 +40,14 @@ describe('create library project', () => {
 
   it('is what the materials page button runs', () => {
     /** Page text. */
-    const page = readFileSync(
-      new URL('../metadata/pages/materials-delivery.json', import.meta.url),
-      'utf8'
-    )
+    const page = readComposed(new URL('../metadata/pages/materials-delivery.json', import.meta.url))
     expect(page).toContain('"effect": "open-library-wizard"')
     expect(page).not.toContain('createLibOpen')
   })
 
   it('starts the plain new-project buttons as apps and binds the kind picker to the UI store', () => {
     /** Workspace page text. */
-    const page = readFileSync(new URL('../metadata/pages/workspace.json', import.meta.url), 'utf8')
+    const page = readComposed(new URL('../metadata/pages/workspace.json', import.meta.url))
     /** Steps that open the wizard. */
     const opens =
       page.match(

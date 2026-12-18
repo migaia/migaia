@@ -7,13 +7,13 @@
  *   it runs, and keeps failures inside the dialog;
  * - Restoring an entry asks first, then restores against the current draft version.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { computeHistoryView } from '../metadata/derives/history-view.ts'
 import { runHistoryOpenRestore } from '../metadata/effects/history-open-restore.ts'
 import { runHistoryRestore } from '../metadata/effects/history-restore.ts'
 import { runHistorySave } from '../metadata/effects/history-save.ts'
 import { tConsole } from '../metadata/messages/console.ts'
+import { readComposed } from './composed-metadata.ts'
 
 /** Store handle over a plain record. */
 function store(state: Record<string, unknown>) {
@@ -261,9 +261,9 @@ describe('history page structure', () => {
   it('submits the save dialog and confirms restores in a dialog of its own', () => {
     /** Page root. */
     const root = (
-      JSON.parse(
-        readFileSync(new URL('../metadata/pages/history.json', import.meta.url), 'utf8')
-      ) as { readonly root: INode }
+      JSON.parse(readComposed(new URL('../metadata/pages/history.json', import.meta.url))) as {
+        readonly root: INode
+      }
     ).root
     expect(findNode(root, 'history-save-form')?.on?.submit?.steps).toEqual([
       { effect: 'history-save' }

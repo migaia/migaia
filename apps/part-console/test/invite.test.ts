@@ -7,7 +7,6 @@
  * - Pending invites are listed with their role and expiry, each can be resent, and revoking one asks
  *   first.
  */
-import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computeInvitesView } from '../metadata/derives/invites-view.ts'
 import { runInviteMember } from '../metadata/effects/invite-member.ts'
@@ -15,6 +14,7 @@ import { runInviteResend } from '../metadata/effects/invite-resend.ts'
 import { confirmRequest } from '../metadata/helpers/confirm-action.ts'
 import { tConsole } from '../metadata/messages/console.ts'
 import { fetchInvites } from '../metadata/resources/catalog.ts'
+import { readComposed } from './composed-metadata.ts'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -228,9 +228,9 @@ function findNode(node: INode, id: string): INode | undefined {
 describe('members page', () => {
   /** Page root. */
   const root = (
-    JSON.parse(
-      readFileSync(new URL('../metadata/pages/members.json', import.meta.url), 'utf8')
-    ) as { readonly root: INode }
+    JSON.parse(readComposed(new URL('../metadata/pages/members.json', import.meta.url))) as {
+      readonly root: INode
+    }
   ).root
 
   it('resets the invite form when opened and submits it with the invite effect only', () => {

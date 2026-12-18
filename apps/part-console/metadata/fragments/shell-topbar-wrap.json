@@ -1,0 +1,196 @@
+{
+  "id": "shell-topbar-wrap",
+  "title": {
+    "zh": "顶部导航",
+    "en": "Shell topbar wrap"
+  },
+  "root": {
+    "id": "shell-topbar-wrap",
+    "part": "shadcn:stack",
+    "className": "ts-topbar",
+    "props": {
+      "direction": "row",
+      "align": "center",
+      "justify": "between",
+      "gap": "4"
+    },
+    "aria": {
+      "role": "banner"
+    },
+    "data": {
+      "console-region": "topbar"
+    },
+    "children": [
+      {
+        "id": "shell-header-left",
+        "part": "",
+        "fragment": "shell-header-left"
+      },
+      {
+        "id": "shell-nav",
+        "part": "shadcn:stack",
+        "className": "ts-topnav",
+        "when": {
+          "derive": "shell-nav-view",
+          "select": "hasNav"
+        },
+        "props": {
+          "gap": "0",
+          "direction": "row",
+          "align": "stretch"
+        },
+        "aria": {
+          "role": "navigation",
+          "label": {
+            "$t": "console:nav.railAria"
+          }
+        },
+        "data": {
+          "testid": "shell-nav",
+          "console-region": "nav"
+        },
+        "template": {
+          "rows": {
+            "derive": "shell-nav-view",
+            "select": "navItems"
+          },
+          "itemKey": "id"
+        },
+        "children": [
+          {
+            "id": "shell-nav-item",
+            "part": "shadcn:nav-item",
+            "bind": {
+              "label": {
+                "$item": "label"
+              },
+              "href": {
+                "$item": "href"
+              },
+              "current": {
+                "$item": "active"
+              },
+              "count": {
+                "$item": "count"
+              }
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "navigate",
+                    "args": {
+                      "path": {
+                        "$item": "href"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "shell-header-actions",
+        "part": "shadcn:stack",
+        "className": "ts-topbar-actions",
+        "props": {
+          "direction": "row",
+          "align": "center",
+          "gap": "3"
+        },
+        "children": [
+          {
+            "id": "shell-search-trigger",
+            "part": "shadcn:button",
+            "className": "ts-search console-search-bar",
+            "aria": {
+              "label": {
+                "$t": "console:nav.commandPlaceholder"
+              }
+            },
+            "props": {
+              "variant": "ghost",
+              "testId": "cmd-palette-trigger"
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "open-palette"
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "shell-search-trigger-icon",
+                "part": "shadcn:icon",
+                "className": "size-3.5",
+                "props": {
+                  "name": "search"
+                }
+              },
+              {
+                "id": "shell-search-trigger-placeholder",
+                "part": "shadcn:text",
+                "className": "truncate",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "console:nav.commandPlaceholder"
+                  }
+                }
+              },
+              {
+                "id": "shell-search-trigger-shortcut",
+                "part": "shadcn:kbd",
+                "className": "ts-kbd",
+                "props": {
+                  "keys": {
+                    "$t": "console:nav.commandShortcut"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "shell-avatar-btn",
+            "part": "console-action-btn",
+            "className": "ts-avatar-btn",
+            "props": {
+              "variant": "ghost",
+              "size": "sm",
+              "tabIndex": 0,
+              "ariaLabel": {
+                "$t": "console:user.menu"
+              },
+              "testId": "user-menu-trigger"
+            },
+            "bind": {
+              "label": {
+                "derive": "shell-view",
+                "select": "userInitial"
+              }
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "toggle-menu"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "shell-avatar-menu-wrap",
+            "part": "",
+            "fragment": "shell-avatar-menu-wrap"
+          }
+        ]
+      }
+    ]
+  }
+}

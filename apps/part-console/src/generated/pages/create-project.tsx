@@ -92,220 +92,270 @@ const Node_create_project_head = memo(function Node_create_project_head() {
   )
 })
 
-/** Node "wizard-stepper-step" · part shadcn:stepper-step · pages/create-project.json */
-const Node_wizard_stepper_step = memo(function Node_wizard_stepper_step(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  const bind_step = (item as any)?.['value']
-  const bind_label = (item as any)?.['label']
-  const bind_testId = (item as any)?.['testId']
-  return <Part_shadcn_stepper_step step={bind_step} label={bind_label} testId={bind_testId} />
-})
+/**
+ * Node "create-proj-stepper__wizard-stepper-step" · part shadcn:stepper-step ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_stepper_step = memo(
+  function Node_create_proj_stepper__wizard_stepper_step(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_step = (item as any)?.['value']
+    const bind_label = (item as any)?.['label']
+    const bind_testId = (item as any)?.['testId']
+    return <Part_shadcn_stepper_step step={bind_step} label={bind_label} testId={bind_testId} />
+  }
+)
 
-/** Node "wizard-stepper" · part shadcn:stepper-list · pages/create-project.json */
-const Node_wizard_stepper = memo(function Node_wizard_stepper() {
-  const t = useT(i18n)
-  const tplRows = (useDerive_workspace_wizard_view() as any)?.['steps']
-  return (
-    <Part_shadcn_stepper_list
-      ariaLabel={t('console:wizard.stepsLabel')}
-      testId={'wizard-stepper'}
-      className={'ts-wizard-steps'}
-    >
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_wizard_stepper_step
-          key={String((item as any)?.['value'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_stepper_list>
-  )
-})
+/** Node "create-proj-stepper__wizard-stepper" · part shadcn:stepper-list · pages/create-project.json */
+const Node_create_proj_stepper__wizard_stepper = memo(
+  function Node_create_proj_stepper__wizard_stepper() {
+    const t = useT(i18n)
+    const tplRows = (useDerive_workspace_wizard_view() as any)?.['steps']
+    return (
+      <Part_shadcn_stepper_list
+        ariaLabel={t('console:wizard.stepsLabel')}
+        testId={'wizard-stepper'}
+        className={'ts-wizard-steps'}
+      >
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_create_proj_stepper__wizard_stepper_step
+            key={String((item as any)?.['value'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_stepper_list>
+    )
+  }
+)
 
-/** Node "create-proj-name" · part console-auth-field · pages/create-project.json */
-const Node_create_proj_name = memo(function Node_create_proj_name() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const formScope = useFormScope()
-  const fld_newProjectTitle = useRhfFieldHandle(formScope, 'newProjectTitle')
-  const bind_error = fld_newProjectTitle.error
-  const attr_id = fld_newProjectTitle.controlId
-  const attr_aria_invalid = fld_newProjectTitle.ariaInvalid
-  const attr_aria_describedby = fld_newProjectTitle.ariaDescribedBy
-  const attr_aria_required = fld_newProjectTitle.ariaRequired
-  const attrs = useMemo(
-    () => ({
-      id: attr_id,
-      name: 'newProjectTitle',
-      'data-field': 'newProjectTitle',
-      'aria-invalid': attr_aria_invalid,
-      'aria-describedby': attr_aria_describedby,
-      'aria-required': attr_aria_required
-    }),
-    [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
-  )
-  const genRef_change = useRef(0)
-  const onChange = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_change.current
-    try {
-      setRhfField(formScope, 'newProjectTitle', detail, false)
-      const __res_0: unknown = await run_proj_title_change({ value: detail })
-      if (!mountedRef.current || genRef_change.current !== __gen) return
-      setRhfField(formScope, 'newProjectId', __res_0, true)
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_change.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_console_auth_field
-      value={fld_newProjectTitle.displayValue}
-      fieldId={'create-proj-name'}
-      label={t('console:project.nameLabel')}
-      placeholder={t('console:dialog.projectNameExample')}
-      error={bind_error}
-      attrs={attrs}
-      onChange={onChange}
-    />
-  )
-})
+/**
+ * Node "create-proj-stepper__create-proj-name" · part console-auth-field ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__create_proj_name = memo(
+  function Node_create_proj_stepper__create_proj_name() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const formScope = useFormScope()
+    const fld_newProjectTitle = useRhfFieldHandle(formScope, 'newProjectTitle')
+    const bind_error = fld_newProjectTitle.error
+    const attr_id = fld_newProjectTitle.controlId
+    const attr_aria_invalid = fld_newProjectTitle.ariaInvalid
+    const attr_aria_describedby = fld_newProjectTitle.ariaDescribedBy
+    const attr_aria_required = fld_newProjectTitle.ariaRequired
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectTitle',
+        'data-field': 'newProjectTitle',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
+    )
+    const genRef_change = useRef(0)
+    const onChange = useCallback(async (detail?: unknown) => {
+      const __gen = ++genRef_change.current
+      try {
+        setRhfField(formScope, 'newProjectTitle', detail, false)
+        const __res_0: unknown = await run_proj_title_change({ value: detail })
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        setRhfField(formScope, 'newProjectId', __res_0, true)
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_change.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_auth_field
+        value={fld_newProjectTitle.displayValue}
+        fieldId={'create-proj-name'}
+        label={t('console:project.nameLabel')}
+        placeholder={t('console:dialog.projectNameExample')}
+        error={bind_error}
+        attrs={attrs}
+        onChange={onChange}
+      />
+    )
+  }
+)
 
-/** Node "create-proj-slug" · part console-auth-field · pages/create-project.json */
-const Node_create_proj_slug = memo(function Node_create_proj_slug() {
-  const t = useT(i18n)
-  const formScope = useFormScope()
-  const fld_newProjectId = useRhfFieldHandle(formScope, 'newProjectId')
-  const bind_error = fld_newProjectId.error
-  const attr_id = fld_newProjectId.controlId
-  const attr_aria_invalid = fld_newProjectId.ariaInvalid
-  const attr_aria_describedby = fld_newProjectId.ariaDescribedBy
-  const attr_aria_required = fld_newProjectId.ariaRequired
-  const attrs = useMemo(
-    () => ({
-      id: attr_id,
-      name: 'newProjectId',
-      'data-field': 'newProjectId',
-      'aria-invalid': attr_aria_invalid,
-      'aria-describedby': attr_aria_describedby,
-      'aria-required': attr_aria_required
-    }),
-    [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
-  )
-  return (
-    <Part_console_auth_field
-      value={fld_newProjectId.displayValue}
-      onChange={fld_newProjectId.onInputChange}
-      fieldId={'create-proj-slug'}
-      label={t('console:project.slugLabel')}
-      placeholder={t('console:dialog.projectSlugExample')}
-      mono={true}
-      error={bind_error}
-      attrs={attrs}
-    />
-  )
-})
+/**
+ * Node "create-proj-stepper__create-proj-slug" · part console-auth-field ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__create_proj_slug = memo(
+  function Node_create_proj_stepper__create_proj_slug() {
+    const t = useT(i18n)
+    const formScope = useFormScope()
+    const fld_newProjectId = useRhfFieldHandle(formScope, 'newProjectId')
+    const bind_error = fld_newProjectId.error
+    const attr_id = fld_newProjectId.controlId
+    const attr_aria_invalid = fld_newProjectId.ariaInvalid
+    const attr_aria_describedby = fld_newProjectId.ariaDescribedBy
+    const attr_aria_required = fld_newProjectId.ariaRequired
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectId',
+        'data-field': 'newProjectId',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
+    )
+    return (
+      <Part_console_auth_field
+        value={fld_newProjectId.displayValue}
+        onChange={fld_newProjectId.onInputChange}
+        fieldId={'create-proj-slug'}
+        label={t('console:project.slugLabel')}
+        placeholder={t('console:dialog.projectSlugExample')}
+        mono={true}
+        error={bind_error}
+        attrs={attrs}
+      />
+    )
+  }
+)
 
-/** Node "create-proj-scope" · part console-auth-field · pages/create-project.json */
-const Node_create_proj_scope = memo(function Node_create_proj_scope() {
-  const t = useT(i18n)
-  const formScope = useFormScope()
-  const fld_newProjectScope = useRhfFieldHandle(formScope, 'newProjectScope')
-  const cond_0 = (useDerive_new_project_draft() as any)?.['notMonorepo']
-  const bind_error = fld_newProjectScope.error
-  const bind_placeholder = (useDerive_new_project_draft() as any)?.['scopePlaceholder']
-  const attr_id = fld_newProjectScope.controlId
-  const attr_aria_invalid = fld_newProjectScope.ariaInvalid
-  const attr_aria_describedby = fld_newProjectScope.ariaDescribedBy
-  const attr_aria_required = fld_newProjectScope.ariaRequired
-  const attrs = useMemo(
-    () => ({
-      id: attr_id,
-      name: 'newProjectScope',
-      'data-field': 'newProjectScope',
-      'aria-invalid': attr_aria_invalid,
-      'aria-describedby': attr_aria_describedby,
-      'aria-required': attr_aria_required
-    }),
-    [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
-  )
-  if (!cond_0) return null
-  return (
-    <Part_console_auth_field
-      value={fld_newProjectScope.displayValue}
-      onChange={fld_newProjectScope.onInputChange}
-      fieldId={'create-proj-scope'}
-      label={t('console:project.scopeLabel')}
-      error={bind_error}
-      placeholder={bind_placeholder}
-      attrs={attrs}
-    />
-  )
-})
+/**
+ * Node "create-proj-stepper__create-proj-scope" · part console-auth-field ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__create_proj_scope = memo(
+  function Node_create_proj_stepper__create_proj_scope() {
+    const t = useT(i18n)
+    const formScope = useFormScope()
+    const fld_newProjectScope = useRhfFieldHandle(formScope, 'newProjectScope')
+    const cond_0 = (useDerive_new_project_draft() as any)?.['notMonorepo']
+    const bind_error = fld_newProjectScope.error
+    const bind_placeholder = (useDerive_new_project_draft() as any)?.['scopePlaceholder']
+    const attr_id = fld_newProjectScope.controlId
+    const attr_aria_invalid = fld_newProjectScope.ariaInvalid
+    const attr_aria_describedby = fld_newProjectScope.ariaDescribedBy
+    const attr_aria_required = fld_newProjectScope.ariaRequired
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectScope',
+        'data-field': 'newProjectScope',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
+    )
+    if (!cond_0) return null
+    return (
+      <Part_console_auth_field
+        value={fld_newProjectScope.displayValue}
+        onChange={fld_newProjectScope.onInputChange}
+        fieldId={'create-proj-scope'}
+        label={t('console:project.scopeLabel')}
+        error={bind_error}
+        placeholder={bind_placeholder}
+        attrs={attrs}
+      />
+    )
+  }
+)
 
-const ATTRS_create_proj_package_name = { 'data-testid': 'create-proj-package-name' } as const
-/** Node "create-proj-package-name" · part shadcn:text · pages/create-project.json */
-const Node_create_proj_package_name = memo(function Node_create_proj_package_name() {
-  const cond_0 = (useDerive_new_project_draft() as any)?.['inMonorepo']
-  const formScope = useFormScope()
-  const fld_newProjectId = useRhfFieldHandle(formScope, 'newProjectId')
-  const deriveParam_create_proj_package_name_0_1_0 = fld_newProjectId.value as any
-  const fld_newProjectTitle = useRhfFieldHandle(formScope, 'newProjectTitle')
-  const deriveParam_create_proj_package_name_0_1_1 = fld_newProjectTitle.value as any
-  const deriveParams_create_proj_package_name_0_1 = useMemo(
-    () => ({
-      id: deriveParam_create_proj_package_name_0_1_0,
-      title: deriveParam_create_proj_package_name_0_1_1
-    }),
-    [deriveParam_create_proj_package_name_0_1_0, deriveParam_create_proj_package_name_0_1_1]
-  )
-  const bind_text = (
-    useDerive_new_project_draft(deriveParams_create_proj_package_name_0_1) as any
-  )?.['packageNameText']
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_text
-      text={bind_text}
-      attrs={ATTRS_create_proj_package_name}
-      className={'text-xs text-[var(--text-2)] self-end pb-2'}
-    />
-  )
-})
+const ATTRS_create_proj_stepper__create_proj_package_name = {
+  'data-testid': 'create-proj-package-name'
+} as const
+/**
+ * Node "create-proj-stepper__create-proj-package-name" · part shadcn:text ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__create_proj_package_name = memo(
+  function Node_create_proj_stepper__create_proj_package_name() {
+    const cond_0 = (useDerive_new_project_draft() as any)?.['inMonorepo']
+    const formScope = useFormScope()
+    const fld_newProjectId = useRhfFieldHandle(formScope, 'newProjectId')
+    const deriveParam_create_proj_stepper__create_proj_package_name_0_1_0 =
+      fld_newProjectId.value as any
+    const fld_newProjectTitle = useRhfFieldHandle(formScope, 'newProjectTitle')
+    const deriveParam_create_proj_stepper__create_proj_package_name_0_1_1 =
+      fld_newProjectTitle.value as any
+    const deriveParams_create_proj_stepper__create_proj_package_name_0_1 = useMemo(
+      () => ({
+        id: deriveParam_create_proj_stepper__create_proj_package_name_0_1_0,
+        title: deriveParam_create_proj_stepper__create_proj_package_name_0_1_1
+      }),
+      [
+        deriveParam_create_proj_stepper__create_proj_package_name_0_1_0,
+        deriveParam_create_proj_stepper__create_proj_package_name_0_1_1
+      ]
+    )
+    const bind_text = (
+      useDerive_new_project_draft(
+        deriveParams_create_proj_stepper__create_proj_package_name_0_1
+      ) as any
+    )?.['packageNameText']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_text
+        text={bind_text}
+        attrs={ATTRS_create_proj_stepper__create_proj_package_name}
+        className={'text-xs text-[var(--text-2)] self-end pb-2'}
+      />
+    )
+  }
+)
 
-/** Node "create-proj-id-row" · part shadcn:stack · pages/create-project.json */
-const Node_create_proj_id_row = memo(function Node_create_proj_id_row() {
-  return (
-    <Part_shadcn_stack direction={'row'} gap={'3'} className={'grid grid-cols-2 items-start gap-3'}>
-      <Node_create_proj_slug />
-      <Node_create_proj_scope />
-      <Node_create_proj_package_name />
-    </Part_shadcn_stack>
-  )
-})
+/** Node "create-proj-stepper__create-proj-id-row" · part shadcn:stack · pages/create-project.json */
+const Node_create_proj_stepper__create_proj_id_row = memo(
+  function Node_create_proj_stepper__create_proj_id_row() {
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'3'}
+        className={'grid grid-cols-2 items-start gap-3'}
+      >
+        <Node_create_proj_stepper__create_proj_slug />
+        <Node_create_proj_stepper__create_proj_scope />
+        <Node_create_proj_stepper__create_proj_package_name />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "wizard-step-1-pane" · part shadcn:stepper-panel · pages/create-project.json */
-const Node_wizard_step_1_pane = memo(function Node_wizard_step_1_pane() {
-  return (
-    <Part_shadcn_stepper_panel step={1} testId={'wizard-step-1-pane'} className={'grid gap-4'}>
-      <Node_create_proj_name />
-      <Node_create_proj_id_row />
-    </Part_shadcn_stepper_panel>
-  )
-})
+/**
+ * Node "create-proj-stepper__wizard-step-1-pane" · part shadcn:stepper-panel ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_1_pane = memo(
+  function Node_create_proj_stepper__wizard_step_1_pane() {
+    return (
+      <Part_shadcn_stepper_panel step={1} testId={'wizard-step-1-pane'} className={'grid gap-4'}>
+        <Node_create_proj_stepper__create_proj_name />
+        <Node_create_proj_stepper__create_proj_id_row />
+      </Part_shadcn_stepper_panel>
+    )
+  }
+)
 
-/** Node "create-proj-preset-grid-title" · part shadcn:text · pages/create-project.json */
-const Node_create_proj_preset_grid_title = memo(
-  function Node_create_proj_preset_grid_title(nodeProps: {
+/**
+ * Node "create-proj-stepper__wizard-step-2-pane__create-proj-preset-grid-title" · part shadcn:text
+ * · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_2_pane__create_proj_preset_grid_title = memo(
+  function Node_create_proj_stepper__wizard_step_2_pane__create_proj_preset_grid_title(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -322,9 +372,12 @@ const Node_create_proj_preset_grid_title = memo(
   }
 )
 
-/** Node "create-proj-preset-grid-description" · part shadcn:text · pages/create-project.json */
-const Node_create_proj_preset_grid_description = memo(
-  function Node_create_proj_preset_grid_description(nodeProps: {
+/**
+ * Node "create-proj-stepper__wizard-step-2-pane__create-proj-preset-grid-description" · part
+ * shadcn:text · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_2_pane__create_proj_preset_grid_description = memo(
+  function Node_create_proj_stepper__wizard_step_2_pane__create_proj_preset_grid_description(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -337,9 +390,12 @@ const Node_create_proj_preset_grid_description = memo(
   }
 )
 
-/** Node "create-proj-preset-grid-card" · part shadcn:radio-card · pages/create-project.json */
-const Node_create_proj_preset_grid_card = memo(
-  function Node_create_proj_preset_grid_card(nodeProps: {
+/**
+ * Node "create-proj-stepper__wizard-step-2-pane__create-proj-preset-grid-card" · part
+ * shadcn:radio-card · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_2_pane__create_proj_preset_grid_card = memo(
+  function Node_create_proj_stepper__wizard_step_2_pane__create_proj_preset_grid_card(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -352,61 +408,80 @@ const Node_create_proj_preset_grid_card = memo(
         disabled={(item as any)?.['disabled'] as any}
         className={'ts-preset'}
       >
-        <Node_create_proj_preset_grid_title item={item} itemIndex={itemIndex} />
-        <Node_create_proj_preset_grid_description item={item} itemIndex={itemIndex} />
+        <Node_create_proj_stepper__wizard_step_2_pane__create_proj_preset_grid_title
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_create_proj_stepper__wizard_step_2_pane__create_proj_preset_grid_description
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_radio_card>
     )
   }
 )
 
-/** Node "create-proj-preset-grid" · part shadcn:radio-group · pages/create-project.json */
-const Node_create_proj_preset_grid = memo(function Node_create_proj_preset_grid() {
-  const formScope = useFormScope()
-  const fld_newProjectPreset = useRhfFieldHandle(formScope, 'newProjectPreset')
-  const attr_id = fld_newProjectPreset.controlId
-  const attr_aria_invalid = fld_newProjectPreset.ariaInvalid
-  const attr_aria_describedby = fld_newProjectPreset.ariaDescribedBy
-  const attr_aria_required = fld_newProjectPreset.ariaRequired
-  const attrs = useMemo(
-    () => ({
-      id: attr_id,
-      name: 'newProjectPreset',
-      'data-field': 'newProjectPreset',
-      'aria-invalid': attr_aria_invalid,
-      'aria-describedby': attr_aria_describedby,
-      'aria-required': attr_aria_required
-    }),
-    [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
-  )
-  const tplRows = (useDerive_workspace_wizard_view() as any)?.['presetCards']
-  return (
-    <Part_shadcn_radio_group
-      value={fld_newProjectPreset.displayValue}
-      onChange={fld_newProjectPreset.onInputChange}
-      orientation={'horizontal'}
-      attrs={attrs}
-      className={'ts-presets'}
-    >
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_create_proj_preset_grid_card
-          key={String((item as any)?.['id'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_radio_group>
-  )
-})
+/**
+ * Node "create-proj-stepper__wizard-step-2-pane__create-proj-preset-grid" · part shadcn:radio-group
+ * · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_2_pane__create_proj_preset_grid = memo(
+  function Node_create_proj_stepper__wizard_step_2_pane__create_proj_preset_grid() {
+    const formScope = useFormScope()
+    const fld_newProjectPreset = useRhfFieldHandle(formScope, 'newProjectPreset')
+    const attr_id = fld_newProjectPreset.controlId
+    const attr_aria_invalid = fld_newProjectPreset.ariaInvalid
+    const attr_aria_describedby = fld_newProjectPreset.ariaDescribedBy
+    const attr_aria_required = fld_newProjectPreset.ariaRequired
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectPreset',
+        'data-field': 'newProjectPreset',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
+    )
+    const tplRows = (useDerive_workspace_wizard_view() as any)?.['presetCards']
+    return (
+      <Part_shadcn_radio_group
+        value={fld_newProjectPreset.displayValue}
+        onChange={fld_newProjectPreset.onInputChange}
+        orientation={'horizontal'}
+        attrs={attrs}
+        className={'ts-presets'}
+      >
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_create_proj_stepper__wizard_step_2_pane__create_proj_preset_grid_card
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_radio_group>
+    )
+  }
+)
 
-/** Node "create-proj-pkg-kind-label" · part shadcn:text · pages/create-project.json */
-const Node_create_proj_pkg_kind_label = memo(function Node_create_proj_pkg_kind_label() {
-  const t = useT(i18n)
-  return <Part_shadcn_text text={t('console:project.kindLabel')} className={'ts-field-label'} />
-})
+/**
+ * Node "create-proj-stepper__wizard-step-2-pane__create-proj-pkg-kind-label" · part shadcn:text ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_2_pane__create_proj_pkg_kind_label = memo(
+  function Node_create_proj_stepper__wizard_step_2_pane__create_proj_pkg_kind_label() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:project.kindLabel')} className={'ts-field-label'} />
+  }
+)
 
-/** Node "create-proj-pkg-kind-option-text" · part shadcn:text · pages/create-project.json */
-const Node_create_proj_pkg_kind_option_text = memo(
-  function Node_create_proj_pkg_kind_option_text(nodeProps: {
+/**
+ * Node "create-proj-stepper__wizard-step-2-pane__create-proj-pkg-kind-option-text" · part
+ * shadcn:text · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_2_pane__create_proj_pkg_kind_option_text = memo(
+  function Node_create_proj_stepper__wizard_step_2_pane__create_proj_pkg_kind_option_text(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -418,84 +493,107 @@ const Node_create_proj_pkg_kind_option_text = memo(
   }
 )
 
-/** Node "create-proj-pkg-kind-option" · part shadcn:radio-card · pages/create-project.json */
-const Node_create_proj_pkg_kind_option = memo(function Node_create_proj_pkg_kind_option(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_radio_card
-      value={(item as any)?.['id'] as any}
-      disabled={(item as any)?.['disabled'] as any}
-      className={'ts-choice'}
-    >
-      <Node_create_proj_pkg_kind_option_text item={item} itemIndex={itemIndex} />
-    </Part_shadcn_radio_card>
-  )
-})
-
-/** Node "create-proj-pkg-kind" · part shadcn:radio-group · pages/create-project.json */
-const Node_create_proj_pkg_kind = memo(function Node_create_proj_pkg_kind() {
-  const t = useT(i18n)
-  const bind_value = useSelect(store_ui, sel_ui_newProjectKind)
-  const attr_aria_label = t('console:project.kindLabel')
-  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-  const onChange = useCallback(async (detail?: unknown) => {
-    try {
-      store_ui.setField('newProjectKind', detail)
-    } catch (__unhandled) {
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  const tplRows = (useDerive_workspace_wizard_view() as any)?.['projectKindOptions']
-  return (
-    <Part_shadcn_radio_group
-      orientation={'horizontal'}
-      value={bind_value}
-      attrs={attrs}
-      className={'ts-choices ts-choices-compact'}
-      onChange={onChange}
-    >
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_create_proj_pkg_kind_option
-          key={String((item as any)?.['id'] ?? itemIndex)}
+/**
+ * Node "create-proj-stepper__wizard-step-2-pane__create-proj-pkg-kind-option" · part
+ * shadcn:radio-card · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_2_pane__create_proj_pkg_kind_option = memo(
+  function Node_create_proj_stepper__wizard_step_2_pane__create_proj_pkg_kind_option(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_radio_card
+        value={(item as any)?.['id'] as any}
+        disabled={(item as any)?.['disabled'] as any}
+        className={'ts-choice'}
+      >
+        <Node_create_proj_stepper__wizard_step_2_pane__create_proj_pkg_kind_option_text
           item={item}
           itemIndex={itemIndex}
         />
-      ))}
-    </Part_shadcn_radio_group>
-  )
-})
-
-/** Node "create-proj-pkg-kind-group" · part shadcn:stack · pages/create-project.json */
-const Node_create_proj_pkg_kind_group = memo(function Node_create_proj_pkg_kind_group() {
-  return (
-    <Part_shadcn_stack direction={'column'} gap={'2'} align={'stretch'}>
-      <Node_create_proj_pkg_kind_label />
-      <Node_create_proj_pkg_kind />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "wizard-step-2-pane" · part shadcn:stepper-panel · pages/create-project.json */
-const Node_wizard_step_2_pane = memo(function Node_wizard_step_2_pane() {
-  return (
-    <Part_shadcn_stepper_panel step={2} testId={'wizard-step-2-pane'} className={'grid gap-4'}>
-      <Node_create_proj_preset_grid />
-      <Node_create_proj_pkg_kind_group />
-    </Part_shadcn_stepper_panel>
-  )
-})
+      </Part_shadcn_radio_card>
+    )
+  }
+)
 
 /**
- * Node "wizard-toolchain-fields__create-proj-pm-label" · part shadcn:text ·
+ * Node "create-proj-stepper__wizard-step-2-pane__create-proj-pkg-kind" · part shadcn:radio-group ·
  * pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_pm_label = memo(
-  function Node_wizard_toolchain_fields__create_proj_pm_label() {
+const Node_create_proj_stepper__wizard_step_2_pane__create_proj_pkg_kind = memo(
+  function Node_create_proj_stepper__wizard_step_2_pane__create_proj_pkg_kind() {
+    const t = useT(i18n)
+    const bind_value = useSelect(store_ui, sel_ui_newProjectKind)
+    const attr_aria_label = t('console:project.kindLabel')
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    const onChange = useCallback(async (detail?: unknown) => {
+      try {
+        store_ui.setField('newProjectKind', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    const tplRows = (useDerive_workspace_wizard_view() as any)?.['projectKindOptions']
+    return (
+      <Part_shadcn_radio_group
+        orientation={'horizontal'}
+        value={bind_value}
+        attrs={attrs}
+        className={'ts-choices ts-choices-compact'}
+        onChange={onChange}
+      >
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_create_proj_stepper__wizard_step_2_pane__create_proj_pkg_kind_option
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_radio_group>
+    )
+  }
+)
+
+/**
+ * Node "create-proj-stepper__wizard-step-2-pane__create-proj-pkg-kind-group" · part shadcn:stack ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_2_pane__create_proj_pkg_kind_group = memo(
+  function Node_create_proj_stepper__wizard_step_2_pane__create_proj_pkg_kind_group() {
+    return (
+      <Part_shadcn_stack direction={'column'} gap={'2'} align={'stretch'}>
+        <Node_create_proj_stepper__wizard_step_2_pane__create_proj_pkg_kind_label />
+        <Node_create_proj_stepper__wizard_step_2_pane__create_proj_pkg_kind />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "create-proj-stepper__wizard-step-2-pane" · part shadcn:stepper-panel ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_2_pane = memo(
+  function Node_create_proj_stepper__wizard_step_2_pane() {
+    return (
+      <Part_shadcn_stepper_panel step={2} testId={'wizard-step-2-pane'} className={'grid gap-4'}>
+        <Node_create_proj_stepper__wizard_step_2_pane__create_proj_preset_grid />
+        <Node_create_proj_stepper__wizard_step_2_pane__create_proj_pkg_kind_group />
+      </Part_shadcn_stepper_panel>
+    )
+  }
+)
+
+/**
+ * Node "create-proj-stepper__wizard-toolchain-fields__create-proj-pm-label" · part shadcn:text ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_pm_label = memo(
+  function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_pm_label() {
     const t = useT(i18n)
     return (
       <Part_shadcn_text
@@ -507,11 +605,11 @@ const Node_wizard_toolchain_fields__create_proj_pm_label = memo(
 )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-pm-card-title" · part shadcn:text ·
- * pages/create-project.json
+ * Node "create-proj-stepper__wizard-toolchain-fields__create-proj-pm-card-title" · part shadcn:text
+ * · pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_pm_card_title = memo(
-  function Node_wizard_toolchain_fields__create_proj_pm_card_title(nodeProps: {
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_pm_card_title = memo(
+  function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_pm_card_title(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -523,11 +621,11 @@ const Node_wizard_toolchain_fields__create_proj_pm_card_title = memo(
 )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-pm-card-desc" · part shadcn:text ·
- * pages/create-project.json
+ * Node "create-proj-stepper__wizard-toolchain-fields__create-proj-pm-card-desc" · part shadcn:text
+ * · pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_pm_card_desc = memo(
-  function Node_wizard_toolchain_fields__create_proj_pm_card_desc(nodeProps: {
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_pm_card_desc = memo(
+  function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_pm_card_desc(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -539,11 +637,11 @@ const Node_wizard_toolchain_fields__create_proj_pm_card_desc = memo(
 )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-pm-card" · part shadcn:radio-card ·
- * pages/create-project.json
+ * Node "create-proj-stepper__wizard-toolchain-fields__create-proj-pm-card" · part shadcn:radio-card
+ * · pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_pm_card = memo(
-  function Node_wizard_toolchain_fields__create_proj_pm_card(nodeProps: {
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_pm_card = memo(
+  function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_pm_card(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -557,22 +655,25 @@ const Node_wizard_toolchain_fields__create_proj_pm_card = memo(
         testId={(item as any)?.['testId'] as any}
         className={'ts-choice'}
       >
-        <Node_wizard_toolchain_fields__create_proj_pm_card_title
+        <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_pm_card_title
           item={item}
           itemIndex={itemIndex}
         />
-        <Node_wizard_toolchain_fields__create_proj_pm_card_desc item={item} itemIndex={itemIndex} />
+        <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_pm_card_desc
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_radio_card>
     )
   }
 )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-pm" · part shadcn:radio-group ·
+ * Node "create-proj-stepper__wizard-toolchain-fields__create-proj-pm" · part shadcn:radio-group ·
  * pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_pm = memo(
-  function Node_wizard_toolchain_fields__create_proj_pm() {
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_pm = memo(
+  function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_pm() {
     const t = useT(i18n)
     const formScope = useFormScope()
     const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
@@ -593,23 +694,26 @@ const Node_wizard_toolchain_fields__create_proj_pm = memo(
       }),
       [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
     )
-    const deriveParam_wizard_toolchain_fields__create_proj_pm_0_8_0 =
+    const deriveParam_create_proj_stepper__wizard_toolchain_fields__create_proj_pm_0_8_0 =
       fld_newProjectPackageManager.value as any
     const fld_newProjectLinter = useRhfFieldHandle(formScope, 'newProjectLinter')
-    const deriveParam_wizard_toolchain_fields__create_proj_pm_0_8_1 =
+    const deriveParam_create_proj_stepper__wizard_toolchain_fields__create_proj_pm_0_8_1 =
       fld_newProjectLinter.value as any
-    const deriveParams_wizard_toolchain_fields__create_proj_pm_0_8 = useMemo(
+    const deriveParams_create_proj_stepper__wizard_toolchain_fields__create_proj_pm_0_8 = useMemo(
       () => ({
-        packageManager: deriveParam_wizard_toolchain_fields__create_proj_pm_0_8_0,
-        linter: deriveParam_wizard_toolchain_fields__create_proj_pm_0_8_1
+        packageManager:
+          deriveParam_create_proj_stepper__wizard_toolchain_fields__create_proj_pm_0_8_0,
+        linter: deriveParam_create_proj_stepper__wizard_toolchain_fields__create_proj_pm_0_8_1
       }),
       [
-        deriveParam_wizard_toolchain_fields__create_proj_pm_0_8_0,
-        deriveParam_wizard_toolchain_fields__create_proj_pm_0_8_1
+        deriveParam_create_proj_stepper__wizard_toolchain_fields__create_proj_pm_0_8_0,
+        deriveParam_create_proj_stepper__wizard_toolchain_fields__create_proj_pm_0_8_1
       ]
     )
     const tplRows = (
-      useDerive_toolchain_choices(deriveParams_wizard_toolchain_fields__create_proj_pm_0_8) as any
+      useDerive_toolchain_choices(
+        deriveParams_create_proj_stepper__wizard_toolchain_fields__create_proj_pm_0_8
+      ) as any
     )?.['packageManagerChoices']
     return (
       <Part_shadcn_radio_group
@@ -620,7 +724,7 @@ const Node_wizard_toolchain_fields__create_proj_pm = memo(
         className={'ts-choices'}
       >
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_wizard_toolchain_fields__create_proj_pm_card
+          <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_pm_card
             key={String((item as any)?.['id'] ?? itemIndex)}
             item={item}
             itemIndex={itemIndex}
@@ -632,591 +736,649 @@ const Node_wizard_toolchain_fields__create_proj_pm = memo(
 )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-pm-group" · part shadcn:stack ·
+ * Node "create-proj-stepper__wizard-toolchain-fields__create-proj-pm-group" · part shadcn:stack ·
  * pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_pm_group = memo(
-  function Node_wizard_toolchain_fields__create_proj_pm_group() {
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_pm_group = memo(
+  function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_pm_group() {
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'}>
-        <Node_wizard_toolchain_fields__create_proj_pm_label />
-        <Node_wizard_toolchain_fields__create_proj_pm />
+        <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_pm_label />
+        <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_pm />
       </Part_shadcn_stack>
     )
   }
 )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-tools-label" · part shadcn:text ·
- * pages/create-project.json
+ * Node
+ * "create-proj-stepper__wizard-toolchain-fields__create-proj-tools-section__create-proj-tools-label"
+ * · part shadcn:text · pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_tools_label = memo(
-  function Node_wizard_toolchain_fields__create_proj_tools_label() {
-    const t = useT(i18n)
-    return (
-      <Part_shadcn_text
-        text={t('console:project.toolsLabel')}
-        className={'ts-form-section-title'}
-      />
-    )
-  }
-)
-
-/**
- * Node "wizard-toolchain-fields__create-proj-tools-hint-btn" · part shadcn:button ·
- * pages/create-project.json
- */
-const Node_wizard_toolchain_fields__create_proj_tools_hint_btn = memo(
-  function Node_wizard_toolchain_fields__create_proj_tools_hint_btn() {
-    const t = useT(i18n)
-    const attr_aria_label = t('console:wizard.toolsHint')
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    return (
-      <Part_shadcn_button
-        variant={'ghost'}
-        size={'icon'}
-        icon={'info'}
-        testId={'create-proj-tools-hint-btn'}
-        attrs={attrs}
-        className={'size-6 text-[var(--text-3)] [&_svg]:size-3.5'}
-      />
-    )
-  }
-)
-
-/**
- * Node "wizard-toolchain-fields__create-proj-tools-hint-trigger" · part shadcn:tooltip-trigger ·
- * pages/create-project.json
- */
-const Node_wizard_toolchain_fields__create_proj_tools_hint_trigger = memo(
-  function Node_wizard_toolchain_fields__create_proj_tools_hint_trigger() {
-    return (
-      <Part_shadcn_tooltip_trigger>
-        <Node_wizard_toolchain_fields__create_proj_tools_hint_btn />
-      </Part_shadcn_tooltip_trigger>
-    )
-  }
-)
-
-/**
- * Node "wizard-toolchain-fields__create-proj-tools-hint-content" · part shadcn:tooltip-content ·
- * pages/create-project.json
- */
-const Node_wizard_toolchain_fields__create_proj_tools_hint_content = memo(
-  function Node_wizard_toolchain_fields__create_proj_tools_hint_content() {
-    const bind_text = (useDerive_wizard_config_view() as any)?.['toolsHintText']
-    return (
-      <Part_shadcn_tooltip_content
-        side={'top'}
-        text={bind_text}
-        className={'max-w-xs leading-relaxed'}
-      />
-    )
-  }
-)
-
-/**
- * Node "wizard-toolchain-fields__create-proj-tools-hint" · part shadcn:tooltip ·
- * pages/create-project.json
- */
-const Node_wizard_toolchain_fields__create_proj_tools_hint = memo(
-  function Node_wizard_toolchain_fields__create_proj_tools_hint() {
-    return (
-      <Part_shadcn_tooltip delayDuration={150}>
-        <Node_wizard_toolchain_fields__create_proj_tools_hint_trigger />
-        <Node_wizard_toolchain_fields__create_proj_tools_hint_content />
-      </Part_shadcn_tooltip>
-    )
-  }
-)
-
-/**
- * Node "wizard-toolchain-fields__create-proj-tools-heading" · part shadcn:stack ·
- * pages/create-project.json
- */
-const Node_wizard_toolchain_fields__create_proj_tools_heading = memo(
-  function Node_wizard_toolchain_fields__create_proj_tools_heading() {
-    return (
-      <Part_shadcn_stack direction={'row'} gap={'1'} align={'center'}>
-        <Node_wizard_toolchain_fields__create_proj_tools_label />
-        <Node_wizard_toolchain_fields__create_proj_tools_hint />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "wizard-toolchain-fields__create-proj-lint-label" · part shadcn:text ·
- * pages/create-project.json
- */
-const Node_wizard_toolchain_fields__create_proj_lint_label = memo(
-  function Node_wizard_toolchain_fields__create_proj_lint_label() {
-    const t = useT(i18n)
-    return <Part_shadcn_text text={t('console:tool.lintLabel')} className={'ts-field-label'} />
-  }
-)
-
-/**
- * Node "wizard-toolchain-fields__create-proj-lint-card-title" · part shadcn:text ·
- * pages/create-project.json
- */
-const Node_wizard_toolchain_fields__create_proj_lint_card_title = memo(
-  function Node_wizard_toolchain_fields__create_proj_lint_card_title(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['title'] as any} />
-  }
-)
-
-/**
- * Node "wizard-toolchain-fields__create-proj-lint-card-desc" · part shadcn:text ·
- * pages/create-project.json
- */
-const Node_wizard_toolchain_fields__create_proj_lint_card_desc = memo(
-  function Node_wizard_toolchain_fields__create_proj_lint_card_desc(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['description'] as any} />
-  }
-)
-
-/**
- * Node "wizard-toolchain-fields__create-proj-lint-card" · part shadcn:radio-card ·
- * pages/create-project.json
- */
-const Node_wizard_toolchain_fields__create_proj_lint_card = memo(
-  function Node_wizard_toolchain_fields__create_proj_lint_card(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_radio_card
-        value={(item as any)?.['id'] as any}
-        disabled={(item as any)?.['disabled'] as any}
-        testId={(item as any)?.['testId'] as any}
-        className={'ts-choice'}
-      >
-        <Node_wizard_toolchain_fields__create_proj_lint_card_title
-          item={item}
-          itemIndex={itemIndex}
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_tools_label =
+  memo(
+    function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_tools_label() {
+      const t = useT(i18n)
+      return (
+        <Part_shadcn_text
+          text={t('console:project.toolsLabel')}
+          className={'ts-form-section-title'}
         />
-        <Node_wizard_toolchain_fields__create_proj_lint_card_desc
-          item={item}
-          itemIndex={itemIndex}
-        />
-      </Part_shadcn_radio_card>
-    )
-  }
-)
+      )
+    }
+  )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-lint" · part shadcn:radio-group ·
- * pages/create-project.json
+ * Node
+ * "create-proj-stepper__wizard-toolchain-fields__create-proj-tools-section__create-proj-tools-hint-btn"
+ * · part shadcn:button · pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_lint = memo(
-  function Node_wizard_toolchain_fields__create_proj_lint() {
-    const t = useT(i18n)
-    const formScope = useFormScope()
-    const fld_newProjectLinter = useRhfFieldHandle(formScope, 'newProjectLinter')
-    const attr_id = fld_newProjectLinter.controlId
-    const attr_aria_invalid = fld_newProjectLinter.ariaInvalid
-    const attr_aria_describedby = fld_newProjectLinter.ariaDescribedBy
-    const attr_aria_required = fld_newProjectLinter.ariaRequired
-    const attr_aria_label = t('console:tool.lintLabel')
-    const attrs = useMemo(
-      () => ({
-        id: attr_id,
-        name: 'newProjectLinter',
-        'data-field': 'newProjectLinter',
-        'aria-invalid': attr_aria_invalid,
-        'aria-describedby': attr_aria_describedby,
-        'aria-required': attr_aria_required,
-        'aria-label': attr_aria_label
-      }),
-      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
-    )
-    const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
-    const deriveParam_wizard_toolchain_fields__create_proj_lint_0_8_0 =
-      fld_newProjectPackageManager.value as any
-    const deriveParam_wizard_toolchain_fields__create_proj_lint_0_8_1 =
-      fld_newProjectLinter.value as any
-    const deriveParams_wizard_toolchain_fields__create_proj_lint_0_8 = useMemo(
-      () => ({
-        packageManager: deriveParam_wizard_toolchain_fields__create_proj_lint_0_8_0,
-        linter: deriveParam_wizard_toolchain_fields__create_proj_lint_0_8_1
-      }),
-      [
-        deriveParam_wizard_toolchain_fields__create_proj_lint_0_8_0,
-        deriveParam_wizard_toolchain_fields__create_proj_lint_0_8_1
-      ]
-    )
-    const tplRows = (
-      useDerive_toolchain_choices(deriveParams_wizard_toolchain_fields__create_proj_lint_0_8) as any
-    )?.['lintChoices']
-    return (
-      <Part_shadcn_radio_group
-        value={fld_newProjectLinter.displayValue}
-        onChange={fld_newProjectLinter.onInputChange}
-        orientation={'horizontal'}
-        attrs={attrs}
-        className={'ts-choices'}
-      >
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_wizard_toolchain_fields__create_proj_lint_card
-            key={String((item as any)?.['id'] ?? itemIndex)}
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_tools_hint_btn =
+  memo(
+    function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_tools_hint_btn() {
+      const t = useT(i18n)
+      const attr_aria_label = t('console:wizard.toolsHint')
+      const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+      return (
+        <Part_shadcn_button
+          variant={'ghost'}
+          size={'icon'}
+          icon={'info'}
+          testId={'create-proj-tools-hint-btn'}
+          attrs={attrs}
+          className={'size-6 text-[var(--text-3)] [&_svg]:size-3.5'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "create-proj-stepper__wizard-toolchain-fields__create-proj-tools-section__create-proj-tools-hint-trigger"
+ * · part shadcn:tooltip-trigger · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_tools_hint_trigger =
+  memo(
+    function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_tools_hint_trigger() {
+      return (
+        <Part_shadcn_tooltip_trigger>
+          <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_tools_hint_btn />
+        </Part_shadcn_tooltip_trigger>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "create-proj-stepper__wizard-toolchain-fields__create-proj-tools-section__create-proj-tools-hint-content"
+ * · part shadcn:tooltip-content · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_tools_hint_content =
+  memo(
+    function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_tools_hint_content() {
+      const bind_text = (useDerive_wizard_config_view() as any)?.['toolsHintText']
+      return (
+        <Part_shadcn_tooltip_content
+          side={'top'}
+          text={bind_text}
+          className={'max-w-xs leading-relaxed'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "create-proj-stepper__wizard-toolchain-fields__create-proj-tools-section__create-proj-tools-hint"
+ * · part shadcn:tooltip · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_tools_hint =
+  memo(
+    function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_tools_hint() {
+      return (
+        <Part_shadcn_tooltip delayDuration={150}>
+          <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_tools_hint_trigger />
+          <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_tools_hint_content />
+        </Part_shadcn_tooltip>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "create-proj-stepper__wizard-toolchain-fields__create-proj-tools-section__create-proj-tools-heading"
+ * · part shadcn:stack · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_tools_heading =
+  memo(
+    function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_tools_heading() {
+      return (
+        <Part_shadcn_stack direction={'row'} gap={'1'} align={'center'}>
+          <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_tools_label />
+          <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_tools_hint />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "create-proj-stepper__wizard-toolchain-fields__create-proj-tools-section__create-proj-lint-label"
+ * · part shadcn:text · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_lint_label =
+  memo(
+    function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_lint_label() {
+      const t = useT(i18n)
+      return <Part_shadcn_text text={t('console:tool.lintLabel')} className={'ts-field-label'} />
+    }
+  )
+
+/**
+ * Node
+ * "create-proj-stepper__wizard-toolchain-fields__create-proj-tools-section__create-proj-lint-card-title"
+ * · part shadcn:text · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_lint_card_title =
+  memo(
+    function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_lint_card_title(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['title'] as any} />
+    }
+  )
+
+/**
+ * Node
+ * "create-proj-stepper__wizard-toolchain-fields__create-proj-tools-section__create-proj-lint-card-desc"
+ * · part shadcn:text · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_lint_card_desc =
+  memo(
+    function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_lint_card_desc(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['description'] as any} />
+    }
+  )
+
+/**
+ * Node
+ * "create-proj-stepper__wizard-toolchain-fields__create-proj-tools-section__create-proj-lint-card"
+ * · part shadcn:radio-card · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_lint_card =
+  memo(
+    function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_lint_card(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_radio_card
+          value={(item as any)?.['id'] as any}
+          disabled={(item as any)?.['disabled'] as any}
+          testId={(item as any)?.['testId'] as any}
+          className={'ts-choice'}
+        >
+          <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_lint_card_title
             item={item}
             itemIndex={itemIndex}
           />
-        ))}
-      </Part_shadcn_radio_group>
-    )
-  }
-)
-
-/**
- * Node "wizard-toolchain-fields__create-proj-lint-group" · part shadcn:stack ·
- * pages/create-project.json
- */
-const Node_wizard_toolchain_fields__create_proj_lint_group = memo(
-  function Node_wizard_toolchain_fields__create_proj_lint_group() {
-    return (
-      <Part_shadcn_stack direction={'column'} gap={'2'}>
-        <Node_wizard_toolchain_fields__create_proj_lint_label />
-        <Node_wizard_toolchain_fields__create_proj_lint />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "wizard-toolchain-fields__create-proj-fmt-label" · part shadcn:text ·
- * pages/create-project.json
- */
-const Node_wizard_toolchain_fields__create_proj_fmt_label = memo(
-  function Node_wizard_toolchain_fields__create_proj_fmt_label() {
-    const t = useT(i18n)
-    return <Part_shadcn_text text={t('console:tool.formatLabel')} className={'ts-field-label'} />
-  }
-)
-
-/**
- * Node "wizard-toolchain-fields__create-proj-fmt-card-title" · part shadcn:text ·
- * pages/create-project.json
- */
-const Node_wizard_toolchain_fields__create_proj_fmt_card_title = memo(
-  function Node_wizard_toolchain_fields__create_proj_fmt_card_title(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['title'] as any} />
-  }
-)
-
-/**
- * Node "wizard-toolchain-fields__create-proj-fmt-card-desc" · part shadcn:text ·
- * pages/create-project.json
- */
-const Node_wizard_toolchain_fields__create_proj_fmt_card_desc = memo(
-  function Node_wizard_toolchain_fields__create_proj_fmt_card_desc(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['description'] as any} />
-  }
-)
-
-/**
- * Node "wizard-toolchain-fields__create-proj-fmt-card" · part shadcn:radio-card ·
- * pages/create-project.json
- */
-const Node_wizard_toolchain_fields__create_proj_fmt_card = memo(
-  function Node_wizard_toolchain_fields__create_proj_fmt_card(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_radio_card
-        value={(item as any)?.['id'] as any}
-        disabled={(item as any)?.['disabled'] as any}
-        testId={(item as any)?.['testId'] as any}
-        className={'ts-choice'}
-      >
-        <Node_wizard_toolchain_fields__create_proj_fmt_card_title
-          item={item}
-          itemIndex={itemIndex}
-        />
-        <Node_wizard_toolchain_fields__create_proj_fmt_card_desc
-          item={item}
-          itemIndex={itemIndex}
-        />
-      </Part_shadcn_radio_card>
-    )
-  }
-)
-
-/**
- * Node "wizard-toolchain-fields__create-proj-fmt" · part shadcn:radio-group ·
- * pages/create-project.json
- */
-const Node_wizard_toolchain_fields__create_proj_fmt = memo(
-  function Node_wizard_toolchain_fields__create_proj_fmt() {
-    const t = useT(i18n)
-    const formScope = useFormScope()
-    const fld_newProjectFormatter = useRhfFieldHandle(formScope, 'newProjectFormatter')
-    const attr_id = fld_newProjectFormatter.controlId
-    const attr_aria_invalid = fld_newProjectFormatter.ariaInvalid
-    const attr_aria_describedby = fld_newProjectFormatter.ariaDescribedBy
-    const attr_aria_required = fld_newProjectFormatter.ariaRequired
-    const attr_aria_label = t('console:tool.formatLabel')
-    const attrs = useMemo(
-      () => ({
-        id: attr_id,
-        name: 'newProjectFormatter',
-        'data-field': 'newProjectFormatter',
-        'aria-invalid': attr_aria_invalid,
-        'aria-describedby': attr_aria_describedby,
-        'aria-required': attr_aria_required,
-        'aria-label': attr_aria_label
-      }),
-      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
-    )
-    const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
-    const deriveParam_wizard_toolchain_fields__create_proj_fmt_0_8_0 =
-      fld_newProjectPackageManager.value as any
-    const fld_newProjectLinter = useRhfFieldHandle(formScope, 'newProjectLinter')
-    const deriveParam_wizard_toolchain_fields__create_proj_fmt_0_8_1 =
-      fld_newProjectLinter.value as any
-    const deriveParams_wizard_toolchain_fields__create_proj_fmt_0_8 = useMemo(
-      () => ({
-        packageManager: deriveParam_wizard_toolchain_fields__create_proj_fmt_0_8_0,
-        linter: deriveParam_wizard_toolchain_fields__create_proj_fmt_0_8_1
-      }),
-      [
-        deriveParam_wizard_toolchain_fields__create_proj_fmt_0_8_0,
-        deriveParam_wizard_toolchain_fields__create_proj_fmt_0_8_1
-      ]
-    )
-    const tplRows = (
-      useDerive_toolchain_choices(deriveParams_wizard_toolchain_fields__create_proj_fmt_0_8) as any
-    )?.['formatChoices']
-    return (
-      <Part_shadcn_radio_group
-        value={fld_newProjectFormatter.displayValue}
-        onChange={fld_newProjectFormatter.onInputChange}
-        orientation={'horizontal'}
-        attrs={attrs}
-        className={'ts-choices'}
-      >
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_wizard_toolchain_fields__create_proj_fmt_card
-            key={String((item as any)?.['id'] ?? itemIndex)}
+          <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_lint_card_desc
             item={item}
             itemIndex={itemIndex}
           />
-        ))}
-      </Part_shadcn_radio_group>
-    )
-  }
-)
+        </Part_shadcn_radio_card>
+      )
+    }
+  )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-fmt-group" · part shadcn:stack ·
- * pages/create-project.json
+ * Node "create-proj-stepper__wizard-toolchain-fields__create-proj-tools-section__create-proj-lint"
+ * · part shadcn:radio-group · pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_fmt_group = memo(
-  function Node_wizard_toolchain_fields__create_proj_fmt_group() {
-    return (
-      <Part_shadcn_stack direction={'column'} gap={'2'}>
-        <Node_wizard_toolchain_fields__create_proj_fmt_label />
-        <Node_wizard_toolchain_fields__create_proj_fmt />
-      </Part_shadcn_stack>
-    )
-  }
-)
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_lint =
+  memo(
+    function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_lint() {
+      const t = useT(i18n)
+      const formScope = useFormScope()
+      const fld_newProjectLinter = useRhfFieldHandle(formScope, 'newProjectLinter')
+      const attr_id = fld_newProjectLinter.controlId
+      const attr_aria_invalid = fld_newProjectLinter.ariaInvalid
+      const attr_aria_describedby = fld_newProjectLinter.ariaDescribedBy
+      const attr_aria_required = fld_newProjectLinter.ariaRequired
+      const attr_aria_label = t('console:tool.lintLabel')
+      const attrs = useMemo(
+        () => ({
+          id: attr_id,
+          name: 'newProjectLinter',
+          'data-field': 'newProjectLinter',
+          'aria-invalid': attr_aria_invalid,
+          'aria-describedby': attr_aria_describedby,
+          'aria-required': attr_aria_required,
+          'aria-label': attr_aria_label
+        }),
+        [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
+      )
+      const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
+      const deriveParam_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_lint_0_8_0 =
+        fld_newProjectPackageManager.value as any
+      const deriveParam_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_lint_0_8_1 =
+        fld_newProjectLinter.value as any
+      const deriveParams_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_lint_0_8 =
+        useMemo(
+          () => ({
+            packageManager:
+              deriveParam_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_lint_0_8_0,
+            linter:
+              deriveParam_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_lint_0_8_1
+          }),
+          [
+            deriveParam_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_lint_0_8_0,
+            deriveParam_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_lint_0_8_1
+          ]
+        )
+      const tplRows = (
+        useDerive_toolchain_choices(
+          deriveParams_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_lint_0_8
+        ) as any
+      )?.['lintChoices']
+      return (
+        <Part_shadcn_radio_group
+          value={fld_newProjectLinter.displayValue}
+          onChange={fld_newProjectLinter.onInputChange}
+          orientation={'horizontal'}
+          attrs={attrs}
+          className={'ts-choices'}
+        >
+          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+            <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_lint_card
+              key={String((item as any)?.['id'] ?? itemIndex)}
+              item={item}
+              itemIndex={itemIndex}
+            />
+          ))}
+        </Part_shadcn_radio_group>
+      )
+    }
+  )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-check-label" · part shadcn:text ·
- * pages/create-project.json
+ * Node
+ * "create-proj-stepper__wizard-toolchain-fields__create-proj-tools-section__create-proj-lint-group"
+ * · part shadcn:stack · pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_check_label = memo(
-  function Node_wizard_toolchain_fields__create_proj_check_label() {
-    const t = useT(i18n)
-    return <Part_shadcn_text text={t('console:tool.checkLabel')} className={'ts-field-label'} />
-  }
-)
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_lint_group =
+  memo(
+    function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_lint_group() {
+      return (
+        <Part_shadcn_stack direction={'column'} gap={'2'}>
+          <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_lint_label />
+          <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_lint />
+        </Part_shadcn_stack>
+      )
+    }
+  )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-check-card-title" · part shadcn:text ·
- * pages/create-project.json
+ * Node
+ * "create-proj-stepper__wizard-toolchain-fields__create-proj-tools-section__create-proj-fmt-label"
+ * · part shadcn:text · pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_check_card_title = memo(
-  function Node_wizard_toolchain_fields__create_proj_check_card_title(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['title'] as any} />
-  }
-)
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_fmt_label =
+  memo(
+    function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_fmt_label() {
+      const t = useT(i18n)
+      return <Part_shadcn_text text={t('console:tool.formatLabel')} className={'ts-field-label'} />
+    }
+  )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-check-card-desc" · part shadcn:text ·
- * pages/create-project.json
+ * Node
+ * "create-proj-stepper__wizard-toolchain-fields__create-proj-tools-section__create-proj-fmt-card-title"
+ * · part shadcn:text · pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_check_card_desc = memo(
-  function Node_wizard_toolchain_fields__create_proj_check_card_desc(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['description'] as any} />
-  }
-)
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_fmt_card_title =
+  memo(
+    function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_fmt_card_title(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['title'] as any} />
+    }
+  )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-check-card" · part shadcn:radio-card ·
- * pages/create-project.json
+ * Node
+ * "create-proj-stepper__wizard-toolchain-fields__create-proj-tools-section__create-proj-fmt-card-desc"
+ * · part shadcn:text · pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_check_card = memo(
-  function Node_wizard_toolchain_fields__create_proj_check_card(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_radio_card
-        value={(item as any)?.['id'] as any}
-        disabled={(item as any)?.['disabled'] as any}
-        testId={(item as any)?.['testId'] as any}
-        className={'ts-choice'}
-      >
-        <Node_wizard_toolchain_fields__create_proj_check_card_title
-          item={item}
-          itemIndex={itemIndex}
-        />
-        <Node_wizard_toolchain_fields__create_proj_check_card_desc
-          item={item}
-          itemIndex={itemIndex}
-        />
-      </Part_shadcn_radio_card>
-    )
-  }
-)
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_fmt_card_desc =
+  memo(
+    function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_fmt_card_desc(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['description'] as any} />
+    }
+  )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-check" · part shadcn:radio-group ·
- * pages/create-project.json
+ * Node
+ * "create-proj-stepper__wizard-toolchain-fields__create-proj-tools-section__create-proj-fmt-card" ·
+ * part shadcn:radio-card · pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_check = memo(
-  function Node_wizard_toolchain_fields__create_proj_check() {
-    const t = useT(i18n)
-    const formScope = useFormScope()
-    const fld_newProjectTypeChecker = useRhfFieldHandle(formScope, 'newProjectTypeChecker')
-    const attr_id = fld_newProjectTypeChecker.controlId
-    const attr_aria_invalid = fld_newProjectTypeChecker.ariaInvalid
-    const attr_aria_describedby = fld_newProjectTypeChecker.ariaDescribedBy
-    const attr_aria_required = fld_newProjectTypeChecker.ariaRequired
-    const attr_aria_label = t('console:tool.checkLabel')
-    const attrs = useMemo(
-      () => ({
-        id: attr_id,
-        name: 'newProjectTypeChecker',
-        'data-field': 'newProjectTypeChecker',
-        'aria-invalid': attr_aria_invalid,
-        'aria-describedby': attr_aria_describedby,
-        'aria-required': attr_aria_required,
-        'aria-label': attr_aria_label
-      }),
-      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
-    )
-    const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
-    const deriveParam_wizard_toolchain_fields__create_proj_check_0_8_0 =
-      fld_newProjectPackageManager.value as any
-    const fld_newProjectLinter = useRhfFieldHandle(formScope, 'newProjectLinter')
-    const deriveParam_wizard_toolchain_fields__create_proj_check_0_8_1 =
-      fld_newProjectLinter.value as any
-    const deriveParams_wizard_toolchain_fields__create_proj_check_0_8 = useMemo(
-      () => ({
-        packageManager: deriveParam_wizard_toolchain_fields__create_proj_check_0_8_0,
-        linter: deriveParam_wizard_toolchain_fields__create_proj_check_0_8_1
-      }),
-      [
-        deriveParam_wizard_toolchain_fields__create_proj_check_0_8_0,
-        deriveParam_wizard_toolchain_fields__create_proj_check_0_8_1
-      ]
-    )
-    const tplRows = (
-      useDerive_toolchain_choices(
-        deriveParams_wizard_toolchain_fields__create_proj_check_0_8
-      ) as any
-    )?.['checkChoices']
-    return (
-      <Part_shadcn_radio_group
-        value={fld_newProjectTypeChecker.displayValue}
-        onChange={fld_newProjectTypeChecker.onInputChange}
-        orientation={'horizontal'}
-        attrs={attrs}
-        className={'ts-choices'}
-      >
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_wizard_toolchain_fields__create_proj_check_card
-            key={String((item as any)?.['id'] ?? itemIndex)}
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_fmt_card =
+  memo(
+    function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_fmt_card(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_radio_card
+          value={(item as any)?.['id'] as any}
+          disabled={(item as any)?.['disabled'] as any}
+          testId={(item as any)?.['testId'] as any}
+          className={'ts-choice'}
+        >
+          <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_fmt_card_title
             item={item}
             itemIndex={itemIndex}
           />
-        ))}
-      </Part_shadcn_radio_group>
-    )
-  }
-)
+          <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_fmt_card_desc
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_radio_card>
+      )
+    }
+  )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-check-group" · part shadcn:stack ·
- * pages/create-project.json
+ * Node "create-proj-stepper__wizard-toolchain-fields__create-proj-tools-section__create-proj-fmt" ·
+ * part shadcn:radio-group · pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_check_group = memo(
-  function Node_wizard_toolchain_fields__create_proj_check_group() {
-    return (
-      <Part_shadcn_stack direction={'column'} gap={'2'}>
-        <Node_wizard_toolchain_fields__create_proj_check_label />
-        <Node_wizard_toolchain_fields__create_proj_check />
-      </Part_shadcn_stack>
-    )
-  }
-)
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_fmt =
+  memo(
+    function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_fmt() {
+      const t = useT(i18n)
+      const formScope = useFormScope()
+      const fld_newProjectFormatter = useRhfFieldHandle(formScope, 'newProjectFormatter')
+      const attr_id = fld_newProjectFormatter.controlId
+      const attr_aria_invalid = fld_newProjectFormatter.ariaInvalid
+      const attr_aria_describedby = fld_newProjectFormatter.ariaDescribedBy
+      const attr_aria_required = fld_newProjectFormatter.ariaRequired
+      const attr_aria_label = t('console:tool.formatLabel')
+      const attrs = useMemo(
+        () => ({
+          id: attr_id,
+          name: 'newProjectFormatter',
+          'data-field': 'newProjectFormatter',
+          'aria-invalid': attr_aria_invalid,
+          'aria-describedby': attr_aria_describedby,
+          'aria-required': attr_aria_required,
+          'aria-label': attr_aria_label
+        }),
+        [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
+      )
+      const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
+      const deriveParam_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_fmt_0_8_0 =
+        fld_newProjectPackageManager.value as any
+      const fld_newProjectLinter = useRhfFieldHandle(formScope, 'newProjectLinter')
+      const deriveParam_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_fmt_0_8_1 =
+        fld_newProjectLinter.value as any
+      const deriveParams_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_fmt_0_8 =
+        useMemo(
+          () => ({
+            packageManager:
+              deriveParam_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_fmt_0_8_0,
+            linter:
+              deriveParam_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_fmt_0_8_1
+          }),
+          [
+            deriveParam_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_fmt_0_8_0,
+            deriveParam_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_fmt_0_8_1
+          ]
+        )
+      const tplRows = (
+        useDerive_toolchain_choices(
+          deriveParams_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_fmt_0_8
+        ) as any
+      )?.['formatChoices']
+      return (
+        <Part_shadcn_radio_group
+          value={fld_newProjectFormatter.displayValue}
+          onChange={fld_newProjectFormatter.onInputChange}
+          orientation={'horizontal'}
+          attrs={attrs}
+          className={'ts-choices'}
+        >
+          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+            <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_fmt_card
+              key={String((item as any)?.['id'] ?? itemIndex)}
+              item={item}
+              itemIndex={itemIndex}
+            />
+          ))}
+        </Part_shadcn_radio_group>
+      )
+    }
+  )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-tools-section" · part shadcn:stack ·
- * pages/create-project.json
+ * Node
+ * "create-proj-stepper__wizard-toolchain-fields__create-proj-tools-section__create-proj-fmt-group"
+ * · part shadcn:stack · pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_tools_section = memo(
-  function Node_wizard_toolchain_fields__create_proj_tools_section() {
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_fmt_group =
+  memo(
+    function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_fmt_group() {
+      return (
+        <Part_shadcn_stack direction={'column'} gap={'2'}>
+          <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_fmt_label />
+          <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_fmt />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "create-proj-stepper__wizard-toolchain-fields__create-proj-tools-section__create-proj-check-label"
+ * · part shadcn:text · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_check_label =
+  memo(
+    function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_check_label() {
+      const t = useT(i18n)
+      return <Part_shadcn_text text={t('console:tool.checkLabel')} className={'ts-field-label'} />
+    }
+  )
+
+/**
+ * Node
+ * "create-proj-stepper__wizard-toolchain-fields__create-proj-tools-section__create-proj-check-card-title"
+ * · part shadcn:text · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_check_card_title =
+  memo(
+    function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_check_card_title(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['title'] as any} />
+    }
+  )
+
+/**
+ * Node
+ * "create-proj-stepper__wizard-toolchain-fields__create-proj-tools-section__create-proj-check-card-desc"
+ * · part shadcn:text · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_check_card_desc =
+  memo(
+    function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_check_card_desc(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['description'] as any} />
+    }
+  )
+
+/**
+ * Node
+ * "create-proj-stepper__wizard-toolchain-fields__create-proj-tools-section__create-proj-check-card"
+ * · part shadcn:radio-card · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_check_card =
+  memo(
+    function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_check_card(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_radio_card
+          value={(item as any)?.['id'] as any}
+          disabled={(item as any)?.['disabled'] as any}
+          testId={(item as any)?.['testId'] as any}
+          className={'ts-choice'}
+        >
+          <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_check_card_title
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_check_card_desc
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_radio_card>
+      )
+    }
+  )
+
+/**
+ * Node "create-proj-stepper__wizard-toolchain-fields__create-proj-tools-section__create-proj-check"
+ * · part shadcn:radio-group · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_check =
+  memo(
+    function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_check() {
+      const t = useT(i18n)
+      const formScope = useFormScope()
+      const fld_newProjectTypeChecker = useRhfFieldHandle(formScope, 'newProjectTypeChecker')
+      const attr_id = fld_newProjectTypeChecker.controlId
+      const attr_aria_invalid = fld_newProjectTypeChecker.ariaInvalid
+      const attr_aria_describedby = fld_newProjectTypeChecker.ariaDescribedBy
+      const attr_aria_required = fld_newProjectTypeChecker.ariaRequired
+      const attr_aria_label = t('console:tool.checkLabel')
+      const attrs = useMemo(
+        () => ({
+          id: attr_id,
+          name: 'newProjectTypeChecker',
+          'data-field': 'newProjectTypeChecker',
+          'aria-invalid': attr_aria_invalid,
+          'aria-describedby': attr_aria_describedby,
+          'aria-required': attr_aria_required,
+          'aria-label': attr_aria_label
+        }),
+        [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
+      )
+      const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
+      const deriveParam_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_check_0_8_0 =
+        fld_newProjectPackageManager.value as any
+      const fld_newProjectLinter = useRhfFieldHandle(formScope, 'newProjectLinter')
+      const deriveParam_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_check_0_8_1 =
+        fld_newProjectLinter.value as any
+      const deriveParams_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_check_0_8 =
+        useMemo(
+          () => ({
+            packageManager:
+              deriveParam_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_check_0_8_0,
+            linter:
+              deriveParam_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_check_0_8_1
+          }),
+          [
+            deriveParam_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_check_0_8_0,
+            deriveParam_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_check_0_8_1
+          ]
+        )
+      const tplRows = (
+        useDerive_toolchain_choices(
+          deriveParams_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_check_0_8
+        ) as any
+      )?.['checkChoices']
+      return (
+        <Part_shadcn_radio_group
+          value={fld_newProjectTypeChecker.displayValue}
+          onChange={fld_newProjectTypeChecker.onInputChange}
+          orientation={'horizontal'}
+          attrs={attrs}
+          className={'ts-choices'}
+        >
+          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+            <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_check_card
+              key={String((item as any)?.['id'] ?? itemIndex)}
+              item={item}
+              itemIndex={itemIndex}
+            />
+          ))}
+        </Part_shadcn_radio_group>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "create-proj-stepper__wizard-toolchain-fields__create-proj-tools-section__create-proj-check-group"
+ * · part shadcn:stack · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_check_group =
+  memo(
+    function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_check_group() {
+      return (
+        <Part_shadcn_stack direction={'column'} gap={'2'}>
+          <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_check_label />
+          <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_check />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node "create-proj-stepper__wizard-toolchain-fields__create-proj-tools-section" · part
+ * shadcn:stack · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section = memo(
+  function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section() {
     return (
       <Part_shadcn_stack
         direction={'column'}
@@ -1224,32 +1386,32 @@ const Node_wizard_toolchain_fields__create_proj_tools_section = memo(
         align={'stretch'}
         className={'ts-form-section'}
       >
-        <Node_wizard_toolchain_fields__create_proj_tools_heading />
-        <Node_wizard_toolchain_fields__create_proj_lint_group />
-        <Node_wizard_toolchain_fields__create_proj_fmt_group />
-        <Node_wizard_toolchain_fields__create_proj_check_group />
+        <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_tools_heading />
+        <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_lint_group />
+        <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_fmt_group />
+        <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section__create_proj_check_group />
       </Part_shadcn_stack>
     )
   }
 )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-alias-label" · part shadcn:text ·
+ * Node "create-proj-stepper__wizard-toolchain-fields__create-proj-alias-label" · part shadcn:text ·
  * pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_alias_label = memo(
-  function Node_wizard_toolchain_fields__create_proj_alias_label() {
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_label = memo(
+  function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_label() {
     const bind_text = (useDerive_wizard_config_view() as any)?.['aliasLabelText']
     return <Part_shadcn_text text={bind_text} className={'ts-field-label'} />
   }
 )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-alias-hint-btn" · part shadcn:button ·
- * pages/create-project.json
+ * Node "create-proj-stepper__wizard-toolchain-fields__create-proj-alias-hint-btn" · part
+ * shadcn:button · pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_alias_hint_btn = memo(
-  function Node_wizard_toolchain_fields__create_proj_alias_hint_btn() {
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_hint_btn = memo(
+  function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_hint_btn() {
     const t = useT(i18n)
     const attr_aria_label = t('console:wizard.aliasHint')
     const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
@@ -1267,25 +1429,25 @@ const Node_wizard_toolchain_fields__create_proj_alias_hint_btn = memo(
 )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-alias-hint-trigger" · part shadcn:tooltip-trigger ·
- * pages/create-project.json
+ * Node "create-proj-stepper__wizard-toolchain-fields__create-proj-alias-hint-trigger" · part
+ * shadcn:tooltip-trigger · pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_alias_hint_trigger = memo(
-  function Node_wizard_toolchain_fields__create_proj_alias_hint_trigger() {
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_hint_trigger = memo(
+  function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_hint_trigger() {
     return (
       <Part_shadcn_tooltip_trigger>
-        <Node_wizard_toolchain_fields__create_proj_alias_hint_btn />
+        <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_hint_btn />
       </Part_shadcn_tooltip_trigger>
     )
   }
 )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-alias-hint-content" · part shadcn:tooltip-content ·
- * pages/create-project.json
+ * Node "create-proj-stepper__wizard-toolchain-fields__create-proj-alias-hint-content" · part
+ * shadcn:tooltip-content · pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_alias_hint_content = memo(
-  function Node_wizard_toolchain_fields__create_proj_alias_hint_content() {
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_hint_content = memo(
+  function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_hint_content() {
     const bind_text = (useDerive_wizard_config_view() as any)?.['aliasHintText']
     return (
       <Part_shadcn_tooltip_content
@@ -1298,41 +1460,41 @@ const Node_wizard_toolchain_fields__create_proj_alias_hint_content = memo(
 )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-alias-hint" · part shadcn:tooltip ·
- * pages/create-project.json
+ * Node "create-proj-stepper__wizard-toolchain-fields__create-proj-alias-hint" · part shadcn:tooltip
+ * · pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_alias_hint = memo(
-  function Node_wizard_toolchain_fields__create_proj_alias_hint() {
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_hint = memo(
+  function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_hint() {
     return (
       <Part_shadcn_tooltip delayDuration={150}>
-        <Node_wizard_toolchain_fields__create_proj_alias_hint_trigger />
-        <Node_wizard_toolchain_fields__create_proj_alias_hint_content />
+        <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_hint_trigger />
+        <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_hint_content />
       </Part_shadcn_tooltip>
     )
   }
 )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-alias-heading" · part shadcn:stack ·
- * pages/create-project.json
+ * Node "create-proj-stepper__wizard-toolchain-fields__create-proj-alias-heading" · part
+ * shadcn:stack · pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_alias_heading = memo(
-  function Node_wizard_toolchain_fields__create_proj_alias_heading() {
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_heading = memo(
+  function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_heading() {
     return (
       <Part_shadcn_stack direction={'row'} gap={'1'} align={'center'}>
-        <Node_wizard_toolchain_fields__create_proj_alias_label />
-        <Node_wizard_toolchain_fields__create_proj_alias_hint />
+        <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_label />
+        <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_hint />
       </Part_shadcn_stack>
     )
   }
 )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-alias-pattern" · part shadcn:input ·
- * pages/create-project.json
+ * Node "create-proj-stepper__wizard-toolchain-fields__create-proj-alias-pattern" · part
+ * shadcn:input · pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_alias_pattern = memo(
-  function Node_wizard_toolchain_fields__create_proj_alias_pattern(nodeProps: {
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_pattern = memo(
+  function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_pattern(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1373,11 +1535,11 @@ const Node_wizard_toolchain_fields__create_proj_alias_pattern = memo(
 )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-alias-target" · part shadcn:input ·
- * pages/create-project.json
+ * Node "create-proj-stepper__wizard-toolchain-fields__create-proj-alias-target" · part shadcn:input
+ * · pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_alias_target = memo(
-  function Node_wizard_toolchain_fields__create_proj_alias_target(nodeProps: {
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_target = memo(
+  function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_target(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1418,11 +1580,11 @@ const Node_wizard_toolchain_fields__create_proj_alias_target = memo(
 )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-alias-remove" · part shadcn:button ·
- * pages/create-project.json
+ * Node "create-proj-stepper__wizard-toolchain-fields__create-proj-alias-remove" · part
+ * shadcn:button · pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_alias_remove = memo(
-  function Node_wizard_toolchain_fields__create_proj_alias_remove(nodeProps: {
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_remove = memo(
+  function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_remove(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1457,11 +1619,11 @@ const Node_wizard_toolchain_fields__create_proj_alias_remove = memo(
 )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-alias-row-cells" · part shadcn:stack ·
- * pages/create-project.json
+ * Node "create-proj-stepper__wizard-toolchain-fields__create-proj-alias-row-cells" · part
+ * shadcn:stack · pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_alias_row_cells = memo(
-  function Node_wizard_toolchain_fields__create_proj_alias_row_cells(nodeProps: {
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_row_cells = memo(
+  function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_row_cells(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1474,23 +1636,29 @@ const Node_wizard_toolchain_fields__create_proj_alias_row_cells = memo(
         gap={'2'}
         className={'grid grid-cols-[1fr_1fr_auto] items-center gap-2'}
       >
-        <Node_wizard_toolchain_fields__create_proj_alias_pattern
+        <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_pattern
           item={item}
           itemIndex={itemIndex}
         />
-        <Node_wizard_toolchain_fields__create_proj_alias_target item={item} itemIndex={itemIndex} />
-        <Node_wizard_toolchain_fields__create_proj_alias_remove item={item} itemIndex={itemIndex} />
+        <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_target
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_remove
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_stack>
     )
   }
 )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-alias-row-error" · part shadcn:text ·
- * pages/create-project.json
+ * Node "create-proj-stepper__wizard-toolchain-fields__create-proj-alias-row-error" · part
+ * shadcn:text · pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_alias_row_error = memo(
-  function Node_wizard_toolchain_fields__create_proj_alias_row_error(nodeProps: {
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_row_error = memo(
+  function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_row_error(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1504,11 +1672,11 @@ const Node_wizard_toolchain_fields__create_proj_alias_row_error = memo(
 )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-alias-row" · part shadcn:stack ·
+ * Node "create-proj-stepper__wizard-toolchain-fields__create-proj-alias-row" · part shadcn:stack ·
  * pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_alias_row = memo(
-  function Node_wizard_toolchain_fields__create_proj_alias_row(nodeProps: {
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_row = memo(
+  function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_row(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1517,11 +1685,11 @@ const Node_wizard_toolchain_fields__create_proj_alias_row = memo(
     void itemIndex
     return (
       <Part_shadcn_stack direction={'column'} gap={'1'}>
-        <Node_wizard_toolchain_fields__create_proj_alias_row_cells
+        <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_row_cells
           item={item}
           itemIndex={itemIndex}
         />
-        <Node_wizard_toolchain_fields__create_proj_alias_row_error
+        <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_row_error
           item={item}
           itemIndex={itemIndex}
         />
@@ -1531,18 +1699,18 @@ const Node_wizard_toolchain_fields__create_proj_alias_row = memo(
 )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-alias-rows" · part shadcn:stack ·
+ * Node "create-proj-stepper__wizard-toolchain-fields__create-proj-alias-rows" · part shadcn:stack ·
  * pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_alias_rows = memo(
-  function Node_wizard_toolchain_fields__create_proj_alias_rows() {
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_rows = memo(
+  function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_rows() {
     const cond_0 = (useDerive_wizard_config_view() as any)?.['hasAliasRows']
     const tplRows = (useDerive_wizard_config_view() as any)?.['aliasRows']
     if (!cond_0) return null
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'}>
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_wizard_toolchain_fields__create_proj_alias_row
+          <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_row
             key={String((item as any)?.['key'] ?? itemIndex)}
             item={item}
             itemIndex={itemIndex}
@@ -1554,11 +1722,11 @@ const Node_wizard_toolchain_fields__create_proj_alias_rows = memo(
 )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-alias-add" · part shadcn:button ·
+ * Node "create-proj-stepper__wizard-toolchain-fields__create-proj-alias-add" · part shadcn:button ·
  * pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_alias_add = memo(
-  function Node_wizard_toolchain_fields__create_proj_alias_add() {
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_add = memo(
+  function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_add() {
     const t = useT(i18n)
     const stepVal_0 = (useDerive_wizard_config_view() as any)?.['nextRowKey']
     const onPress = useCallback(
@@ -1593,88 +1761,108 @@ const Node_wizard_toolchain_fields__create_proj_alias_add = memo(
 )
 
 /**
- * Node "wizard-toolchain-fields__create-proj-alias-group" · part shadcn:stack ·
- * pages/create-project.json
+ * Node "create-proj-stepper__wizard-toolchain-fields__create-proj-alias-group" · part shadcn:stack
+ * · pages/create-project.json
  */
-const Node_wizard_toolchain_fields__create_proj_alias_group = memo(
-  function Node_wizard_toolchain_fields__create_proj_alias_group() {
+const Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_group = memo(
+  function Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_group() {
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'} align={'stretch'}>
-        <Node_wizard_toolchain_fields__create_proj_alias_heading />
-        <Node_wizard_toolchain_fields__create_proj_alias_rows />
-        <Node_wizard_toolchain_fields__create_proj_alias_add />
+        <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_heading />
+        <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_rows />
+        <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_add />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "wizard-toolchain-fields" · part shadcn:stack · pages/create-project.json */
-const Node_wizard_toolchain_fields = memo(function Node_wizard_toolchain_fields() {
-  return (
-    <Part_shadcn_stack gap={'0'} className={'grid gap-6'}>
-      <Node_wizard_toolchain_fields__create_proj_pm_group />
-      <Node_wizard_toolchain_fields__create_proj_tools_section />
-      <Node_wizard_toolchain_fields__create_proj_alias_group />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "wizard-step-3-pane" · part shadcn:stepper-panel · pages/create-project.json */
-const Node_wizard_step_3_pane = memo(function Node_wizard_step_3_pane() {
-  const cond_0 = (useDerive_workspace_wizard_view() as any)?.['notMonorepo']
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_stepper_panel step={3} testId={'wizard-step-3-pane'} className={'grid gap-4'}>
-      <Node_wizard_toolchain_fields />
-    </Part_shadcn_stepper_panel>
-  )
-})
-
-/** Node "create-proj-theme-mode-label" · part shadcn:text · pages/create-project.json */
-const Node_create_proj_theme_mode_label = memo(function Node_create_proj_theme_mode_label() {
-  const t = useT(i18n)
-  return (
-    <Part_shadcn_text text={t('console:project.themeModeLabel')} className={'ts-field-label'} />
-  )
-})
-
-/** Node "create-proj-theme-mode-hint-btn" · part shadcn:button · pages/create-project.json */
-const Node_create_proj_theme_mode_hint_btn = memo(function Node_create_proj_theme_mode_hint_btn() {
-  const t = useT(i18n)
-  const attr_aria_label = t('console:wizard.themeModeHint')
-  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-  return (
-    <Part_shadcn_button
-      variant={'ghost'}
-      size={'icon'}
-      icon={'info'}
-      testId={'create-proj-theme-mode-hint-btn'}
-      attrs={attrs}
-      className={'size-6 text-[var(--text-3)] [&_svg]:size-3.5'}
-    />
-  )
-})
-
 /**
- * Node "create-proj-theme-mode-hint-trigger" · part shadcn:tooltip-trigger ·
+ * Node "create-proj-stepper__wizard-toolchain-fields" · part shadcn:stack ·
  * pages/create-project.json
  */
-const Node_create_proj_theme_mode_hint_trigger = memo(
-  function Node_create_proj_theme_mode_hint_trigger() {
+const Node_create_proj_stepper__wizard_toolchain_fields = memo(
+  function Node_create_proj_stepper__wizard_toolchain_fields() {
+    return (
+      <Part_shadcn_stack gap={'0'} className={'grid gap-6'}>
+        <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_pm_group />
+        <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_tools_section />
+        <Node_create_proj_stepper__wizard_toolchain_fields__create_proj_alias_group />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "create-proj-stepper__wizard-step-3-pane" · part shadcn:stepper-panel ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_3_pane = memo(
+  function Node_create_proj_stepper__wizard_step_3_pane() {
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['notMonorepo']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stepper_panel step={3} testId={'wizard-step-3-pane'} className={'grid gap-4'}>
+        <Node_create_proj_stepper__wizard_toolchain_fields />
+      </Part_shadcn_stepper_panel>
+    )
+  }
+)
+
+/**
+ * Node "create-proj-stepper__wizard-step-4-pane__create-proj-theme-mode-label" · part shadcn:text ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_label = memo(
+  function Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_label() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text text={t('console:project.themeModeLabel')} className={'ts-field-label'} />
+    )
+  }
+)
+
+/**
+ * Node "create-proj-stepper__wizard-step-4-pane__create-proj-theme-mode-hint-btn" · part
+ * shadcn:button · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_hint_btn = memo(
+  function Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_hint_btn() {
+    const t = useT(i18n)
+    const attr_aria_label = t('console:wizard.themeModeHint')
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    return (
+      <Part_shadcn_button
+        variant={'ghost'}
+        size={'icon'}
+        icon={'info'}
+        testId={'create-proj-theme-mode-hint-btn'}
+        attrs={attrs}
+        className={'size-6 text-[var(--text-3)] [&_svg]:size-3.5'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "create-proj-stepper__wizard-step-4-pane__create-proj-theme-mode-hint-trigger" · part
+ * shadcn:tooltip-trigger · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_hint_trigger = memo(
+  function Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_hint_trigger() {
     return (
       <Part_shadcn_tooltip_trigger>
-        <Node_create_proj_theme_mode_hint_btn />
+        <Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_hint_btn />
       </Part_shadcn_tooltip_trigger>
     )
   }
 )
 
 /**
- * Node "create-proj-theme-mode-hint-content" · part shadcn:tooltip-content ·
- * pages/create-project.json
+ * Node "create-proj-stepper__wizard-step-4-pane__create-proj-theme-mode-hint-content" · part
+ * shadcn:tooltip-content · pages/create-project.json
  */
-const Node_create_proj_theme_mode_hint_content = memo(
-  function Node_create_proj_theme_mode_hint_content() {
+const Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_hint_content = memo(
+  function Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_hint_content() {
     const t = useT(i18n)
     return (
       <Part_shadcn_tooltip_content
@@ -1686,29 +1874,42 @@ const Node_create_proj_theme_mode_hint_content = memo(
   }
 )
 
-/** Node "create-proj-theme-mode-hint" · part shadcn:tooltip · pages/create-project.json */
-const Node_create_proj_theme_mode_hint = memo(function Node_create_proj_theme_mode_hint() {
-  return (
-    <Part_shadcn_tooltip delayDuration={150}>
-      <Node_create_proj_theme_mode_hint_trigger />
-      <Node_create_proj_theme_mode_hint_content />
-    </Part_shadcn_tooltip>
-  )
-})
+/**
+ * Node "create-proj-stepper__wizard-step-4-pane__create-proj-theme-mode-hint" · part shadcn:tooltip
+ * · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_hint = memo(
+  function Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_hint() {
+    return (
+      <Part_shadcn_tooltip delayDuration={150}>
+        <Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_hint_trigger />
+        <Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_hint_content />
+      </Part_shadcn_tooltip>
+    )
+  }
+)
 
-/** Node "create-proj-theme-mode-heading" · part shadcn:stack · pages/create-project.json */
-const Node_create_proj_theme_mode_heading = memo(function Node_create_proj_theme_mode_heading() {
-  return (
-    <Part_shadcn_stack direction={'row'} gap={'1'} align={'center'}>
-      <Node_create_proj_theme_mode_label />
-      <Node_create_proj_theme_mode_hint />
-    </Part_shadcn_stack>
-  )
-})
+/**
+ * Node "create-proj-stepper__wizard-step-4-pane__create-proj-theme-mode-heading" · part
+ * shadcn:stack · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_heading = memo(
+  function Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_heading() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'1'} align={'center'}>
+        <Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_label />
+        <Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_hint />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "create-proj-theme-mode-option-title" · part shadcn:text · pages/create-project.json */
-const Node_create_proj_theme_mode_option_title = memo(
-  function Node_create_proj_theme_mode_option_title(nodeProps: {
+/**
+ * Node "create-proj-stepper__wizard-step-4-pane__create-proj-theme-mode-option-title" · part
+ * shadcn:text · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_option_title = memo(
+  function Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_option_title(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1719,9 +1920,12 @@ const Node_create_proj_theme_mode_option_title = memo(
   }
 )
 
-/** Node "create-proj-theme-mode-option" · part shadcn:radio-card · pages/create-project.json */
-const Node_create_proj_theme_mode_option = memo(
-  function Node_create_proj_theme_mode_option(nodeProps: {
+/**
+ * Node "create-proj-stepper__wizard-step-4-pane__create-proj-theme-mode-option" · part
+ * shadcn:radio-card · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_option = memo(
+  function Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_option(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1734,221 +1938,302 @@ const Node_create_proj_theme_mode_option = memo(
         testId={(item as any)?.['testId'] as any}
         className={'ts-choice'}
       >
-        <Node_create_proj_theme_mode_option_title item={item} itemIndex={itemIndex} />
+        <Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_option_title
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_radio_card>
     )
   }
 )
 
-/** Node "create-proj-theme-mode" · part shadcn:radio-group · pages/create-project.json */
-const Node_create_proj_theme_mode = memo(function Node_create_proj_theme_mode() {
-  const t = useT(i18n)
-  const formScope = useFormScope()
-  const fld_newProjectThemeMode = useRhfFieldHandle(formScope, 'newProjectThemeMode')
-  const attr_id = fld_newProjectThemeMode.controlId
-  const attr_aria_invalid = fld_newProjectThemeMode.ariaInvalid
-  const attr_aria_describedby = fld_newProjectThemeMode.ariaDescribedBy
-  const attr_aria_required = fld_newProjectThemeMode.ariaRequired
-  const attr_aria_label = t('console:project.themeModeLabel')
-  const attrs = useMemo(
-    () => ({
-      id: attr_id,
-      name: 'newProjectThemeMode',
-      'data-field': 'newProjectThemeMode',
-      'aria-invalid': attr_aria_invalid,
-      'aria-describedby': attr_aria_describedby,
-      'aria-required': attr_aria_required,
-      'aria-label': attr_aria_label
-    }),
-    [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
-  )
-  const tplRows = (useDerive_workspace_wizard_view() as any)?.['themeModeOptions']
-  return (
-    <Part_shadcn_radio_group
-      value={fld_newProjectThemeMode.displayValue}
-      onChange={fld_newProjectThemeMode.onInputChange}
-      orientation={'horizontal'}
-      attrs={attrs}
-      className={'ts-choices'}
-    >
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_create_proj_theme_mode_option
-          key={String((item as any)?.['id'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_radio_group>
-  )
-})
+/**
+ * Node "create-proj-stepper__wizard-step-4-pane__create-proj-theme-mode" · part shadcn:radio-group
+ * · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode = memo(
+  function Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode() {
+    const t = useT(i18n)
+    const formScope = useFormScope()
+    const fld_newProjectThemeMode = useRhfFieldHandle(formScope, 'newProjectThemeMode')
+    const attr_id = fld_newProjectThemeMode.controlId
+    const attr_aria_invalid = fld_newProjectThemeMode.ariaInvalid
+    const attr_aria_describedby = fld_newProjectThemeMode.ariaDescribedBy
+    const attr_aria_required = fld_newProjectThemeMode.ariaRequired
+    const attr_aria_label = t('console:project.themeModeLabel')
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectThemeMode',
+        'data-field': 'newProjectThemeMode',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required,
+        'aria-label': attr_aria_label
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
+    )
+    const tplRows = (useDerive_workspace_wizard_view() as any)?.['themeModeOptions']
+    return (
+      <Part_shadcn_radio_group
+        value={fld_newProjectThemeMode.displayValue}
+        onChange={fld_newProjectThemeMode.onInputChange}
+        orientation={'horizontal'}
+        attrs={attrs}
+        className={'ts-choices'}
+      >
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_option
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_radio_group>
+    )
+  }
+)
 
-const ATTRS_create_proj_theme_example = { 'data-testid': 'create-proj-theme-example' } as const
-/** Node "create-proj-theme-example" · part shadcn:text · pages/create-project.json */
-const Node_create_proj_theme_example = memo(function Node_create_proj_theme_example() {
-  const formScope = useFormScope()
-  const fld_newProjectThemeMode = useRhfFieldHandle(formScope, 'newProjectThemeMode')
-  const deriveParam_create_proj_theme_example_0_0_0 = fld_newProjectThemeMode.value as any
-  const deriveParams_create_proj_theme_example_0_0 = useMemo(
-    () => ({ themeMode: deriveParam_create_proj_theme_example_0_0_0 }),
-    [deriveParam_create_proj_theme_example_0_0_0]
-  )
-  const bind_text = (
-    useDerive_new_project_draft(deriveParams_create_proj_theme_example_0_0) as any
-  )?.['themeExample']
-  return (
-    <Part_shadcn_text
-      text={bind_text}
-      attrs={ATTRS_create_proj_theme_example}
-      className={
-        'block whitespace-pre-wrap break-words font-mono text-xs leading-[1.6] p-4 rounded-[var(--r-ctl)] bg-[var(--bg)] text-[var(--text-2)]'
+const ATTRS_create_proj_stepper__wizard_step_4_pane__create_proj_theme_example = {
+  'data-testid': 'create-proj-theme-example'
+} as const
+/**
+ * Node "create-proj-stepper__wizard-step-4-pane__create-proj-theme-example" · part shadcn:text ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_example = memo(
+  function Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_example() {
+    const formScope = useFormScope()
+    const fld_newProjectThemeMode = useRhfFieldHandle(formScope, 'newProjectThemeMode')
+    const deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_theme_example_0_0_0 =
+      fld_newProjectThemeMode.value as any
+    const deriveParams_create_proj_stepper__wizard_step_4_pane__create_proj_theme_example_0_0 =
+      useMemo(
+        () => ({
+          themeMode:
+            deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_theme_example_0_0_0
+        }),
+        [deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_theme_example_0_0_0]
+      )
+    const bind_text = (
+      useDerive_new_project_draft(
+        deriveParams_create_proj_stepper__wizard_step_4_pane__create_proj_theme_example_0_0
+      ) as any
+    )?.['themeExample']
+    return (
+      <Part_shadcn_text
+        text={bind_text}
+        attrs={ATTRS_create_proj_stepper__wizard_step_4_pane__create_proj_theme_example}
+        className={
+          'block whitespace-pre-wrap break-words font-mono text-xs leading-[1.6] p-4 rounded-[var(--r-ctl)] bg-[var(--bg)] text-[var(--text-2)]'
+        }
+      />
+    )
+  }
+)
+
+/**
+ * Node "create-proj-stepper__wizard-step-4-pane__create-proj-theme-mode-group" · part shadcn:stack
+ * · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_group = memo(
+  function Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_group() {
+    return (
+      <Part_shadcn_stack direction={'column'} gap={'3'} align={'stretch'}>
+        <Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_heading />
+        <Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode />
+        <Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_example />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "create-proj-stepper__wizard-step-4-pane__wizard-advanced-toggle" · part console-action-btn
+ * · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_4_pane__wizard_advanced_toggle = memo(
+  function Node_create_proj_stepper__wizard_step_4_pane__wizard_advanced_toggle() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
       }
-    />
-  )
-})
-
-/** Node "create-proj-theme-mode-group" · part shadcn:stack · pages/create-project.json */
-const Node_create_proj_theme_mode_group = memo(function Node_create_proj_theme_mode_group() {
-  return (
-    <Part_shadcn_stack direction={'column'} gap={'3'} align={'stretch'}>
-      <Node_create_proj_theme_mode_heading />
-      <Node_create_proj_theme_mode />
-      <Node_create_proj_theme_example />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "wizard-advanced-toggle" · part console-action-btn · pages/create-project.json */
-const Node_wizard_advanced_toggle = memo(function Node_wizard_advanced_toggle() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const genRef_press = useRef(0)
-  const onPress = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_press.current
-    try {
-      await run_toggle_advanced({ field: 'wizardAdvancedOpen' })
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_console_action_btn
-      label={t('console:wizard.advancedToggle')}
-      variant={'disclosure'}
-      testId={'wizard-advanced-toggle'}
-      onPress={onPress}
-    />
-  )
-})
-
-/** Node "create-proj-manifest-label" · part shadcn:text · pages/create-project.json */
-const Node_create_proj_manifest_label = memo(function Node_create_proj_manifest_label() {
-  const t = useT(i18n)
-  return (
-    <Part_shadcn_text
-      text={t('console:project.manifestPreviewLabel')}
-      className={'ts-field-label'}
-    />
-  )
-})
-
-const ATTRS_create_proj_manifest_preview = { 'data-testid': 'derived-manifest-preview' } as const
-/** Node "create-proj-manifest-preview" · part shadcn:text · pages/create-project.json */
-const Node_create_proj_manifest_preview = memo(function Node_create_proj_manifest_preview() {
-  const formScope = useFormScope()
-  const fld_newProjectTitle = useRhfFieldHandle(formScope, 'newProjectTitle')
-  const deriveParam_create_proj_manifest_preview_0_0_0 = fld_newProjectTitle.value as any
-  const fld_newProjectId = useRhfFieldHandle(formScope, 'newProjectId')
-  const deriveParam_create_proj_manifest_preview_0_0_1 = fld_newProjectId.value as any
-  const fld_newProjectPreset = useRhfFieldHandle(formScope, 'newProjectPreset')
-  const deriveParam_create_proj_manifest_preview_0_0_2 = fld_newProjectPreset.value as any
-  const fld_newProjectScope = useRhfFieldHandle(formScope, 'newProjectScope')
-  const deriveParam_create_proj_manifest_preview_0_0_3 = fld_newProjectScope.value as any
-  const fld_newProjectThemeMode = useRhfFieldHandle(formScope, 'newProjectThemeMode')
-  const deriveParam_create_proj_manifest_preview_0_0_4 = fld_newProjectThemeMode.value as any
-  const fld_newProjectEntryCss = useRhfFieldHandle(formScope, 'newProjectEntryCss')
-  const deriveParam_create_proj_manifest_preview_0_0_5 = fld_newProjectEntryCss.value as any
-  const fld_newProjectRepoUrl = useRhfFieldHandle(formScope, 'newProjectRepoUrl')
-  const deriveParam_create_proj_manifest_preview_0_0_6 = fld_newProjectRepoUrl.value as any
-  const fld_newProjectCustomScript = useRhfFieldHandle(formScope, 'newProjectCustomScript')
-  const deriveParam_create_proj_manifest_preview_0_0_7 = fld_newProjectCustomScript.value as any
-  const deriveParams_create_proj_manifest_preview_0_0 = useMemo(
-    () => ({
-      title: deriveParam_create_proj_manifest_preview_0_0_0,
-      id: deriveParam_create_proj_manifest_preview_0_0_1,
-      preset: deriveParam_create_proj_manifest_preview_0_0_2,
-      scope: deriveParam_create_proj_manifest_preview_0_0_3,
-      themeMode: deriveParam_create_proj_manifest_preview_0_0_4,
-      entryCss: deriveParam_create_proj_manifest_preview_0_0_5,
-      repo: deriveParam_create_proj_manifest_preview_0_0_6,
-      script: deriveParam_create_proj_manifest_preview_0_0_7
-    }),
-    [
-      deriveParam_create_proj_manifest_preview_0_0_0,
-      deriveParam_create_proj_manifest_preview_0_0_1,
-      deriveParam_create_proj_manifest_preview_0_0_2,
-      deriveParam_create_proj_manifest_preview_0_0_3,
-      deriveParam_create_proj_manifest_preview_0_0_4,
-      deriveParam_create_proj_manifest_preview_0_0_5,
-      deriveParam_create_proj_manifest_preview_0_0_6,
-      deriveParam_create_proj_manifest_preview_0_0_7
-    ]
-  )
-  const bind_text = (
-    useDerive_new_project_draft(deriveParams_create_proj_manifest_preview_0_0) as any
-  )?.['derivedManifestPreview']
-  return (
-    <Part_shadcn_text
-      text={bind_text}
-      attrs={ATTRS_create_proj_manifest_preview}
-      className={
-        'block whitespace-pre-wrap max-h-[200px] overflow-y-auto font-mono text-xs p-3 rounded border border-[var(--line-soft)] bg-[var(--bg)]'
+    }, [])
+    const genRef_press = useRef(0)
+    const onPress = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_toggle_advanced({ field: 'wizardAdvancedOpen' })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
       }
-    />
-  )
-})
+    }, [])
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.advancedToggle')}
+        variant={'disclosure'}
+        testId={'wizard-advanced-toggle'}
+        onPress={onPress}
+      />
+    )
+  }
+)
 
-/** Node "create-proj-manifest-group" · part shadcn:stack · pages/create-project.json */
-const Node_create_proj_manifest_group = memo(function Node_create_proj_manifest_group() {
-  return (
-    <Part_shadcn_stack direction={'column'} gap={'2'} align={'stretch'}>
-      <Node_create_proj_manifest_label />
-      <Node_create_proj_manifest_preview />
-    </Part_shadcn_stack>
-  )
-})
+/**
+ * Node "create-proj-stepper__wizard-step-4-pane__create-proj-manifest-label" · part shadcn:text ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_label = memo(
+  function Node_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_label() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text
+        text={t('console:project.manifestPreviewLabel')}
+        className={'ts-field-label'}
+      />
+    )
+  }
+)
 
-/** Node "create-proj-entry-css-label" · part shadcn:text · pages/create-project.json */
-const Node_create_proj_entry_css_label = memo(function Node_create_proj_entry_css_label() {
-  const t = useT(i18n)
-  return <Part_shadcn_text text={t('console:project.entryCssLabel')} className={'ts-field-label'} />
-})
+const ATTRS_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview = {
+  'data-testid': 'derived-manifest-preview'
+} as const
+/**
+ * Node "create-proj-stepper__wizard-step-4-pane__create-proj-manifest-preview" · part shadcn:text ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview = memo(
+  function Node_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview() {
+    const formScope = useFormScope()
+    const fld_newProjectTitle = useRhfFieldHandle(formScope, 'newProjectTitle')
+    const deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview_0_0_0 =
+      fld_newProjectTitle.value as any
+    const fld_newProjectId = useRhfFieldHandle(formScope, 'newProjectId')
+    const deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview_0_0_1 =
+      fld_newProjectId.value as any
+    const fld_newProjectPreset = useRhfFieldHandle(formScope, 'newProjectPreset')
+    const deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview_0_0_2 =
+      fld_newProjectPreset.value as any
+    const fld_newProjectScope = useRhfFieldHandle(formScope, 'newProjectScope')
+    const deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview_0_0_3 =
+      fld_newProjectScope.value as any
+    const fld_newProjectThemeMode = useRhfFieldHandle(formScope, 'newProjectThemeMode')
+    const deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview_0_0_4 =
+      fld_newProjectThemeMode.value as any
+    const fld_newProjectEntryCss = useRhfFieldHandle(formScope, 'newProjectEntryCss')
+    const deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview_0_0_5 =
+      fld_newProjectEntryCss.value as any
+    const fld_newProjectRepoUrl = useRhfFieldHandle(formScope, 'newProjectRepoUrl')
+    const deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview_0_0_6 =
+      fld_newProjectRepoUrl.value as any
+    const fld_newProjectCustomScript = useRhfFieldHandle(formScope, 'newProjectCustomScript')
+    const deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview_0_0_7 =
+      fld_newProjectCustomScript.value as any
+    const deriveParams_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview_0_0 =
+      useMemo(
+        () => ({
+          title:
+            deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview_0_0_0,
+          id: deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview_0_0_1,
+          preset:
+            deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview_0_0_2,
+          scope:
+            deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview_0_0_3,
+          themeMode:
+            deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview_0_0_4,
+          entryCss:
+            deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview_0_0_5,
+          repo: deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview_0_0_6,
+          script:
+            deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview_0_0_7
+        }),
+        [
+          deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview_0_0_0,
+          deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview_0_0_1,
+          deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview_0_0_2,
+          deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview_0_0_3,
+          deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview_0_0_4,
+          deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview_0_0_5,
+          deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview_0_0_6,
+          deriveParam_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview_0_0_7
+        ]
+      )
+    const bind_text = (
+      useDerive_new_project_draft(
+        deriveParams_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview_0_0
+      ) as any
+    )?.['derivedManifestPreview']
+    return (
+      <Part_shadcn_text
+        text={bind_text}
+        attrs={ATTRS_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview}
+        className={
+          'block whitespace-pre-wrap max-h-[200px] overflow-y-auto font-mono text-xs p-3 rounded border border-[var(--line-soft)] bg-[var(--bg)]'
+        }
+      />
+    )
+  }
+)
 
-/** Node "create-proj-entry-css-trigger" · part shadcn:select-trigger · pages/create-project.json */
-const Node_create_proj_entry_css_trigger = memo(function Node_create_proj_entry_css_trigger() {
-  const t = useT(i18n)
-  const attr_aria_label = t('console:project.entryCssLabel')
-  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-  return (
-    <Part_shadcn_select_trigger
-      id={'create-proj-entry-css-trigger'}
-      testId={'create-proj-entry-css-select'}
-      attrs={attrs}
-      className={'w-full'}
-    />
-  )
-})
+/**
+ * Node "create-proj-stepper__wizard-step-4-pane__create-proj-manifest-group" · part shadcn:stack ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_group = memo(
+  function Node_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_group() {
+    return (
+      <Part_shadcn_stack direction={'column'} gap={'2'} align={'stretch'}>
+        <Node_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_label />
+        <Node_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_preview />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "create-proj-entry-css-option" · part shadcn:select-item · pages/create-project.json */
-const Node_create_proj_entry_css_option = memo(
-  function Node_create_proj_entry_css_option(nodeProps: {
+/**
+ * Node "create-proj-stepper__wizard-step-4-pane__create-proj-entry-css-label" · part shadcn:text ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_4_pane__create_proj_entry_css_label = memo(
+  function Node_create_proj_stepper__wizard_step_4_pane__create_proj_entry_css_label() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text text={t('console:project.entryCssLabel')} className={'ts-field-label'} />
+    )
+  }
+)
+
+/**
+ * Node "create-proj-stepper__wizard-step-4-pane__create-proj-entry-css-trigger" · part
+ * shadcn:select-trigger · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_4_pane__create_proj_entry_css_trigger = memo(
+  function Node_create_proj_stepper__wizard_step_4_pane__create_proj_entry_css_trigger() {
+    const t = useT(i18n)
+    const attr_aria_label = t('console:project.entryCssLabel')
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    return (
+      <Part_shadcn_select_trigger
+        id={'create-proj-entry-css-trigger'}
+        testId={'create-proj-entry-css-select'}
+        attrs={attrs}
+        className={'w-full'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "create-proj-stepper__wizard-step-4-pane__create-proj-entry-css-option" · part
+ * shadcn:select-item · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_4_pane__create_proj_entry_css_option = memo(
+  function Node_create_proj_stepper__wizard_step_4_pane__create_proj_entry_css_option(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1961,94 +2246,122 @@ const Node_create_proj_entry_css_option = memo(
   }
 )
 
-/** Node "create-proj-entry-css-options" · part shadcn:select-content · pages/create-project.json */
-const Node_create_proj_entry_css_options = memo(function Node_create_proj_entry_css_options() {
-  const tplRows = (useDerive_workspace_wizard_view() as any)?.['entryCssOptions']
-  return (
-    <Part_shadcn_select_content>
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_create_proj_entry_css_option
-          key={String((item as any)?.['id'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_select_content>
-  )
-})
+/**
+ * Node "create-proj-stepper__wizard-step-4-pane__create-proj-entry-css-options" · part
+ * shadcn:select-content · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_4_pane__create_proj_entry_css_options = memo(
+  function Node_create_proj_stepper__wizard_step_4_pane__create_proj_entry_css_options() {
+    const tplRows = (useDerive_workspace_wizard_view() as any)?.['entryCssOptions']
+    return (
+      <Part_shadcn_select_content>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_create_proj_stepper__wizard_step_4_pane__create_proj_entry_css_option
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_select_content>
+    )
+  }
+)
 
-/** Node "create-proj-entry-css" · part shadcn:select · pages/create-project.json */
-const Node_create_proj_entry_css = memo(function Node_create_proj_entry_css() {
-  const formScope = useFormScope()
-  const fld_newProjectEntryCss = useRhfFieldHandle(formScope, 'newProjectEntryCss')
-  const attr_id = fld_newProjectEntryCss.controlId
-  const attr_aria_invalid = fld_newProjectEntryCss.ariaInvalid
-  const attr_aria_describedby = fld_newProjectEntryCss.ariaDescribedBy
-  const attr_aria_required = fld_newProjectEntryCss.ariaRequired
-  const attrs = useMemo(
-    () => ({
-      id: attr_id,
-      name: 'newProjectEntryCss',
-      'data-field': 'newProjectEntryCss',
-      'aria-invalid': attr_aria_invalid,
-      'aria-describedby': attr_aria_describedby,
-      'aria-required': attr_aria_required
-    }),
-    [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
-  )
-  return (
-    <Part_shadcn_select
-      value={fld_newProjectEntryCss.displayValue}
-      onChange={fld_newProjectEntryCss.onInputChange}
-      attrs={attrs}
-    >
-      <Node_create_proj_entry_css_trigger />
-      <Node_create_proj_entry_css_options />
-    </Part_shadcn_select>
-  )
-})
+/**
+ * Node "create-proj-stepper__wizard-step-4-pane__create-proj-entry-css" · part shadcn:select ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_4_pane__create_proj_entry_css = memo(
+  function Node_create_proj_stepper__wizard_step_4_pane__create_proj_entry_css() {
+    const formScope = useFormScope()
+    const fld_newProjectEntryCss = useRhfFieldHandle(formScope, 'newProjectEntryCss')
+    const attr_id = fld_newProjectEntryCss.controlId
+    const attr_aria_invalid = fld_newProjectEntryCss.ariaInvalid
+    const attr_aria_describedby = fld_newProjectEntryCss.ariaDescribedBy
+    const attr_aria_required = fld_newProjectEntryCss.ariaRequired
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectEntryCss',
+        'data-field': 'newProjectEntryCss',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
+    )
+    return (
+      <Part_shadcn_select
+        value={fld_newProjectEntryCss.displayValue}
+        onChange={fld_newProjectEntryCss.onInputChange}
+        attrs={attrs}
+      >
+        <Node_create_proj_stepper__wizard_step_4_pane__create_proj_entry_css_trigger />
+        <Node_create_proj_stepper__wizard_step_4_pane__create_proj_entry_css_options />
+      </Part_shadcn_select>
+    )
+  }
+)
 
-/** Node "create-proj-entry-css-group" · part shadcn:stack · pages/create-project.json */
-const Node_create_proj_entry_css_group = memo(function Node_create_proj_entry_css_group() {
-  return (
-    <Part_shadcn_stack direction={'column'} gap={'2'} align={'stretch'}>
-      <Node_create_proj_entry_css_label />
-      <Node_create_proj_entry_css />
-    </Part_shadcn_stack>
-  )
-})
+/**
+ * Node "create-proj-stepper__wizard-step-4-pane__create-proj-entry-css-group" · part shadcn:stack ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_4_pane__create_proj_entry_css_group = memo(
+  function Node_create_proj_stepper__wizard_step_4_pane__create_proj_entry_css_group() {
+    return (
+      <Part_shadcn_stack direction={'column'} gap={'2'} align={'stretch'}>
+        <Node_create_proj_stepper__wizard_step_4_pane__create_proj_entry_css_label />
+        <Node_create_proj_stepper__wizard_step_4_pane__create_proj_entry_css />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "wizard-advanced-pane" · part shadcn:stack · pages/create-project.json */
-const Node_wizard_advanced_pane = memo(function Node_wizard_advanced_pane() {
-  const cond_0 = (useDerive_workspace_wizard_view() as any)?.['wizardAdvancedOpen']
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_stack direction={'column'} gap={'5'}>
-      <Node_create_proj_manifest_group />
-      <Node_create_proj_entry_css_group />
-    </Part_shadcn_stack>
-  )
-})
+/**
+ * Node "create-proj-stepper__wizard-step-4-pane__wizard-advanced-pane" · part shadcn:stack ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_4_pane__wizard_advanced_pane = memo(
+  function Node_create_proj_stepper__wizard_step_4_pane__wizard_advanced_pane() {
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['wizardAdvancedOpen']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack direction={'column'} gap={'5'}>
+        <Node_create_proj_stepper__wizard_step_4_pane__create_proj_manifest_group />
+        <Node_create_proj_stepper__wizard_step_4_pane__create_proj_entry_css_group />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "wizard-step-4-pane" · part shadcn:stepper-panel · pages/create-project.json */
-const Node_wizard_step_4_pane = memo(function Node_wizard_step_4_pane() {
-  const bind_step = (useDerive_workspace_wizard_view() as any)?.['styleStep']
-  return (
-    <Part_shadcn_stepper_panel
-      testId={'wizard-step-4-pane'}
-      step={bind_step}
-      className={'grid gap-4'}
-    >
-      <Node_create_proj_theme_mode_group />
-      <Node_wizard_advanced_toggle />
-      <Node_wizard_advanced_pane />
-    </Part_shadcn_stepper_panel>
-  )
-})
+/**
+ * Node "create-proj-stepper__wizard-step-4-pane" · part shadcn:stepper-panel ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_4_pane = memo(
+  function Node_create_proj_stepper__wizard_step_4_pane() {
+    const bind_step = (useDerive_workspace_wizard_view() as any)?.['styleStep']
+    return (
+      <Part_shadcn_stepper_panel
+        testId={'wizard-step-4-pane'}
+        step={bind_step}
+        className={'grid gap-4'}
+      >
+        <Node_create_proj_stepper__wizard_step_4_pane__create_proj_theme_mode_group />
+        <Node_create_proj_stepper__wizard_step_4_pane__wizard_advanced_toggle />
+        <Node_create_proj_stepper__wizard_step_4_pane__wizard_advanced_pane />
+      </Part_shadcn_stepper_panel>
+    )
+  }
+)
 
-/** Node "wizard-repo-fields__create-proj-repo" · part console-auth-field · pages/create-project.json */
-const Node_wizard_repo_fields__create_proj_repo = memo(
-  function Node_wizard_repo_fields__create_proj_repo() {
+/**
+ * Node "create-proj-stepper__wizard-repo-fields__create-proj-repo" · part console-auth-field ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_repo = memo(
+  function Node_create_proj_stepper__wizard_repo_fields__create_proj_repo() {
     const t = useT(i18n)
     const formScope = useFormScope()
     const fld_newProjectRepoUrl = useRhfFieldHandle(formScope, 'newProjectRepoUrl')
@@ -2083,439 +2396,484 @@ const Node_wizard_repo_fields__create_proj_repo = memo(
 )
 
 /**
- * Node "wizard-repo-fields__create-proj-registry-label" · part shadcn:text ·
- * pages/create-project.json
+ * Node
+ * "create-proj-stepper__wizard-repo-fields__create-proj-registry-group__create-proj-registry-label"
+ * · part shadcn:text · pages/create-project.json
  */
-const Node_wizard_repo_fields__create_proj_registry_label = memo(
-  function Node_wizard_repo_fields__create_proj_registry_label() {
-    const bind_text = (useDerive_wizard_config_view() as any)?.['registryLabelText']
-    return <Part_shadcn_text text={bind_text} className={'ts-field-label'} />
-  }
-)
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_label =
+  memo(
+    function Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_label() {
+      const bind_text = (useDerive_wizard_config_view() as any)?.['registryLabelText']
+      return <Part_shadcn_text text={bind_text} className={'ts-field-label'} />
+    }
+  )
 
 /**
- * Node "wizard-repo-fields__create-proj-registry-hint-btn" · part shadcn:button ·
- * pages/create-project.json
+ * Node
+ * "create-proj-stepper__wizard-repo-fields__create-proj-registry-group__create-proj-registry-hint-btn"
+ * · part shadcn:button · pages/create-project.json
  */
-const Node_wizard_repo_fields__create_proj_registry_hint_btn = memo(
-  function Node_wizard_repo_fields__create_proj_registry_hint_btn() {
-    const t = useT(i18n)
-    const attr_aria_label = t('console:wizard.registryHint')
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    return (
-      <Part_shadcn_button
-        variant={'ghost'}
-        size={'icon'}
-        icon={'info'}
-        testId={'create-proj-registry-hint-btn'}
-        attrs={attrs}
-        className={'size-6 text-[var(--text-3)] [&_svg]:size-3.5'}
-      />
-    )
-  }
-)
-
-/**
- * Node "wizard-repo-fields__create-proj-registry-hint-trigger" · part shadcn:tooltip-trigger ·
- * pages/create-project.json
- */
-const Node_wizard_repo_fields__create_proj_registry_hint_trigger = memo(
-  function Node_wizard_repo_fields__create_proj_registry_hint_trigger() {
-    return (
-      <Part_shadcn_tooltip_trigger>
-        <Node_wizard_repo_fields__create_proj_registry_hint_btn />
-      </Part_shadcn_tooltip_trigger>
-    )
-  }
-)
-
-/**
- * Node "wizard-repo-fields__create-proj-registry-hint-content" · part shadcn:tooltip-content ·
- * pages/create-project.json
- */
-const Node_wizard_repo_fields__create_proj_registry_hint_content = memo(
-  function Node_wizard_repo_fields__create_proj_registry_hint_content() {
-    const bind_text = (useDerive_wizard_config_view() as any)?.['registryHintText']
-    return (
-      <Part_shadcn_tooltip_content
-        side={'top'}
-        text={bind_text}
-        className={'max-w-xs leading-relaxed'}
-      />
-    )
-  }
-)
-
-/**
- * Node "wizard-repo-fields__create-proj-registry-hint" · part shadcn:tooltip ·
- * pages/create-project.json
- */
-const Node_wizard_repo_fields__create_proj_registry_hint = memo(
-  function Node_wizard_repo_fields__create_proj_registry_hint() {
-    return (
-      <Part_shadcn_tooltip delayDuration={150}>
-        <Node_wizard_repo_fields__create_proj_registry_hint_trigger />
-        <Node_wizard_repo_fields__create_proj_registry_hint_content />
-      </Part_shadcn_tooltip>
-    )
-  }
-)
-
-/**
- * Node "wizard-repo-fields__create-proj-registry-heading" · part shadcn:stack ·
- * pages/create-project.json
- */
-const Node_wizard_repo_fields__create_proj_registry_heading = memo(
-  function Node_wizard_repo_fields__create_proj_registry_heading() {
-    return (
-      <Part_shadcn_stack direction={'row'} gap={'1'} align={'center'}>
-        <Node_wizard_repo_fields__create_proj_registry_label />
-        <Node_wizard_repo_fields__create_proj_registry_hint />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "wizard-repo-fields__create-proj-registry-scope" · part shadcn:input ·
- * pages/create-project.json
- */
-const Node_wizard_repo_fields__create_proj_registry_scope = memo(
-  function Node_wizard_repo_fields__create_proj_registry_scope(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_value = (item as any)?.['scope']
-    const bind_placeholder = (useDerive_wizard_config_view() as any)?.[
-      'registryScopePlaceholderText'
-    ]
-    const attr_aria_label = (item as any)?.['scopeLabel']
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        try {
-          store_ui.patch([
-            {
-              op: 'merge',
-              path: 'wizardRegistries',
-              match: { key: (item as any)?.['key'] },
-              value: { scope: detail }
-            }
-          ] as any)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_shadcn_input
-        value={bind_value}
-        placeholder={bind_placeholder}
-        attrs={attrs}
-        className={'ts-input w-full'}
-        onChange={onChange}
-      />
-    )
-  }
-)
-
-/**
- * Node "wizard-repo-fields__create-proj-registry-url" · part shadcn:input ·
- * pages/create-project.json
- */
-const Node_wizard_repo_fields__create_proj_registry_url = memo(
-  function Node_wizard_repo_fields__create_proj_registry_url(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_value = (item as any)?.['url']
-    const bind_placeholder = (useDerive_workspace_wizard_view() as any)?.['registryUrlExample']
-    const attr_aria_label = (item as any)?.['urlLabel']
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        try {
-          store_ui.patch([
-            {
-              op: 'merge',
-              path: 'wizardRegistries',
-              match: { key: (item as any)?.['key'] },
-              value: { url: detail }
-            }
-          ] as any)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_shadcn_input
-        value={bind_value}
-        placeholder={bind_placeholder}
-        attrs={attrs}
-        className={'ts-input w-full'}
-        onChange={onChange}
-      />
-    )
-  }
-)
-
-/**
- * Node "wizard-repo-fields__create-proj-registry-token" · part shadcn:input ·
- * pages/create-project.json
- */
-const Node_wizard_repo_fields__create_proj_registry_token = memo(
-  function Node_wizard_repo_fields__create_proj_registry_token(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_value = (item as any)?.['tokenEnv']
-    const bind_placeholder = (useDerive_workspace_wizard_view() as any)?.['registryTokenExample']
-    const attr_aria_label = (item as any)?.['tokenLabel']
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        try {
-          store_ui.patch([
-            {
-              op: 'merge',
-              path: 'wizardRegistries',
-              match: { key: (item as any)?.['key'] },
-              value: { tokenEnv: detail }
-            }
-          ] as any)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_shadcn_input
-        value={bind_value}
-        placeholder={bind_placeholder}
-        attrs={attrs}
-        className={'ts-input w-full'}
-        onChange={onChange}
-      />
-    )
-  }
-)
-
-/**
- * Node "wizard-repo-fields__create-proj-registry-remove" · part shadcn:button ·
- * pages/create-project.json
- */
-const Node_wizard_repo_fields__create_proj_registry_remove = memo(
-  function Node_wizard_repo_fields__create_proj_registry_remove(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const attr_aria_label = (item as any)?.['removeLabel']
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    const onPress = useCallback(
-      async (_detail?: unknown) => {
-        try {
-          store_ui.patch([
-            { op: 'remove', path: 'wizardRegistries', match: { key: (item as any)?.['key'] } }
-          ] as any)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_shadcn_button
-        variant={'ghost'}
-        size={'icon'}
-        icon={'trash'}
-        attrs={attrs}
-        className={'size-10 text-[var(--text-3)]'}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
-/**
- * Node "wizard-repo-fields__create-proj-registry-row-cells" · part shadcn:stack ·
- * pages/create-project.json
- */
-const Node_wizard_repo_fields__create_proj_registry_row_cells = memo(
-  function Node_wizard_repo_fields__create_proj_registry_row_cells(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_stack
-        direction={'row'}
-        gap={'2'}
-        className={'grid grid-cols-[1.1fr_1.3fr_0.9fr_auto] items-center gap-2'}
-      >
-        <Node_wizard_repo_fields__create_proj_registry_scope item={item} itemIndex={itemIndex} />
-        <Node_wizard_repo_fields__create_proj_registry_url item={item} itemIndex={itemIndex} />
-        <Node_wizard_repo_fields__create_proj_registry_token item={item} itemIndex={itemIndex} />
-        <Node_wizard_repo_fields__create_proj_registry_remove item={item} itemIndex={itemIndex} />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "wizard-repo-fields__create-proj-registry-row-error" · part shadcn:text ·
- * pages/create-project.json
- */
-const Node_wizard_repo_fields__create_proj_registry_row_error = memo(
-  function Node_wizard_repo_fields__create_proj_registry_row_error(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_text = (item as any)?.['error']
-    if (!(item as any)?.['hasError']) return null
-    return <Part_shadcn_text text={bind_text} className={'text-xs text-[var(--danger)]'} />
-  }
-)
-
-/**
- * Node "wizard-repo-fields__create-proj-registry-row" · part shadcn:stack ·
- * pages/create-project.json
- */
-const Node_wizard_repo_fields__create_proj_registry_row = memo(
-  function Node_wizard_repo_fields__create_proj_registry_row(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_stack direction={'column'} gap={'1'}>
-        <Node_wizard_repo_fields__create_proj_registry_row_cells
-          item={item}
-          itemIndex={itemIndex}
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_hint_btn =
+  memo(
+    function Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_hint_btn() {
+      const t = useT(i18n)
+      const attr_aria_label = t('console:wizard.registryHint')
+      const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+      return (
+        <Part_shadcn_button
+          variant={'ghost'}
+          size={'icon'}
+          icon={'info'}
+          testId={'create-proj-registry-hint-btn'}
+          attrs={attrs}
+          className={'size-6 text-[var(--text-3)] [&_svg]:size-3.5'}
         />
-        <Node_wizard_repo_fields__create_proj_registry_row_error
-          item={item}
-          itemIndex={itemIndex}
-        />
-      </Part_shadcn_stack>
-    )
-  }
-)
+      )
+    }
+  )
 
 /**
- * Node "wizard-repo-fields__create-proj-registry-rows" · part shadcn:stack ·
- * pages/create-project.json
+ * Node
+ * "create-proj-stepper__wizard-repo-fields__create-proj-registry-group__create-proj-registry-hint-trigger"
+ * · part shadcn:tooltip-trigger · pages/create-project.json
  */
-const Node_wizard_repo_fields__create_proj_registry_rows = memo(
-  function Node_wizard_repo_fields__create_proj_registry_rows() {
-    const cond_0 = (useDerive_wizard_config_view() as any)?.['hasRegistryRows']
-    const tplRows = (useDerive_wizard_config_view() as any)?.['registryRows']
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_stack direction={'column'} gap={'2'}>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_wizard_repo_fields__create_proj_registry_row
-            key={String((item as any)?.['key'] ?? itemIndex)}
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_hint_trigger =
+  memo(
+    function Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_hint_trigger() {
+      return (
+        <Part_shadcn_tooltip_trigger>
+          <Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_hint_btn />
+        </Part_shadcn_tooltip_trigger>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "create-proj-stepper__wizard-repo-fields__create-proj-registry-group__create-proj-registry-hint-content"
+ * · part shadcn:tooltip-content · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_hint_content =
+  memo(
+    function Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_hint_content() {
+      const bind_text = (useDerive_wizard_config_view() as any)?.['registryHintText']
+      return (
+        <Part_shadcn_tooltip_content
+          side={'top'}
+          text={bind_text}
+          className={'max-w-xs leading-relaxed'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "create-proj-stepper__wizard-repo-fields__create-proj-registry-group__create-proj-registry-hint"
+ * · part shadcn:tooltip · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_hint =
+  memo(
+    function Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_hint() {
+      return (
+        <Part_shadcn_tooltip delayDuration={150}>
+          <Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_hint_trigger />
+          <Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_hint_content />
+        </Part_shadcn_tooltip>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "create-proj-stepper__wizard-repo-fields__create-proj-registry-group__create-proj-registry-heading"
+ * · part shadcn:stack · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_heading =
+  memo(
+    function Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_heading() {
+      return (
+        <Part_shadcn_stack direction={'row'} gap={'1'} align={'center'}>
+          <Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_label />
+          <Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_hint />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "create-proj-stepper__wizard-repo-fields__create-proj-registry-group__create-proj-registry-scope"
+ * · part shadcn:input · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_scope =
+  memo(
+    function Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_scope(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const bind_value = (item as any)?.['scope']
+      const bind_placeholder = (useDerive_wizard_config_view() as any)?.[
+        'registryScopePlaceholderText'
+      ]
+      const attr_aria_label = (item as any)?.['scopeLabel']
+      const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+      const onChange = useCallback(
+        async (detail?: unknown) => {
+          try {
+            store_ui.patch([
+              {
+                op: 'merge',
+                path: 'wizardRegistries',
+                match: { key: (item as any)?.['key'] },
+                value: { scope: detail }
+              }
+            ] as any)
+          } catch (__unhandled) {
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      return (
+        <Part_shadcn_input
+          value={bind_value}
+          placeholder={bind_placeholder}
+          attrs={attrs}
+          className={'ts-input w-full'}
+          onChange={onChange}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "create-proj-stepper__wizard-repo-fields__create-proj-registry-group__create-proj-registry-url" ·
+ * part shadcn:input · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_url =
+  memo(
+    function Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_url(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const bind_value = (item as any)?.['url']
+      const bind_placeholder = (useDerive_workspace_wizard_view() as any)?.['registryUrlExample']
+      const attr_aria_label = (item as any)?.['urlLabel']
+      const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+      const onChange = useCallback(
+        async (detail?: unknown) => {
+          try {
+            store_ui.patch([
+              {
+                op: 'merge',
+                path: 'wizardRegistries',
+                match: { key: (item as any)?.['key'] },
+                value: { url: detail }
+              }
+            ] as any)
+          } catch (__unhandled) {
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      return (
+        <Part_shadcn_input
+          value={bind_value}
+          placeholder={bind_placeholder}
+          attrs={attrs}
+          className={'ts-input w-full'}
+          onChange={onChange}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "create-proj-stepper__wizard-repo-fields__create-proj-registry-group__create-proj-registry-token"
+ * · part shadcn:input · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_token =
+  memo(
+    function Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_token(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const bind_value = (item as any)?.['tokenEnv']
+      const bind_placeholder = (useDerive_workspace_wizard_view() as any)?.['registryTokenExample']
+      const attr_aria_label = (item as any)?.['tokenLabel']
+      const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+      const onChange = useCallback(
+        async (detail?: unknown) => {
+          try {
+            store_ui.patch([
+              {
+                op: 'merge',
+                path: 'wizardRegistries',
+                match: { key: (item as any)?.['key'] },
+                value: { tokenEnv: detail }
+              }
+            ] as any)
+          } catch (__unhandled) {
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      return (
+        <Part_shadcn_input
+          value={bind_value}
+          placeholder={bind_placeholder}
+          attrs={attrs}
+          className={'ts-input w-full'}
+          onChange={onChange}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "create-proj-stepper__wizard-repo-fields__create-proj-registry-group__create-proj-registry-remove"
+ * · part shadcn:button · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_remove =
+  memo(
+    function Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_remove(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const attr_aria_label = (item as any)?.['removeLabel']
+      const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+      const onPress = useCallback(
+        async (_detail?: unknown) => {
+          try {
+            store_ui.patch([
+              { op: 'remove', path: 'wizardRegistries', match: { key: (item as any)?.['key'] } }
+            ] as any)
+          } catch (__unhandled) {
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      return (
+        <Part_shadcn_button
+          variant={'ghost'}
+          size={'icon'}
+          icon={'trash'}
+          attrs={attrs}
+          className={'size-10 text-[var(--text-3)]'}
+          onPress={onPress}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "create-proj-stepper__wizard-repo-fields__create-proj-registry-group__create-proj-registry-row-cells"
+ * · part shadcn:stack · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_row_cells =
+  memo(
+    function Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_row_cells(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_stack
+          direction={'row'}
+          gap={'2'}
+          className={'grid grid-cols-[1.1fr_1.3fr_0.9fr_auto] items-center gap-2'}
+        >
+          <Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_scope
             item={item}
             itemIndex={itemIndex}
           />
-        ))}
-      </Part_shadcn_stack>
-    )
-  }
-)
+          <Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_url
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_token
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_remove
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_stack>
+      )
+    }
+  )
 
 /**
- * Node "wizard-repo-fields__create-proj-registry-add" · part shadcn:button ·
- * pages/create-project.json
+ * Node
+ * "create-proj-stepper__wizard-repo-fields__create-proj-registry-group__create-proj-registry-row-error"
+ * · part shadcn:text · pages/create-project.json
  */
-const Node_wizard_repo_fields__create_proj_registry_add = memo(
-  function Node_wizard_repo_fields__create_proj_registry_add() {
-    const t = useT(i18n)
-    const stepVal_0 = (useDerive_wizard_config_view() as any)?.['nextRowKey']
-    const onPress = useCallback(
-      async (_detail?: unknown) => {
-        try {
-          store_ui.patch([
-            {
-              op: 'insert',
-              path: 'wizardRegistries',
-              at: 'end',
-              value: { key: stepVal_0, scope: '', url: '', tokenEnv: '' }
-            }
-          ] as any)
-        } catch (__unhandled) {
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [stepVal_0]
-    )
-    return (
-      <Part_shadcn_button
-        variant={'outline'}
-        size={'sm'}
-        icon={'plus'}
-        label={t('console:wizard.addRegistry')}
-        testId={'create-proj-registry-add'}
-        className={'self-start'}
-        onPress={onPress}
-      />
-    )
-  }
-)
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_row_error =
+  memo(
+    function Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_row_error(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const bind_text = (item as any)?.['error']
+      if (!(item as any)?.['hasError']) return null
+      return <Part_shadcn_text text={bind_text} className={'text-xs text-[var(--danger)]'} />
+    }
+  )
 
 /**
- * Node "wizard-repo-fields__create-proj-registry-group" · part shadcn:stack ·
+ * Node
+ * "create-proj-stepper__wizard-repo-fields__create-proj-registry-group__create-proj-registry-row" ·
+ * part shadcn:stack · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_row =
+  memo(
+    function Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_row(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_stack direction={'column'} gap={'1'}>
+          <Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_row_cells
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_row_error
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "create-proj-stepper__wizard-repo-fields__create-proj-registry-group__create-proj-registry-rows"
+ * · part shadcn:stack · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_rows =
+  memo(
+    function Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_rows() {
+      const cond_0 = (useDerive_wizard_config_view() as any)?.['hasRegistryRows']
+      const tplRows = (useDerive_wizard_config_view() as any)?.['registryRows']
+      if (!cond_0) return null
+      return (
+        <Part_shadcn_stack direction={'column'} gap={'2'}>
+          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+            <Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_row
+              key={String((item as any)?.['key'] ?? itemIndex)}
+              item={item}
+              itemIndex={itemIndex}
+            />
+          ))}
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "create-proj-stepper__wizard-repo-fields__create-proj-registry-group__create-proj-registry-add" ·
+ * part shadcn:button · pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_add =
+  memo(
+    function Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_add() {
+      const t = useT(i18n)
+      const stepVal_0 = (useDerive_wizard_config_view() as any)?.['nextRowKey']
+      const onPress = useCallback(
+        async (_detail?: unknown) => {
+          try {
+            store_ui.patch([
+              {
+                op: 'insert',
+                path: 'wizardRegistries',
+                at: 'end',
+                value: { key: stepVal_0, scope: '', url: '', tokenEnv: '' }
+              }
+            ] as any)
+          } catch (__unhandled) {
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [stepVal_0]
+      )
+      return (
+        <Part_shadcn_button
+          variant={'outline'}
+          size={'sm'}
+          icon={'plus'}
+          label={t('console:wizard.addRegistry')}
+          testId={'create-proj-registry-add'}
+          className={'self-start'}
+          onPress={onPress}
+        />
+      )
+    }
+  )
+
+/**
+ * Node "create-proj-stepper__wizard-repo-fields__create-proj-registry-group" · part shadcn:stack ·
  * pages/create-project.json
  */
-const Node_wizard_repo_fields__create_proj_registry_group = memo(
-  function Node_wizard_repo_fields__create_proj_registry_group() {
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group = memo(
+  function Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group() {
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'} align={'stretch'}>
-        <Node_wizard_repo_fields__create_proj_registry_heading />
-        <Node_wizard_repo_fields__create_proj_registry_rows />
-        <Node_wizard_repo_fields__create_proj_registry_add />
+        <Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_heading />
+        <Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_rows />
+        <Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group__create_proj_registry_add />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "wizard-repo-fields__create-proj-git-label" · part shadcn:text · pages/create-project.json */
-const Node_wizard_repo_fields__create_proj_git_label = memo(
-  function Node_wizard_repo_fields__create_proj_git_label() {
+/**
+ * Node "create-proj-stepper__wizard-repo-fields__create-proj-git-label" · part shadcn:text ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_git_label = memo(
+  function Node_create_proj_stepper__wizard_repo_fields__create_proj_git_label() {
     const bind_text = (useDerive_wizard_config_view() as any)?.['gitLabelText']
     return <Part_shadcn_text text={bind_text} className={'ts-field-label'} />
   }
 )
 
 /**
- * Node "wizard-repo-fields__create-proj-git-hint-btn" · part shadcn:button ·
+ * Node "create-proj-stepper__wizard-repo-fields__create-proj-git-hint-btn" · part shadcn:button ·
  * pages/create-project.json
  */
-const Node_wizard_repo_fields__create_proj_git_hint_btn = memo(
-  function Node_wizard_repo_fields__create_proj_git_hint_btn() {
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_git_hint_btn = memo(
+  function Node_create_proj_stepper__wizard_repo_fields__create_proj_git_hint_btn() {
     const t = useT(i18n)
     const attr_aria_label = t('console:wizard.gitHint')
     const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
@@ -2533,25 +2891,25 @@ const Node_wizard_repo_fields__create_proj_git_hint_btn = memo(
 )
 
 /**
- * Node "wizard-repo-fields__create-proj-git-hint-trigger" · part shadcn:tooltip-trigger ·
- * pages/create-project.json
+ * Node "create-proj-stepper__wizard-repo-fields__create-proj-git-hint-trigger" · part
+ * shadcn:tooltip-trigger · pages/create-project.json
  */
-const Node_wizard_repo_fields__create_proj_git_hint_trigger = memo(
-  function Node_wizard_repo_fields__create_proj_git_hint_trigger() {
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_git_hint_trigger = memo(
+  function Node_create_proj_stepper__wizard_repo_fields__create_proj_git_hint_trigger() {
     return (
       <Part_shadcn_tooltip_trigger>
-        <Node_wizard_repo_fields__create_proj_git_hint_btn />
+        <Node_create_proj_stepper__wizard_repo_fields__create_proj_git_hint_btn />
       </Part_shadcn_tooltip_trigger>
     )
   }
 )
 
 /**
- * Node "wizard-repo-fields__create-proj-git-hint-content" · part shadcn:tooltip-content ·
- * pages/create-project.json
+ * Node "create-proj-stepper__wizard-repo-fields__create-proj-git-hint-content" · part
+ * shadcn:tooltip-content · pages/create-project.json
  */
-const Node_wizard_repo_fields__create_proj_git_hint_content = memo(
-  function Node_wizard_repo_fields__create_proj_git_hint_content() {
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_git_hint_content = memo(
+  function Node_create_proj_stepper__wizard_repo_fields__create_proj_git_hint_content() {
     const bind_text = (useDerive_wizard_config_view() as any)?.['gitHintText']
     return (
       <Part_shadcn_tooltip_content
@@ -2563,36 +2921,42 @@ const Node_wizard_repo_fields__create_proj_git_hint_content = memo(
   }
 )
 
-/** Node "wizard-repo-fields__create-proj-git-hint" · part shadcn:tooltip · pages/create-project.json */
-const Node_wizard_repo_fields__create_proj_git_hint = memo(
-  function Node_wizard_repo_fields__create_proj_git_hint() {
+/**
+ * Node "create-proj-stepper__wizard-repo-fields__create-proj-git-hint" · part shadcn:tooltip ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_git_hint = memo(
+  function Node_create_proj_stepper__wizard_repo_fields__create_proj_git_hint() {
     return (
       <Part_shadcn_tooltip delayDuration={150}>
-        <Node_wizard_repo_fields__create_proj_git_hint_trigger />
-        <Node_wizard_repo_fields__create_proj_git_hint_content />
+        <Node_create_proj_stepper__wizard_repo_fields__create_proj_git_hint_trigger />
+        <Node_create_proj_stepper__wizard_repo_fields__create_proj_git_hint_content />
       </Part_shadcn_tooltip>
     )
   }
 )
 
 /**
- * Node "wizard-repo-fields__create-proj-git-heading" · part shadcn:stack ·
+ * Node "create-proj-stepper__wizard-repo-fields__create-proj-git-heading" · part shadcn:stack ·
  * pages/create-project.json
  */
-const Node_wizard_repo_fields__create_proj_git_heading = memo(
-  function Node_wizard_repo_fields__create_proj_git_heading() {
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_git_heading = memo(
+  function Node_create_proj_stepper__wizard_repo_fields__create_proj_git_heading() {
     return (
       <Part_shadcn_stack direction={'row'} gap={'1'} align={'center'}>
-        <Node_wizard_repo_fields__create_proj_git_label />
-        <Node_wizard_repo_fields__create_proj_git_hint />
+        <Node_create_proj_stepper__wizard_repo_fields__create_proj_git_label />
+        <Node_create_proj_stepper__wizard_repo_fields__create_proj_git_hint />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "wizard-repo-fields__create-proj-git-name" · part shadcn:input · pages/create-project.json */
-const Node_wizard_repo_fields__create_proj_git_name = memo(
-  function Node_wizard_repo_fields__create_proj_git_name(nodeProps: {
+/**
+ * Node "create-proj-stepper__wizard-repo-fields__create-proj-git-name" · part shadcn:input ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_git_name = memo(
+  function Node_create_proj_stepper__wizard_repo_fields__create_proj_git_name(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -2632,9 +2996,12 @@ const Node_wizard_repo_fields__create_proj_git_name = memo(
   }
 )
 
-/** Node "wizard-repo-fields__create-proj-git-value" · part shadcn:input · pages/create-project.json */
-const Node_wizard_repo_fields__create_proj_git_value = memo(
-  function Node_wizard_repo_fields__create_proj_git_value(nodeProps: {
+/**
+ * Node "create-proj-stepper__wizard-repo-fields__create-proj-git-value" · part shadcn:input ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_git_value = memo(
+  function Node_create_proj_stepper__wizard_repo_fields__create_proj_git_value(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -2675,11 +3042,11 @@ const Node_wizard_repo_fields__create_proj_git_value = memo(
 )
 
 /**
- * Node "wizard-repo-fields__create-proj-git-remove" · part shadcn:button ·
+ * Node "create-proj-stepper__wizard-repo-fields__create-proj-git-remove" · part shadcn:button ·
  * pages/create-project.json
  */
-const Node_wizard_repo_fields__create_proj_git_remove = memo(
-  function Node_wizard_repo_fields__create_proj_git_remove(nodeProps: {
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_git_remove = memo(
+  function Node_create_proj_stepper__wizard_repo_fields__create_proj_git_remove(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -2714,11 +3081,11 @@ const Node_wizard_repo_fields__create_proj_git_remove = memo(
 )
 
 /**
- * Node "wizard-repo-fields__create-proj-git-row-cells" · part shadcn:stack ·
+ * Node "create-proj-stepper__wizard-repo-fields__create-proj-git-row-cells" · part shadcn:stack ·
  * pages/create-project.json
  */
-const Node_wizard_repo_fields__create_proj_git_row_cells = memo(
-  function Node_wizard_repo_fields__create_proj_git_row_cells(nodeProps: {
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_git_row_cells = memo(
+  function Node_create_proj_stepper__wizard_repo_fields__create_proj_git_row_cells(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -2731,20 +3098,29 @@ const Node_wizard_repo_fields__create_proj_git_row_cells = memo(
         gap={'2'}
         className={'grid grid-cols-[1fr_1fr_auto] items-center gap-2'}
       >
-        <Node_wizard_repo_fields__create_proj_git_name item={item} itemIndex={itemIndex} />
-        <Node_wizard_repo_fields__create_proj_git_value item={item} itemIndex={itemIndex} />
-        <Node_wizard_repo_fields__create_proj_git_remove item={item} itemIndex={itemIndex} />
+        <Node_create_proj_stepper__wizard_repo_fields__create_proj_git_name
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_create_proj_stepper__wizard_repo_fields__create_proj_git_value
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_create_proj_stepper__wizard_repo_fields__create_proj_git_remove
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_stack>
     )
   }
 )
 
 /**
- * Node "wizard-repo-fields__create-proj-git-row-error" · part shadcn:text ·
+ * Node "create-proj-stepper__wizard-repo-fields__create-proj-git-row-error" · part shadcn:text ·
  * pages/create-project.json
  */
-const Node_wizard_repo_fields__create_proj_git_row_error = memo(
-  function Node_wizard_repo_fields__create_proj_git_row_error(nodeProps: {
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_git_row_error = memo(
+  function Node_create_proj_stepper__wizard_repo_fields__create_proj_git_row_error(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -2757,9 +3133,12 @@ const Node_wizard_repo_fields__create_proj_git_row_error = memo(
   }
 )
 
-/** Node "wizard-repo-fields__create-proj-git-row" · part shadcn:stack · pages/create-project.json */
-const Node_wizard_repo_fields__create_proj_git_row = memo(
-  function Node_wizard_repo_fields__create_proj_git_row(nodeProps: {
+/**
+ * Node "create-proj-stepper__wizard-repo-fields__create-proj-git-row" · part shadcn:stack ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_git_row = memo(
+  function Node_create_proj_stepper__wizard_repo_fields__create_proj_git_row(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -2768,23 +3147,32 @@ const Node_wizard_repo_fields__create_proj_git_row = memo(
     void itemIndex
     return (
       <Part_shadcn_stack direction={'column'} gap={'1'}>
-        <Node_wizard_repo_fields__create_proj_git_row_cells item={item} itemIndex={itemIndex} />
-        <Node_wizard_repo_fields__create_proj_git_row_error item={item} itemIndex={itemIndex} />
+        <Node_create_proj_stepper__wizard_repo_fields__create_proj_git_row_cells
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_create_proj_stepper__wizard_repo_fields__create_proj_git_row_error
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "wizard-repo-fields__create-proj-git-rows" · part shadcn:stack · pages/create-project.json */
-const Node_wizard_repo_fields__create_proj_git_rows = memo(
-  function Node_wizard_repo_fields__create_proj_git_rows() {
+/**
+ * Node "create-proj-stepper__wizard-repo-fields__create-proj-git-rows" · part shadcn:stack ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_git_rows = memo(
+  function Node_create_proj_stepper__wizard_repo_fields__create_proj_git_rows() {
     const cond_0 = (useDerive_wizard_config_view() as any)?.['hasGitRows']
     const tplRows = (useDerive_wizard_config_view() as any)?.['gitRows']
     if (!cond_0) return null
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'}>
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_wizard_repo_fields__create_proj_git_row
+          <Node_create_proj_stepper__wizard_repo_fields__create_proj_git_row
             key={String((item as any)?.['key'] ?? itemIndex)}
             item={item}
             itemIndex={itemIndex}
@@ -2795,9 +3183,12 @@ const Node_wizard_repo_fields__create_proj_git_rows = memo(
   }
 )
 
-/** Node "wizard-repo-fields__create-proj-git-add" · part shadcn:button · pages/create-project.json */
-const Node_wizard_repo_fields__create_proj_git_add = memo(
-  function Node_wizard_repo_fields__create_proj_git_add() {
+/**
+ * Node "create-proj-stepper__wizard-repo-fields__create-proj-git-add" · part shadcn:button ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_git_add = memo(
+  function Node_create_proj_stepper__wizard_repo_fields__create_proj_git_add() {
     const t = useT(i18n)
     const stepVal_0 = (useDerive_wizard_config_view() as any)?.['nextRowKey']
     const onPress = useCallback(
@@ -2831,515 +3222,615 @@ const Node_wizard_repo_fields__create_proj_git_add = memo(
   }
 )
 
-/** Node "wizard-repo-fields__create-proj-git-group" · part shadcn:stack · pages/create-project.json */
-const Node_wizard_repo_fields__create_proj_git_group = memo(
-  function Node_wizard_repo_fields__create_proj_git_group() {
+/**
+ * Node "create-proj-stepper__wizard-repo-fields__create-proj-git-group" · part shadcn:stack ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_repo_fields__create_proj_git_group = memo(
+  function Node_create_proj_stepper__wizard_repo_fields__create_proj_git_group() {
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'} align={'stretch'}>
-        <Node_wizard_repo_fields__create_proj_git_heading />
-        <Node_wizard_repo_fields__create_proj_git_rows />
-        <Node_wizard_repo_fields__create_proj_git_add />
+        <Node_create_proj_stepper__wizard_repo_fields__create_proj_git_heading />
+        <Node_create_proj_stepper__wizard_repo_fields__create_proj_git_rows />
+        <Node_create_proj_stepper__wizard_repo_fields__create_proj_git_add />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "wizard-repo-fields" · part shadcn:stack · pages/create-project.json */
-const Node_wizard_repo_fields = memo(function Node_wizard_repo_fields() {
-  return (
-    <Part_shadcn_stack gap={'0'} className={'grid gap-6'}>
-      <Node_wizard_repo_fields__create_proj_repo />
-      <Node_wizard_repo_fields__create_proj_registry_group />
-      <Node_wizard_repo_fields__create_proj_git_group />
-    </Part_shadcn_stack>
-  )
-})
+/** Node "create-proj-stepper__wizard-repo-fields" · part shadcn:stack · pages/create-project.json */
+const Node_create_proj_stepper__wizard_repo_fields = memo(
+  function Node_create_proj_stepper__wizard_repo_fields() {
+    return (
+      <Part_shadcn_stack gap={'0'} className={'grid gap-6'}>
+        <Node_create_proj_stepper__wizard_repo_fields__create_proj_repo />
+        <Node_create_proj_stepper__wizard_repo_fields__create_proj_registry_group />
+        <Node_create_proj_stepper__wizard_repo_fields__create_proj_git_group />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "create-proj-custom-script" · part console-auth-field · pages/create-project.json */
-const Node_create_proj_custom_script = memo(function Node_create_proj_custom_script() {
-  const t = useT(i18n)
-  const formScope = useFormScope()
-  const fld_newProjectCustomScript = useRhfFieldHandle(formScope, 'newProjectCustomScript')
-  const bind_error = fld_newProjectCustomScript.error
-  const attr_id = fld_newProjectCustomScript.controlId
-  const attr_aria_invalid = fld_newProjectCustomScript.ariaInvalid
-  const attr_aria_describedby = fld_newProjectCustomScript.ariaDescribedBy
-  const attr_aria_required = fld_newProjectCustomScript.ariaRequired
-  const attrs = useMemo(
-    () => ({
-      id: attr_id,
-      name: 'newProjectCustomScript',
-      'data-field': 'newProjectCustomScript',
-      'aria-invalid': attr_aria_invalid,
-      'aria-describedby': attr_aria_describedby,
-      'aria-required': attr_aria_required
-    }),
-    [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
-  )
-  return (
-    <Part_console_auth_field
-      value={fld_newProjectCustomScript.displayValue}
-      onChange={fld_newProjectCustomScript.onInputChange}
-      fieldId={'create-proj-custom-script'}
-      label={t('console:project.customScriptLabel')}
-      placeholder={t('console:project.customScriptPlaceholder')}
-      error={bind_error}
-      attrs={attrs}
-    />
-  )
-})
+/**
+ * Node "create-proj-stepper__create-proj-custom-script" · part console-auth-field ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__create_proj_custom_script = memo(
+  function Node_create_proj_stepper__create_proj_custom_script() {
+    const t = useT(i18n)
+    const formScope = useFormScope()
+    const fld_newProjectCustomScript = useRhfFieldHandle(formScope, 'newProjectCustomScript')
+    const bind_error = fld_newProjectCustomScript.error
+    const attr_id = fld_newProjectCustomScript.controlId
+    const attr_aria_invalid = fld_newProjectCustomScript.ariaInvalid
+    const attr_aria_describedby = fld_newProjectCustomScript.ariaDescribedBy
+    const attr_aria_required = fld_newProjectCustomScript.ariaRequired
+    const attrs = useMemo(
+      () => ({
+        id: attr_id,
+        name: 'newProjectCustomScript',
+        'data-field': 'newProjectCustomScript',
+        'aria-invalid': attr_aria_invalid,
+        'aria-describedby': attr_aria_describedby,
+        'aria-required': attr_aria_required
+      }),
+      [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required]
+    )
+    return (
+      <Part_console_auth_field
+        value={fld_newProjectCustomScript.displayValue}
+        onChange={fld_newProjectCustomScript.onInputChange}
+        fieldId={'create-proj-custom-script'}
+        label={t('console:project.customScriptLabel')}
+        placeholder={t('console:project.customScriptPlaceholder')}
+        error={bind_error}
+        attrs={attrs}
+      />
+    )
+  }
+)
 
-/** Node "wizard-step-5-pane" · part shadcn:stepper-panel · pages/create-project.json */
-const Node_wizard_step_5_pane = memo(function Node_wizard_step_5_pane() {
-  const cond_0 = (useDerive_workspace_wizard_view() as any)?.['notMonorepo']
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_stepper_panel step={5} testId={'wizard-step-5-pane'} className={'grid gap-4'}>
-      <Node_wizard_repo_fields />
-      <Node_create_proj_custom_script />
-    </Part_shadcn_stepper_panel>
-  )
-})
+/**
+ * Node "create-proj-stepper__wizard-step-5-pane" · part shadcn:stepper-panel ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__wizard_step_5_pane = memo(
+  function Node_create_proj_stepper__wizard_step_5_pane() {
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['notMonorepo']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stepper_panel step={5} testId={'wizard-step-5-pane'} className={'grid gap-4'}>
+        <Node_create_proj_stepper__wizard_repo_fields />
+        <Node_create_proj_stepper__create_proj_custom_script />
+      </Part_shadcn_stepper_panel>
+    )
+  }
+)
 
-/** Node "create-proj-form-error-lead" · part shadcn:text · pages/create-project.json */
-const Node_create_proj_form_error_lead = memo(function Node_create_proj_form_error_lead() {
-  const t = useT(i18n)
-  return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
-})
+/**
+ * Node "create-proj-stepper__create-proj-form-error-lead" · part shadcn:text ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__create_proj_form_error_lead = memo(
+  function Node_create_proj_stepper__create_proj_form_error_lead() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+  }
+)
 
-/** Node "create-proj-form-error-message" · part shadcn:text · pages/create-project.json */
-const Node_create_proj_form_error_message = memo(function Node_create_proj_form_error_message() {
-  const bind_text = useSelect(store_ui, sel_ui_dialogError)
-  return <Part_shadcn_text variant={'inherit'} text={bind_text} />
-})
+/**
+ * Node "create-proj-stepper__create-proj-form-error-message" · part shadcn:text ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__create_proj_form_error_message = memo(
+  function Node_create_proj_stepper__create_proj_form_error_message() {
+    const bind_text = useSelect(store_ui, sel_ui_dialogError)
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+  }
+)
 
-const ATTRS_create_proj_form_error = { role: 'alert' } as const
-/** Node "create-proj-form-error" · part shadcn:stack · pages/create-project.json */
-const Node_create_proj_form_error = memo(function Node_create_proj_form_error() {
-  const cond_0 = useSelect(store_ui, sel_ui_dialogError)
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_stack
-      direction={'row'}
-      gap={'3'}
-      align={'start'}
-      attrs={ATTRS_create_proj_form_error}
-      className={'ts-alert'}
-    >
-      <Node_create_proj_form_error_lead />
-      <Node_create_proj_form_error_message />
-    </Part_shadcn_stack>
-  )
-})
+const ATTRS_create_proj_stepper__create_proj_form_error = { role: 'alert' } as const
+/**
+ * Node "create-proj-stepper__create-proj-form-error" · part shadcn:stack ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__create_proj_form_error = memo(
+  function Node_create_proj_stepper__create_proj_form_error() {
+    const cond_0 = useSelect(store_ui, sel_ui_dialogError)
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'3'}
+        align={'start'}
+        attrs={ATTRS_create_proj_stepper__create_proj_form_error}
+        className={'ts-alert'}
+      >
+        <Node_create_proj_stepper__create_proj_form_error_lead />
+        <Node_create_proj_stepper__create_proj_form_error_message />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "wizard-cancel-btn" · part console-action-btn · pages/create-project.json */
-const Node_wizard_cancel_btn = memo(function Node_wizard_cancel_btn() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep1']
-  const genRef_press = useRef(0)
-  const stepVal_0 = (useDerive_shell_view() as any)?.['workspacePath']
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
+/**
+ * Node "create-proj-stepper__create-proj-footer__wizard-cancel-btn" · part console-action-btn ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__create_proj_footer__wizard_cancel_btn = memo(
+  function Node_create_proj_stepper__create_proj_footer__wizard_cancel_btn() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep1']
+    const genRef_press = useRef(0)
+    const stepVal_0 = (useDerive_shell_view() as any)?.['workspacePath']
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_navigate({ path: stepVal_0 })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [stepVal_0]
+    )
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.cancelBtn')}
+        variant={'ghost'}
+        type={'button'}
+        testId={'wizard-cancel-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "create-proj-stepper__create-proj-footer__wizard-prev-to-1-btn" · part console-action-btn ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__create_proj_footer__wizard_prev_to_1_btn = memo(
+  function Node_create_proj_stepper__create_proj_footer__wizard_prev_to_1_btn() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep2']
+    const onPress = useCallback(async (_detail?: unknown) => {
+      try {
+        store_ui.setField('createProjStep', 1)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.prevBtn')}
+        variant={'ghost'}
+        testId={'wizard-prev-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "create-proj-stepper__create-proj-footer__wizard-prev-to-2-btn" · part console-action-btn ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__create_proj_footer__wizard_prev_to_2_btn = memo(
+  function Node_create_proj_stepper__create_proj_footer__wizard_prev_to_2_btn() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep3']
+    const onPress = useCallback(async (_detail?: unknown) => {
+      try {
+        store_ui.setField('createProjStep', 2)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.prevBtn')}
+        variant={'ghost'}
+        testId={'wizard-prev-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "create-proj-stepper__create-proj-footer__wizard-prev-to-3-btn" · part console-action-btn ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__create_proj_footer__wizard_prev_to_3_btn = memo(
+  function Node_create_proj_stepper__create_proj_footer__wizard_prev_to_3_btn() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep4']
+    const onPress = useCallback(async (_detail?: unknown) => {
+      try {
+        store_ui.setField('createProjStep', 3)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.prevBtn')}
+        variant={'ghost'}
+        testId={'wizard-prev-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "create-proj-stepper__create-proj-footer__wizard-prev-to-4-btn" · part console-action-btn ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__create_proj_footer__wizard_prev_to_4_btn = memo(
+  function Node_create_proj_stepper__create_proj_footer__wizard_prev_to_4_btn() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep5']
+    const onPress = useCallback(async (_detail?: unknown) => {
+      try {
+        store_ui.setField('createProjStep', 4)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.prevBtn')}
+        variant={'ghost'}
+        testId={'wizard-prev-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "create-proj-stepper__create-proj-footer__wizard-footer-spacer" · part shadcn:stack ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__create_proj_footer__wizard_footer_spacer = memo(
+  function Node_create_proj_stepper__create_proj_footer__wizard_footer_spacer() {
+    return <Part_shadcn_stack direction={'row'} className={'flex-1'} />
+  }
+)
+
+/**
+ * Node "create-proj-stepper__create-proj-footer__wizard-next-to-2-btn" · part console-action-btn ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__create_proj_footer__wizard_next_to_2_btn = memo(
+  function Node_create_proj_stepper__create_proj_footer__wizard_next_to_2_btn() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep1']
+    const genRef_press = useRef(0)
+    const formScope = useFormScope()
+    const onPress = useCallback(async (_detail?: unknown) => {
       const __gen = ++genRef_press.current
       try {
-        await run_navigate({ path: stepVal_0 })
+        const __res_0: unknown = await validateRhfFields(formScope, [
+          'newProjectTitle',
+          'newProjectId',
+          'newProjectScope'
+        ])
         if (!mountedRef.current || genRef_press.current !== __gen) return
+        if ((__res_0 as any)?.['ok']) {
+          store_ui.setField('createProjStep', 2)
+        }
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_press.current !== __gen) return
         reportAppError(__unhandled, i18n)
       }
-    },
-    [stepVal_0]
-  )
-  if (!cond_0) return null
-  return (
-    <Part_console_action_btn
-      label={t('console:wizard.cancelBtn')}
-      variant={'ghost'}
-      type={'button'}
-      testId={'wizard-cancel-btn'}
-      onPress={onPress}
-    />
-  )
-})
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.nextBtn')}
+        variant={'primary'}
+        testId={'wizard-next-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
 
-/** Node "wizard-prev-to-1-btn" · part console-action-btn · pages/create-project.json */
-const Node_wizard_prev_to_1_btn = memo(function Node_wizard_prev_to_1_btn() {
-  const t = useT(i18n)
-  const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep2']
-  const onPress = useCallback(async (_detail?: unknown) => {
-    try {
-      store_ui.setField('createProjStep', 1)
-    } catch (__unhandled) {
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  if (!cond_0) return null
-  return (
-    <Part_console_action_btn
-      label={t('console:wizard.prevBtn')}
-      variant={'ghost'}
-      testId={'wizard-prev-btn'}
-      onPress={onPress}
-    />
-  )
-})
+/**
+ * Node "create-proj-stepper__create-proj-footer__wizard-next-to-3-btn" · part console-action-btn ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__create_proj_footer__wizard_next_to_3_btn = memo(
+  function Node_create_proj_stepper__create_proj_footer__wizard_next_to_3_btn() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep2']
+    const genRef_press = useRef(0)
+    const formScope = useFormScope()
+    const onPress = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        const __res_0: unknown = await validateRhfFields(formScope, ['newProjectPreset'])
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        if ((__res_0 as any)?.['ok']) {
+          store_ui.setField('createProjStep', 3)
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.nextBtn')}
+        variant={'primary'}
+        testId={'wizard-next-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
 
-/** Node "wizard-prev-to-2-btn" · part console-action-btn · pages/create-project.json */
-const Node_wizard_prev_to_2_btn = memo(function Node_wizard_prev_to_2_btn() {
-  const t = useT(i18n)
-  const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep3']
-  const onPress = useCallback(async (_detail?: unknown) => {
-    try {
-      store_ui.setField('createProjStep', 2)
-    } catch (__unhandled) {
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  if (!cond_0) return null
-  return (
-    <Part_console_action_btn
-      label={t('console:wizard.prevBtn')}
-      variant={'ghost'}
-      testId={'wizard-prev-btn'}
-      onPress={onPress}
-    />
-  )
-})
+/**
+ * Node "create-proj-stepper__create-proj-footer__wizard-next-to-4-btn" · part console-action-btn ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__create_proj_footer__wizard_next_to_4_btn = memo(
+  function Node_create_proj_stepper__create_proj_footer__wizard_next_to_4_btn() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isToolchainStep']
+    const genRef_press = useRef(0)
+    const formScope = useFormScope()
+    const stepCond_1 = (useDerive_wizard_config_view() as any)?.['aliasesValid']
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          const __res_0: unknown = await validateRhfFields(formScope, ['newProjectPackageManager'])
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          if ((__res_0 as any)?.['ok'] && stepCond_1) {
+            store_ui.setField('createProjStep', 4)
+          }
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [stepCond_1]
+    )
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.nextBtn')}
+        variant={'primary'}
+        testId={'wizard-next-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
 
-/** Node "wizard-prev-to-3-btn" · part console-action-btn · pages/create-project.json */
-const Node_wizard_prev_to_3_btn = memo(function Node_wizard_prev_to_3_btn() {
-  const t = useT(i18n)
-  const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep4']
-  const onPress = useCallback(async (_detail?: unknown) => {
-    try {
-      store_ui.setField('createProjStep', 3)
-    } catch (__unhandled) {
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  if (!cond_0) return null
-  return (
-    <Part_console_action_btn
-      label={t('console:wizard.prevBtn')}
-      variant={'ghost'}
-      testId={'wizard-prev-btn'}
-      onPress={onPress}
-    />
-  )
-})
+/**
+ * Node "create-proj-stepper__create-proj-footer__wizard-next-to-5-btn" · part console-action-btn ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__create_proj_footer__wizard_next_to_5_btn = memo(
+  function Node_create_proj_stepper__create_proj_footer__wizard_next_to_5_btn() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep4']
+    const genRef_press = useRef(0)
+    const formScope = useFormScope()
+    const onPress = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        const __res_0: unknown = await validateRhfFields(formScope, ['newProjectThemeMode'])
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        if ((__res_0 as any)?.['ok']) {
+          store_ui.setField('createProjStep', 5)
+        }
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:wizard.nextBtn')}
+        variant={'primary'}
+        testId={'wizard-next-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
 
-/** Node "wizard-prev-to-4-btn" · part console-action-btn · pages/create-project.json */
-const Node_wizard_prev_to_4_btn = memo(function Node_wizard_prev_to_4_btn() {
-  const t = useT(i18n)
-  const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep5']
-  const onPress = useCallback(async (_detail?: unknown) => {
-    try {
-      store_ui.setField('createProjStep', 4)
-    } catch (__unhandled) {
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  if (!cond_0) return null
-  return (
-    <Part_console_action_btn
-      label={t('console:wizard.prevBtn')}
-      variant={'ghost'}
-      testId={'wizard-prev-btn'}
-      onPress={onPress}
-    />
-  )
-})
+/**
+ * Node "create-proj-stepper__create-proj-footer__create-proj-submit" · part console-action-btn ·
+ * pages/create-project.json
+ */
+const Node_create_proj_stepper__create_proj_footer__create_proj_submit = memo(
+  function Node_create_proj_stepper__create_proj_footer__create_proj_submit() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isLastStep']
+    const bind_disabled = useSelect(store_ui, sel_ui_dialogBusy)
+    const bind_ariaBusy = useSelect(store_ui, sel_ui_dialogBusy)
+    const genRef_press = useRef(0)
+    const formScope = useFormScope()
+    const stepCond_1 = (useDerive_wizard_config_view() as any)?.['repoConfigValid']
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          const __res_0: unknown = await submitRhfForm(formScope)
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          if ((__res_0 as any)?.['ok'] && stepCond_1) {
+            await run_create_project({ values: (__res_0 as any)?.['values'] })
+            if (!mountedRef.current || genRef_press.current !== __gen) return
+          }
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [stepCond_1]
+    )
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:project.createBtn')}
+        variant={'primary'}
+        type={'button'}
+        testId={'create-project-submit-btn'}
+        disabled={bind_disabled}
+        ariaBusy={bind_ariaBusy}
+        onPress={onPress}
+      />
+    )
+  }
+)
 
-/** Node "wizard-footer-spacer" · part shadcn:stack · pages/create-project.json */
-const Node_wizard_footer_spacer = memo(function Node_wizard_footer_spacer() {
-  return <Part_shadcn_stack direction={'row'} className={'flex-1'} />
-})
+/** Node "create-proj-stepper__create-proj-footer" · part shadcn:stack · pages/create-project.json */
+const Node_create_proj_stepper__create_proj_footer = memo(
+  function Node_create_proj_stepper__create_proj_footer() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'2'} align={'center'} className={'ts-wizard-foot'}>
+        <Node_create_proj_stepper__create_proj_footer__wizard_cancel_btn />
+        <Node_create_proj_stepper__create_proj_footer__wizard_prev_to_1_btn />
+        <Node_create_proj_stepper__create_proj_footer__wizard_prev_to_2_btn />
+        <Node_create_proj_stepper__create_proj_footer__wizard_prev_to_3_btn />
+        <Node_create_proj_stepper__create_proj_footer__wizard_prev_to_4_btn />
+        <Node_create_proj_stepper__create_proj_footer__wizard_footer_spacer />
+        <Node_create_proj_stepper__create_proj_footer__wizard_next_to_2_btn />
+        <Node_create_proj_stepper__create_proj_footer__wizard_next_to_3_btn />
+        <Node_create_proj_stepper__create_proj_footer__wizard_next_to_4_btn />
+        <Node_create_proj_stepper__create_proj_footer__wizard_next_to_5_btn />
+        <Node_create_proj_stepper__create_proj_footer__create_proj_submit />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "wizard-next-to-2-btn" · part console-action-btn · pages/create-project.json */
-const Node_wizard_next_to_2_btn = memo(function Node_wizard_next_to_2_btn() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep1']
-  const genRef_press = useRef(0)
-  const formScope = useFormScope()
-  const onPress = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_press.current
-    try {
-      const __res_0: unknown = await validateRhfFields(formScope, [
+const ATTRS_create_proj_stepper__create_proj_form = {
+  id: 'create-proj-stepper__create-proj-form'
+} as const
+/** Node "create-proj-stepper__create-proj-form" · part console-form-box · pages/create-project.json */
+const Node_create_proj_stepper__create_proj_form = memo(
+  function Node_create_proj_stepper__create_proj_form() {
+    const form_create_proj_stepper__create_proj_form = useRhfFormController<
+      Record<string, unknown>
+    >({
+      model: model_new_project,
+      i18n,
+      defaultValues: {
+        newProjectTitle: '',
+        newProjectId: '',
+        newProjectScope: '',
+        newProjectPreset: 'blank',
+        newProjectPackageManager: 'pnpm',
+        newProjectLinter: 'oxlint',
+        newProjectFormatter: 'oxfmt',
+        newProjectTypeChecker: 'tsc',
+        newProjectThemeMode: 'hybrid',
+        newProjectEntryCss: 'root.css',
+        newProjectRepoUrl: '',
+        newProjectCustomScript: ''
+      },
+      requiredFields: [
         'newProjectTitle',
         'newProjectId',
-        'newProjectScope'
-      ])
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      if ((__res_0 as any)?.['ok']) {
-        store_ui.setField('createProjStep', 2)
-      }
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  if (!cond_0) return null
-  return (
-    <Part_console_action_btn
-      label={t('console:wizard.nextBtn')}
-      variant={'primary'}
-      testId={'wizard-next-btn'}
-      onPress={onPress}
-    />
-  )
-})
+        'newProjectPackageManager',
+        'newProjectLinter',
+        'newProjectFormatter',
+        'newProjectTypeChecker'
+      ],
+      shouldUnregister: true,
+      formId: 'create-proj-stepper__create-proj-form'
+    })
+    const formScopeRef_create_proj_stepper__create_proj_form = useFormScopeRef(
+      form_create_proj_stepper__create_proj_form
+    )
+    return (
+      <FormScopeContext.Provider value={formScopeRef_create_proj_stepper__create_proj_form}>
+        <Part_console_form_box
+          attrs={ATTRS_create_proj_stepper__create_proj_form}
+          className={'ts-form'}
+        >
+          <Node_create_proj_stepper__wizard_step_1_pane />
+          <Node_create_proj_stepper__wizard_step_2_pane />
+          <Node_create_proj_stepper__wizard_step_3_pane />
+          <Node_create_proj_stepper__wizard_step_4_pane />
+          <Node_create_proj_stepper__wizard_step_5_pane />
+          <Node_create_proj_stepper__create_proj_form_error />
+          <Node_create_proj_stepper__create_proj_footer />
+        </Part_console_form_box>
+      </FormScopeContext.Provider>
+    )
+  }
+)
 
-/** Node "wizard-next-to-3-btn" · part console-action-btn · pages/create-project.json */
-const Node_wizard_next_to_3_btn = memo(function Node_wizard_next_to_3_btn() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep2']
-  const genRef_press = useRef(0)
-  const formScope = useFormScope()
-  const onPress = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_press.current
-    try {
-      const __res_0: unknown = await validateRhfFields(formScope, ['newProjectPreset'])
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      if ((__res_0 as any)?.['ok']) {
-        store_ui.setField('createProjStep', 3)
-      }
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  if (!cond_0) return null
-  return (
-    <Part_console_action_btn
-      label={t('console:wizard.nextBtn')}
-      variant={'primary'}
-      testId={'wizard-next-btn'}
-      onPress={onPress}
-    />
-  )
-})
-
-/** Node "wizard-next-to-4-btn" · part console-action-btn · pages/create-project.json */
-const Node_wizard_next_to_4_btn = memo(function Node_wizard_next_to_4_btn() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isToolchainStep']
-  const genRef_press = useRef(0)
-  const formScope = useFormScope()
-  const stepCond_1 = (useDerive_wizard_config_view() as any)?.['aliasesValid']
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        const __res_0: unknown = await validateRhfFields(formScope, ['newProjectPackageManager'])
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        if ((__res_0 as any)?.['ok'] && stepCond_1) {
-          store_ui.setField('createProjStep', 4)
-        }
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [stepCond_1]
-  )
-  if (!cond_0) return null
-  return (
-    <Part_console_action_btn
-      label={t('console:wizard.nextBtn')}
-      variant={'primary'}
-      testId={'wizard-next-btn'}
-      onPress={onPress}
-    />
-  )
-})
-
-/** Node "wizard-next-to-5-btn" · part console-action-btn · pages/create-project.json */
-const Node_wizard_next_to_5_btn = memo(function Node_wizard_next_to_5_btn() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isStep4']
-  const genRef_press = useRef(0)
-  const formScope = useFormScope()
-  const onPress = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_press.current
-    try {
-      const __res_0: unknown = await validateRhfFields(formScope, ['newProjectThemeMode'])
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      if ((__res_0 as any)?.['ok']) {
-        store_ui.setField('createProjStep', 5)
-      }
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  if (!cond_0) return null
-  return (
-    <Part_console_action_btn
-      label={t('console:wizard.nextBtn')}
-      variant={'primary'}
-      testId={'wizard-next-btn'}
-      onPress={onPress}
-    />
-  )
-})
-
-/** Node "create-proj-submit" · part console-action-btn · pages/create-project.json */
-const Node_create_proj_submit = memo(function Node_create_proj_submit() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const cond_0 = (useDerive_workspace_wizard_view() as any)?.['isLastStep']
-  const bind_disabled = useSelect(store_ui, sel_ui_dialogBusy)
-  const bind_ariaBusy = useSelect(store_ui, sel_ui_dialogBusy)
-  const genRef_press = useRef(0)
-  const formScope = useFormScope()
-  const stepCond_1 = (useDerive_wizard_config_view() as any)?.['repoConfigValid']
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        const __res_0: unknown = await submitRhfForm(formScope)
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        if ((__res_0 as any)?.['ok'] && stepCond_1) {
-          await run_create_project({ values: (__res_0 as any)?.['values'] })
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-        }
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [stepCond_1]
-  )
-  if (!cond_0) return null
-  return (
-    <Part_console_action_btn
-      label={t('console:project.createBtn')}
-      variant={'primary'}
-      type={'button'}
-      testId={'create-project-submit-btn'}
-      disabled={bind_disabled}
-      ariaBusy={bind_ariaBusy}
-      onPress={onPress}
-    />
-  )
-})
-
-/** Node "create-proj-footer" · part shadcn:stack · pages/create-project.json */
-const Node_create_proj_footer = memo(function Node_create_proj_footer() {
-  return (
-    <Part_shadcn_stack direction={'row'} gap={'2'} align={'center'} className={'ts-wizard-foot'}>
-      <Node_wizard_cancel_btn />
-      <Node_wizard_prev_to_1_btn />
-      <Node_wizard_prev_to_2_btn />
-      <Node_wizard_prev_to_3_btn />
-      <Node_wizard_prev_to_4_btn />
-      <Node_wizard_footer_spacer />
-      <Node_wizard_next_to_2_btn />
-      <Node_wizard_next_to_3_btn />
-      <Node_wizard_next_to_4_btn />
-      <Node_wizard_next_to_5_btn />
-      <Node_create_proj_submit />
-    </Part_shadcn_stack>
-  )
-})
-
-const ATTRS_create_proj_form = { id: 'create-proj-form' } as const
-/** Node "create-proj-form" · part console-form-box · pages/create-project.json */
-const Node_create_proj_form = memo(function Node_create_proj_form() {
-  const form_create_proj_form = useRhfFormController<Record<string, unknown>>({
-    model: model_new_project,
-    i18n,
-    defaultValues: {
-      newProjectTitle: '',
-      newProjectId: '',
-      newProjectScope: '',
-      newProjectPreset: 'blank',
-      newProjectPackageManager: 'pnpm',
-      newProjectLinter: 'oxlint',
-      newProjectFormatter: 'oxfmt',
-      newProjectTypeChecker: 'tsc',
-      newProjectThemeMode: 'hybrid',
-      newProjectEntryCss: 'root.css',
-      newProjectRepoUrl: '',
-      newProjectCustomScript: ''
-    },
-    requiredFields: [
-      'newProjectTitle',
-      'newProjectId',
-      'newProjectPackageManager',
-      'newProjectLinter',
-      'newProjectFormatter',
-      'newProjectTypeChecker'
-    ],
-    shouldUnregister: true,
-    formId: 'create-proj-form'
-  })
-  const formScopeRef_create_proj_form = useFormScopeRef(form_create_proj_form)
-  return (
-    <FormScopeContext.Provider value={formScopeRef_create_proj_form}>
-      <Part_console_form_box attrs={ATTRS_create_proj_form} className={'ts-form'}>
-        <Node_wizard_step_1_pane />
-        <Node_wizard_step_2_pane />
-        <Node_wizard_step_3_pane />
-        <Node_wizard_step_4_pane />
-        <Node_wizard_step_5_pane />
-        <Node_create_proj_form_error />
-        <Node_create_proj_footer />
-      </Part_console_form_box>
-    </FormScopeContext.Provider>
-  )
-})
-
-/** Node "create-project-main" · part shadcn:stack · pages/create-project.json */
-const Node_create_project_main = memo(function Node_create_project_main() {
-  return (
-    <Part_shadcn_stack gap={'5'} className={'ts-panel ts-wizard-main'}>
-      <Node_create_proj_form />
-    </Part_shadcn_stack>
-  )
-})
+/** Node "create-proj-stepper__create-project-main" · part shadcn:stack · pages/create-project.json */
+const Node_create_proj_stepper__create_project_main = memo(
+  function Node_create_proj_stepper__create_project_main() {
+    return (
+      <Part_shadcn_stack gap={'5'} className={'ts-panel ts-wizard-main'}>
+        <Node_create_proj_stepper__create_proj_form />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
 /** Node "create-proj-stepper" · part shadcn:stepper · pages/create-project.json */
 const Node_create_proj_stepper = memo(function Node_create_proj_stepper() {
@@ -3359,8 +3850,8 @@ const Node_create_proj_stepper = memo(function Node_create_proj_stepper() {
       className={'ts-wizard'}
       onChange={onChange}
     >
-      <Node_wizard_stepper />
-      <Node_create_project_main />
+      <Node_create_proj_stepper__wizard_stepper />
+      <Node_create_proj_stepper__create_project_main />
     </Part_shadcn_stepper>
   )
 })

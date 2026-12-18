@@ -7,7 +7,6 @@
  * - A refusal stays inside the dialog; success closes it and says so;
  * - Deleted workspaces are listed with their remaining days and can be restored.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeHomeView } from '../metadata/derives/home-view.ts'
 import { runDeleteWorkspace } from '../metadata/effects/delete-workspace.ts'
@@ -16,6 +15,7 @@ import { runRestoreWorkspace } from '../metadata/effects/restore-workspace.ts'
 import { runConsoleRouteSync } from '../metadata/helpers/client-sync-route.ts'
 import { resolveAuditVerbKey } from '../metadata/helpers/audit-verbs.ts'
 import { tConsole } from '../metadata/messages/console.ts'
+import { readComposed } from './composed-metadata.ts'
 
 /** Store handle over a plain record. */
 function store(state: Record<string, unknown>) {
@@ -159,7 +159,7 @@ describe('delete workspace', () => {
 
   it('has a named delete icon in the workspace row and a dialog submitting the delete', () => {
     /** Overview page source. */
-    const page = readFileSync(new URL('../metadata/pages/tenants.json', import.meta.url), 'utf8')
+    const page = readComposed(new URL('../metadata/pages/tenants.json', import.meta.url))
     for (const id of ['tenant-ws-delete', 'workspace-delete-dialog', 'workspace-delete-form'])
       expect(page).toContain(`"id": "${id}"`)
     expect(page).toContain('"effect": "delete-workspace"')
@@ -216,7 +216,7 @@ describe('deleted workspaces', () => {
   })
 
   it('have their own card on the overview', () => {
-    const page = readFileSync(new URL('../metadata/pages/tenants.json', import.meta.url), 'utf8')
+    const page = readComposed(new URL('../metadata/pages/tenants.json', import.meta.url))
     for (const id of ['tenant-deleted-ws-panel', 'tenant-deleted-ws-restore'])
       expect(page).toContain(`"id": "${id}"`)
     expect(page).toContain('"effect": "restore-workspace"')
@@ -257,10 +257,7 @@ describe('address of a deleted workspace', () => {
 
   it('shows a notice with the way back in place of the page', () => {
     /** Shell source. */
-    const shell = readFileSync(
-      new URL('../metadata/fragments/console-shell.json', import.meta.url),
-      'utf8'
-    )
+    const shell = readComposed(new URL('../metadata/fragments/console-shell.json', import.meta.url))
     expect(shell).toContain('"id": "shell-missing-workspace"')
     expect(shell).toMatch(/"shell-content"[^]*"\$not"[^]*workspaceMissing[^]*"slot": "content"/)
   })

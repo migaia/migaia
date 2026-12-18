@@ -8,11 +8,11 @@
  * - Other kinds (store, effect, resource …): their contract fields;
  * - The draft is read when the editor opens and when the structured tab is chosen again.
  */
-import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { runGovInspectDraft } from '../metadata/effects/gov-inspect-draft.ts'
 import { buildGovStructuredModel } from '../metadata/helpers/gov-structured.ts'
+import { readComposed } from './composed-metadata.ts'
 
 /** One page node, as far as these checks read it. */
 type INode = {
@@ -42,10 +42,7 @@ function findNode(node: INode, id: string): INode | undefined {
 function governancePage(): INode {
   return (
     JSON.parse(
-      readFileSync(
-        join(import.meta.dirname, '..', 'metadata', 'fragments', 'governance-body.json'),
-        'utf8'
-      )
+      readComposed(join(import.meta.dirname, '..', 'metadata', 'fragments', 'governance-body.json'))
     ) as { readonly root: INode }
   ).root
 }

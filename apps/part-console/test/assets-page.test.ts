@@ -6,7 +6,6 @@
  *   the user typed a name, and is busy while it runs; a failure stays inside the dialog;
  * - Deleting asks first; an asset still used by pages is not deleted until the user confirms again.
  */
-import { readFileSync } from 'node:fs'
 import { hashBytes } from '@migaia/part-contract'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computeAssetsView } from '../metadata/derives/assets-view.ts'
@@ -15,6 +14,7 @@ import { runAssetOpenDelete } from '../metadata/effects/asset-open-delete.ts'
 import { runAssetUpload } from '../metadata/effects/asset-upload.ts'
 import { tConsole } from '../metadata/messages/console.ts'
 import { uploadAssetFile } from '../metadata/resources/catalog.ts'
+import { readComposed } from './composed-metadata.ts'
 
 /** Store handle over a plain record. */
 function store(state: Record<string, unknown>) {
@@ -53,7 +53,7 @@ function findNode(node: INode, id: string): INode | undefined {
 /** Root node of the assets page. */
 function assetsRoot(): INode {
   return (
-    JSON.parse(readFileSync(new URL('../metadata/pages/assets.json', import.meta.url), 'utf8')) as {
+    JSON.parse(readComposed(new URL('../metadata/pages/assets.json', import.meta.url))) as {
       readonly root: INode
     }
   ).root

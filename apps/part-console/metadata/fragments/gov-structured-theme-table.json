@@ -1,0 +1,162 @@
+{
+  "id": "gov-structured-theme-table",
+  "title": {
+    "zh": "主题取值表格",
+    "en": "Gov structured theme table"
+  },
+  "root": {
+    "id": "gov-structured-theme-table",
+    "part": "shadcn:table",
+    "className": "ts-table",
+    "children": [
+      {
+        "id": "gov-structured-theme-table-header",
+        "part": "shadcn:table-header",
+        "children": [
+          {
+            "id": "gov-structured-theme-table-head-row",
+            "part": "shadcn:table-row",
+            "children": [
+              {
+                "id": "gov-structured-theme-table-h-token",
+                "part": "shadcn:table-head",
+                "props": {
+                  "text": {
+                    "$t": "console:materials.colToken"
+                  }
+                }
+              },
+              {
+                "id": "gov-structured-theme-table-h-dark",
+                "part": "shadcn:table-head",
+                "props": {
+                  "text": {
+                    "$t": "console:materials.colDark"
+                  }
+                }
+              },
+              {
+                "id": "gov-structured-theme-table-h-light",
+                "part": "shadcn:table-head",
+                "props": {
+                  "text": {
+                    "$t": "console:materials.colLight"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gov-structured-theme-table-body",
+        "part": "shadcn:table-body",
+        "template": {
+          "rows": {
+            "derive": "governance-editor-view",
+            "select": "themeRows"
+          },
+          "itemKey": "id"
+        },
+        "children": [
+          {
+            "id": "gov-structured-theme-table-row",
+            "part": "shadcn:table-row",
+            "children": [
+              {
+                "id": "gov-structured-theme-table-c-token",
+                "part": "shadcn:table-cell",
+                "props": {},
+                "children": [
+                  {
+                    "id": "gov-structured-theme-table-c-token-text",
+                    "part": "shadcn:text",
+                    "className": "font-bold",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "token"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "gov-structured-theme-table-c-dark",
+                "part": "shadcn:table-cell",
+                "children": [
+                  {
+                    "id": "gov-structured-theme-table-c-dark-input",
+                    "part": "shadcn:cell-input",
+                    "props": {
+                      "rowKey": {
+                        "$item": "id"
+                      },
+                      "column": "dark",
+                      "value": {
+                        "$item": "dark"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "effect": "gov-edit-structured-text",
+                            "args": {
+                              "table": "theme",
+                              "change": {
+                                "$event": true
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "gov-structured-theme-table-c-light",
+                "part": "shadcn:table-cell",
+                "children": [
+                  {
+                    "id": "gov-structured-theme-table-c-light-input",
+                    "part": "shadcn:cell-input",
+                    "props": {
+                      "rowKey": {
+                        "$item": "id"
+                      },
+                      "column": "light",
+                      "value": {
+                        "$item": "light"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "effect": "gov-edit-structured-text",
+                            "args": {
+                              "table": "theme",
+                              "change": {
+                                "$event": true
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "when": {
+      "derive": "governance-editor-view",
+      "select": "isThemeKind"
+    }
+  }
+}

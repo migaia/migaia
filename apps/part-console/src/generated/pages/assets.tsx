@@ -175,317 +175,360 @@ const Node_assets_empty = memo(function Node_assets_empty() {
   )
 })
 
-/** Node "assets-table-h-name" · part shadcn:table-head · pages/assets.json */
-const Node_assets_table_h_name = memo(function Node_assets_table_h_name() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:assets.colName')} />
-})
+/** Node "assets-table__assets-table-h-name" · part shadcn:table-head · pages/assets.json */
+const Node_assets_table__assets_table_h_name = memo(
+  function Node_assets_table__assets_table_h_name() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:assets.colName')} />
+  }
+)
 
-/** Node "assets-table-h-type" · part shadcn:table-head · pages/assets.json */
-const Node_assets_table_h_type = memo(function Node_assets_table_h_type() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:assets.colType')} />
-})
+/** Node "assets-table__assets-table-h-type" · part shadcn:table-head · pages/assets.json */
+const Node_assets_table__assets_table_h_type = memo(
+  function Node_assets_table__assets_table_h_type() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:assets.colType')} />
+  }
+)
 
-/** Node "assets-table-h-size" · part shadcn:table-head · pages/assets.json */
-const Node_assets_table_h_size = memo(function Node_assets_table_h_size() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:assets.colSize')} />
-})
+/** Node "assets-table__assets-table-h-size" · part shadcn:table-head · pages/assets.json */
+const Node_assets_table__assets_table_h_size = memo(
+  function Node_assets_table__assets_table_h_size() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:assets.colSize')} />
+  }
+)
 
-/** Node "assets-table-h-time" · part shadcn:table-head · pages/assets.json */
-const Node_assets_table_h_time = memo(function Node_assets_table_h_time() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:assets.colTime')} />
-})
+/** Node "assets-table__assets-table-h-time" · part shadcn:table-head · pages/assets.json */
+const Node_assets_table__assets_table_h_time = memo(
+  function Node_assets_table__assets_table_h_time() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:assets.colTime')} />
+  }
+)
 
-/** Node "assets-table-h-actions" · part shadcn:table-head · pages/assets.json */
-const Node_assets_table_h_actions = memo(function Node_assets_table_h_actions() {
-  const t = useT(i18n)
-  return (
-    <Part_shadcn_table_head
-      text={t('console:assets.colActions')}
-      align={'right'}
-      className={'ts-actions'}
-    />
-  )
-})
+/** Node "assets-table__assets-table-h-actions" · part shadcn:table-head · pages/assets.json */
+const Node_assets_table__assets_table_h_actions = memo(
+  function Node_assets_table__assets_table_h_actions() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_table_head
+        text={t('console:assets.colActions')}
+        align={'right'}
+        className={'ts-actions'}
+      />
+    )
+  }
+)
 
-/** Node "assets-table-head-row" · part shadcn:table-row · pages/assets.json */
-const Node_assets_table_head_row = memo(function Node_assets_table_head_row() {
-  return (
-    <Part_shadcn_table_row>
-      <Node_assets_table_h_name />
-      <Node_assets_table_h_type />
-      <Node_assets_table_h_size />
-      <Node_assets_table_h_time />
-      <Node_assets_table_h_actions />
-    </Part_shadcn_table_row>
-  )
-})
+/** Node "assets-table__assets-table-head-row" · part shadcn:table-row · pages/assets.json */
+const Node_assets_table__assets_table_head_row = memo(
+  function Node_assets_table__assets_table_head_row() {
+    return (
+      <Part_shadcn_table_row>
+        <Node_assets_table__assets_table_h_name />
+        <Node_assets_table__assets_table_h_type />
+        <Node_assets_table__assets_table_h_size />
+        <Node_assets_table__assets_table_h_time />
+        <Node_assets_table__assets_table_h_actions />
+      </Part_shadcn_table_row>
+    )
+  }
+)
 
-/** Node "assets-table-header" · part shadcn:table-header · pages/assets.json */
-const Node_assets_table_header = memo(function Node_assets_table_header() {
-  return (
-    <Part_shadcn_table_header>
-      <Node_assets_table_head_row />
-    </Part_shadcn_table_header>
-  )
-})
+/** Node "assets-table__assets-table-header" · part shadcn:table-header · pages/assets.json */
+const Node_assets_table__assets_table_header = memo(
+  function Node_assets_table__assets_table_header() {
+    return (
+      <Part_shadcn_table_header>
+        <Node_assets_table__assets_table_head_row />
+      </Part_shadcn_table_header>
+    )
+  }
+)
 
-/** Node "assets-table-c-name-text" · part shadcn:text · pages/assets.json */
-const Node_assets_table_c_name_text = memo(function Node_assets_table_c_name_text(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_text
-      variant={'inherit'}
-      text={(item as any)?.['name'] as any}
-      className={'font-bold'}
-    />
-  )
-})
+/** Node "assets-table__assets-table-c-name-text" · part shadcn:text · pages/assets.json */
+const Node_assets_table__assets_table_c_name_text = memo(
+  function Node_assets_table__assets_table_c_name_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['name'] as any}
+        className={'font-bold'}
+      />
+    )
+  }
+)
 
-/** Node "assets-table-c-name" · part shadcn:table-cell · pages/assets.json */
-const Node_assets_table_c_name = memo(function Node_assets_table_c_name(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell>
-      <Node_assets_table_c_name_text item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_cell>
-  )
-})
+/** Node "assets-table__assets-table-c-name" · part shadcn:table-cell · pages/assets.json */
+const Node_assets_table__assets_table_c_name = memo(
+  function Node_assets_table__assets_table_c_name(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell>
+        <Node_assets_table__assets_table_c_name_text item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
 
-/** Node "assets-table-c-type-text" · part shadcn:text · pages/assets.json */
-const Node_assets_table_c_type_text = memo(function Node_assets_table_c_type_text(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_text
-      variant={'inherit'}
-      text={(item as any)?.['type'] as any}
-      className={'ts-tag'}
-    />
-  )
-})
+/** Node "assets-table__assets-table-c-type-text" · part shadcn:text · pages/assets.json */
+const Node_assets_table__assets_table_c_type_text = memo(
+  function Node_assets_table__assets_table_c_type_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['type'] as any}
+        className={'ts-tag'}
+      />
+    )
+  }
+)
 
-/** Node "assets-table-c-type" · part shadcn:table-cell · pages/assets.json */
-const Node_assets_table_c_type = memo(function Node_assets_table_c_type(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell>
-      <Node_assets_table_c_type_text item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_cell>
-  )
-})
+/** Node "assets-table__assets-table-c-type" · part shadcn:table-cell · pages/assets.json */
+const Node_assets_table__assets_table_c_type = memo(
+  function Node_assets_table__assets_table_c_type(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell>
+        <Node_assets_table__assets_table_c_type_text item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
 
-/** Node "assets-table-c-size-text" · part shadcn:text · pages/assets.json */
-const Node_assets_table_c_size_text = memo(function Node_assets_table_c_size_text(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['size'] as any} />
-})
+/** Node "assets-table__assets-table-c-size-text" · part shadcn:text · pages/assets.json */
+const Node_assets_table__assets_table_c_size_text = memo(
+  function Node_assets_table__assets_table_c_size_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['size'] as any} />
+  }
+)
 
-/** Node "assets-table-c-size" · part shadcn:table-cell · pages/assets.json */
-const Node_assets_table_c_size = memo(function Node_assets_table_c_size(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell>
-      <Node_assets_table_c_size_text item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_cell>
-  )
-})
+/** Node "assets-table__assets-table-c-size" · part shadcn:table-cell · pages/assets.json */
+const Node_assets_table__assets_table_c_size = memo(
+  function Node_assets_table__assets_table_c_size(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell>
+        <Node_assets_table__assets_table_c_size_text item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
 
-/** Node "assets-table-c-time-text" · part shadcn:text · pages/assets.json */
-const Node_assets_table_c_time_text = memo(function Node_assets_table_c_time_text(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['createdAt'] as any} />
-})
+/** Node "assets-table__assets-table-c-time-text" · part shadcn:text · pages/assets.json */
+const Node_assets_table__assets_table_c_time_text = memo(
+  function Node_assets_table__assets_table_c_time_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['createdAt'] as any} />
+  }
+)
 
-/** Node "assets-table-c-time" · part shadcn:table-cell · pages/assets.json */
-const Node_assets_table_c_time = memo(function Node_assets_table_c_time(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell>
-      <Node_assets_table_c_time_text item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_cell>
-  )
-})
+/** Node "assets-table__assets-table-c-time" · part shadcn:table-cell · pages/assets.json */
+const Node_assets_table__assets_table_c_time = memo(
+  function Node_assets_table__assets_table_c_time(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell>
+        <Node_assets_table__assets_table_c_time_text item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
 
-/** Node "assets-copy-ref-btn" · part console-action-btn · pages/assets.json */
-const Node_assets_copy_ref_btn = memo(function Node_assets_copy_ref_btn(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  const genRef_press = useRef(0)
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_copy_text({ value: (item as any)?.['ref'], notice: 'assets.copied' })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
+/** Node "assets-table__assets-copy-ref-btn" · part console-action-btn · pages/assets.json */
+const Node_assets_table__assets_copy_ref_btn = memo(
+  function Node_assets_table__assets_copy_ref_btn(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
       }
-    },
-    [item, itemIndex]
-  )
-  return (
-    <Part_console_action_btn
-      label={t('console:assets.useBtn')}
-      variant={'ghost'}
-      onPress={onPress}
-    />
-  )
-})
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const genRef_press = useRef(0)
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_copy_text({ value: (item as any)?.['ref'], notice: 'assets.copied' })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_console_action_btn
+        label={t('console:assets.useBtn')}
+        variant={'ghost'}
+        onPress={onPress}
+      />
+    )
+  }
+)
 
-/** Node "assets-delete-btn" · part console-action-btn · pages/assets.json */
-const Node_assets_delete_btn = memo(function Node_assets_delete_btn(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  const cond_0 = (useDerive_project_view() as any)?.['canWrite']
-  const genRef_press = useRef(0)
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_asset_open_delete({ value: (item as any)?.['id'], name: (item as any)?.['name'] })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
+/** Node "assets-table__assets-delete-btn" · part console-action-btn · pages/assets.json */
+const Node_assets_table__assets_delete_btn = memo(
+  function Node_assets_table__assets_delete_btn(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
       }
-    },
-    [item, itemIndex]
-  )
-  if (!cond_0) return null
-  return (
-    <Part_console_action_btn
-      label={t('console:assets.deleteBtn')}
-      variant={'danger'}
-      onPress={onPress}
-    />
-  )
-})
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const cond_0 = (useDerive_project_view() as any)?.['canWrite']
+    const genRef_press = useRef(0)
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_asset_open_delete({
+            value: (item as any)?.['id'],
+            name: (item as any)?.['name']
+          })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:assets.deleteBtn')}
+        variant={'danger'}
+        onPress={onPress}
+      />
+    )
+  }
+)
 
-/** Node "assets-row-actions" · part shadcn:stack · pages/assets.json */
-const Node_assets_row_actions = memo(function Node_assets_row_actions(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_stack direction={'row'} gap={'2'} justify={'end'}>
-      <Node_assets_copy_ref_btn item={item} itemIndex={itemIndex} />
-      <Node_assets_delete_btn item={item} itemIndex={itemIndex} />
-    </Part_shadcn_stack>
-  )
-})
+/** Node "assets-table__assets-row-actions" · part shadcn:stack · pages/assets.json */
+const Node_assets_table__assets_row_actions = memo(
+  function Node_assets_table__assets_row_actions(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'2'} justify={'end'}>
+        <Node_assets_table__assets_copy_ref_btn item={item} itemIndex={itemIndex} />
+        <Node_assets_table__assets_delete_btn item={item} itemIndex={itemIndex} />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "assets-table-c-actions" · part shadcn:table-cell · pages/assets.json */
-const Node_assets_table_c_actions = memo(function Node_assets_table_c_actions(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell align={'right'} className={'ts-actions'}>
-      <Node_assets_row_actions item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_cell>
-  )
-})
+/** Node "assets-table__assets-table-c-actions" · part shadcn:table-cell · pages/assets.json */
+const Node_assets_table__assets_table_c_actions = memo(
+  function Node_assets_table__assets_table_c_actions(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell align={'right'} className={'ts-actions'}>
+        <Node_assets_table__assets_row_actions item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
 
-/** Node "assets-table-row" · part shadcn:table-row · pages/assets.json */
-const Node_assets_table_row = memo(function Node_assets_table_row(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_row>
-      <Node_assets_table_c_name item={item} itemIndex={itemIndex} />
-      <Node_assets_table_c_type item={item} itemIndex={itemIndex} />
-      <Node_assets_table_c_size item={item} itemIndex={itemIndex} />
-      <Node_assets_table_c_time item={item} itemIndex={itemIndex} />
-      <Node_assets_table_c_actions item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_row>
-  )
-})
+/** Node "assets-table__assets-table-row" · part shadcn:table-row · pages/assets.json */
+const Node_assets_table__assets_table_row = memo(
+  function Node_assets_table__assets_table_row(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_row>
+        <Node_assets_table__assets_table_c_name item={item} itemIndex={itemIndex} />
+        <Node_assets_table__assets_table_c_type item={item} itemIndex={itemIndex} />
+        <Node_assets_table__assets_table_c_size item={item} itemIndex={itemIndex} />
+        <Node_assets_table__assets_table_c_time item={item} itemIndex={itemIndex} />
+        <Node_assets_table__assets_table_c_actions item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_row>
+    )
+  }
+)
 
-/** Node "assets-table-body" · part shadcn:table-body · pages/assets.json */
-const Node_assets_table_body = memo(function Node_assets_table_body() {
+/** Node "assets-table__assets-table-body" · part shadcn:table-body · pages/assets.json */
+const Node_assets_table__assets_table_body = memo(function Node_assets_table__assets_table_body() {
   const tplRows = (useDerive_assets_view() as any)?.['rows']
   return (
     <Part_shadcn_table_body>
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_assets_table_row
+        <Node_assets_table__assets_table_row
           key={String((item as any)?.['id'] ?? itemIndex)}
           item={item}
           itemIndex={itemIndex}
@@ -502,228 +545,274 @@ const Node_assets_table = memo(function Node_assets_table() {
   if (!cond_0) return null
   return (
     <Part_shadcn_table attrs={ATTRS_assets_table} className={'ts-table'}>
-      <Node_assets_table_header />
-      <Node_assets_table_body />
+      <Node_assets_table__assets_table_header />
+      <Node_assets_table__assets_table_body />
     </Part_shadcn_table>
   )
 })
 
-/** Node "assets-upload-dialog-title" · part shadcn:dialog-title · pages/assets.json */
-const Node_assets_upload_dialog_title = memo(function Node_assets_upload_dialog_title() {
-  const t = useT(i18n)
-  return <Part_shadcn_dialog_title text={t('console:assets.uploadDialogTitle')} />
-})
+/**
+ * Node "assets-upload-dialog__assets-upload-dialog-title" · part shadcn:dialog-title ·
+ * pages/assets.json
+ */
+const Node_assets_upload_dialog__assets_upload_dialog_title = memo(
+  function Node_assets_upload_dialog__assets_upload_dialog_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_title text={t('console:assets.uploadDialogTitle')} />
+  }
+)
 
-/** Node "assets-upload-dialog-description" · part shadcn:dialog-description · pages/assets.json */
-const Node_assets_upload_dialog_description = memo(
-  function Node_assets_upload_dialog_description() {
+/**
+ * Node "assets-upload-dialog__assets-upload-dialog-description" · part shadcn:dialog-description ·
+ * pages/assets.json
+ */
+const Node_assets_upload_dialog__assets_upload_dialog_description = memo(
+  function Node_assets_upload_dialog__assets_upload_dialog_description() {
     const t = useT(i18n)
     return <Part_shadcn_dialog_description text={t('console:assets.uploadDialogDesc')} />
   }
 )
 
-/** Node "assets-upload-dialog-header" · part shadcn:dialog-header · pages/assets.json */
-const Node_assets_upload_dialog_header = memo(function Node_assets_upload_dialog_header() {
-  return (
-    <Part_shadcn_dialog_header className={'ts-dialog-h'}>
-      <Node_assets_upload_dialog_title />
-      <Node_assets_upload_dialog_description />
-    </Part_shadcn_dialog_header>
-  )
-})
+/**
+ * Node "assets-upload-dialog__assets-upload-dialog-header" · part shadcn:dialog-header ·
+ * pages/assets.json
+ */
+const Node_assets_upload_dialog__assets_upload_dialog_header = memo(
+  function Node_assets_upload_dialog__assets_upload_dialog_header() {
+    return (
+      <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+        <Node_assets_upload_dialog__assets_upload_dialog_title />
+        <Node_assets_upload_dialog__assets_upload_dialog_description />
+      </Part_shadcn_dialog_header>
+    )
+  }
+)
 
-/** Node "assets-file-picker" · part console-file-picker · pages/assets.json */
-const Node_assets_file_picker = memo(function Node_assets_file_picker() {
-  const t = useT(i18n)
-  const bind_error = useSelect(store_ui, sel_ui_assetFileError)
-  const bind_disabled = useSelect(store_ui, sel_ui_assetUploading)
-  const onChange = useCallback(async (detail?: unknown) => {
-    try {
-      store_ui.setField('assetFile', detail)
-      store_ui.setField('assetFileError', '')
-    } catch (__unhandled) {
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_console_file_picker
-      fieldId={'assets-file'}
-      label={t('console:assets.fileLabel')}
-      help={t('console:assets.fileHelp')}
-      required={true}
-      error={bind_error}
-      disabled={bind_disabled}
-      onChange={onChange}
-    />
-  )
-})
+/** Node "assets-upload-dialog__assets-file-picker" · part console-file-picker · pages/assets.json */
+const Node_assets_upload_dialog__assets_file_picker = memo(
+  function Node_assets_upload_dialog__assets_file_picker() {
+    const t = useT(i18n)
+    const bind_error = useSelect(store_ui, sel_ui_assetFileError)
+    const bind_disabled = useSelect(store_ui, sel_ui_assetUploading)
+    const onChange = useCallback(async (detail?: unknown) => {
+      try {
+        store_ui.setField('assetFile', detail)
+        store_ui.setField('assetFileError', '')
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_file_picker
+        fieldId={'assets-file'}
+        label={t('console:assets.fileLabel')}
+        help={t('console:assets.fileHelp')}
+        required={true}
+        error={bind_error}
+        disabled={bind_disabled}
+        onChange={onChange}
+      />
+    )
+  }
+)
 
-/** Node "assets-file-field" · part console-auth-field · pages/assets.json */
-const Node_assets_file_field = memo(function Node_assets_file_field() {
-  const t = useT(i18n)
-  const bind_value = useSelect(store_ui, sel_ui_assetNameDraft)
-  const bind_disabled = useSelect(store_ui, sel_ui_assetUploading)
-  const onChange = useCallback(async (detail?: unknown) => {
-    try {
-      store_ui.setField('assetNameDraft', detail)
-    } catch (__unhandled) {
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_console_auth_field
-      fieldId={'assets-file-name'}
-      label={t('console:assets.fileNameLabel')}
-      help={t('console:assets.nameHelp')}
-      placeholder={t('console:assets.fileNameExample')}
-      value={bind_value}
-      disabled={bind_disabled}
-      onChange={onChange}
-    />
-  )
-})
+/** Node "assets-upload-dialog__assets-file-field" · part console-auth-field · pages/assets.json */
+const Node_assets_upload_dialog__assets_file_field = memo(
+  function Node_assets_upload_dialog__assets_file_field() {
+    const t = useT(i18n)
+    const bind_value = useSelect(store_ui, sel_ui_assetNameDraft)
+    const bind_disabled = useSelect(store_ui, sel_ui_assetUploading)
+    const onChange = useCallback(async (detail?: unknown) => {
+      try {
+        store_ui.setField('assetNameDraft', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_auth_field
+        fieldId={'assets-file-name'}
+        label={t('console:assets.fileNameLabel')}
+        help={t('console:assets.nameHelp')}
+        placeholder={t('console:assets.fileNameExample')}
+        value={bind_value}
+        disabled={bind_disabled}
+        onChange={onChange}
+      />
+    )
+  }
+)
 
-/** Node "assets-upload-error-lead" · part shadcn:text · pages/assets.json */
-const Node_assets_upload_error_lead = memo(function Node_assets_upload_error_lead() {
-  const t = useT(i18n)
-  return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
-})
+/** Node "assets-upload-dialog__assets-upload-error-lead" · part shadcn:text · pages/assets.json */
+const Node_assets_upload_dialog__assets_upload_error_lead = memo(
+  function Node_assets_upload_dialog__assets_upload_error_lead() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+  }
+)
 
-/** Node "assets-upload-error-message" · part shadcn:text · pages/assets.json */
-const Node_assets_upload_error_message = memo(function Node_assets_upload_error_message() {
-  const bind_text = useSelect(store_ui, sel_ui_assetDialogError)
-  return <Part_shadcn_text variant={'inherit'} text={bind_text} />
-})
+/** Node "assets-upload-dialog__assets-upload-error-message" · part shadcn:text · pages/assets.json */
+const Node_assets_upload_dialog__assets_upload_error_message = memo(
+  function Node_assets_upload_dialog__assets_upload_error_message() {
+    const bind_text = useSelect(store_ui, sel_ui_assetDialogError)
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+  }
+)
 
-const ATTRS_assets_upload_error = { role: 'alert' } as const
-/** Node "assets-upload-error" · part shadcn:stack · pages/assets.json */
-const Node_assets_upload_error = memo(function Node_assets_upload_error() {
-  const cond_0 = useSelect(store_ui, sel_ui_assetDialogError)
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_stack
-      direction={'row'}
-      gap={'3'}
-      align={'start'}
-      attrs={ATTRS_assets_upload_error}
-      className={'ts-alert'}
-    >
-      <Node_assets_upload_error_lead />
-      <Node_assets_upload_error_message />
-    </Part_shadcn_stack>
-  )
-})
+const ATTRS_assets_upload_dialog__assets_upload_error = { role: 'alert' } as const
+/** Node "assets-upload-dialog__assets-upload-error" · part shadcn:stack · pages/assets.json */
+const Node_assets_upload_dialog__assets_upload_error = memo(
+  function Node_assets_upload_dialog__assets_upload_error() {
+    const cond_0 = useSelect(store_ui, sel_ui_assetDialogError)
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'3'}
+        align={'start'}
+        attrs={ATTRS_assets_upload_dialog__assets_upload_error}
+        className={'ts-alert'}
+      >
+        <Node_assets_upload_dialog__assets_upload_error_lead />
+        <Node_assets_upload_dialog__assets_upload_error_message />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "assets-upload-cancel" · part console-action-btn · pages/assets.json */
-const Node_assets_upload_cancel = memo(function Node_assets_upload_cancel() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const genRef_press = useRef(0)
-  const onPress = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_press.current
-    try {
-      await run_close_dialog({ dialog: 'uploadAssetOpen' })
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_console_action_btn
-      label={t('console:assets.cancel')}
-      variant={'ghost'}
-      type={'button'}
-      onPress={onPress}
-    />
-  )
-})
+/** Node "assets-upload-dialog__assets-upload-cancel" · part console-action-btn · pages/assets.json */
+const Node_assets_upload_dialog__assets_upload_cancel = memo(
+  function Node_assets_upload_dialog__assets_upload_cancel() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const genRef_press = useRef(0)
+    const onPress = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_close_dialog({ dialog: 'uploadAssetOpen' })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_action_btn
+        label={t('console:assets.cancel')}
+        variant={'ghost'}
+        type={'button'}
+        onPress={onPress}
+      />
+    )
+  }
+)
 
-/** Node "assets-upload-submit" · part console-action-btn · pages/assets.json */
-const Node_assets_upload_submit = memo(function Node_assets_upload_submit() {
-  const t = useT(i18n)
-  const bind_disabled = useSelect(store_ui, sel_ui_assetUploading)
-  const bind_ariaBusy = useSelect(store_ui, sel_ui_assetUploading)
-  return (
-    <Part_console_action_btn
-      label={t('console:assets.uploadSubmit')}
-      variant={'primary'}
-      type={'submit'}
-      testId={'assets-upload-submit'}
-      disabled={bind_disabled}
-      ariaBusy={bind_ariaBusy}
-    />
-  )
-})
+/** Node "assets-upload-dialog__assets-upload-submit" · part console-action-btn · pages/assets.json */
+const Node_assets_upload_dialog__assets_upload_submit = memo(
+  function Node_assets_upload_dialog__assets_upload_submit() {
+    const t = useT(i18n)
+    const bind_disabled = useSelect(store_ui, sel_ui_assetUploading)
+    const bind_ariaBusy = useSelect(store_ui, sel_ui_assetUploading)
+    return (
+      <Part_console_action_btn
+        label={t('console:assets.uploadSubmit')}
+        variant={'primary'}
+        type={'submit'}
+        testId={'assets-upload-submit'}
+        disabled={bind_disabled}
+        ariaBusy={bind_ariaBusy}
+      />
+    )
+  }
+)
 
-/** Node "assets-upload-dialog-actions" · part shadcn:stack · pages/assets.json */
-const Node_assets_upload_dialog_actions = memo(function Node_assets_upload_dialog_actions() {
-  return (
-    <Part_shadcn_stack direction={'row'} gap={'2'} justify={'end'} className={'ts-dialog-f'}>
-      <Node_assets_upload_cancel />
-      <Node_assets_upload_submit />
-    </Part_shadcn_stack>
-  )
-})
+/** Node "assets-upload-dialog__assets-upload-dialog-actions" · part shadcn:stack · pages/assets.json */
+const Node_assets_upload_dialog__assets_upload_dialog_actions = memo(
+  function Node_assets_upload_dialog__assets_upload_dialog_actions() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'2'} justify={'end'} className={'ts-dialog-f'}>
+        <Node_assets_upload_dialog__assets_upload_cancel />
+        <Node_assets_upload_dialog__assets_upload_submit />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "assets-upload-form" · part console-form-box · pages/assets.json */
-const Node_assets_upload_form = memo(function Node_assets_upload_form() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const attr_aria_label = t('console:assets.uploadDialogTitle')
-  const attrs = useMemo(() => ({ role: 'form', 'aria-label': attr_aria_label }), [attr_aria_label])
-  const genRef_submit = useRef(0)
-  const onSubmit = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_submit.current
-    try {
-      await run_asset_upload(detail)
-      if (!mountedRef.current || genRef_submit.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_submit.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_console_form_box attrs={attrs} className={'ts-form'} onSubmit={onSubmit}>
-      <Node_assets_file_picker />
-      <Node_assets_file_field />
-      <Node_assets_upload_error />
-      <Node_assets_upload_dialog_actions />
-    </Part_console_form_box>
-  )
-})
+/** Node "assets-upload-dialog__assets-upload-form" · part console-form-box · pages/assets.json */
+const Node_assets_upload_dialog__assets_upload_form = memo(
+  function Node_assets_upload_dialog__assets_upload_form() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const attr_aria_label = t('console:assets.uploadDialogTitle')
+    const attrs = useMemo(
+      () => ({ role: 'form', 'aria-label': attr_aria_label }),
+      [attr_aria_label]
+    )
+    const genRef_submit = useRef(0)
+    const onSubmit = useCallback(async (detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        await run_asset_upload(detail)
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_form_box attrs={attrs} className={'ts-form'} onSubmit={onSubmit}>
+        <Node_assets_upload_dialog__assets_file_picker />
+        <Node_assets_upload_dialog__assets_file_field />
+        <Node_assets_upload_dialog__assets_upload_error />
+        <Node_assets_upload_dialog__assets_upload_dialog_actions />
+      </Part_console_form_box>
+    )
+  }
+)
 
-/** Node "assets-upload-dialog-body" · part shadcn:stack · pages/assets.json */
-const Node_assets_upload_dialog_body = memo(function Node_assets_upload_dialog_body() {
-  return (
-    <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
-      <Node_assets_upload_form />
-    </Part_shadcn_stack>
-  )
-})
+/** Node "assets-upload-dialog__assets-upload-dialog-body" · part shadcn:stack · pages/assets.json */
+const Node_assets_upload_dialog__assets_upload_dialog_body = memo(
+  function Node_assets_upload_dialog__assets_upload_dialog_body() {
+    return (
+      <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+        <Node_assets_upload_dialog__assets_upload_form />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-const ATTRS_assets_upload_dialog_content = { 'data-testid': 'assets-upload-dialog' } as const
-/** Node "assets-upload-dialog-content" · part shadcn:dialog-content · pages/assets.json */
-const Node_assets_upload_dialog_content = memo(function Node_assets_upload_dialog_content() {
-  return (
-    <Part_shadcn_dialog_content attrs={ATTRS_assets_upload_dialog_content} className={'ts-dialog'}>
-      <Node_assets_upload_dialog_header />
-      <Node_assets_upload_dialog_body />
-    </Part_shadcn_dialog_content>
-  )
-})
+const ATTRS_assets_upload_dialog__assets_upload_dialog_content = {
+  'data-testid': 'assets-upload-dialog'
+} as const
+/**
+ * Node "assets-upload-dialog__assets-upload-dialog-content" · part shadcn:dialog-content ·
+ * pages/assets.json
+ */
+const Node_assets_upload_dialog__assets_upload_dialog_content = memo(
+  function Node_assets_upload_dialog__assets_upload_dialog_content() {
+    return (
+      <Part_shadcn_dialog_content
+        attrs={ATTRS_assets_upload_dialog__assets_upload_dialog_content}
+        className={'ts-dialog'}
+      >
+        <Node_assets_upload_dialog__assets_upload_dialog_header />
+        <Node_assets_upload_dialog__assets_upload_dialog_body />
+      </Part_shadcn_dialog_content>
+    )
+  }
+)
 
 /** Node "assets-upload-dialog" · part shadcn:dialog · pages/assets.json */
 const Node_assets_upload_dialog = memo(function Node_assets_upload_dialog() {
@@ -750,204 +839,240 @@ const Node_assets_upload_dialog = memo(function Node_assets_upload_dialog() {
   if (!cond_0) return null
   return (
     <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
-      <Node_assets_upload_dialog_content />
+      <Node_assets_upload_dialog__assets_upload_dialog_content />
     </Part_shadcn_dialog>
   )
 })
 
-/** Node "assets-delete-dialog-title" · part shadcn:dialog-title · pages/assets.json */
-const Node_assets_delete_dialog_title = memo(function Node_assets_delete_dialog_title() {
-  const t = useT(i18n)
-  return <Part_shadcn_dialog_title text={t('console:assets.deleteConfirmTitle')} />
-})
+/**
+ * Node "assets-delete-dialog__assets-delete-dialog-title" · part shadcn:dialog-title ·
+ * pages/assets.json
+ */
+const Node_assets_delete_dialog__assets_delete_dialog_title = memo(
+  function Node_assets_delete_dialog__assets_delete_dialog_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_title text={t('console:assets.deleteConfirmTitle')} />
+  }
+)
 
-/** Node "assets-delete-dialog-description" · part shadcn:dialog-description · pages/assets.json */
-const Node_assets_delete_dialog_description = memo(
-  function Node_assets_delete_dialog_description() {
+/**
+ * Node "assets-delete-dialog__assets-delete-dialog-description" · part shadcn:dialog-description ·
+ * pages/assets.json
+ */
+const Node_assets_delete_dialog__assets_delete_dialog_description = memo(
+  function Node_assets_delete_dialog__assets_delete_dialog_description() {
     const bind_text = (useDerive_assets_view() as any)?.['deleteMessage']
     return <Part_shadcn_dialog_description text={bind_text} />
   }
 )
 
-/** Node "assets-delete-dialog-header" · part shadcn:dialog-header · pages/assets.json */
-const Node_assets_delete_dialog_header = memo(function Node_assets_delete_dialog_header() {
-  return (
-    <Part_shadcn_dialog_header className={'ts-dialog-h'}>
-      <Node_assets_delete_dialog_title />
-      <Node_assets_delete_dialog_description />
-    </Part_shadcn_dialog_header>
-  )
-})
+/**
+ * Node "assets-delete-dialog__assets-delete-dialog-header" · part shadcn:dialog-header ·
+ * pages/assets.json
+ */
+const Node_assets_delete_dialog__assets_delete_dialog_header = memo(
+  function Node_assets_delete_dialog__assets_delete_dialog_header() {
+    return (
+      <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+        <Node_assets_delete_dialog__assets_delete_dialog_title />
+        <Node_assets_delete_dialog__assets_delete_dialog_description />
+      </Part_shadcn_dialog_header>
+    )
+  }
+)
 
-/** Node "assets-delete-error-lead" · part shadcn:text · pages/assets.json */
-const Node_assets_delete_error_lead = memo(function Node_assets_delete_error_lead() {
-  const t = useT(i18n)
-  return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
-})
+/** Node "assets-delete-dialog__assets-delete-error-lead" · part shadcn:text · pages/assets.json */
+const Node_assets_delete_dialog__assets_delete_error_lead = memo(
+  function Node_assets_delete_dialog__assets_delete_error_lead() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+  }
+)
 
-/** Node "assets-delete-error-message" · part shadcn:text · pages/assets.json */
-const Node_assets_delete_error_message = memo(function Node_assets_delete_error_message() {
-  const bind_text = useSelect(store_ui, sel_ui_assetDialogError)
-  return <Part_shadcn_text variant={'inherit'} text={bind_text} />
-})
+/** Node "assets-delete-dialog__assets-delete-error-message" · part shadcn:text · pages/assets.json */
+const Node_assets_delete_dialog__assets_delete_error_message = memo(
+  function Node_assets_delete_dialog__assets_delete_error_message() {
+    const bind_text = useSelect(store_ui, sel_ui_assetDialogError)
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+  }
+)
 
-const ATTRS_assets_delete_error = { role: 'alert' } as const
-/** Node "assets-delete-error" · part shadcn:stack · pages/assets.json */
-const Node_assets_delete_error = memo(function Node_assets_delete_error() {
-  const cond_0 = useSelect(store_ui, sel_ui_assetDialogError)
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_stack
-      direction={'row'}
-      gap={'3'}
-      align={'start'}
-      attrs={ATTRS_assets_delete_error}
-      className={'ts-alert'}
-    >
-      <Node_assets_delete_error_lead />
-      <Node_assets_delete_error_message />
-    </Part_shadcn_stack>
-  )
-})
+const ATTRS_assets_delete_dialog__assets_delete_error = { role: 'alert' } as const
+/** Node "assets-delete-dialog__assets-delete-error" · part shadcn:stack · pages/assets.json */
+const Node_assets_delete_dialog__assets_delete_error = memo(
+  function Node_assets_delete_dialog__assets_delete_error() {
+    const cond_0 = useSelect(store_ui, sel_ui_assetDialogError)
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'3'}
+        align={'start'}
+        attrs={ATTRS_assets_delete_dialog__assets_delete_error}
+        className={'ts-alert'}
+      >
+        <Node_assets_delete_dialog__assets_delete_error_lead />
+        <Node_assets_delete_dialog__assets_delete_error_message />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "assets-delete-cancel" · part console-action-btn · pages/assets.json */
-const Node_assets_delete_cancel = memo(function Node_assets_delete_cancel() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const genRef_press = useRef(0)
-  const onPress = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_press.current
-    try {
-      await run_close_dialog({ dialog: 'assetDeleteOpen' })
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_console_action_btn
-      label={t('console:assets.cancel')}
-      variant={'ghost'}
-      onPress={onPress}
-    />
-  )
-})
+/** Node "assets-delete-dialog__assets-delete-cancel" · part console-action-btn · pages/assets.json */
+const Node_assets_delete_dialog__assets_delete_cancel = memo(
+  function Node_assets_delete_dialog__assets_delete_cancel() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const genRef_press = useRef(0)
+    const onPress = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_close_dialog({ dialog: 'assetDeleteOpen' })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_action_btn
+        label={t('console:assets.cancel')}
+        variant={'ghost'}
+        onPress={onPress}
+      />
+    )
+  }
+)
 
-/** Node "assets-delete-confirm" · part console-action-btn · pages/assets.json */
-const Node_assets_delete_confirm = memo(function Node_assets_delete_confirm() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const cond_0 = (useDerive_assets_view() as any)?.['deleteNotInUse']
-  const bind_disabled = useSelect(store_ui, sel_ui_assetDeleting)
-  const bind_ariaBusy = useSelect(store_ui, sel_ui_assetDeleting)
-  const genRef_press = useRef(0)
-  const onPress = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_press.current
-    try {
-      await run_asset_delete(detail)
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  if (!cond_0) return null
-  return (
-    <Part_console_action_btn
-      label={t('console:assets.deleteBtn')}
-      variant={'danger'}
-      testId={'assets-delete-confirm'}
-      disabled={bind_disabled}
-      ariaBusy={bind_ariaBusy}
-      onPress={onPress}
-    />
-  )
-})
+/** Node "assets-delete-dialog__assets-delete-confirm" · part console-action-btn · pages/assets.json */
+const Node_assets_delete_dialog__assets_delete_confirm = memo(
+  function Node_assets_delete_dialog__assets_delete_confirm() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const cond_0 = (useDerive_assets_view() as any)?.['deleteNotInUse']
+    const bind_disabled = useSelect(store_ui, sel_ui_assetDeleting)
+    const bind_ariaBusy = useSelect(store_ui, sel_ui_assetDeleting)
+    const genRef_press = useRef(0)
+    const onPress = useCallback(async (detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_asset_delete(detail)
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:assets.deleteBtn')}
+        variant={'danger'}
+        testId={'assets-delete-confirm'}
+        disabled={bind_disabled}
+        ariaBusy={bind_ariaBusy}
+        onPress={onPress}
+      />
+    )
+  }
+)
 
-/** Node "assets-delete-force" · part console-action-btn · pages/assets.json */
-const Node_assets_delete_force = memo(function Node_assets_delete_force() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const cond_0 = (useDerive_assets_view() as any)?.['deleteInUse']
-  const bind_disabled = useSelect(store_ui, sel_ui_assetDeleting)
-  const bind_ariaBusy = useSelect(store_ui, sel_ui_assetDeleting)
-  const genRef_press = useRef(0)
-  const onPress = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_press.current
-    try {
-      await run_asset_delete({ force: true })
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  if (!cond_0) return null
-  return (
-    <Part_console_action_btn
-      label={t('console:assets.deleteAnyway')}
-      variant={'danger'}
-      testId={'assets-delete-force'}
-      disabled={bind_disabled}
-      ariaBusy={bind_ariaBusy}
-      onPress={onPress}
-    />
-  )
-})
+/** Node "assets-delete-dialog__assets-delete-force" · part console-action-btn · pages/assets.json */
+const Node_assets_delete_dialog__assets_delete_force = memo(
+  function Node_assets_delete_dialog__assets_delete_force() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const cond_0 = (useDerive_assets_view() as any)?.['deleteInUse']
+    const bind_disabled = useSelect(store_ui, sel_ui_assetDeleting)
+    const bind_ariaBusy = useSelect(store_ui, sel_ui_assetDeleting)
+    const genRef_press = useRef(0)
+    const onPress = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_asset_delete({ force: true })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:assets.deleteAnyway')}
+        variant={'danger'}
+        testId={'assets-delete-force'}
+        disabled={bind_disabled}
+        ariaBusy={bind_ariaBusy}
+        onPress={onPress}
+      />
+    )
+  }
+)
 
-/** Node "assets-delete-dialog-actions" · part shadcn:stack · pages/assets.json */
-const Node_assets_delete_dialog_actions = memo(function Node_assets_delete_dialog_actions() {
-  return (
-    <Part_shadcn_stack direction={'row'} gap={'2'} justify={'end'} className={'ts-dialog-f'}>
-      <Node_assets_delete_cancel />
-      <Node_assets_delete_confirm />
-      <Node_assets_delete_force />
-    </Part_shadcn_stack>
-  )
-})
+/** Node "assets-delete-dialog__assets-delete-dialog-actions" · part shadcn:stack · pages/assets.json */
+const Node_assets_delete_dialog__assets_delete_dialog_actions = memo(
+  function Node_assets_delete_dialog__assets_delete_dialog_actions() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'2'} justify={'end'} className={'ts-dialog-f'}>
+        <Node_assets_delete_dialog__assets_delete_cancel />
+        <Node_assets_delete_dialog__assets_delete_confirm />
+        <Node_assets_delete_dialog__assets_delete_force />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "assets-delete-dialog-body" · part shadcn:stack · pages/assets.json */
-const Node_assets_delete_dialog_body = memo(function Node_assets_delete_dialog_body() {
-  return (
-    <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
-      <Node_assets_delete_error />
-      <Node_assets_delete_dialog_actions />
-    </Part_shadcn_stack>
-  )
-})
+/** Node "assets-delete-dialog__assets-delete-dialog-body" · part shadcn:stack · pages/assets.json */
+const Node_assets_delete_dialog__assets_delete_dialog_body = memo(
+  function Node_assets_delete_dialog__assets_delete_dialog_body() {
+    return (
+      <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+        <Node_assets_delete_dialog__assets_delete_error />
+        <Node_assets_delete_dialog__assets_delete_dialog_actions />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-const ATTRS_assets_delete_dialog_content = { 'data-testid': 'assets-delete-dialog' } as const
-/** Node "assets-delete-dialog-content" · part shadcn:dialog-content · pages/assets.json */
-const Node_assets_delete_dialog_content = memo(function Node_assets_delete_dialog_content() {
-  return (
-    <Part_shadcn_dialog_content
-      attrs={ATTRS_assets_delete_dialog_content}
-      className={'ts-dialog ts-dialog-sm'}
-    >
-      <Node_assets_delete_dialog_header />
-      <Node_assets_delete_dialog_body />
-    </Part_shadcn_dialog_content>
-  )
-})
+const ATTRS_assets_delete_dialog__assets_delete_dialog_content = {
+  'data-testid': 'assets-delete-dialog'
+} as const
+/**
+ * Node "assets-delete-dialog__assets-delete-dialog-content" · part shadcn:dialog-content ·
+ * pages/assets.json
+ */
+const Node_assets_delete_dialog__assets_delete_dialog_content = memo(
+  function Node_assets_delete_dialog__assets_delete_dialog_content() {
+    return (
+      <Part_shadcn_dialog_content
+        attrs={ATTRS_assets_delete_dialog__assets_delete_dialog_content}
+        className={'ts-dialog ts-dialog-sm'}
+      >
+        <Node_assets_delete_dialog__assets_delete_dialog_header />
+        <Node_assets_delete_dialog__assets_delete_dialog_body />
+      </Part_shadcn_dialog_content>
+    )
+  }
+)
 
 /** Node "assets-delete-dialog" · part shadcn:dialog · pages/assets.json */
 const Node_assets_delete_dialog = memo(function Node_assets_delete_dialog() {
@@ -974,7 +1099,7 @@ const Node_assets_delete_dialog = memo(function Node_assets_delete_dialog() {
   if (!cond_0) return null
   return (
     <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
-      <Node_assets_delete_dialog_content />
+      <Node_assets_delete_dialog__assets_delete_dialog_content />
     </Part_shadcn_dialog>
   )
 })

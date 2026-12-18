@@ -1,0 +1,185 @@
+{
+  "id": "builds-table",
+  "title": {
+    "zh": "构建表格",
+    "en": "Builds table"
+  },
+  "root": {
+    "id": "builds-table",
+    "part": "shadcn:table",
+    "className": "ts-table",
+    "children": [
+      {
+        "id": "builds-table-header",
+        "part": "shadcn:table-header",
+        "children": [
+          {
+            "id": "builds-table-head-row",
+            "part": "shadcn:table-row",
+            "children": [
+              {
+                "id": "builds-table-h-shortId",
+                "part": "shadcn:table-head",
+                "props": {
+                  "text": {
+                    "$t": "console:builds.colId"
+                  }
+                }
+              },
+              {
+                "id": "builds-table-h-env",
+                "part": "shadcn:table-head",
+                "props": {
+                  "text": {
+                    "$t": "console:builds.colEnv"
+                  }
+                }
+              },
+              {
+                "id": "builds-table-h-status",
+                "part": "shadcn:table-head",
+                "props": {
+                  "text": {
+                    "$t": "console:builds.colStatus"
+                  }
+                }
+              },
+              {
+                "id": "builds-table-h-logs",
+                "part": "shadcn:table-head",
+                "props": {
+                  "text": {
+                    "$t": "console:builds.logsAction"
+                  }
+                }
+              },
+              {
+                "id": "builds-table-h-createdAt",
+                "part": "shadcn:table-head",
+                "className": "ts-actions",
+                "props": {
+                  "text": {
+                    "$t": "console:builds.colTime"
+                  },
+                  "align": "right"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "builds-table-body",
+        "part": "shadcn:table-body",
+        "template": {
+          "rows": {
+            "derive": "builds-audit-view",
+            "select": "buildRows"
+          },
+          "itemKey": "id"
+        },
+        "children": [
+          {
+            "id": "builds-table-row",
+            "part": "shadcn:table-row",
+            "className": "cursor-pointer",
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "open-build-log",
+                    "args": {
+                      "row": {
+                        "$item": true
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "builds-table-c-shortId",
+                "part": "shadcn:table-cell",
+                "props": {},
+                "children": [
+                  {
+                    "id": "builds-table-c-shortId-text",
+                    "part": "shadcn:text",
+                    "className": "font-bold",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "shortId"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "builds-table-c-env",
+                "part": "shadcn:table-cell",
+                "props": {},
+                "children": [
+                  {
+                    "id": "builds-table-c-env-text",
+                    "part": "shadcn:text",
+                    "className": "ts-tag",
+                    "props": {
+                      "text": {
+                        "$item": "env"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "builds-table-c-status",
+                "part": "shadcn:table-cell",
+                "props": {},
+                "children": [
+                  {
+                    "id": "builds-table-c-status-text",
+                    "part": "shadcn:text",
+                    "className": "ts-tag",
+                    "props": {
+                      "text": {
+                        "$item": "status"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "builds-table-c-logs",
+                "part": "shadcn:table-cell",
+                "props": {
+                  "text": {
+                    "$item": "logs"
+                  },
+                  "placeholder": "—"
+                }
+              },
+              {
+                "id": "builds-table-c-createdAt",
+                "part": "shadcn:table-cell",
+                "className": "ts-actions",
+                "props": {
+                  "text": {
+                    "$item": "createdAt"
+                  },
+                  "align": "right",
+                  "placeholder": "—"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "when": {
+      "derive": "builds-audit-view",
+      "select": "hasBuilds"
+    }
+  }
+}

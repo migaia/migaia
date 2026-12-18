@@ -7,7 +7,6 @@
  * - Archived projects and projects waiting for purge are listed apart, each with the action that
  *   brings it back.
  */
-import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computeHomeView } from '../metadata/derives/home-view.ts'
 import { computeWorkspaceView } from '../metadata/derives/workspace-view.ts'
@@ -21,6 +20,7 @@ import {
   fetchWeekActivity,
   fetchWeekBuilds
 } from '../metadata/resources/catalog.ts'
+import { readComposed } from './composed-metadata.ts'
 
 /** Store handle over a plain record. */
 function store(state: Record<string, unknown>) {
@@ -283,9 +283,9 @@ describe('workspace page structure', () => {
   it('adds Manage to each card, the manage dialog and the shelved list', () => {
     /** Page root. */
     const root = (
-      JSON.parse(
-        readFileSync(new URL('../metadata/pages/workspace.json', import.meta.url), 'utf8')
-      ) as { readonly root: INode }
+      JSON.parse(readComposed(new URL('../metadata/pages/workspace.json', import.meta.url))) as {
+        readonly root: INode
+      }
     ).root
     expect(findNode(root, 'workspace-project-manage-btn')?.on?.press?.steps).toEqual([
       {
@@ -379,9 +379,9 @@ describe('who may manage', () => {
     expect(view.shelvedRows.map((row) => row.canRestore)).toEqual([true, false])
     /** Page root. */
     const root = (
-      JSON.parse(
-        readFileSync(new URL('../metadata/pages/workspace.json', import.meta.url), 'utf8')
-      ) as { readonly root: INode }
+      JSON.parse(readComposed(new URL('../metadata/pages/workspace.json', import.meta.url))) as {
+        readonly root: INode
+      }
     ).root
     expect(findNode(root, 'workspace-project-manage-btn')?.when).toEqual({ $item: 'canManage' })
     expect(findNode(root, 'workspace-shelved-action')?.when).toEqual({ $item: 'canRestore' })

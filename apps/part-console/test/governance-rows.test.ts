@@ -5,10 +5,10 @@
  * - Ship and delete act on the scope's own governance records only: not on a row inherited from the
  *   org, and not on a preset row, which is not a governance record.
  */
-import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { computeGovernanceView } from '../metadata/derives/governance-view.ts'
+import { readComposed } from './composed-metadata.ts'
 
 /** One page node, as far as these checks read it. */
 type INode = {
@@ -73,9 +73,8 @@ describe('material center rows', () => {
     /** Governance page root. */
     const page = (
       JSON.parse(
-        readFileSync(
-          join(import.meta.dirname, '..', 'metadata', 'fragments', 'governance-body.json'),
-          'utf8'
+        readComposed(
+          join(import.meta.dirname, '..', 'metadata', 'fragments', 'governance-body.json')
         )
       ) as { readonly root: INode }
     ).root

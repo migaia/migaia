@@ -30,8 +30,6 @@ import {
   run_toggle_rail_domain,
   run_open_governance_kind,
   run_navigate_home,
-  useDerive_platform_admin_view,
-  useDerive_platform_catalog_view,
   run_dismiss_toast,
   useDerive_command_palette_view,
   run_close_palette,
@@ -60,12 +58,6 @@ import { ShadcnRadioCard as Part_shadcn_radio_card } from '@migaia/part-plugin-s
 import { ShadcnRadioGroup as Part_shadcn_radio_group } from '@migaia/part-plugin-shadcn/parts/radio-group'
 import { ShadcnNavToggle as Part_shadcn_nav_toggle } from '@migaia/part-plugin-shadcn/parts/nav-toggle'
 import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn/parts/heading'
-import { ShadcnTableHead as Part_shadcn_table_head } from '@migaia/part-plugin-shadcn/parts/table-head'
-import { ShadcnTableRow as Part_shadcn_table_row } from '@migaia/part-plugin-shadcn/parts/table-row'
-import { ShadcnTableHeader as Part_shadcn_table_header } from '@migaia/part-plugin-shadcn/parts/table-header'
-import { ShadcnTableCell as Part_shadcn_table_cell } from '@migaia/part-plugin-shadcn/parts/table-cell'
-import { ShadcnTableBody as Part_shadcn_table_body } from '@migaia/part-plugin-shadcn/parts/table-body'
-import { ShadcnTable as Part_shadcn_table } from '@migaia/part-plugin-shadcn/parts/table'
 import { ShadcnToastClose as Part_shadcn_toast_close } from '@migaia/part-plugin-shadcn/parts/toast-close'
 import { ShadcnToast as Part_shadcn_toast } from '@migaia/part-plugin-shadcn/parts/toast'
 import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plugin-shadcn/parts/dialog-title'
@@ -93,16 +85,22 @@ const sel_ui_confirmBusy = (s: IState_ui) => s.confirmBusy
 const sel_ui_confirmOpen = (s: IState_ui) => s.confirmOpen
 const sel_ui_railCollapsed = (s: IState_ui) => s.railCollapsed
 
-/** Node "platform-admin-shell__shell-brand-mark" · part shadcn:mark · pages/platform-admin.json */
-const Node_platform_admin_shell__shell_brand_mark = memo(
-  function Node_platform_admin_shell__shell_brand_mark() {
+/**
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-header-left__shell-brand-mark" · part
+ * shadcn:mark · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_brand_mark = memo(
+  function Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_brand_mark() {
     return <Part_shadcn_mark size={20} />
   }
 )
 
-/** Node "platform-admin-shell__shell-brand-title" · part shadcn:text · pages/platform-admin.json */
-const Node_platform_admin_shell__shell_brand_title = memo(
-  function Node_platform_admin_shell__shell_brand_title() {
+/**
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-header-left__shell-brand-title" · part
+ * shadcn:text · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_brand_title = memo(
+  function Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_brand_title() {
     const t = useT(i18n)
     return (
       <Part_shadcn_text
@@ -114,41 +112,45 @@ const Node_platform_admin_shell__shell_brand_title = memo(
   }
 )
 
-/** Node "platform-admin-shell__shell-brand" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_admin_shell__shell_brand = memo(
-  function Node_platform_admin_shell__shell_brand() {
+/**
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-header-left__shell-brand" · part
+ * shadcn:stack · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_brand = memo(
+  function Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_brand() {
     return (
       <Part_shadcn_stack direction={'row'} align={'center'} className={'ts-brand'}>
-        <Node_platform_admin_shell__shell_brand_mark />
-        <Node_platform_admin_shell__shell_brand_title />
+        <Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_brand_mark />
+        <Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_brand_title />
       </Part_shadcn_stack>
     )
   }
 )
 
 /**
- * Node "platform-admin-shell__shell-crumbs-separator" · part shadcn:breadcrumb-separator ·
- * pages/platform-admin.json
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-header-left__shell-crumbs-separator" · part
+ * shadcn:breadcrumb-separator · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_crumbs_separator = memo(
-  function Node_platform_admin_shell__shell_crumbs_separator(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    if (!(item as any)?.['nested']) return null
-    return <Part_shadcn_breadcrumb_separator text={'/'} className={'ts-crumb-sep'} />
-  }
-)
+const Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_crumbs_separator =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_crumbs_separator(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      if (!(item as any)?.['nested']) return null
+      return <Part_shadcn_breadcrumb_separator text={'/'} className={'ts-crumb-sep'} />
+    }
+  )
 
 /**
- * Node "platform-admin-shell__shell-crumbs-link" · part shadcn:breadcrumb-link ·
- * pages/platform-admin.json
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-header-left__shell-crumbs-link" · part
+ * shadcn:breadcrumb-link · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_crumbs_link = memo(
-  function Node_platform_admin_shell__shell_crumbs_link(nodeProps: {
+const Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_crumbs_link = memo(
+  function Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_crumbs_link(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -189,11 +191,11 @@ const Node_platform_admin_shell__shell_crumbs_link = memo(
 )
 
 /**
- * Node "platform-admin-shell__shell-crumbs-page" · part shadcn:breadcrumb-page ·
- * pages/platform-admin.json
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-header-left__shell-crumbs-page" · part
+ * shadcn:breadcrumb-page · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_crumbs_page = memo(
-  function Node_platform_admin_shell__shell_crumbs_page(nodeProps: {
+const Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_crumbs_page = memo(
+  function Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_crumbs_page(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -205,18 +207,30 @@ const Node_platform_admin_shell__shell_crumbs_page = memo(
   }
 )
 
-/** Node "platform-admin-shell__shell-crumbs" · part shadcn:breadcrumb · pages/platform-admin.json */
-const Node_platform_admin_shell__shell_crumbs = memo(
-  function Node_platform_admin_shell__shell_crumbs() {
+/**
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-header-left__shell-crumbs" · part
+ * shadcn:breadcrumb · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_crumbs = memo(
+  function Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_crumbs() {
     const t = useT(i18n)
     const tplRows = (useDerive_shell_nav_view() as any)?.['crumbs']
     return (
       <Part_shadcn_breadcrumb ariaLabel={t('console:nav.breadcrumbAria')} className={'ts-crumbs'}>
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
           <Fragment key={String((item as any)?.['id'] ?? itemIndex)}>
-            <Node_platform_admin_shell__shell_crumbs_separator item={item} itemIndex={itemIndex} />
-            <Node_platform_admin_shell__shell_crumbs_link item={item} itemIndex={itemIndex} />
-            <Node_platform_admin_shell__shell_crumbs_page item={item} itemIndex={itemIndex} />
+            <Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_crumbs_separator
+              item={item}
+              itemIndex={itemIndex}
+            />
+            <Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_crumbs_link
+              item={item}
+              itemIndex={itemIndex}
+            />
+            <Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_crumbs_page
+              item={item}
+              itemIndex={itemIndex}
+            />
           </Fragment>
         ))}
       </Part_shadcn_breadcrumb>
@@ -224,16 +238,22 @@ const Node_platform_admin_shell__shell_crumbs = memo(
   }
 )
 
-/** Node "platform-admin-shell__shell-ws-switch-icon" · part shadcn:icon · pages/platform-admin.json */
-const Node_platform_admin_shell__shell_ws_switch_icon = memo(
-  function Node_platform_admin_shell__shell_ws_switch_icon() {
+/**
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-header-left__shell-ws-switch-icon" · part
+ * shadcn:icon · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_ws_switch_icon = memo(
+  function Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_ws_switch_icon() {
     return <Part_shadcn_icon name={'chevrons'} />
   }
 )
 
-/** Node "platform-admin-shell__shell-ws-switch-btn" · part shadcn:button · pages/platform-admin.json */
-const Node_platform_admin_shell__shell_ws_switch_btn = memo(
-  function Node_platform_admin_shell__shell_ws_switch_btn() {
+/**
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-header-left__shell-ws-switch-btn" · part
+ * shadcn:button · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_ws_switch_btn = memo(
+  function Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_ws_switch_btn() {
     const t = useT(i18n)
     const mountedRef = useRef(true)
     useEffect(() => {
@@ -271,31 +291,35 @@ const Node_platform_admin_shell__shell_ws_switch_btn = memo(
         className={'ts-scope-switch'}
         onPress={onPress}
       >
-        <Node_platform_admin_shell__shell_ws_switch_icon />
+        <Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_ws_switch_icon />
       </Part_shadcn_button>
     )
   }
 )
 
 /**
- * Node "platform-admin-shell__shell-tenant-switch-sec" · part shadcn:text ·
- * pages/platform-admin.json
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-header-left__shell-tenant-switch-sec" · part
+ * shadcn:text · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_tenant_switch_sec = memo(
-  function Node_platform_admin_shell__shell_tenant_switch_sec() {
-    const t = useT(i18n)
-    return (
-      <Part_shadcn_text
-        text={t('console:workspace.switchLabel')}
-        className={'console-menu-sec px-2.5 pt-2 pb-1 text-xs font-medium text-[var(--text-3)]'}
-      />
-    )
-  }
-)
+const Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_tenant_switch_sec =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_tenant_switch_sec() {
+      const t = useT(i18n)
+      return (
+        <Part_shadcn_text
+          text={t('console:workspace.switchLabel')}
+          className={'console-menu-sec px-2.5 pt-2 pb-1 text-xs font-medium text-[var(--text-3)]'}
+        />
+      )
+    }
+  )
 
-/** Node "platform-admin-shell__shell-workspace-empty" · part shadcn:text · pages/platform-admin.json */
-const Node_platform_admin_shell__shell_workspace_empty = memo(
-  function Node_platform_admin_shell__shell_workspace_empty() {
+/**
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-header-left__shell-workspace-empty" · part
+ * shadcn:text · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_workspace_empty = memo(
+  function Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_workspace_empty() {
     const t = useT(i18n)
     const cond_0 = (useDerive_shell_nav_view() as any)?.['hasNoWorkspaces']
     if (!cond_0) return null
@@ -308,9 +332,12 @@ const Node_platform_admin_shell__shell_workspace_empty = memo(
   }
 )
 
-/** Node "platform-admin-shell__shell-tenant-item" · part shadcn:nav-item · pages/platform-admin.json */
-const Node_platform_admin_shell__shell_tenant_item = memo(
-  function Node_platform_admin_shell__shell_tenant_item(nodeProps: {
+/**
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-header-left__shell-tenant-item" · part
+ * shadcn:nav-item · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_tenant_item = memo(
+  function Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_tenant_item(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -355,14 +382,17 @@ const Node_platform_admin_shell__shell_tenant_item = memo(
   }
 )
 
-/** Node "platform-admin-shell__shell-tenant-list" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_admin_shell__shell_tenant_list = memo(
-  function Node_platform_admin_shell__shell_tenant_list() {
+/**
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-header-left__shell-tenant-list" · part
+ * shadcn:stack · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_tenant_list = memo(
+  function Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_tenant_list() {
     const tplRows = (useDerive_shell_nav_view() as any)?.['workspaceMenuItems']
     return (
       <Part_shadcn_stack gap={'0'} className={'ts-nav'}>
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_platform_admin_shell__shell_tenant_item
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_tenant_item
             key={String((item as any)?.['id'] ?? itemIndex)}
             item={item}
             itemIndex={itemIndex}
@@ -374,148 +404,164 @@ const Node_platform_admin_shell__shell_tenant_list = memo(
 )
 
 /**
- * Node "platform-admin-shell__shell-workspace-create-btn" · part shadcn:button ·
- * pages/platform-admin.json
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-header-left__shell-workspace-create-btn" ·
+ * part shadcn:button · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_workspace_create_btn = memo(
-  function Node_platform_admin_shell__shell_workspace_create_btn() {
-    const t = useT(i18n)
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const cond_0 = (useDerive_shell_view() as any)?.['canWrite']
-    const genRef_press = useRef(0)
-    const stepVal_0 = (useDerive_shell_view() as any)?.['newWorkspacePath']
-    const onPress = useCallback(
-      async (detail?: unknown) => {
-        const __gen = ++genRef_press.current
+const Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_workspace_create_btn =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_workspace_create_btn() {
+      const t = useT(i18n)
+      const mountedRef = useRef(true)
+      useEffect(() => {
+        mountedRef.current = true
+        return () => {
+          mountedRef.current = false
+        }
+      }, [])
+      const cond_0 = (useDerive_shell_view() as any)?.['canWrite']
+      const genRef_press = useRef(0)
+      const stepVal_0 = (useDerive_shell_view() as any)?.['newWorkspacePath']
+      const onPress = useCallback(
+        async (detail?: unknown) => {
+          const __gen = ++genRef_press.current
+          try {
+            await run_navigate({ path: stepVal_0 })
+            if (!mountedRef.current || genRef_press.current !== __gen) return
+            await run_close_menus(detail)
+            if (!mountedRef.current || genRef_press.current !== __gen) return
+          } catch (__unhandled) {
+            if (!mountedRef.current || genRef_press.current !== __gen) return
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [stepVal_0]
+      )
+      if (!cond_0) return null
+      return (
+        <Part_shadcn_button
+          variant={'ghost'}
+          icon={'plus'}
+          label={t('console:workspace.createBtn')}
+          testId={'rail-create-workspace-btn'}
+          className={'ts-menu-row'}
+          onPress={onPress}
+        />
+      )
+    }
+  )
+
+/**
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-header-left__shell-tenant-menu-card" · part
+ * shadcn:stack · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_tenant_menu_card =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_tenant_menu_card() {
+      return (
+        <Part_shadcn_stack gap={'0'} className={'console-menu-card console-tenant-menu-card'}>
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_tenant_switch_sec />
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_workspace_empty />
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_tenant_list />
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_workspace_create_btn />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-header-left__shell-tenant-menu-wrap" · part
+ * shadcn:stack · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_tenant_menu_wrap =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_tenant_menu_wrap() {
+      const t = useT(i18n)
+      const obsRef = useRef<HTMLDivElement | null>(null)
+      const cond_0 = useSelect(store_ui, sel_ui_tenantMenuOpen)
+      const behaviorOpen = Boolean(useSelect(store_ui, sel_ui_tenantMenuOpen))
+      const onBehaviorDismiss = useCallback(async (detail?: unknown) => {
         try {
-          await run_navigate({ path: stepVal_0 })
-          if (!mountedRef.current || genRef_press.current !== __gen) return
           await run_close_menus(detail)
-          if (!mountedRef.current || genRef_press.current !== __gen) return
         } catch (__unhandled) {
-          if (!mountedRef.current || genRef_press.current !== __gen) return
           reportAppError(__unhandled, i18n)
         }
-      },
-      [stepVal_0]
-    )
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_button
-        variant={'ghost'}
-        icon={'plus'}
-        label={t('console:workspace.createBtn')}
-        testId={'rail-create-workspace-btn'}
-        className={'ts-menu-row'}
-        onPress={onPress}
-      />
-    )
-  }
-)
+      }, [])
+      useNodeBehavior(obsRef, {
+        id: 'platform-admin-shell__shell-topbar-wrap__shell-header-left__shell-tenant-menu-wrap',
+        open: cond_0 && behaviorOpen,
+        escDismiss: true,
+        outsideDismiss: true,
+        focusTrap: false,
+        returnFocus: false,
+        onDismiss: onBehaviorDismiss
+      })
+      const attr_aria_expanded = useSelect(store_ui, sel_ui_tenantMenuOpen)
+      const attr_aria_label = t('console:workspace.switchLabel')
+      const attrs = useMemo(
+        () => ({
+          'aria-expanded': attr_aria_expanded,
+          role: 'menu',
+          'aria-label': attr_aria_label
+        }),
+        [attr_aria_expanded, attr_aria_label]
+      )
+      if (!cond_0) return null
+      return (
+        <div ref={obsRef} style={{ display: 'contents' }}>
+          <Part_shadcn_stack
+            gap={'0'}
+            testId={'workspace-switcher-menu'}
+            attrs={attrs}
+            className={
+              'absolute left-0 top-full z-[60] mt-2 w-72 max-h-[70vh] overflow-y-auto p-2 bg-[var(--surface)] border border-[var(--line)] rounded-[var(--r-panel)] shadow-2xl'
+            }
+          >
+            <Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_tenant_menu_card />
+          </Part_shadcn_stack>
+        </div>
+      )
+    }
+  )
 
 /**
- * Node "platform-admin-shell__shell-tenant-menu-card" · part shadcn:stack ·
- * pages/platform-admin.json
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-header-left__shell-ws-switch" · part
+ * shadcn:stack · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_tenant_menu_card = memo(
-  function Node_platform_admin_shell__shell_tenant_menu_card() {
-    return (
-      <Part_shadcn_stack gap={'0'} className={'console-menu-card console-tenant-menu-card'}>
-        <Node_platform_admin_shell__shell_tenant_switch_sec />
-        <Node_platform_admin_shell__shell_workspace_empty />
-        <Node_platform_admin_shell__shell_tenant_list />
-        <Node_platform_admin_shell__shell_workspace_create_btn />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "platform-admin-shell__shell-tenant-menu-wrap" · part shadcn:stack ·
- * pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_tenant_menu_wrap = memo(
-  function Node_platform_admin_shell__shell_tenant_menu_wrap() {
-    const t = useT(i18n)
-    const obsRef = useRef<HTMLDivElement | null>(null)
-    const cond_0 = useSelect(store_ui, sel_ui_tenantMenuOpen)
-    const behaviorOpen = Boolean(useSelect(store_ui, sel_ui_tenantMenuOpen))
-    const onBehaviorDismiss = useCallback(async (detail?: unknown) => {
-      try {
-        await run_close_menus(detail)
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
-    useNodeBehavior(obsRef, {
-      id: 'platform-admin-shell__shell-tenant-menu-wrap',
-      open: cond_0 && behaviorOpen,
-      escDismiss: true,
-      outsideDismiss: true,
-      focusTrap: false,
-      returnFocus: false,
-      onDismiss: onBehaviorDismiss
-    })
-    const attr_aria_expanded = useSelect(store_ui, sel_ui_tenantMenuOpen)
-    const attr_aria_label = t('console:workspace.switchLabel')
-    const attrs = useMemo(
-      () => ({ 'aria-expanded': attr_aria_expanded, role: 'menu', 'aria-label': attr_aria_label }),
-      [attr_aria_expanded, attr_aria_label]
-    )
-    if (!cond_0) return null
-    return (
-      <div ref={obsRef} style={{ display: 'contents' }}>
-        <Part_shadcn_stack
-          gap={'0'}
-          testId={'workspace-switcher-menu'}
-          attrs={attrs}
-          className={
-            'absolute left-0 top-full z-[60] mt-2 w-72 max-h-[70vh] overflow-y-auto p-2 bg-[var(--surface)] border border-[var(--line)] rounded-[var(--r-panel)] shadow-2xl'
-          }
-        >
-          <Node_platform_admin_shell__shell_tenant_menu_card />
-        </Part_shadcn_stack>
-      </div>
-    )
-  }
-)
-
-/** Node "platform-admin-shell__shell-ws-switch" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_admin_shell__shell_ws_switch = memo(
-  function Node_platform_admin_shell__shell_ws_switch() {
+const Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_ws_switch = memo(
+  function Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_ws_switch() {
     const cond_0 = (useDerive_shell_nav_view() as any)?.['showWorkspaceSwitch']
     if (!cond_0) return null
     return (
       <Part_shadcn_stack gap={'0'} className={'relative'}>
-        <Node_platform_admin_shell__shell_ws_switch_btn />
-        <Node_platform_admin_shell__shell_tenant_menu_wrap />
+        <Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_ws_switch_btn />
+        <Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_tenant_menu_wrap />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "platform-admin-shell__shell-header-left" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_admin_shell__shell_header_left = memo(
-  function Node_platform_admin_shell__shell_header_left() {
+/**
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-header-left" · part shadcn:stack ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_header_left = memo(
+  function Node_platform_admin_shell__shell_topbar_wrap__shell_header_left() {
     return (
       <Part_shadcn_stack direction={'row'} align={'center'} gap={'3'} className={'ts-topbar-scope'}>
-        <Node_platform_admin_shell__shell_brand />
-        <Node_platform_admin_shell__shell_crumbs />
-        <Node_platform_admin_shell__shell_ws_switch />
+        <Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_brand />
+        <Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_crumbs />
+        <Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_ws_switch />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "platform-admin-shell__shell-nav-item" · part shadcn:nav-item · pages/platform-admin.json */
-const Node_platform_admin_shell__shell_nav_item = memo(
-  function Node_platform_admin_shell__shell_nav_item(nodeProps: {
+/**
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-nav-item" · part shadcn:nav-item ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_nav_item = memo(
+  function Node_platform_admin_shell__shell_topbar_wrap__shell_nav_item(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -559,57 +605,62 @@ const Node_platform_admin_shell__shell_nav_item = memo(
   }
 )
 
-/** Node "platform-admin-shell__shell-nav" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_admin_shell__shell_nav = memo(function Node_platform_admin_shell__shell_nav() {
-  const t = useT(i18n)
-  const cond_0 = (useDerive_shell_nav_view() as any)?.['hasNav']
-  const attr_aria_label = t('console:nav.railAria')
-  const attrs = useMemo(
-    () => ({
-      role: 'navigation',
-      'aria-label': attr_aria_label,
-      'data-testid': 'shell-nav',
-      'data-console-region': 'nav'
-    }),
-    [attr_aria_label]
-  )
-  const tplRows = (useDerive_shell_nav_view() as any)?.['navItems']
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_stack
-      gap={'0'}
-      direction={'row'}
-      align={'stretch'}
-      attrs={attrs}
-      className={'ts-topnav'}
-    >
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_platform_admin_shell__shell_nav_item
-          key={String((item as any)?.['id'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_stack>
-  )
-})
-
 /**
- * Node "platform-admin-shell__shell-search-trigger-icon" · part shadcn:icon ·
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-nav" · part shadcn:stack ·
  * pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_search_trigger_icon = memo(
-  function Node_platform_admin_shell__shell_search_trigger_icon() {
+const Node_platform_admin_shell__shell_topbar_wrap__shell_nav = memo(
+  function Node_platform_admin_shell__shell_topbar_wrap__shell_nav() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_shell_nav_view() as any)?.['hasNav']
+    const attr_aria_label = t('console:nav.railAria')
+    const attrs = useMemo(
+      () => ({
+        role: 'navigation',
+        'aria-label': attr_aria_label,
+        'data-testid': 'shell-nav',
+        'data-console-region': 'nav'
+      }),
+      [attr_aria_label]
+    )
+    const tplRows = (useDerive_shell_nav_view() as any)?.['navItems']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        gap={'0'}
+        direction={'row'}
+        align={'stretch'}
+        attrs={attrs}
+        className={'ts-topnav'}
+      >
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_nav_item
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-search-trigger-icon" · part shadcn:icon ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_search_trigger_icon = memo(
+  function Node_platform_admin_shell__shell_topbar_wrap__shell_search_trigger_icon() {
     return <Part_shadcn_icon name={'search'} className={'size-3.5'} />
   }
 )
 
 /**
- * Node "platform-admin-shell__shell-search-trigger-placeholder" · part shadcn:text ·
- * pages/platform-admin.json
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-search-trigger-placeholder" · part
+ * shadcn:text · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_search_trigger_placeholder = memo(
-  function Node_platform_admin_shell__shell_search_trigger_placeholder() {
+const Node_platform_admin_shell__shell_topbar_wrap__shell_search_trigger_placeholder = memo(
+  function Node_platform_admin_shell__shell_topbar_wrap__shell_search_trigger_placeholder() {
     const t = useT(i18n)
     return (
       <Part_shadcn_text
@@ -622,22 +673,22 @@ const Node_platform_admin_shell__shell_search_trigger_placeholder = memo(
 )
 
 /**
- * Node "platform-admin-shell__shell-search-trigger-shortcut" · part shadcn:kbd ·
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-search-trigger-shortcut" · part shadcn:kbd ·
  * pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_search_trigger_shortcut = memo(
-  function Node_platform_admin_shell__shell_search_trigger_shortcut() {
+const Node_platform_admin_shell__shell_topbar_wrap__shell_search_trigger_shortcut = memo(
+  function Node_platform_admin_shell__shell_topbar_wrap__shell_search_trigger_shortcut() {
     const t = useT(i18n)
     return <Part_shadcn_kbd keys={t('console:nav.commandShortcut')} className={'ts-kbd'} />
   }
 )
 
 /**
- * Node "platform-admin-shell__shell-search-trigger" · part shadcn:button ·
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-search-trigger" · part shadcn:button ·
  * pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_search_trigger = memo(
-  function Node_platform_admin_shell__shell_search_trigger() {
+const Node_platform_admin_shell__shell_topbar_wrap__shell_search_trigger = memo(
+  function Node_platform_admin_shell__shell_topbar_wrap__shell_search_trigger() {
     const t = useT(i18n)
     const mountedRef = useRef(true)
     useEffect(() => {
@@ -667,20 +718,20 @@ const Node_platform_admin_shell__shell_search_trigger = memo(
         className={'ts-search console-search-bar'}
         onPress={onPress}
       >
-        <Node_platform_admin_shell__shell_search_trigger_icon />
-        <Node_platform_admin_shell__shell_search_trigger_placeholder />
-        <Node_platform_admin_shell__shell_search_trigger_shortcut />
+        <Node_platform_admin_shell__shell_topbar_wrap__shell_search_trigger_icon />
+        <Node_platform_admin_shell__shell_topbar_wrap__shell_search_trigger_placeholder />
+        <Node_platform_admin_shell__shell_topbar_wrap__shell_search_trigger_shortcut />
       </Part_shadcn_button>
     )
   }
 )
 
 /**
- * Node "platform-admin-shell__shell-avatar-btn" · part console-action-btn ·
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-avatar-btn" · part console-action-btn ·
  * pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_avatar_btn = memo(
-  function Node_platform_admin_shell__shell_avatar_btn() {
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_btn = memo(
+  function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_btn() {
     const t = useT(i18n)
     const mountedRef = useRef(true)
     useEffect(() => {
@@ -717,371 +768,525 @@ const Node_platform_admin_shell__shell_avatar_btn = memo(
 )
 
 /**
- * Node "platform-admin-shell__shell-avatar-user-name" · part shadcn:text ·
- * pages/platform-admin.json
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-user-name" ·
+ * part shadcn:text · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_avatar_user_name = memo(
-  function Node_platform_admin_shell__shell_avatar_user_name() {
-    const bind_text = (useDerive_shell_view() as any)?.['userName']
-    return <Part_shadcn_text variant={'label'} size={'sm'} text={bind_text} />
-  }
-)
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_user_name =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_user_name() {
+      const bind_text = (useDerive_shell_view() as any)?.['userName']
+      return <Part_shadcn_text variant={'label'} size={'sm'} text={bind_text} />
+    }
+  )
 
 /**
- * Node "platform-admin-shell__shell-avatar-user-email" · part shadcn:text ·
- * pages/platform-admin.json
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-user-email" ·
+ * part shadcn:text · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_avatar_user_email = memo(
-  function Node_platform_admin_shell__shell_avatar_user_email() {
-    const bind_text = (useDerive_shell_view() as any)?.['userEmail']
-    return <Part_shadcn_text variant={'muted'} size={'xs'} text={bind_text} />
-  }
-)
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_user_email =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_user_email() {
+      const bind_text = (useDerive_shell_view() as any)?.['userEmail']
+      return <Part_shadcn_text variant={'muted'} size={'xs'} text={bind_text} />
+    }
+  )
 
 /**
- * Node "platform-admin-shell__shell-avatar-user-info" · part shadcn:stack ·
- * pages/platform-admin.json
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-user-info" ·
+ * part shadcn:stack · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_avatar_user_info = memo(
-  function Node_platform_admin_shell__shell_avatar_user_info() {
-    return (
-      <Part_shadcn_stack direction={'column'} gap={'1'} className={'px-2.5 py-2'}>
-        <Node_platform_admin_shell__shell_avatar_user_name />
-        <Node_platform_admin_shell__shell_avatar_user_email />
-      </Part_shadcn_stack>
-    )
-  }
-)
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_user_info =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_user_info() {
+      return (
+        <Part_shadcn_stack direction={'column'} gap={'1'} className={'px-2.5 py-2'}>
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_user_name />
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_user_email />
+        </Part_shadcn_stack>
+      )
+    }
+  )
 
 /**
- * Node "platform-admin-shell__shell-avatar-sep-1" · part shadcn:separator ·
- * pages/platform-admin.json
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-sep-1" · part
+ * shadcn:separator · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_avatar_sep_1 = memo(
-  function Node_platform_admin_shell__shell_avatar_sep_1() {
-    return (
-      <Part_shadcn_separator
-        orientation={'horizontal'}
-        className={'mx-2 my-1 !w-auto self-stretch'}
-      />
-    )
-  }
-)
-
-/**
- * Node "platform-admin-shell__shell-avatar-theme-label" · part shadcn:text ·
- * pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_avatar_theme_label = memo(
-  function Node_platform_admin_shell__shell_avatar_theme_label() {
-    const t = useT(i18n)
-    return (
-      <Part_shadcn_text
-        text={t('console:user.theme')}
-        className={'console-menu-sec text-xs font-medium text-[var(--text-3)]'}
-      />
-    )
-  }
-)
-
-/**
- * Node "platform-admin-shell__shell-avatar-theme-seg-option-text" · part shadcn:text ·
- * pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_avatar_theme_seg_option_text = memo(
-  function Node_platform_admin_shell__shell_avatar_theme_seg_option_text(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_text = (item as any)?.['label']
-    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
-  }
-)
-
-/**
- * Node "platform-admin-shell__shell-avatar-theme-seg-option" · part shadcn:radio-card ·
- * pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_avatar_theme_seg_option = memo(
-  function Node_platform_admin_shell__shell_avatar_theme_seg_option(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_radio_card
-        value={(item as any)?.['id'] as any}
-        disabled={(item as any)?.['disabled'] as any}
-        className={'ts-choice'}
-      >
-        <Node_platform_admin_shell__shell_avatar_theme_seg_option_text
-          item={item}
-          itemIndex={itemIndex}
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_sep_1 =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_sep_1() {
+      return (
+        <Part_shadcn_separator
+          orientation={'horizontal'}
+          className={'mx-2 my-1 !w-auto self-stretch'}
         />
-      </Part_shadcn_radio_card>
-    )
-  }
-)
+      )
+    }
+  )
 
 /**
- * Node "platform-admin-shell__shell-avatar-theme-seg" · part shadcn:radio-group ·
- * pages/platform-admin.json
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-theme-label"
+ * · part shadcn:text · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_avatar_theme_seg = memo(
-  function Node_platform_admin_shell__shell_avatar_theme_seg() {
-    const t = useT(i18n)
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const bind_value = useSelect(store_session, sel_session_theme)
-    const attr_aria_label = t('console:user.theme')
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    const genRef_change = useRef(0)
-    const onChange = useCallback(async (detail?: unknown) => {
-      const __gen = ++genRef_change.current
-      try {
-        await run_set_theme({ value: detail })
-        if (!mountedRef.current || genRef_change.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_change.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
-    const tplRows = (useDerive_shell_view() as any)?.['themeOptions']
-    return (
-      <Part_shadcn_radio_group
-        orientation={'horizontal'}
-        value={bind_value}
-        attrs={attrs}
-        className={'ts-choices ts-choices-compact -mx-2 flex-nowrap'}
-        onChange={onChange}
-      >
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_platform_admin_shell__shell_avatar_theme_seg_option
-            key={String((item as any)?.['id'] ?? itemIndex)}
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_theme_label =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_theme_label() {
+      const t = useT(i18n)
+      return (
+        <Part_shadcn_text
+          text={t('console:user.theme')}
+          className={'console-menu-sec text-xs font-medium text-[var(--text-3)]'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-theme-seg-option-text"
+ * · part shadcn:text · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_theme_seg_option_text =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_theme_seg_option_text(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const bind_text = (item as any)?.['label']
+      return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+    }
+  )
+
+/**
+ * Node
+ * "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-theme-seg-option"
+ * · part shadcn:radio-card · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_theme_seg_option =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_theme_seg_option(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_radio_card
+          value={(item as any)?.['id'] as any}
+          disabled={(item as any)?.['disabled'] as any}
+          className={'ts-choice'}
+        >
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_theme_seg_option_text
             item={item}
             itemIndex={itemIndex}
           />
-        ))}
-      </Part_shadcn_radio_group>
-    )
-  }
-)
+        </Part_shadcn_radio_card>
+      )
+    }
+  )
 
 /**
- * Node "platform-admin-shell__shell-avatar-theme-row" · part shadcn:stack ·
- * pages/platform-admin.json
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-theme-seg" ·
+ * part shadcn:radio-group · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_avatar_theme_row = memo(
-  function Node_platform_admin_shell__shell_avatar_theme_row() {
-    return (
-      <Part_shadcn_stack
-        direction={'column'}
-        align={'stretch'}
-        gap={'1'}
-        className={'px-2.5 pt-1 pb-1'}
-      >
-        <Node_platform_admin_shell__shell_avatar_theme_label />
-        <Node_platform_admin_shell__shell_avatar_theme_seg />
-      </Part_shadcn_stack>
-    )
-  }
-)
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_theme_seg =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_theme_seg() {
+      const t = useT(i18n)
+      const mountedRef = useRef(true)
+      useEffect(() => {
+        mountedRef.current = true
+        return () => {
+          mountedRef.current = false
+        }
+      }, [])
+      const bind_value = useSelect(store_session, sel_session_theme)
+      const attr_aria_label = t('console:user.theme')
+      const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+      const genRef_change = useRef(0)
+      const onChange = useCallback(async (detail?: unknown) => {
+        const __gen = ++genRef_change.current
+        try {
+          await run_set_theme({ value: detail })
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      }, [])
+      const tplRows = (useDerive_shell_view() as any)?.['themeOptions']
+      return (
+        <Part_shadcn_radio_group
+          orientation={'horizontal'}
+          value={bind_value}
+          attrs={attrs}
+          className={'ts-choices ts-choices-compact -mx-2 flex-nowrap'}
+          onChange={onChange}
+        >
+          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+            <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_theme_seg_option
+              key={String((item as any)?.['id'] ?? itemIndex)}
+              item={item}
+              itemIndex={itemIndex}
+            />
+          ))}
+        </Part_shadcn_radio_group>
+      )
+    }
+  )
 
 /**
- * Node "platform-admin-shell__shell-avatar-locale-label" · part shadcn:text ·
- * pages/platform-admin.json
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-theme-row" ·
+ * part shadcn:stack · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_avatar_locale_label = memo(
-  function Node_platform_admin_shell__shell_avatar_locale_label() {
-    const t = useT(i18n)
-    return (
-      <Part_shadcn_text
-        text={t('console:user.locale')}
-        className={'console-menu-sec text-xs font-medium text-[var(--text-3)]'}
-      />
-    )
-  }
-)
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_theme_row =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_theme_row() {
+      return (
+        <Part_shadcn_stack
+          direction={'column'}
+          align={'stretch'}
+          gap={'1'}
+          className={'px-2.5 pt-1 pb-1'}
+        >
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_theme_label />
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_theme_seg />
+        </Part_shadcn_stack>
+      )
+    }
+  )
 
 /**
- * Node "platform-admin-shell__shell-avatar-locale-seg-option-text" · part shadcn:text ·
- * pages/platform-admin.json
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-locale-label"
+ * · part shadcn:text · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_avatar_locale_seg_option_text = memo(
-  function Node_platform_admin_shell__shell_avatar_locale_seg_option_text(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_text = (item as any)?.['label']
-    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
-  }
-)
-
-/**
- * Node "platform-admin-shell__shell-avatar-locale-seg-option" · part shadcn:radio-card ·
- * pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_avatar_locale_seg_option = memo(
-  function Node_platform_admin_shell__shell_avatar_locale_seg_option(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_radio_card
-        value={(item as any)?.['id'] as any}
-        disabled={(item as any)?.['disabled'] as any}
-        className={'ts-choice'}
-      >
-        <Node_platform_admin_shell__shell_avatar_locale_seg_option_text
-          item={item}
-          itemIndex={itemIndex}
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_locale_label =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_locale_label() {
+      const t = useT(i18n)
+      return (
+        <Part_shadcn_text
+          text={t('console:user.locale')}
+          className={'console-menu-sec text-xs font-medium text-[var(--text-3)]'}
         />
-      </Part_shadcn_radio_card>
-    )
-  }
-)
+      )
+    }
+  )
 
 /**
- * Node "platform-admin-shell__shell-avatar-locale-seg" · part shadcn:radio-group ·
- * pages/platform-admin.json
+ * Node
+ * "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-locale-seg-option-text"
+ * · part shadcn:text · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_avatar_locale_seg = memo(
-  function Node_platform_admin_shell__shell_avatar_locale_seg() {
-    const t = useT(i18n)
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const bind_value = useSelect(store_session, sel_session_locale)
-    const attr_aria_label = t('console:user.locale')
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    const genRef_change = useRef(0)
-    const onChange = useCallback(async (detail?: unknown) => {
-      const __gen = ++genRef_change.current
-      try {
-        await run_set_locale({ value: detail })
-        if (!mountedRef.current || genRef_change.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_change.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
-    const tplRows = (useDerive_shell_view() as any)?.['localeOptions']
-    return (
-      <Part_shadcn_radio_group
-        orientation={'horizontal'}
-        value={bind_value}
-        attrs={attrs}
-        className={'ts-choices ts-choices-compact -mx-2 flex-nowrap'}
-        onChange={onChange}
-      >
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_platform_admin_shell__shell_avatar_locale_seg_option
-            key={String((item as any)?.['id'] ?? itemIndex)}
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_locale_seg_option_text =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_locale_seg_option_text(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const bind_text = (item as any)?.['label']
+      return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+    }
+  )
+
+/**
+ * Node
+ * "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-locale-seg-option"
+ * · part shadcn:radio-card · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_locale_seg_option =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_locale_seg_option(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_radio_card
+          value={(item as any)?.['id'] as any}
+          disabled={(item as any)?.['disabled'] as any}
+          className={'ts-choice'}
+        >
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_locale_seg_option_text
             item={item}
             itemIndex={itemIndex}
           />
-        ))}
-      </Part_shadcn_radio_group>
-    )
-  }
-)
+        </Part_shadcn_radio_card>
+      )
+    }
+  )
 
 /**
- * Node "platform-admin-shell__shell-avatar-locale-row" · part shadcn:stack ·
- * pages/platform-admin.json
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-locale-seg" ·
+ * part shadcn:radio-group · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_avatar_locale_row = memo(
-  function Node_platform_admin_shell__shell_avatar_locale_row() {
-    return (
-      <Part_shadcn_stack
-        direction={'column'}
-        align={'stretch'}
-        gap={'1'}
-        className={'px-2.5 pt-1 pb-1'}
-      >
-        <Node_platform_admin_shell__shell_avatar_locale_label />
-        <Node_platform_admin_shell__shell_avatar_locale_seg />
-      </Part_shadcn_stack>
-    )
-  }
-)
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_locale_seg =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_locale_seg() {
+      const t = useT(i18n)
+      const mountedRef = useRef(true)
+      useEffect(() => {
+        mountedRef.current = true
+        return () => {
+          mountedRef.current = false
+        }
+      }, [])
+      const bind_value = useSelect(store_session, sel_session_locale)
+      const attr_aria_label = t('console:user.locale')
+      const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+      const genRef_change = useRef(0)
+      const onChange = useCallback(async (detail?: unknown) => {
+        const __gen = ++genRef_change.current
+        try {
+          await run_set_locale({ value: detail })
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_change.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      }, [])
+      const tplRows = (useDerive_shell_view() as any)?.['localeOptions']
+      return (
+        <Part_shadcn_radio_group
+          orientation={'horizontal'}
+          value={bind_value}
+          attrs={attrs}
+          className={'ts-choices ts-choices-compact -mx-2 flex-nowrap'}
+          onChange={onChange}
+        >
+          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+            <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_locale_seg_option
+              key={String((item as any)?.['id'] ?? itemIndex)}
+              item={item}
+              itemIndex={itemIndex}
+            />
+          ))}
+        </Part_shadcn_radio_group>
+      )
+    }
+  )
 
 /**
- * Node "platform-admin-shell__shell-avatar-sep-2" · part shadcn:separator ·
- * pages/platform-admin.json
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-locale-row" ·
+ * part shadcn:stack · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_avatar_sep_2 = memo(
-  function Node_platform_admin_shell__shell_avatar_sep_2() {
-    return (
-      <Part_shadcn_separator
-        orientation={'horizontal'}
-        className={'mx-2 my-1 !w-auto self-stretch'}
-      />
-    )
-  }
-)
-
-/** Node "platform-admin-shell__shell-avatar-orgs-sec" · part shadcn:text · pages/platform-admin.json */
-const Node_platform_admin_shell__shell_avatar_orgs_sec = memo(
-  function Node_platform_admin_shell__shell_avatar_orgs_sec() {
-    const t = useT(i18n)
-    return (
-      <Part_shadcn_text
-        text={t('console:nav.orgsSection')}
-        className={'console-menu-sec px-2.5 pt-1 pb-1 text-xs font-medium text-[var(--text-3)]'}
-      />
-    )
-  }
-)
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_locale_row =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_locale_row() {
+      return (
+        <Part_shadcn_stack
+          direction={'column'}
+          align={'stretch'}
+          gap={'1'}
+          className={'px-2.5 pt-1 pb-1'}
+        >
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_locale_label />
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_locale_seg />
+        </Part_shadcn_stack>
+      )
+    }
+  )
 
 /**
- * Node "platform-admin-shell__shell-avatar-org-row" · part shadcn:nav-item ·
- * pages/platform-admin.json
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-sep-2" · part
+ * shadcn:separator · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_avatar_org_row = memo(
-  function Node_platform_admin_shell__shell_avatar_org_row(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_label = (item as any)?.['menuLabel']
-    const bind_href = (item as any)?.['href']
-    const bind_current = (item as any)?.['active']
-    const genRef_press = useRef(0)
-    const onPress = useCallback(
-      async (detail?: unknown) => {
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_sep_2 =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_sep_2() {
+      return (
+        <Part_shadcn_separator
+          orientation={'horizontal'}
+          className={'mx-2 my-1 !w-auto self-stretch'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-orgs-sec" ·
+ * part shadcn:text · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_orgs_sec =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_orgs_sec() {
+      const t = useT(i18n)
+      return (
+        <Part_shadcn_text
+          text={t('console:nav.orgsSection')}
+          className={'console-menu-sec px-2.5 pt-1 pb-1 text-xs font-medium text-[var(--text-3)]'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-org-row" ·
+ * part shadcn:nav-item · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_org_row =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_org_row(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const mountedRef = useRef(true)
+      useEffect(() => {
+        mountedRef.current = true
+        return () => {
+          mountedRef.current = false
+        }
+      }, [])
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const bind_label = (item as any)?.['menuLabel']
+      const bind_href = (item as any)?.['href']
+      const bind_current = (item as any)?.['active']
+      const genRef_press = useRef(0)
+      const onPress = useCallback(
+        async (detail?: unknown) => {
+          const __gen = ++genRef_press.current
+          try {
+            await run_navigate({ path: (item as any)?.['href'] })
+            if (!mountedRef.current || genRef_press.current !== __gen) return
+            await run_close_menus(detail)
+            if (!mountedRef.current || genRef_press.current !== __gen) return
+          } catch (__unhandled) {
+            if (!mountedRef.current || genRef_press.current !== __gen) return
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      return (
+        <Part_shadcn_nav_item
+          icon={'org'}
+          label={bind_label}
+          href={bind_href}
+          current={bind_current}
+          onPress={onPress}
+        />
+      )
+    }
+  )
+
+const ATTRS_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_orgs = {
+  'data-testid': 'user-menu-orgs'
+} as const
+/**
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-orgs" · part
+ * shadcn:stack · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_orgs =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_orgs() {
+      const tplRows = (useDerive_shell_nav_view() as any)?.['tenantMenuItems']
+      return (
+        <Part_shadcn_stack
+          gap={'0'}
+          direction={'column'}
+          align={'stretch'}
+          attrs={
+            ATTRS_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_orgs
+          }
+          className={'ts-nav'}
+        >
+          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+            <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_org_row
+              key={String((item as any)?.['id'] ?? itemIndex)}
+              item={item}
+              itemIndex={itemIndex}
+            />
+          ))}
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-create-tenant-btn"
+ * · part shadcn:button · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_create_tenant_btn =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_create_tenant_btn() {
+      const t = useT(i18n)
+      const mountedRef = useRef(true)
+      useEffect(() => {
+        mountedRef.current = true
+        return () => {
+          mountedRef.current = false
+        }
+      }, [])
+      const genRef_press = useRef(0)
+      const store_forms = useStore_forms()
+      const onPress = useCallback(
+        async (_detail?: unknown) => {
+          const __gen = ++genRef_press.current
+          try {
+            await run_open_dialog({ dialog: 'createTenantOpen' }, { forms: store_forms })
+            if (!mountedRef.current || genRef_press.current !== __gen) return
+          } catch (__unhandled) {
+            if (!mountedRef.current || genRef_press.current !== __gen) return
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [store_forms]
+      )
+      return (
+        <Part_shadcn_button
+          variant={'ghost'}
+          icon={'plus'}
+          label={t('console:tenant.createAction')}
+          testId={'avatar-create-tenant'}
+          className={'ts-menu-row'}
+          onPress={onPress}
+        />
+      )
+    }
+  )
+
+/**
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-sep-3" · part
+ * shadcn:separator · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_sep_3 =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_sep_3() {
+      return <Part_shadcn_separator className={'mx-2 my-1 !w-auto self-stretch'} />
+    }
+  )
+
+/**
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-profile-btn"
+ * · part shadcn:button · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_profile_btn =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_profile_btn() {
+      const t = useT(i18n)
+      const mountedRef = useRef(true)
+      useEffect(() => {
+        mountedRef.current = true
+        return () => {
+          mountedRef.current = false
+        }
+      }, [])
+      const genRef_press = useRef(0)
+      const onPress = useCallback(async (detail?: unknown) => {
         const __gen = ++genRef_press.current
         try {
-          await run_navigate({ path: (item as any)?.['href'] })
+          await run_navigate({ path: '/me' })
           if (!mountedRef.current || genRef_press.current !== __gen) return
           await run_close_menus(detail)
           if (!mountedRef.current || genRef_press.current !== __gen) return
@@ -1089,249 +1294,134 @@ const Node_platform_admin_shell__shell_avatar_org_row = memo(
           if (!mountedRef.current || genRef_press.current !== __gen) return
           reportAppError(__unhandled, i18n)
         }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_shadcn_nav_item
-        icon={'org'}
-        label={bind_label}
-        href={bind_href}
-        current={bind_current}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
-const ATTRS_platform_admin_shell__shell_avatar_orgs = { 'data-testid': 'user-menu-orgs' } as const
-/** Node "platform-admin-shell__shell-avatar-orgs" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_admin_shell__shell_avatar_orgs = memo(
-  function Node_platform_admin_shell__shell_avatar_orgs() {
-    const tplRows = (useDerive_shell_nav_view() as any)?.['tenantMenuItems']
-    return (
-      <Part_shadcn_stack
-        gap={'0'}
-        direction={'column'}
-        align={'stretch'}
-        attrs={ATTRS_platform_admin_shell__shell_avatar_orgs}
-        className={'ts-nav'}
-      >
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_platform_admin_shell__shell_avatar_org_row
-            key={String((item as any)?.['id'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_stack>
-    )
-  }
-)
+      }, [])
+      return (
+        <Part_shadcn_button
+          variant={'ghost'}
+          icon={'user'}
+          label={t('console:nav.profile')}
+          className={'ts-menu-row'}
+          onPress={onPress}
+        />
+      )
+    }
+  )
 
 /**
- * Node "platform-admin-shell__shell-avatar-create-tenant-btn" · part shadcn:button ·
- * pages/platform-admin.json
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-platform-admin-btn"
+ * · part shadcn:button · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_avatar_create_tenant_btn = memo(
-  function Node_platform_admin_shell__shell_avatar_create_tenant_btn() {
-    const t = useT(i18n)
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const genRef_press = useRef(0)
-    const store_forms = useStore_forms()
-    const onPress = useCallback(
-      async (_detail?: unknown) => {
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_platform_admin_btn =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_platform_admin_btn() {
+      const t = useT(i18n)
+      const mountedRef = useRef(true)
+      useEffect(() => {
+        mountedRef.current = true
+        return () => {
+          mountedRef.current = false
+        }
+      }, [])
+      const cond_0 = (useDerive_shell_view() as any)?.['isOrgAdmin']
+      const genRef_press = useRef(0)
+      const onPress = useCallback(async (detail?: unknown) => {
         const __gen = ++genRef_press.current
         try {
-          await run_open_dialog({ dialog: 'createTenantOpen' }, { forms: store_forms })
+          await run_navigate({ path: '/platform' })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          await run_close_menus(detail)
           if (!mountedRef.current || genRef_press.current !== __gen) return
         } catch (__unhandled) {
           if (!mountedRef.current || genRef_press.current !== __gen) return
           reportAppError(__unhandled, i18n)
         }
-      },
-      [store_forms]
-    )
-    return (
-      <Part_shadcn_button
-        variant={'ghost'}
-        icon={'plus'}
-        label={t('console:tenant.createAction')}
-        testId={'avatar-create-tenant'}
-        className={'ts-menu-row'}
-        onPress={onPress}
-      />
-    )
-  }
-)
+      }, [])
+      if (!cond_0) return null
+      return (
+        <Part_shadcn_button
+          variant={'ghost'}
+          icon={'shield'}
+          label={t('console:nav.platformAdmin')}
+          testId={'user-menu-platform-admin-btn'}
+          className={'ts-menu-row'}
+          onPress={onPress}
+        />
+      )
+    }
+  )
 
 /**
- * Node "platform-admin-shell__shell-avatar-sep-3" · part shadcn:separator ·
- * pages/platform-admin.json
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-signout-btn"
+ * · part shadcn:button · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_avatar_sep_3 = memo(
-  function Node_platform_admin_shell__shell_avatar_sep_3() {
-    return <Part_shadcn_separator className={'mx-2 my-1 !w-auto self-stretch'} />
-  }
-)
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_signout_btn =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_signout_btn() {
+      const t = useT(i18n)
+      const mountedRef = useRef(true)
+      useEffect(() => {
+        mountedRef.current = true
+        return () => {
+          mountedRef.current = false
+        }
+      }, [])
+      const genRef_press = useRef(0)
+      const onPress = useCallback(async (detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_auth_logout(detail)
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          await run_close_menus(detail)
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      }, [])
+      return (
+        <Part_shadcn_button
+          variant={'ghost'}
+          icon={'logout'}
+          label={t('console:auth.logoutBtn')}
+          className={'ts-menu-row'}
+          onPress={onPress}
+        />
+      )
+    }
+  )
 
 /**
- * Node "platform-admin-shell__shell-avatar-profile-btn" · part shadcn:button ·
- * pages/platform-admin.json
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-menu-card" ·
+ * part shadcn:stack · pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_avatar_profile_btn = memo(
-  function Node_platform_admin_shell__shell_avatar_profile_btn() {
-    const t = useT(i18n)
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const genRef_press = useRef(0)
-    const onPress = useCallback(async (detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_navigate({ path: '/me' })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        await run_close_menus(detail)
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
-    return (
-      <Part_shadcn_button
-        variant={'ghost'}
-        icon={'user'}
-        label={t('console:nav.profile')}
-        className={'ts-menu-row'}
-        onPress={onPress}
-      />
-    )
-  }
-)
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_menu_card =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_menu_card() {
+      return (
+        <Part_shadcn_stack gap={'1'} className={'flex flex-col gap-1'}>
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_user_info />
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_sep_1 />
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_theme_row />
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_locale_row />
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_sep_2 />
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_orgs_sec />
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_orgs />
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_create_tenant_btn />
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_sep_3 />
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_profile_btn />
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_platform_admin_btn />
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_signout_btn />
+        </Part_shadcn_stack>
+      )
+    }
+  )
 
 /**
- * Node "platform-admin-shell__shell-platform-admin-btn" · part shadcn:button ·
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap" · part shadcn:stack ·
  * pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_platform_admin_btn = memo(
-  function Node_platform_admin_shell__shell_platform_admin_btn() {
-    const t = useT(i18n)
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const cond_0 = (useDerive_shell_view() as any)?.['isOrgAdmin']
-    const genRef_press = useRef(0)
-    const onPress = useCallback(async (detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_navigate({ path: '/platform' })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        await run_close_menus(detail)
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_button
-        variant={'ghost'}
-        icon={'shield'}
-        label={t('console:nav.platformAdmin')}
-        testId={'user-menu-platform-admin-btn'}
-        className={'ts-menu-row'}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
-/**
- * Node "platform-admin-shell__shell-avatar-signout-btn" · part shadcn:button ·
- * pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_avatar_signout_btn = memo(
-  function Node_platform_admin_shell__shell_avatar_signout_btn() {
-    const t = useT(i18n)
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const genRef_press = useRef(0)
-    const onPress = useCallback(async (detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_auth_logout(detail)
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        await run_close_menus(detail)
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
-    return (
-      <Part_shadcn_button
-        variant={'ghost'}
-        icon={'logout'}
-        label={t('console:auth.logoutBtn')}
-        className={'ts-menu-row'}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
-/**
- * Node "platform-admin-shell__shell-avatar-menu-card" · part shadcn:stack ·
- * pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_avatar_menu_card = memo(
-  function Node_platform_admin_shell__shell_avatar_menu_card() {
-    return (
-      <Part_shadcn_stack gap={'1'} className={'flex flex-col gap-1'}>
-        <Node_platform_admin_shell__shell_avatar_user_info />
-        <Node_platform_admin_shell__shell_avatar_sep_1 />
-        <Node_platform_admin_shell__shell_avatar_theme_row />
-        <Node_platform_admin_shell__shell_avatar_locale_row />
-        <Node_platform_admin_shell__shell_avatar_sep_2 />
-        <Node_platform_admin_shell__shell_avatar_orgs_sec />
-        <Node_platform_admin_shell__shell_avatar_orgs />
-        <Node_platform_admin_shell__shell_avatar_create_tenant_btn />
-        <Node_platform_admin_shell__shell_avatar_sep_3 />
-        <Node_platform_admin_shell__shell_avatar_profile_btn />
-        <Node_platform_admin_shell__shell_platform_admin_btn />
-        <Node_platform_admin_shell__shell_avatar_signout_btn />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/**
- * Node "platform-admin-shell__shell-avatar-menu-wrap" · part shadcn:stack ·
- * pages/platform-admin.json
- */
-const Node_platform_admin_shell__shell_avatar_menu_wrap = memo(
-  function Node_platform_admin_shell__shell_avatar_menu_wrap() {
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap = memo(
+  function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap() {
     const t = useT(i18n)
     const obsRef = useRef<HTMLDivElement | null>(null)
     const cond_0 = useSelect(store_ui, sel_ui_menuOpen)
@@ -1344,7 +1434,7 @@ const Node_platform_admin_shell__shell_avatar_menu_wrap = memo(
       }
     }, [])
     useNodeBehavior(obsRef, {
-      id: 'platform-admin-shell__shell-avatar-menu-wrap',
+      id: 'platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap',
       open: cond_0 && behaviorOpen,
       escDismiss: true,
       outsideDismiss: true,
@@ -1369,16 +1459,19 @@ const Node_platform_admin_shell__shell_avatar_menu_wrap = memo(
             'fixed top-[56px] right-4 z-[60] w-72 p-2 bg-[var(--surface)] border border-[var(--line)] rounded-[var(--r-panel)] shadow-2xl'
           }
         >
-          <Node_platform_admin_shell__shell_avatar_menu_card />
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_menu_card />
         </Part_shadcn_stack>
       </div>
     )
   }
 )
 
-/** Node "platform-admin-shell__shell-header-actions" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_admin_shell__shell_header_actions = memo(
-  function Node_platform_admin_shell__shell_header_actions() {
+/**
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-header-actions" · part shadcn:stack ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_header_actions = memo(
+  function Node_platform_admin_shell__shell_topbar_wrap__shell_header_actions() {
     return (
       <Part_shadcn_stack
         direction={'row'}
@@ -1386,9 +1479,9 @@ const Node_platform_admin_shell__shell_header_actions = memo(
         gap={'3'}
         className={'ts-topbar-actions'}
       >
-        <Node_platform_admin_shell__shell_search_trigger />
-        <Node_platform_admin_shell__shell_avatar_btn />
-        <Node_platform_admin_shell__shell_avatar_menu_wrap />
+        <Node_platform_admin_shell__shell_topbar_wrap__shell_search_trigger />
+        <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_btn />
+        <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap />
       </Part_shadcn_stack>
     )
   }
@@ -1410,38 +1503,41 @@ const Node_platform_admin_shell__shell_topbar_wrap = memo(
         attrs={ATTRS_platform_admin_shell__shell_topbar_wrap}
         className={'ts-topbar'}
       >
-        <Node_platform_admin_shell__shell_header_left />
-        <Node_platform_admin_shell__shell_nav />
-        <Node_platform_admin_shell__shell_header_actions />
+        <Node_platform_admin_shell__shell_topbar_wrap__shell_header_left />
+        <Node_platform_admin_shell__shell_topbar_wrap__shell_nav />
+        <Node_platform_admin_shell__shell_topbar_wrap__shell_header_actions />
       </Part_shadcn_stack>
     )
   }
 )
 
 /**
- * Node "platform-admin-shell__shell-rail-toggle-icon" · part shadcn:icon ·
+ * Node "platform-admin-shell__shell-body__shell-rail-toggle-icon" · part shadcn:icon ·
  * pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_rail_toggle_icon = memo(
-  function Node_platform_admin_shell__shell_rail_toggle_icon() {
+const Node_platform_admin_shell__shell_body__shell_rail_toggle_icon = memo(
+  function Node_platform_admin_shell__shell_body__shell_rail_toggle_icon() {
     return <Part_shadcn_icon name={'back'} />
   }
 )
 
 /**
- * Node "platform-admin-shell__shell-rail-toggle-label" · part shadcn:text ·
+ * Node "platform-admin-shell__shell-body__shell-rail-toggle-label" · part shadcn:text ·
  * pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_rail_toggle_label = memo(
-  function Node_platform_admin_shell__shell_rail_toggle_label() {
+const Node_platform_admin_shell__shell_body__shell_rail_toggle_label = memo(
+  function Node_platform_admin_shell__shell_body__shell_rail_toggle_label() {
     const bind_text = (useDerive_shell_nav_view() as any)?.['sideNavTitle']
     return <Part_shadcn_text variant={'inherit'} text={bind_text} />
   }
 )
 
-/** Node "platform-admin-shell__shell-rail-toggle" · part shadcn:button · pages/platform-admin.json */
-const Node_platform_admin_shell__shell_rail_toggle = memo(
-  function Node_platform_admin_shell__shell_rail_toggle() {
+/**
+ * Node "platform-admin-shell__shell-body__shell-rail-toggle" · part shadcn:button ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_body__shell_rail_toggle = memo(
+  function Node_platform_admin_shell__shell_body__shell_rail_toggle() {
     const t = useT(i18n)
     const mountedRef = useRef(true)
     useEffect(() => {
@@ -1473,30 +1569,30 @@ const Node_platform_admin_shell__shell_rail_toggle = memo(
         className={'ts-side-toggle'}
         onPress={onPress}
       >
-        <Node_platform_admin_shell__shell_rail_toggle_icon />
-        <Node_platform_admin_shell__shell_rail_toggle_label />
+        <Node_platform_admin_shell__shell_body__shell_rail_toggle_icon />
+        <Node_platform_admin_shell__shell_body__shell_rail_toggle_label />
       </Part_shadcn_button>
     )
   }
 )
 
 /**
- * Node "platform-admin-shell__shell-domain-nav-title" · part shadcn:text ·
+ * Node "platform-admin-shell__shell-body__shell-domain-nav-title" · part shadcn:text ·
  * pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_domain_nav_title = memo(
-  function Node_platform_admin_shell__shell_domain_nav_title() {
+const Node_platform_admin_shell__shell_body__shell_domain_nav_title = memo(
+  function Node_platform_admin_shell__shell_body__shell_domain_nav_title() {
     const bind_text = (useDerive_shell_nav_view() as any)?.['sideNavTitle']
     return <Part_shadcn_text text={bind_text} className={'ts-nav-sec'} />
   }
 )
 
 /**
- * Node "platform-admin-shell__shell-domain-nav-item" · part shadcn:nav-toggle ·
+ * Node "platform-admin-shell__shell-body__shell-domain-nav-item" · part shadcn:nav-toggle ·
  * pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_domain_nav_item = memo(
-  function Node_platform_admin_shell__shell_domain_nav_item(nodeProps: {
+const Node_platform_admin_shell__shell_body__shell_domain_nav_item = memo(
+  function Node_platform_admin_shell__shell_body__shell_domain_nav_item(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1540,11 +1636,11 @@ const Node_platform_admin_shell__shell_domain_nav_item = memo(
 )
 
 /**
- * Node "platform-admin-shell__shell-domain-subitem" · part shadcn:nav-item ·
+ * Node "platform-admin-shell__shell-body__shell-domain-subitem" · part shadcn:nav-item ·
  * pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_domain_subitem = memo(
-  function Node_platform_admin_shell__shell_domain_subitem(nodeProps: {
+const Node_platform_admin_shell__shell_body__shell_domain_subitem = memo(
+  function Node_platform_admin_shell__shell_body__shell_domain_subitem(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1592,18 +1688,24 @@ const Node_platform_admin_shell__shell_domain_subitem = memo(
 )
 
 /**
- * Node "platform-admin-shell__shell-domain-nav-list" · part shadcn:stack ·
+ * Node "platform-admin-shell__shell-body__shell-domain-nav-list" · part shadcn:stack ·
  * pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_domain_nav_list = memo(
-  function Node_platform_admin_shell__shell_domain_nav_list() {
+const Node_platform_admin_shell__shell_body__shell_domain_nav_list = memo(
+  function Node_platform_admin_shell__shell_body__shell_domain_nav_list() {
     const tplRows = (useDerive_shell_nav_view() as any)?.['domainNavItems']
     return (
       <Part_shadcn_stack gap={'0'} className={'ts-nav'}>
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
           <Fragment key={String((item as any)?.['id'] ?? itemIndex)}>
-            <Node_platform_admin_shell__shell_domain_nav_item item={item} itemIndex={itemIndex} />
-            <Node_platform_admin_shell__shell_domain_subitem item={item} itemIndex={itemIndex} />
+            <Node_platform_admin_shell__shell_body__shell_domain_nav_item
+              item={item}
+              itemIndex={itemIndex}
+            />
+            <Node_platform_admin_shell__shell_body__shell_domain_subitem
+              item={item}
+              itemIndex={itemIndex}
+            />
           </Fragment>
         ))}
       </Part_shadcn_stack>
@@ -1611,9 +1713,12 @@ const Node_platform_admin_shell__shell_domain_nav_list = memo(
   }
 )
 
-/** Node "platform-admin-shell__shell-rail-wrap" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_admin_shell__shell_rail_wrap = memo(
-  function Node_platform_admin_shell__shell_rail_wrap() {
+/**
+ * Node "platform-admin-shell__shell-body__shell-rail-wrap" · part shadcn:stack ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_body__shell_rail_wrap = memo(
+  function Node_platform_admin_shell__shell_body__shell_rail_wrap() {
     const cond_0 = (useDerive_shell_nav_view() as any)?.['hasSideNav']
     const attr_aria_label = (useDerive_shell_nav_view() as any)?.['sideNavTitle']
     const attrs = useMemo(
@@ -1634,85 +1739,93 @@ const Node_platform_admin_shell__shell_rail_wrap = memo(
         attrs={attrs}
         className={'ts-side'}
       >
-        <Node_platform_admin_shell__shell_domain_nav_title />
-        <Node_platform_admin_shell__shell_domain_nav_list />
+        <Node_platform_admin_shell__shell_body__shell_domain_nav_title />
+        <Node_platform_admin_shell__shell_body__shell_domain_nav_list />
       </Part_shadcn_stack>
     )
   }
 )
 
 /**
- * Node "platform-admin-shell__shell-error-alert-lead" · part shadcn:text ·
+ * Node "platform-admin-shell__shell-body__shell-error-alert-lead" · part shadcn:text ·
  * pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_error_alert_lead = memo(
-  function Node_platform_admin_shell__shell_error_alert_lead() {
+const Node_platform_admin_shell__shell_body__shell_error_alert_lead = memo(
+  function Node_platform_admin_shell__shell_body__shell_error_alert_lead() {
     const t = useT(i18n)
     return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
   }
 )
 
 /**
- * Node "platform-admin-shell__shell-error-alert-message" · part shadcn:text ·
+ * Node "platform-admin-shell__shell-body__shell-error-alert-message" · part shadcn:text ·
  * pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_error_alert_message = memo(
-  function Node_platform_admin_shell__shell_error_alert_message() {
+const Node_platform_admin_shell__shell_body__shell_error_alert_message = memo(
+  function Node_platform_admin_shell__shell_body__shell_error_alert_message() {
     const bind_text = (useDerive_shell_view() as any)?.['errorMessage']
     return <Part_shadcn_text variant={'inherit'} text={bind_text} />
   }
 )
 
-const ATTRS_platform_admin_shell__shell_error_alert = { role: 'alert' } as const
-/** Node "platform-admin-shell__shell-error-alert" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_admin_shell__shell_error_alert = memo(
-  function Node_platform_admin_shell__shell_error_alert() {
+const ATTRS_platform_admin_shell__shell_body__shell_error_alert = { role: 'alert' } as const
+/**
+ * Node "platform-admin-shell__shell-body__shell-error-alert" · part shadcn:stack ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_body__shell_error_alert = memo(
+  function Node_platform_admin_shell__shell_body__shell_error_alert() {
     return (
       <Part_shadcn_stack
         direction={'row'}
         gap={'3'}
         align={'start'}
-        attrs={ATTRS_platform_admin_shell__shell_error_alert}
+        attrs={ATTRS_platform_admin_shell__shell_body__shell_error_alert}
         className={'ts-alert'}
       >
-        <Node_platform_admin_shell__shell_error_alert_lead />
-        <Node_platform_admin_shell__shell_error_alert_message />
+        <Node_platform_admin_shell__shell_body__shell_error_alert_lead />
+        <Node_platform_admin_shell__shell_body__shell_error_alert_message />
       </Part_shadcn_stack>
     )
   }
 )
 
-const ATTRS_platform_admin_shell__shell_error_wrap = { 'data-testid': 'console-error' } as const
-/** Node "platform-admin-shell__shell-error-wrap" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_admin_shell__shell_error_wrap = memo(
-  function Node_platform_admin_shell__shell_error_wrap() {
+const ATTRS_platform_admin_shell__shell_body__shell_error_wrap = {
+  'data-testid': 'console-error'
+} as const
+/**
+ * Node "platform-admin-shell__shell-body__shell-error-wrap" · part shadcn:stack ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_body__shell_error_wrap = memo(
+  function Node_platform_admin_shell__shell_body__shell_error_wrap() {
     const cond_0 = (useDerive_shell_view() as any)?.['hasError']
     if (!cond_0) return null
     return (
-      <Part_shadcn_stack attrs={ATTRS_platform_admin_shell__shell_error_wrap}>
-        <Node_platform_admin_shell__shell_error_alert />
+      <Part_shadcn_stack attrs={ATTRS_platform_admin_shell__shell_body__shell_error_wrap}>
+        <Node_platform_admin_shell__shell_body__shell_error_alert />
       </Part_shadcn_stack>
     )
   }
 )
 
 /**
- * Node "platform-admin-shell__shell-missing-workspace-title" · part shadcn:heading ·
+ * Node "platform-admin-shell__shell-body__shell-missing-workspace-title" · part shadcn:heading ·
  * pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_missing_workspace_title = memo(
-  function Node_platform_admin_shell__shell_missing_workspace_title() {
+const Node_platform_admin_shell__shell_body__shell_missing_workspace_title = memo(
+  function Node_platform_admin_shell__shell_body__shell_missing_workspace_title() {
     const t = useT(i18n)
     return <Part_shadcn_heading level={'3'} text={t('console:workspace.missingTitle')} />
   }
 )
 
 /**
- * Node "platform-admin-shell__shell-missing-workspace-desc" · part shadcn:text ·
+ * Node "platform-admin-shell__shell-body__shell-missing-workspace-desc" · part shadcn:text ·
  * pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_missing_workspace_desc = memo(
-  function Node_platform_admin_shell__shell_missing_workspace_desc() {
+const Node_platform_admin_shell__shell_body__shell_missing_workspace_desc = memo(
+  function Node_platform_admin_shell__shell_body__shell_missing_workspace_desc() {
     const t = useT(i18n)
     return (
       <Part_shadcn_text text={t('console:workspace.missingDesc')} className={'ts-empty-desc'} />
@@ -1721,11 +1834,11 @@ const Node_platform_admin_shell__shell_missing_workspace_desc = memo(
 )
 
 /**
- * Node "platform-admin-shell__shell-missing-workspace-back" · part console-action-btn ·
+ * Node "platform-admin-shell__shell-body__shell-missing-workspace-back" · part console-action-btn ·
  * pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_missing_workspace_back = memo(
-  function Node_platform_admin_shell__shell_missing_workspace_back() {
+const Node_platform_admin_shell__shell_body__shell_missing_workspace_back = memo(
+  function Node_platform_admin_shell__shell_body__shell_missing_workspace_back() {
     const t = useT(i18n)
     const mountedRef = useRef(true)
     useEffect(() => {
@@ -1757,1167 +1870,76 @@ const Node_platform_admin_shell__shell_missing_workspace_back = memo(
 )
 
 /**
- * Node "platform-admin-shell__shell-missing-workspace-actions" · part shadcn:stack ·
+ * Node "platform-admin-shell__shell-body__shell-missing-workspace-actions" · part shadcn:stack ·
  * pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_missing_workspace_actions = memo(
-  function Node_platform_admin_shell__shell_missing_workspace_actions() {
+const Node_platform_admin_shell__shell_body__shell_missing_workspace_actions = memo(
+  function Node_platform_admin_shell__shell_body__shell_missing_workspace_actions() {
     return (
       <Part_shadcn_stack direction={'row'} gap={'2'} className={'ts-empty-act'}>
-        <Node_platform_admin_shell__shell_missing_workspace_back />
+        <Node_platform_admin_shell__shell_body__shell_missing_workspace_back />
       </Part_shadcn_stack>
     )
   }
 )
 
-const ATTRS_platform_admin_shell__shell_missing_workspace = {
+const ATTRS_platform_admin_shell__shell_body__shell_missing_workspace = {
   'data-testid': 'console-missing-workspace'
 } as const
 /**
- * Node "platform-admin-shell__shell-missing-workspace" · part shadcn:stack ·
+ * Node "platform-admin-shell__shell-body__shell-missing-workspace" · part shadcn:stack ·
  * pages/platform-admin.json
  */
-const Node_platform_admin_shell__shell_missing_workspace = memo(
-  function Node_platform_admin_shell__shell_missing_workspace() {
+const Node_platform_admin_shell__shell_body__shell_missing_workspace = memo(
+  function Node_platform_admin_shell__shell_body__shell_missing_workspace() {
     const cond_0 = (useDerive_shell_view() as any)?.['workspaceMissing']
     if (!cond_0) return null
     return (
       <Part_shadcn_stack
         gap={'3'}
         align={'center'}
-        attrs={ATTRS_platform_admin_shell__shell_missing_workspace}
+        attrs={ATTRS_platform_admin_shell__shell_body__shell_missing_workspace}
         className={'ts-empty'}
       >
-        <Node_platform_admin_shell__shell_missing_workspace_title />
-        <Node_platform_admin_shell__shell_missing_workspace_desc />
-        <Node_platform_admin_shell__shell_missing_workspace_actions />
+        <Node_platform_admin_shell__shell_body__shell_missing_workspace_title />
+        <Node_platform_admin_shell__shell_body__shell_missing_workspace_desc />
+        <Node_platform_admin_shell__shell_body__shell_missing_workspace_actions />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "platform-admin-head-title" · part shadcn:heading · pages/platform-admin.json */
-const Node_platform_admin_head_title = memo(function Node_platform_admin_head_title() {
-  const t = useT(i18n)
-  return <Part_shadcn_heading level={'1'} text={t('console:platform.title')} />
-})
-
-/** Node "platform-admin-head-subtitle" · part shadcn:text · pages/platform-admin.json */
-const Node_platform_admin_head_subtitle = memo(function Node_platform_admin_head_subtitle() {
-  const t = useT(i18n)
-  return <Part_shadcn_text text={t('console:platform.subtitle')} className={'ts-page-sub'} />
-})
-
-/** Node "platform-admin-head-text" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_admin_head_text = memo(function Node_platform_admin_head_text() {
-  return (
-    <Part_shadcn_stack gap={'1'}>
-      <Node_platform_admin_head_title />
-      <Node_platform_admin_head_subtitle />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "platform-back-org-btn" · part console-action-btn · pages/platform-admin.json */
-const Node_platform_back_org_btn = memo(function Node_platform_back_org_btn() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const genRef_press = useRef(0)
-  const stepVal_0 = (useDerive_platform_admin_view() as any)?.['backHref']
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_navigate({ path: stepVal_0 })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [stepVal_0]
-  )
-  return (
-    <Part_console_action_btn
-      label={t('console:platform.backToOrg')}
-      variant={'outline'}
-      size={'sm'}
-      onPress={onPress}
-    />
-  )
-})
-
-/** Node "platform-admin-head-actions" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_admin_head_actions = memo(function Node_platform_admin_head_actions() {
-  return (
-    <Part_shadcn_stack direction={'row'} gap={'2'} className={'ts-actions'}>
-      <Node_platform_back_org_btn />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "platform-admin-head" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_admin_head = memo(function Node_platform_admin_head() {
-  return (
-    <Part_shadcn_stack direction={'row'} align={'end'} gap={'6'} className={'ts-page-head'}>
-      <Node_platform_admin_head_text />
-      <Node_platform_admin_head_actions />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "platform-integrations-sec-title" · part shadcn:heading · pages/platform-admin.json */
-const Node_platform_integrations_sec_title = memo(function Node_platform_integrations_sec_title() {
-  const t = useT(i18n)
-  return <Part_shadcn_heading level={'3'} text={t('console:platform.integrationsTitle')} />
-})
-
-/** Node "platform-integrations-sec-intro" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_integrations_sec_intro = memo(function Node_platform_integrations_sec_intro() {
-  return (
-    <Part_shadcn_stack gap={'0'}>
-      <Node_platform_integrations_sec_title />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "platform-integrations-table-h-name" · part shadcn:table-head · pages/platform-admin.json */
-const Node_platform_integrations_table_h_name = memo(
-  function Node_platform_integrations_table_h_name() {
-    const t = useT(i18n)
-    return <Part_shadcn_table_head text={t('console:common.name')} />
-  }
-)
-
 /**
- * Node "platform-integrations-table-h-category" · part shadcn:table-head ·
+ * Node "platform-admin-shell__shell-body__shell-content" · part shadcn:stack ·
  * pages/platform-admin.json
  */
-const Node_platform_integrations_table_h_category = memo(
-  function Node_platform_integrations_table_h_category() {
-    const t = useT(i18n)
-    return <Part_shadcn_table_head text={t('console:platform.colCategory')} />
-  }
-)
-
-/** Node "platform-integrations-table-h-status" · part shadcn:table-head · pages/platform-admin.json */
-const Node_platform_integrations_table_h_status = memo(
-  function Node_platform_integrations_table_h_status() {
-    const t = useT(i18n)
-    return <Part_shadcn_table_head text={t('console:platform.colStatus')} />
-  }
-)
-
-/** Node "platform-integrations-table-h-version" · part shadcn:table-head · pages/platform-admin.json */
-const Node_platform_integrations_table_h_version = memo(
-  function Node_platform_integrations_table_h_version() {
-    const t = useT(i18n)
-    const cond_0 = (useDerive_platform_admin_view() as any)?.['hasIntegrationVersion']
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_table_head
-        text={t('console:materials.colVersion')}
-        align={'right'}
-        className={'ts-actions'}
-      />
-    )
-  }
-)
-
-/** Node "platform-integrations-table-head-row" · part shadcn:table-row · pages/platform-admin.json */
-const Node_platform_integrations_table_head_row = memo(
-  function Node_platform_integrations_table_head_row() {
-    return (
-      <Part_shadcn_table_row>
-        <Node_platform_integrations_table_h_name />
-        <Node_platform_integrations_table_h_category />
-        <Node_platform_integrations_table_h_status />
-        <Node_platform_integrations_table_h_version />
-      </Part_shadcn_table_row>
-    )
-  }
-)
-
-/** Node "platform-integrations-table-header" · part shadcn:table-header · pages/platform-admin.json */
-const Node_platform_integrations_table_header = memo(
-  function Node_platform_integrations_table_header() {
-    return (
-      <Part_shadcn_table_header>
-        <Node_platform_integrations_table_head_row />
-      </Part_shadcn_table_header>
-    )
-  }
-)
-
-/** Node "platform-integrations-table-c-name-text" · part shadcn:text · pages/platform-admin.json */
-const Node_platform_integrations_table_c_name_text = memo(
-  function Node_platform_integrations_table_c_name_text(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_text
-        variant={'inherit'}
-        text={(item as any)?.['name'] as any}
-        className={'font-bold'}
-      />
-    )
-  }
-)
-
-/** Node "platform-integrations-table-c-name" · part shadcn:table-cell · pages/platform-admin.json */
-const Node_platform_integrations_table_c_name = memo(
-  function Node_platform_integrations_table_c_name(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_table_cell>
-        <Node_platform_integrations_table_c_name_text item={item} itemIndex={itemIndex} />
-      </Part_shadcn_table_cell>
-    )
-  }
-)
-
-/** Node "platform-integrations-table-c-category-text" · part shadcn:text · pages/platform-admin.json */
-const Node_platform_integrations_table_c_category_text = memo(
-  function Node_platform_integrations_table_c_category_text(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return <Part_shadcn_text text={(item as any)?.['category'] as any} className={'ts-tag'} />
-  }
-)
-
-/**
- * Node "platform-integrations-table-c-category" · part shadcn:table-cell ·
- * pages/platform-admin.json
- */
-const Node_platform_integrations_table_c_category = memo(
-  function Node_platform_integrations_table_c_category(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_table_cell>
-        <Node_platform_integrations_table_c_category_text item={item} itemIndex={itemIndex} />
-      </Part_shadcn_table_cell>
-    )
-  }
-)
-
-/** Node "platform-integrations-table-c-status-text" · part shadcn:text · pages/platform-admin.json */
-const Node_platform_integrations_table_c_status_text = memo(
-  function Node_platform_integrations_table_c_status_text(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return <Part_shadcn_text text={(item as any)?.['status'] as any} className={'ts-tag'} />
-  }
-)
-
-/** Node "platform-integrations-table-c-status" · part shadcn:table-cell · pages/platform-admin.json */
-const Node_platform_integrations_table_c_status = memo(
-  function Node_platform_integrations_table_c_status(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_table_cell>
-        <Node_platform_integrations_table_c_status_text item={item} itemIndex={itemIndex} />
-      </Part_shadcn_table_cell>
-    )
-  }
-)
-
-/** Node "platform-integrations-table-c-version" · part shadcn:table-cell · pages/platform-admin.json */
-const Node_platform_integrations_table_c_version = memo(
-  function Node_platform_integrations_table_c_version(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const cond_0 = (useDerive_platform_admin_view() as any)?.['hasIntegrationVersion']
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_table_cell
-        text={(item as any)?.['version'] as any}
-        align={'right'}
-        placeholder={'—'}
-        className={'ts-actions'}
-      />
-    )
-  }
-)
-
-/** Node "platform-integrations-table-row" · part shadcn:table-row · pages/platform-admin.json */
-const Node_platform_integrations_table_row = memo(
-  function Node_platform_integrations_table_row(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_table_row>
-        <Node_platform_integrations_table_c_name item={item} itemIndex={itemIndex} />
-        <Node_platform_integrations_table_c_category item={item} itemIndex={itemIndex} />
-        <Node_platform_integrations_table_c_status item={item} itemIndex={itemIndex} />
-        <Node_platform_integrations_table_c_version item={item} itemIndex={itemIndex} />
-      </Part_shadcn_table_row>
-    )
-  }
-)
-
-/** Node "platform-integrations-table-body" · part shadcn:table-body · pages/platform-admin.json */
-const Node_platform_integrations_table_body = memo(
-  function Node_platform_integrations_table_body() {
-    const tplRows = (useDerive_platform_admin_view() as any)?.['integrationRows']
-    return (
-      <Part_shadcn_table_body>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_platform_integrations_table_row
-            key={String((item as any)?.['id'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_table_body>
-    )
-  }
-)
-
-/** Node "platform-integrations-table" · part shadcn:table · pages/platform-admin.json */
-const Node_platform_integrations_table = memo(function Node_platform_integrations_table() {
-  const cond_0 = (useDerive_platform_admin_view() as any)?.['hasIntegrationRows']
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_table className={'ts-table'}>
-      <Node_platform_integrations_table_header />
-      <Node_platform_integrations_table_body />
-    </Part_shadcn_table>
-  )
-})
-
-/** Node "platform-integrations-empty-title" · part shadcn:heading · pages/platform-admin.json */
-const Node_platform_integrations_empty_title = memo(
-  function Node_platform_integrations_empty_title() {
-    const t = useT(i18n)
-    return <Part_shadcn_heading level={'3'} text={t('console:platform.integrationsTitle')} />
-  }
-)
-
-/** Node "platform-integrations-empty-description" · part shadcn:text · pages/platform-admin.json */
-const Node_platform_integrations_empty_description = memo(
-  function Node_platform_integrations_empty_description() {
-    const t = useT(i18n)
-    return (
-      <Part_shadcn_text
-        text={t('console:platform.integrationsEmpty')}
-        className={'ts-empty-desc'}
-      />
-    )
-  }
-)
-
-/** Node "platform-integrations-empty" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_integrations_empty = memo(function Node_platform_integrations_empty() {
-  const cond_0 = (useDerive_platform_admin_view() as any)?.['hasIntegrationRows']
-  if (cond_0) return null
-  return (
-    <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
-      <Node_platform_integrations_empty_title />
-      <Node_platform_integrations_empty_description />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "platform-integrations-sec-body" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_integrations_sec_body = memo(function Node_platform_integrations_sec_body() {
-  return (
-    <Part_shadcn_stack gap={'0'}>
-      <Node_platform_integrations_table />
-      <Node_platform_integrations_empty />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "platform-integrations-sec" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_integrations_sec = memo(function Node_platform_integrations_sec() {
-  return (
-    <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
-      <Node_platform_integrations_sec_intro />
-      <Node_platform_integrations_sec_body />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "platform-presets-sec-title" · part shadcn:heading · pages/platform-admin.json */
-const Node_platform_presets_sec_title = memo(function Node_platform_presets_sec_title() {
-  const t = useT(i18n)
-  return <Part_shadcn_heading level={'3'} text={t('console:platform.presetsTitle')} />
-})
-
-/** Node "platform-presets-sec-intro" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_presets_sec_intro = memo(function Node_platform_presets_sec_intro() {
-  return (
-    <Part_shadcn_stack gap={'0'}>
-      <Node_platform_presets_sec_title />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "platform-presets-table-h-name" · part shadcn:table-head · pages/platform-admin.json */
-const Node_platform_presets_table_h_name = memo(function Node_platform_presets_table_h_name() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:common.name')} />
-})
-
-/** Node "platform-presets-table-h-id" · part shadcn:table-head · pages/platform-admin.json */
-const Node_platform_presets_table_h_id = memo(function Node_platform_presets_table_h_id() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:common.id')} />
-})
-
-/** Node "platform-presets-table-h-version" · part shadcn:table-head · pages/platform-admin.json */
-const Node_platform_presets_table_h_version = memo(
-  function Node_platform_presets_table_h_version() {
-    const t = useT(i18n)
-    const cond_0 = (useDerive_platform_admin_view() as any)?.['hasPresetVersion']
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_table_head
-        text={t('console:materials.colVersion')}
-        align={'right'}
-        className={'ts-actions'}
-      />
-    )
-  }
-)
-
-/** Node "platform-presets-table-head-row" · part shadcn:table-row · pages/platform-admin.json */
-const Node_platform_presets_table_head_row = memo(function Node_platform_presets_table_head_row() {
-  return (
-    <Part_shadcn_table_row>
-      <Node_platform_presets_table_h_name />
-      <Node_platform_presets_table_h_id />
-      <Node_platform_presets_table_h_version />
-    </Part_shadcn_table_row>
-  )
-})
-
-/** Node "platform-presets-table-header" · part shadcn:table-header · pages/platform-admin.json */
-const Node_platform_presets_table_header = memo(function Node_platform_presets_table_header() {
-  return (
-    <Part_shadcn_table_header>
-      <Node_platform_presets_table_head_row />
-    </Part_shadcn_table_header>
-  )
-})
-
-/** Node "platform-presets-table-c-name-text" · part shadcn:text · pages/platform-admin.json */
-const Node_platform_presets_table_c_name_text = memo(
-  function Node_platform_presets_table_c_name_text(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_text
-        variant={'inherit'}
-        text={(item as any)?.['name'] as any}
-        className={'font-bold'}
-      />
-    )
-  }
-)
-
-/** Node "platform-presets-table-c-name" · part shadcn:table-cell · pages/platform-admin.json */
-const Node_platform_presets_table_c_name = memo(
-  function Node_platform_presets_table_c_name(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_table_cell>
-        <Node_platform_presets_table_c_name_text item={item} itemIndex={itemIndex} />
-      </Part_shadcn_table_cell>
-    )
-  }
-)
-
-/** Node "platform-presets-table-c-id" · part shadcn:table-cell · pages/platform-admin.json */
-const Node_platform_presets_table_c_id = memo(function Node_platform_presets_table_c_id(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return <Part_shadcn_table_cell text={(item as any)?.['id'] as any} placeholder={'—'} />
-})
-
-/** Node "platform-presets-table-c-version" · part shadcn:table-cell · pages/platform-admin.json */
-const Node_platform_presets_table_c_version = memo(
-  function Node_platform_presets_table_c_version(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const cond_0 = (useDerive_platform_admin_view() as any)?.['hasPresetVersion']
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_table_cell
-        text={(item as any)?.['version'] as any}
-        align={'right'}
-        placeholder={'—'}
-        className={'ts-actions'}
-      />
-    )
-  }
-)
-
-/** Node "platform-presets-table-row" · part shadcn:table-row · pages/platform-admin.json */
-const Node_platform_presets_table_row = memo(function Node_platform_presets_table_row(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_row>
-      <Node_platform_presets_table_c_name item={item} itemIndex={itemIndex} />
-      <Node_platform_presets_table_c_id item={item} itemIndex={itemIndex} />
-      <Node_platform_presets_table_c_version item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_row>
-  )
-})
-
-/** Node "platform-presets-table-body" · part shadcn:table-body · pages/platform-admin.json */
-const Node_platform_presets_table_body = memo(function Node_platform_presets_table_body() {
-  const tplRows = (useDerive_platform_admin_view() as any)?.['presetRows']
-  return (
-    <Part_shadcn_table_body>
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_platform_presets_table_row
-          key={String((item as any)?.['id'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_table_body>
-  )
-})
-
-/** Node "platform-presets-table" · part shadcn:table · pages/platform-admin.json */
-const Node_platform_presets_table = memo(function Node_platform_presets_table() {
-  const cond_0 = (useDerive_platform_admin_view() as any)?.['hasPresetRows']
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_table className={'ts-table'}>
-      <Node_platform_presets_table_header />
-      <Node_platform_presets_table_body />
-    </Part_shadcn_table>
-  )
-})
-
-/** Node "platform-presets-empty-title" · part shadcn:heading · pages/platform-admin.json */
-const Node_platform_presets_empty_title = memo(function Node_platform_presets_empty_title() {
-  const t = useT(i18n)
-  return <Part_shadcn_heading level={'3'} text={t('console:platform.presetsTitle')} />
-})
-
-/** Node "platform-presets-empty-description" · part shadcn:text · pages/platform-admin.json */
-const Node_platform_presets_empty_description = memo(
-  function Node_platform_presets_empty_description() {
-    const t = useT(i18n)
-    return (
-      <Part_shadcn_text text={t('console:platform.presetsEmpty')} className={'ts-empty-desc'} />
-    )
-  }
-)
-
-/** Node "platform-presets-empty" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_presets_empty = memo(function Node_platform_presets_empty() {
-  const cond_0 = (useDerive_platform_admin_view() as any)?.['hasPresetRows']
-  if (cond_0) return null
-  return (
-    <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
-      <Node_platform_presets_empty_title />
-      <Node_platform_presets_empty_description />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "platform-presets-sec-body" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_presets_sec_body = memo(function Node_platform_presets_sec_body() {
-  return (
-    <Part_shadcn_stack gap={'0'}>
-      <Node_platform_presets_table />
-      <Node_platform_presets_empty />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "platform-presets-sec" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_presets_sec = memo(function Node_platform_presets_sec() {
-  return (
-    <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
-      <Node_platform_presets_sec_intro />
-      <Node_platform_presets_sec_body />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "platform-libraries-sec-title" · part shadcn:heading · pages/platform-admin.json */
-const Node_platform_libraries_sec_title = memo(function Node_platform_libraries_sec_title() {
-  const t = useT(i18n)
-  return <Part_shadcn_heading level={'3'} text={t('console:platform.librariesTitle')} />
-})
-
-/** Node "platform-libraries-sec-intro" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_libraries_sec_intro = memo(function Node_platform_libraries_sec_intro() {
-  return (
-    <Part_shadcn_stack gap={'0'}>
-      <Node_platform_libraries_sec_title />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "platform-libraries-table-h-name" · part shadcn:table-head · pages/platform-admin.json */
-const Node_platform_libraries_table_h_name = memo(function Node_platform_libraries_table_h_name() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:common.name')} />
-})
-
-/** Node "platform-libraries-table-h-id" · part shadcn:table-head · pages/platform-admin.json */
-const Node_platform_libraries_table_h_id = memo(function Node_platform_libraries_table_h_id() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:common.id')} />
-})
-
-/** Node "platform-libraries-table-h-version" · part shadcn:table-head · pages/platform-admin.json */
-const Node_platform_libraries_table_h_version = memo(
-  function Node_platform_libraries_table_h_version() {
-    const t = useT(i18n)
-    const cond_0 = (useDerive_platform_catalog_view() as any)?.['hasLibraryVersion']
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_table_head
-        text={t('console:materials.colVersion')}
-        align={'right'}
-        className={'ts-actions'}
-      />
-    )
-  }
-)
-
-/** Node "platform-libraries-table-head-row" · part shadcn:table-row · pages/platform-admin.json */
-const Node_platform_libraries_table_head_row = memo(
-  function Node_platform_libraries_table_head_row() {
-    return (
-      <Part_shadcn_table_row>
-        <Node_platform_libraries_table_h_name />
-        <Node_platform_libraries_table_h_id />
-        <Node_platform_libraries_table_h_version />
-      </Part_shadcn_table_row>
-    )
-  }
-)
-
-/** Node "platform-libraries-table-header" · part shadcn:table-header · pages/platform-admin.json */
-const Node_platform_libraries_table_header = memo(function Node_platform_libraries_table_header() {
-  return (
-    <Part_shadcn_table_header>
-      <Node_platform_libraries_table_head_row />
-    </Part_shadcn_table_header>
-  )
-})
-
-/** Node "platform-libraries-table-c-name-mono" · part shadcn:text · pages/platform-admin.json */
-const Node_platform_libraries_table_c_name_mono = memo(
-  function Node_platform_libraries_table_c_name_mono(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    if (!(item as any)?.['nameMono']) return null
-    return (
-      <Part_shadcn_text text={(item as any)?.['name'] as any} className={'ts-mono font-mono'} />
-    )
-  }
-)
-
-/** Node "platform-libraries-table-c-name-text" · part shadcn:text · pages/platform-admin.json */
-const Node_platform_libraries_table_c_name_text = memo(
-  function Node_platform_libraries_table_c_name_text(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    if ((item as any)?.['nameMono']) return null
-    return (
-      <Part_shadcn_text
-        variant={'inherit'}
-        text={(item as any)?.['name'] as any}
-        className={'font-bold'}
-      />
-    )
-  }
-)
-
-/** Node "platform-libraries-table-c-name" · part shadcn:table-cell · pages/platform-admin.json */
-const Node_platform_libraries_table_c_name = memo(
-  function Node_platform_libraries_table_c_name(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_table_cell>
-        <Node_platform_libraries_table_c_name_mono item={item} itemIndex={itemIndex} />
-        <Node_platform_libraries_table_c_name_text item={item} itemIndex={itemIndex} />
-      </Part_shadcn_table_cell>
-    )
-  }
-)
-
-/** Node "platform-libraries-table-c-id" · part shadcn:table-cell · pages/platform-admin.json */
-const Node_platform_libraries_table_c_id = memo(
-  function Node_platform_libraries_table_c_id(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return <Part_shadcn_table_cell text={(item as any)?.['id'] as any} placeholder={'—'} />
-  }
-)
-
-/** Node "platform-libraries-table-c-version" · part shadcn:table-cell · pages/platform-admin.json */
-const Node_platform_libraries_table_c_version = memo(
-  function Node_platform_libraries_table_c_version(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const cond_0 = (useDerive_platform_catalog_view() as any)?.['hasLibraryVersion']
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_table_cell
-        text={(item as any)?.['version'] as any}
-        align={'right'}
-        placeholder={'—'}
-        className={'ts-actions'}
-      />
-    )
-  }
-)
-
-/** Node "platform-libraries-table-row" · part shadcn:table-row · pages/platform-admin.json */
-const Node_platform_libraries_table_row = memo(
-  function Node_platform_libraries_table_row(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_table_row>
-        <Node_platform_libraries_table_c_name item={item} itemIndex={itemIndex} />
-        <Node_platform_libraries_table_c_id item={item} itemIndex={itemIndex} />
-        <Node_platform_libraries_table_c_version item={item} itemIndex={itemIndex} />
-      </Part_shadcn_table_row>
-    )
-  }
-)
-
-/** Node "platform-libraries-table-body" · part shadcn:table-body · pages/platform-admin.json */
-const Node_platform_libraries_table_body = memo(function Node_platform_libraries_table_body() {
-  const tplRows = (useDerive_platform_catalog_view() as any)?.['libraryRows']
-  return (
-    <Part_shadcn_table_body>
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_platform_libraries_table_row
-          key={String((item as any)?.['id'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_table_body>
-  )
-})
-
-/** Node "platform-libraries-table" · part shadcn:table · pages/platform-admin.json */
-const Node_platform_libraries_table = memo(function Node_platform_libraries_table() {
-  const cond_0 = (useDerive_platform_catalog_view() as any)?.['hasLibraryRows']
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_table className={'ts-table'}>
-      <Node_platform_libraries_table_header />
-      <Node_platform_libraries_table_body />
-    </Part_shadcn_table>
-  )
-})
-
-/** Node "platform-libraries-empty-title" · part shadcn:heading · pages/platform-admin.json */
-const Node_platform_libraries_empty_title = memo(function Node_platform_libraries_empty_title() {
-  const t = useT(i18n)
-  return <Part_shadcn_heading level={'3'} text={t('console:platform.librariesTitle')} />
-})
-
-/** Node "platform-libraries-empty-description" · part shadcn:text · pages/platform-admin.json */
-const Node_platform_libraries_empty_description = memo(
-  function Node_platform_libraries_empty_description() {
-    const t = useT(i18n)
-    return (
-      <Part_shadcn_text text={t('console:platform.librariesEmpty')} className={'ts-empty-desc'} />
-    )
-  }
-)
-
-/** Node "platform-libraries-empty" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_libraries_empty = memo(function Node_platform_libraries_empty() {
-  const cond_0 = (useDerive_platform_catalog_view() as any)?.['hasLibraryRows']
-  if (cond_0) return null
-  return (
-    <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
-      <Node_platform_libraries_empty_title />
-      <Node_platform_libraries_empty_description />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "platform-libraries-sec-body" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_libraries_sec_body = memo(function Node_platform_libraries_sec_body() {
-  return (
-    <Part_shadcn_stack gap={'0'}>
-      <Node_platform_libraries_table />
-      <Node_platform_libraries_empty />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "platform-libraries-sec" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_libraries_sec = memo(function Node_platform_libraries_sec() {
-  return (
-    <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
-      <Node_platform_libraries_sec_intro />
-      <Node_platform_libraries_sec_body />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "platform-users-sec-title" · part shadcn:heading · pages/platform-admin.json */
-const Node_platform_users_sec_title = memo(function Node_platform_users_sec_title() {
-  const t = useT(i18n)
-  return <Part_shadcn_heading level={'3'} text={t('console:platform.usersTitle')} />
-})
-
-/** Node "platform-users-sec-intro" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_users_sec_intro = memo(function Node_platform_users_sec_intro() {
-  return (
-    <Part_shadcn_stack gap={'0'}>
-      <Node_platform_users_sec_title />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "platform-users-table-h-name" · part shadcn:table-head · pages/platform-admin.json */
-const Node_platform_users_table_h_name = memo(function Node_platform_users_table_h_name() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:common.name')} />
-})
-
-/** Node "platform-users-table-h-email" · part shadcn:table-head · pages/platform-admin.json */
-const Node_platform_users_table_h_email = memo(function Node_platform_users_table_h_email() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:platform.colEmail')} />
-})
-
-/** Node "platform-users-table-h-role" · part shadcn:table-head · pages/platform-admin.json */
-const Node_platform_users_table_h_role = memo(function Node_platform_users_table_h_role() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:platform.colRole')} />
-})
-
-/** Node "platform-users-table-head-row" · part shadcn:table-row · pages/platform-admin.json */
-const Node_platform_users_table_head_row = memo(function Node_platform_users_table_head_row() {
-  return (
-    <Part_shadcn_table_row>
-      <Node_platform_users_table_h_name />
-      <Node_platform_users_table_h_email />
-      <Node_platform_users_table_h_role />
-    </Part_shadcn_table_row>
-  )
-})
-
-/** Node "platform-users-table-header" · part shadcn:table-header · pages/platform-admin.json */
-const Node_platform_users_table_header = memo(function Node_platform_users_table_header() {
-  return (
-    <Part_shadcn_table_header>
-      <Node_platform_users_table_head_row />
-    </Part_shadcn_table_header>
-  )
-})
-
-/** Node "platform-users-table-c-name-text" · part shadcn:text · pages/platform-admin.json */
-const Node_platform_users_table_c_name_text = memo(
-  function Node_platform_users_table_c_name_text(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_text
-        variant={'inherit'}
-        text={(item as any)?.['name'] as any}
-        className={'font-bold'}
-      />
-    )
-  }
-)
-
-/** Node "platform-users-table-c-name" · part shadcn:table-cell · pages/platform-admin.json */
-const Node_platform_users_table_c_name = memo(function Node_platform_users_table_c_name(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell>
-      <Node_platform_users_table_c_name_text item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_cell>
-  )
-})
-
-/** Node "platform-users-table-c-email" · part shadcn:table-cell · pages/platform-admin.json */
-const Node_platform_users_table_c_email = memo(
-  function Node_platform_users_table_c_email(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return <Part_shadcn_table_cell text={(item as any)?.['email'] as any} placeholder={'—'} />
-  }
-)
-
-/** Node "platform-users-table-c-role-text" · part shadcn:text · pages/platform-admin.json */
-const Node_platform_users_table_c_role_text = memo(
-  function Node_platform_users_table_c_role_text(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return <Part_shadcn_text text={(item as any)?.['role'] as any} className={'ts-tag'} />
-  }
-)
-
-/** Node "platform-users-table-c-role" · part shadcn:table-cell · pages/platform-admin.json */
-const Node_platform_users_table_c_role = memo(function Node_platform_users_table_c_role(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell>
-      <Node_platform_users_table_c_role_text item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_cell>
-  )
-})
-
-/** Node "platform-users-table-row" · part shadcn:table-row · pages/platform-admin.json */
-const Node_platform_users_table_row = memo(function Node_platform_users_table_row(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_row>
-      <Node_platform_users_table_c_name item={item} itemIndex={itemIndex} />
-      <Node_platform_users_table_c_email item={item} itemIndex={itemIndex} />
-      <Node_platform_users_table_c_role item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_row>
-  )
-})
-
-/** Node "platform-users-table-body" · part shadcn:table-body · pages/platform-admin.json */
-const Node_platform_users_table_body = memo(function Node_platform_users_table_body() {
-  const tplRows = (useDerive_platform_catalog_view() as any)?.['userRows']
-  return (
-    <Part_shadcn_table_body>
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_platform_users_table_row
-          key={String((item as any)?.['id'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_table_body>
-  )
-})
-
-/** Node "platform-users-table" · part shadcn:table · pages/platform-admin.json */
-const Node_platform_users_table = memo(function Node_platform_users_table() {
-  const cond_0 = (useDerive_platform_catalog_view() as any)?.['hasUserRows']
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_table className={'ts-table'}>
-      <Node_platform_users_table_header />
-      <Node_platform_users_table_body />
-    </Part_shadcn_table>
-  )
-})
-
-/** Node "platform-users-empty-title" · part shadcn:heading · pages/platform-admin.json */
-const Node_platform_users_empty_title = memo(function Node_platform_users_empty_title() {
-  const t = useT(i18n)
-  return <Part_shadcn_heading level={'3'} text={t('console:platform.usersTitle')} />
-})
-
-/** Node "platform-users-empty-description" · part shadcn:text · pages/platform-admin.json */
-const Node_platform_users_empty_description = memo(
-  function Node_platform_users_empty_description() {
-    const t = useT(i18n)
-    return <Part_shadcn_text text={t('console:platform.usersEmpty')} className={'ts-empty-desc'} />
-  }
-)
-
-/** Node "platform-users-empty" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_users_empty = memo(function Node_platform_users_empty() {
-  const cond_0 = (useDerive_platform_catalog_view() as any)?.['hasUserRows']
-  if (cond_0) return null
-  return (
-    <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
-      <Node_platform_users_empty_title />
-      <Node_platform_users_empty_description />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "platform-users-sec-body" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_users_sec_body = memo(function Node_platform_users_sec_body() {
-  return (
-    <Part_shadcn_stack gap={'0'}>
-      <Node_platform_users_table />
-      <Node_platform_users_empty />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "platform-users-sec" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_users_sec = memo(function Node_platform_users_sec() {
-  return (
-    <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
-      <Node_platform_users_sec_intro />
-      <Node_platform_users_sec_body />
-    </Part_shadcn_stack>
-  )
-})
-
-const ATTRS_platform_admin_content = { 'data-testid': 'console-platform-admin-view' } as const
-/** Node "platform-admin-content" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_admin_content = memo(function Node_platform_admin_content() {
-  return (
-    <Part_shadcn_stack
-      attrs={ATTRS_platform_admin_content}
-      className={'ts-stack flex flex-col gap-5'}
-    >
-      <Node_platform_admin_head />
-      <Node_platform_integrations_sec />
-      <Node_platform_presets_sec />
-      <Node_platform_libraries_sec />
-      <Node_platform_users_sec />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "platform-admin-shell__shell-content" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_admin_shell__shell_content = memo(
-  function Node_platform_admin_shell__shell_content() {
+const Node_platform_admin_shell__shell_body__shell_content = memo(
+  function Node_platform_admin_shell__shell_body__shell_content() {
     const cond_0 = (useDerive_shell_view() as any)?.['workspaceMissing']
     if (cond_0) return null
-    return (
-      <Part_shadcn_stack gap={'0'}>
-        <Node_platform_admin_content />
-      </Part_shadcn_stack>
-    )
+    return <Part_shadcn_stack gap={'0'} />
   }
 )
 
-const ATTRS_platform_admin_shell__shell_main = {
+const ATTRS_platform_admin_shell__shell_body__shell_main = {
   role: 'main',
   'data-console-region': 'main'
 } as const
-/** Node "platform-admin-shell__shell-main" · part shadcn:stack · pages/platform-admin.json */
-const Node_platform_admin_shell__shell_main = memo(
-  function Node_platform_admin_shell__shell_main() {
+/**
+ * Node "platform-admin-shell__shell-body__shell-main" · part shadcn:stack ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_body__shell_main = memo(
+  function Node_platform_admin_shell__shell_body__shell_main() {
     return (
       <Part_shadcn_stack
         gap={'0'}
-        attrs={ATTRS_platform_admin_shell__shell_main}
+        attrs={ATTRS_platform_admin_shell__shell_body__shell_main}
         className={'ts-main w-full px-8 pt-6 pb-12 max-md:px-4'}
       >
-        <Node_platform_admin_shell__shell_error_wrap />
-        <Node_platform_admin_shell__shell_missing_workspace />
-        <Node_platform_admin_shell__shell_content />
+        <Node_platform_admin_shell__shell_body__shell_error_wrap />
+        <Node_platform_admin_shell__shell_body__shell_missing_workspace />
+        <Node_platform_admin_shell__shell_body__shell_content />
       </Part_shadcn_stack>
     )
   }
@@ -2928,9 +1950,9 @@ const Node_platform_admin_shell__shell_body = memo(
   function Node_platform_admin_shell__shell_body() {
     return (
       <Part_shadcn_stack gap={'0'} className={'ts-shell-body'}>
-        <Node_platform_admin_shell__shell_rail_toggle />
-        <Node_platform_admin_shell__shell_rail_wrap />
-        <Node_platform_admin_shell__shell_main />
+        <Node_platform_admin_shell__shell_body__shell_rail_toggle />
+        <Node_platform_admin_shell__shell_body__shell_rail_wrap />
+        <Node_platform_admin_shell__shell_body__shell_main />
       </Part_shadcn_stack>
     )
   }

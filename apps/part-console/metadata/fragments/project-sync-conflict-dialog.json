@@ -1,0 +1,308 @@
+{
+  "id": "project-sync-conflict-dialog",
+  "title": {
+    "zh": "同步冲突处理",
+    "en": "Project sync conflict dialog"
+  },
+  "root": {
+    "id": "project-sync-conflict-dialog",
+    "part": "shadcn:dialog",
+    "bind": {
+      "open": {
+        "store": "ui",
+        "select": "syncConflictOpen"
+      }
+    },
+    "on": {
+      "openChange": {
+        "steps": [
+          {
+            "effect": "close-dialog",
+            "args": {
+              "dialog": "syncConflictOpen"
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "id": "project-sync-conflict-dialog-content",
+        "part": "shadcn:dialog-content",
+        "className": "ts-dialog ts-dialog-sm",
+        "children": [
+          {
+            "id": "project-sync-conflict-dialog-header",
+            "part": "shadcn:dialog-header",
+            "className": "ts-dialog-h",
+            "children": [
+              {
+                "id": "project-sync-conflict-dialog-title",
+                "part": "shadcn:dialog-title",
+                "props": {
+                  "text": {
+                    "$t": "console:sync.conflictTitle"
+                  }
+                }
+              },
+              {
+                "id": "project-sync-conflict-dialog-description",
+                "part": "shadcn:dialog-description",
+                "props": {
+                  "text": {
+                    "$t": "console:sync.conflictDesc"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "project-sync-conflict-dialog-body",
+            "part": "shadcn:stack",
+            "className": "ts-dialog-b",
+            "props": {
+              "gap": "0"
+            },
+            "children": [
+              {
+                "id": "sync-conflict-locked-note",
+                "part": "shadcn:text",
+                "className": "ts-mono",
+                "when": {
+                  "derive": "project-dialogs-view",
+                  "select": "hasLockedSyncVersions"
+                },
+                "bind": {
+                  "text": {
+                    "derive": "project-dialogs-view",
+                    "select": "syncLockedSummary"
+                  }
+                }
+              },
+              {
+                "id": "sync-conflict-list",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "2"
+                },
+                "template": {
+                  "rows": {
+                    "derive": "project-dialogs-view",
+                    "select": "syncConflictRows"
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "sync-conflict-row",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "direction": "row",
+                      "align": "center",
+                      "justify": "between",
+                      "gap": "2"
+                    },
+                    "children": [
+                      {
+                        "id": "sync-conflict-path",
+                        "part": "shadcn:text",
+                        "className": "ts-mono",
+                        "bind": {
+                          "text": {
+                            "$item": "path"
+                          }
+                        }
+                      },
+                      {
+                        "id": "sync-conflict-btns",
+                        "part": "shadcn:stack",
+                        "props": {
+                          "direction": "row",
+                          "gap": "1"
+                        },
+                        "children": [
+                          {
+                            "id": "sync-conflict-accept-btn",
+                            "part": "console-action-btn",
+                            "props": {
+                              "label": {
+                                "$t": "console:sync.acceptBtn"
+                              },
+                              "size": "sm"
+                            },
+                            "bind": {
+                              "variant": {
+                                "$item": "acceptVariant"
+                              }
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "set-sync-decision",
+                                    "args": {
+                                      "path": {
+                                        "$item": "path"
+                                      },
+                                      "decision": "accept"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "id": "sync-conflict-skip-btn",
+                            "part": "console-action-btn",
+                            "props": {
+                              "label": {
+                                "$t": "console:sync.skipBtn"
+                              },
+                              "size": "sm"
+                            },
+                            "bind": {
+                              "variant": {
+                                "$item": "skipVariant"
+                              }
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "set-sync-decision",
+                                    "args": {
+                                      "path": {
+                                        "$item": "path"
+                                      },
+                                      "decision": "skip"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "sync-conflict-error",
+                "part": "shadcn:stack",
+                "className": "ts-alert",
+                "when": {
+                  "store": "ui",
+                  "select": "dialogError"
+                },
+                "aria": {
+                  "role": "alert"
+                },
+                "props": {
+                  "direction": "row",
+                  "gap": "3",
+                  "align": "start"
+                },
+                "children": [
+                  {
+                    "id": "sync-conflict-error-lead",
+                    "part": "shadcn:text",
+                    "className": "ts-alert-lead",
+                    "props": {
+                      "text": {
+                        "$t": "console:common.alertLead"
+                      }
+                    }
+                  },
+                  {
+                    "id": "sync-conflict-error-message",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "inherit"
+                    },
+                    "bind": {
+                      "text": {
+                        "store": "ui",
+                        "select": "dialogError"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "sync-conflict-actions",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "row",
+                  "justify": "end",
+                  "gap": "2"
+                },
+                "children": [
+                  {
+                    "id": "sync-conflict-cancel-btn",
+                    "part": "console-action-btn",
+                    "props": {
+                      "label": {
+                        "$t": "console:delivery.cancel"
+                      },
+                      "variant": "ghost"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "close-dialog",
+                            "args": {
+                              "dialog": "syncConflictOpen"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "sync-conflict-confirm-btn",
+                    "part": "console-action-btn",
+                    "props": {
+                      "label": {
+                        "$t": "console:sync.confirmBtn"
+                      },
+                      "variant": "primary",
+                      "testId": "sync-conflict-confirm-btn"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "confirm-sync-governance"
+                          }
+                        ]
+                      }
+                    },
+                    "bind": {
+                      "disabled": {
+                        "store": "ui",
+                        "select": "dialogBusy"
+                      },
+                      "ariaBusy": {
+                        "store": "ui",
+                        "select": "dialogBusy"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "data": {
+          "testid": "sync-conflict-dialog"
+        }
+      }
+    ],
+    "when": {
+      "store": "ui",
+      "select": "syncConflictOpen"
+    }
+  }
+}

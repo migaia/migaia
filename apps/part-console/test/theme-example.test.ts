@@ -5,7 +5,6 @@
  * - That code is the sample card the project gets, and the manifest preview shows the stylesheet
  *   lines the service writes.
  */
-import { readFileSync } from 'node:fs'
 import {
   deriveThemeCssEntries,
   THEME_SAMPLE_PATH,
@@ -14,6 +13,7 @@ import {
 } from '@migaia/part-host'
 import { describe, expect, it } from 'vitest'
 import { computeNewProjectDraft } from '../metadata/derives/new-project-draft.ts'
+import { readComposed } from './composed-metadata.ts'
 
 /** Node of a page document. */
 type INode = {
@@ -80,7 +80,7 @@ describe('theme strategy choice', () => {
 
   it('is a radio group with the code block right under it', () => {
     const page = JSON.parse(
-      readFileSync(new URL('../metadata/pages/create-project.json', import.meta.url), 'utf8')
+      readComposed(new URL('../metadata/pages/create-project.json', import.meta.url))
     ) as { readonly root?: INode } & INode
     const group = find(page.root ?? page, 'create-proj-theme-mode-group')
     const children = group?.children ?? []

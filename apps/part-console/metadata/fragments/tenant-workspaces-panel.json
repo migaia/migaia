@@ -1,0 +1,338 @@
+{
+  "id": "tenant-workspaces-panel",
+  "title": {
+    "zh": "工作空间列表",
+    "en": "Tenant workspaces panel"
+  },
+  "root": {
+    "id": "tenant-workspaces-panel",
+    "part": "shadcn:stack",
+    "className": "ts-table-card",
+    "props": {
+      "gap": "0",
+      "direction": "column"
+    },
+    "aria": {
+      "role": "region",
+      "label": {
+        "$t": "console:nav.workspaces"
+      }
+    },
+    "data": {
+      "testid": "tenant-workspaces-panel"
+    },
+    "children": [
+      {
+        "id": "tenant-workspaces-head",
+        "part": "shadcn:stack",
+        "className": "ts-table-card-head",
+        "props": {
+          "direction": "row",
+          "align": "center"
+        },
+        "children": [
+          {
+            "id": "tenant-workspaces-heading",
+            "part": "shadcn:text",
+            "className": "ts-table-card-title",
+            "props": {
+              "text": {
+                "$t": "console:nav.workspaces"
+              }
+            }
+          },
+          {
+            "id": "tenant-create-ws-btn",
+            "part": "console-action-btn",
+            "when": {
+              "derive": "home-view",
+              "select": "canWrite"
+            },
+            "props": {
+              "label": {
+                "$t": "console:workspace.createBtn"
+              },
+              "tabIndex": 0,
+              "ariaLabel": {
+                "$t": "console:workspace.createBtn"
+              },
+              "testId": "tenant-home-primary-btn",
+              "size": "sm",
+              "variant": "primary"
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "navigate",
+                    "args": {
+                      "path": {
+                        "derive": "shell-view",
+                        "select": "newWorkspacePath"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "tenant-ws-table",
+        "part": "shadcn:table",
+        "className": "ts-table",
+        "when": {
+          "derive": "home-view",
+          "select": "hasWorkspaces"
+        },
+        "children": [
+          {
+            "id": "tenant-ws-table-header",
+            "part": "shadcn:table-header",
+            "children": [
+              {
+                "id": "tenant-ws-table-head-row",
+                "part": "shadcn:table-row",
+                "children": [
+                  {
+                    "id": "tenant-ws-h-title",
+                    "part": "shadcn:table-head",
+                    "props": {
+                      "text": {
+                        "$t": "console:common.name"
+                      }
+                    }
+                  },
+                  {
+                    "id": "tenant-ws-h-id",
+                    "part": "shadcn:table-head",
+                    "props": {
+                      "text": {
+                        "$t": "console:common.id"
+                      }
+                    }
+                  },
+                  {
+                    "id": "tenant-ws-h-projects",
+                    "part": "shadcn:table-head",
+                    "className": "ts-actions",
+                    "props": {
+                      "text": {
+                        "$t": "console:org.wsColProjects"
+                      },
+                      "align": "right"
+                    }
+                  },
+                  {
+                    "id": "tenant-ws-h-actions",
+                    "part": "shadcn:table-head",
+                    "className": "w-14",
+                    "aria": {
+                      "label": {
+                        "$t": "console:workspace.delete"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "tenant-ws-table-body",
+            "part": "shadcn:table-body",
+            "template": {
+              "rows": {
+                "derive": "home-view",
+                "select": "workspaceRows"
+              },
+              "itemKey": "id"
+            },
+            "children": [
+              {
+                "id": "tenant-ws-row",
+                "part": "shadcn:table-row",
+                "children": [
+                  {
+                    "id": "tenant-ws-c-title",
+                    "part": "shadcn:table-cell",
+                    "children": [
+                      {
+                        "id": "tenant-ws-open",
+                        "part": "console-action-btn",
+                        "className": "ts-row-link",
+                        "props": {
+                          "variant": "ghost",
+                          "tabIndex": 0
+                        },
+                        "bind": {
+                          "label": {
+                            "$item": "title"
+                          }
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "navigate",
+                                "args": {
+                                  "path": {
+                                    "$item": "href"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tenant-ws-c-id",
+                    "part": "shadcn:table-cell",
+                    "children": [
+                      {
+                        "id": "tenant-ws-c-id-text",
+                        "part": "shadcn:text",
+                        "className": "ts-mono",
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$item": "id"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tenant-ws-c-projects",
+                    "part": "shadcn:table-cell",
+                    "className": "ts-actions",
+                    "props": {
+                      "align": "right"
+                    },
+                    "children": [
+                      {
+                        "id": "tenant-ws-c-projects-fig",
+                        "part": "shadcn:stack",
+                        "className": "ts-fig",
+                        "props": {
+                          "direction": "row",
+                          "gap": "0"
+                        },
+                        "children": [
+                          {
+                            "id": "tenant-ws-c-projects-text",
+                            "part": "shadcn:text",
+                            "className": "ts-num",
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$item": "projectCount"
+                              }
+                            }
+                          },
+                          {
+                            "id": "tenant-ws-quick-open",
+                            "part": "shadcn:button",
+                            "className": "ts-quick",
+                            "aria": {
+                              "label": {
+                                "$t": "console:org.openWorkspace"
+                              }
+                            },
+                            "props": {
+                              "variant": "ghost",
+                              "size": "icon-sm",
+                              "icon": "open",
+                              "title": {
+                                "$t": "console:org.openWorkspace"
+                              }
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "navigate",
+                                    "args": {
+                                      "path": {
+                                        "$item": "href"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tenant-ws-c-actions",
+                    "part": "shadcn:table-cell",
+                    "props": {
+                      "align": "right"
+                    },
+                    "children": [
+                      {
+                        "id": "tenant-ws-delete",
+                        "part": "shadcn:button",
+                        "className": "ts-quick ts-quick-danger",
+                        "when": {
+                          "$item": "canDelete"
+                        },
+                        "aria": {
+                          "label": {
+                            "$t": "console:workspace.delete"
+                          }
+                        },
+                        "props": {
+                          "variant": "ghost",
+                          "size": "icon-sm",
+                          "icon": "trash",
+                          "title": {
+                            "$t": "console:workspace.delete"
+                          },
+                          "testId": "tenant-ws-delete"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "open-workspace-delete",
+                                "args": {
+                                  "value": {
+                                    "$item": "id"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tenant-ws-empty-note",
+        "part": "shadcn:text",
+        "className": "ts-table-card-empty",
+        "when": {
+          "derive": "home-view",
+          "select": "isEmptyWorkspaces"
+        },
+        "props": {
+          "text": {
+            "$t": "console:tenant.emptyWorkspaces"
+          }
+        }
+      }
+    ]
+  }
+}

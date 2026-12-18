@@ -7,7 +7,6 @@
  * - The grant dialog picks the workspace from the organization's workspaces;
  * - The dialogs show the refusal and disable their submit button while busy.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { computeMembersOutboxView } from '../metadata/derives/members-outbox-view.ts'
 import { runCopyProject } from '../metadata/effects/copy-project.ts'
@@ -18,6 +17,7 @@ import { runCreateWorkspace } from '../metadata/effects/create-workspace.ts'
 import { runGrantWorkspace } from '../metadata/effects/grant-workspace.ts'
 import { runSetMemberRole } from '../metadata/effects/set-member-role.ts'
 import { tConsole } from '../metadata/messages/console.ts'
+import { readComposed } from './composed-metadata.ts'
 
 vi.mock('../metadata/helpers/nav.ts', async (original) => ({
   ...(await original<Record<string, unknown>>()),
@@ -223,7 +223,7 @@ function allNodes(node: INode, out: INode[] = []): INode[] {
 /** Root node of metadata document `file`. */
 function rootOf(file: string): INode {
   /** Parsed document. */
-  const doc = JSON.parse(readFileSync(new URL(`../metadata/${file}`, import.meta.url), 'utf8')) as {
+  const doc = JSON.parse(readComposed(new URL(`../metadata/${file}`, import.meta.url))) as {
     readonly root: INode
   }
   return doc.root

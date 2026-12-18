@@ -283,9 +283,12 @@ const Node_governance_body_ref__governance_kind_picker = memo(
   }
 )
 
-/** Node "governance-body-ref__governance-asset-name" · part shadcn:text · pages/governance.json */
-const Node_governance_body_ref__governance_asset_name = memo(
-  function Node_governance_body_ref__governance_asset_name(nodeProps: {
+/**
+ * Node "governance-body-ref__governance-asset-list__governance-asset-name" · part shadcn:text ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_asset_list__governance_asset_name = memo(
+  function Node_governance_body_ref__governance_asset_list__governance_asset_name(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -304,9 +307,12 @@ const Node_governance_body_ref__governance_asset_name = memo(
   }
 )
 
-/** Node "governance-body-ref__governance-asset-id" · part shadcn:text · pages/governance.json */
-const Node_governance_body_ref__governance_asset_id = memo(
-  function Node_governance_body_ref__governance_asset_id(nodeProps: {
+/**
+ * Node "governance-body-ref__governance-asset-list__governance-asset-id" · part shadcn:text ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_asset_list__governance_asset_id = memo(
+  function Node_governance_body_ref__governance_asset_list__governance_asset_id(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -323,9 +329,12 @@ const Node_governance_body_ref__governance_asset_id = memo(
   }
 )
 
-/** Node "governance-body-ref__governance-asset-main" · part shadcn:stack · pages/governance.json */
-const Node_governance_body_ref__governance_asset_main = memo(
-  function Node_governance_body_ref__governance_asset_main(nodeProps: {
+/**
+ * Node "governance-body-ref__governance-asset-list__governance-asset-main" · part shadcn:stack ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_asset_list__governance_asset_main = memo(
+  function Node_governance_body_ref__governance_asset_list__governance_asset_main(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -334,16 +343,25 @@ const Node_governance_body_ref__governance_asset_main = memo(
     void itemIndex
     return (
       <Part_shadcn_stack gap={'1'} direction={'column'} className={'gov-ledger-main min-w-0'}>
-        <Node_governance_body_ref__governance_asset_name item={item} itemIndex={itemIndex} />
-        <Node_governance_body_ref__governance_asset_id item={item} itemIndex={itemIndex} />
+        <Node_governance_body_ref__governance_asset_list__governance_asset_name
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_governance_body_ref__governance_asset_list__governance_asset_id
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "governance-body-ref__governance-asset-kind" · part shadcn:text · pages/governance.json */
-const Node_governance_body_ref__governance_asset_kind = memo(
-  function Node_governance_body_ref__governance_asset_kind(nodeProps: {
+/**
+ * Node "governance-body-ref__governance-asset-list__governance-asset-kind" · part shadcn:text ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_asset_list__governance_asset_kind = memo(
+  function Node_governance_body_ref__governance_asset_list__governance_asset_kind(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -356,11 +374,11 @@ const Node_governance_body_ref__governance_asset_kind = memo(
 )
 
 /**
- * Node "governance-body-ref__governance-asset-provenance" · part shadcn:text ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-asset-list__governance-asset-provenance" · part shadcn:text
+ * · pages/governance.json
  */
-const Node_governance_body_ref__governance_asset_provenance = memo(
-  function Node_governance_body_ref__governance_asset_provenance(nodeProps: {
+const Node_governance_body_ref__governance_asset_list__governance_asset_provenance = memo(
+  function Node_governance_body_ref__governance_asset_list__governance_asset_provenance(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -372,9 +390,12 @@ const Node_governance_body_ref__governance_asset_provenance = memo(
   }
 )
 
-/** Node "governance-body-ref__governance-asset-version" · part shadcn:text · pages/governance.json */
-const Node_governance_body_ref__governance_asset_version = memo(
-  function Node_governance_body_ref__governance_asset_version(nodeProps: {
+/**
+ * Node "governance-body-ref__governance-asset-list__governance-asset-version" · part shadcn:text ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_asset_list__governance_asset_version = memo(
+  function Node_governance_body_ref__governance_asset_list__governance_asset_version(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -387,11 +408,11 @@ const Node_governance_body_ref__governance_asset_version = memo(
 )
 
 /**
- * Node "governance-body-ref__governance-preview-btn" · part console-action-btn ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-asset-list__governance-preview-btn" · part
+ * console-action-btn · pages/governance.json
  */
-const Node_governance_body_ref__governance_preview_btn = memo(
-  function Node_governance_body_ref__governance_preview_btn(nodeProps: {
+const Node_governance_body_ref__governance_asset_list__governance_preview_btn = memo(
+  function Node_governance_body_ref__governance_asset_list__governance_preview_btn(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -438,9 +459,12 @@ const Node_governance_body_ref__governance_preview_btn = memo(
   }
 )
 
-/** Node "governance-body-ref__governance-edit-btn" · part console-action-btn · pages/governance.json */
-const Node_governance_body_ref__governance_edit_btn = memo(
-  function Node_governance_body_ref__governance_edit_btn(nodeProps: {
+/**
+ * Node "governance-body-ref__governance-asset-list__governance-edit-btn" · part console-action-btn
+ * · pages/governance.json
+ */
+const Node_governance_body_ref__governance_asset_list__governance_edit_btn = memo(
+  function Node_governance_body_ref__governance_asset_list__governance_edit_btn(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -489,9 +513,12 @@ const Node_governance_body_ref__governance_edit_btn = memo(
   }
 )
 
-/** Node "governance-body-ref__governance-ship-btn" · part console-action-btn · pages/governance.json */
-const Node_governance_body_ref__governance_ship_btn = memo(
-  function Node_governance_body_ref__governance_ship_btn(nodeProps: {
+/**
+ * Node "governance-body-ref__governance-asset-list__governance-ship-btn" · part console-action-btn
+ * · pages/governance.json
+ */
+const Node_governance_body_ref__governance_asset_list__governance_ship_btn = memo(
+  function Node_governance_body_ref__governance_asset_list__governance_ship_btn(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -541,11 +568,11 @@ const Node_governance_body_ref__governance_ship_btn = memo(
 )
 
 /**
- * Node "governance-body-ref__governance-delete-btn" · part console-action-btn ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-asset-list__governance-delete-btn" · part
+ * console-action-btn · pages/governance.json
  */
-const Node_governance_body_ref__governance_delete_btn = memo(
-  function Node_governance_body_ref__governance_delete_btn(nodeProps: {
+const Node_governance_body_ref__governance_asset_list__governance_delete_btn = memo(
+  function Node_governance_body_ref__governance_asset_list__governance_delete_btn(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -592,9 +619,12 @@ const Node_governance_body_ref__governance_delete_btn = memo(
   }
 )
 
-/** Node "governance-body-ref__governance-row-actions" · part shadcn:stack · pages/governance.json */
-const Node_governance_body_ref__governance_row_actions = memo(
-  function Node_governance_body_ref__governance_row_actions(nodeProps: {
+/**
+ * Node "governance-body-ref__governance-asset-list__governance-row-actions" · part shadcn:stack ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_asset_list__governance_row_actions = memo(
+  function Node_governance_body_ref__governance_asset_list__governance_row_actions(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -603,18 +633,33 @@ const Node_governance_body_ref__governance_row_actions = memo(
     void itemIndex
     return (
       <Part_shadcn_stack direction={'row'} align={'center'} gap={'1'} className={'gov-row-actions'}>
-        <Node_governance_body_ref__governance_preview_btn item={item} itemIndex={itemIndex} />
-        <Node_governance_body_ref__governance_edit_btn item={item} itemIndex={itemIndex} />
-        <Node_governance_body_ref__governance_ship_btn item={item} itemIndex={itemIndex} />
-        <Node_governance_body_ref__governance_delete_btn item={item} itemIndex={itemIndex} />
+        <Node_governance_body_ref__governance_asset_list__governance_preview_btn
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_governance_body_ref__governance_asset_list__governance_edit_btn
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_governance_body_ref__governance_asset_list__governance_ship_btn
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_governance_body_ref__governance_asset_list__governance_delete_btn
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "governance-body-ref__governance-asset-meta" · part shadcn:stack · pages/governance.json */
-const Node_governance_body_ref__governance_asset_meta = memo(
-  function Node_governance_body_ref__governance_asset_meta(nodeProps: {
+/**
+ * Node "governance-body-ref__governance-asset-list__governance-asset-meta" · part shadcn:stack ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_asset_list__governance_asset_meta = memo(
+  function Node_governance_body_ref__governance_asset_list__governance_asset_meta(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -623,19 +668,36 @@ const Node_governance_body_ref__governance_asset_meta = memo(
     void itemIndex
     return (
       <Part_shadcn_stack direction={'row'} align={'center'} gap={'3'} className={'gov-ledger-meta'}>
-        <Node_governance_body_ref__governance_asset_kind item={item} itemIndex={itemIndex} />
-        <Node_governance_body_ref__governance_asset_provenance item={item} itemIndex={itemIndex} />
-        <Node_governance_body_ref__governance_asset_version item={item} itemIndex={itemIndex} />
-        <Node_governance_body_ref__governance_row_actions item={item} itemIndex={itemIndex} />
+        <Node_governance_body_ref__governance_asset_list__governance_asset_kind
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_governance_body_ref__governance_asset_list__governance_asset_provenance
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_governance_body_ref__governance_asset_list__governance_asset_version
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_governance_body_ref__governance_asset_list__governance_row_actions
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_stack>
     )
   }
 )
 
-const ATTRS_governance_body_ref__governance_asset_row = { role: 'listitem' } as const
-/** Node "governance-body-ref__governance-asset-row" · part shadcn:stack · pages/governance.json */
-const Node_governance_body_ref__governance_asset_row = memo(
-  function Node_governance_body_ref__governance_asset_row(nodeProps: {
+const ATTRS_governance_body_ref__governance_asset_list__governance_asset_row = {
+  role: 'listitem'
+} as const
+/**
+ * Node "governance-body-ref__governance-asset-list__governance-asset-row" · part shadcn:stack ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_asset_list__governance_asset_row = memo(
+  function Node_governance_body_ref__governance_asset_list__governance_asset_row(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -648,11 +710,17 @@ const Node_governance_body_ref__governance_asset_row = memo(
         align={'center'}
         justify={'between'}
         gap={'4'}
-        attrs={ATTRS_governance_body_ref__governance_asset_row}
+        attrs={ATTRS_governance_body_ref__governance_asset_list__governance_asset_row}
         className={'gov-ledger-row px-[14px] py-[10px] border-b border-[var(--line-soft)]'}
       >
-        <Node_governance_body_ref__governance_asset_main item={item} itemIndex={itemIndex} />
-        <Node_governance_body_ref__governance_asset_meta item={item} itemIndex={itemIndex} />
+        <Node_governance_body_ref__governance_asset_list__governance_asset_main
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_governance_body_ref__governance_asset_list__governance_asset_meta
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_stack>
     )
   }
@@ -684,7 +752,7 @@ const Node_governance_body_ref__governance_asset_list = memo(
         }
       >
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_governance_body_ref__governance_asset_row
+          <Node_governance_body_ref__governance_asset_list__governance_asset_row
             key={String((item as any)?.['key'] ?? itemIndex)}
             item={item}
             itemIndex={itemIndex}
@@ -732,48 +800,49 @@ const Node_governance_body_ref__governance_asset_empty = memo(
 )
 
 /**
- * Node "governance-body-ref__governance-editor-dialog-title" · part shadcn:dialog-title ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-editor-dialog__governance-editor-dialog-title" · part
+ * shadcn:dialog-title · pages/governance.json
  */
-const Node_governance_body_ref__governance_editor_dialog_title = memo(
-  function Node_governance_body_ref__governance_editor_dialog_title() {
+const Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_title = memo(
+  function Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_title() {
     const t = useT(i18n)
     return <Part_shadcn_dialog_title text={t('console:gov.editorTitle')} />
   }
 )
 
 /**
- * Node "governance-body-ref__governance-editor-dialog-description" · part shadcn:dialog-description
- * · pages/governance.json
+ * Node "governance-body-ref__governance-editor-dialog__governance-editor-dialog-description" · part
+ * shadcn:dialog-description · pages/governance.json
  */
-const Node_governance_body_ref__governance_editor_dialog_description = memo(
-  function Node_governance_body_ref__governance_editor_dialog_description() {
-    const t = useT(i18n)
-    return <Part_shadcn_dialog_description text={t('console:gov.editorDesc')} />
-  }
-)
+const Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_description =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_description() {
+      const t = useT(i18n)
+      return <Part_shadcn_dialog_description text={t('console:gov.editorDesc')} />
+    }
+  )
 
 /**
- * Node "governance-body-ref__governance-editor-dialog-header" · part shadcn:dialog-header ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-editor-dialog__governance-editor-dialog-header" · part
+ * shadcn:dialog-header · pages/governance.json
  */
-const Node_governance_body_ref__governance_editor_dialog_header = memo(
-  function Node_governance_body_ref__governance_editor_dialog_header() {
+const Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_header = memo(
+  function Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_header() {
     return (
       <Part_shadcn_dialog_header className={'ts-dialog-h'}>
-        <Node_governance_body_ref__governance_editor_dialog_title />
-        <Node_governance_body_ref__governance_editor_dialog_description />
+        <Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_title />
+        <Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_description />
       </Part_shadcn_dialog_header>
     )
   }
 )
 
 /**
- * Node "governance-body-ref__gov-detail-tab-picker-tab" · part shadcn:tabs-trigger ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-editor-dialog__gov-detail-tab-picker-tab" · part
+ * shadcn:tabs-trigger · pages/governance.json
  */
-const Node_governance_body_ref__gov_detail_tab_picker_tab = memo(
-  function Node_governance_body_ref__gov_detail_tab_picker_tab(nodeProps: {
+const Node_governance_body_ref__governance_editor_dialog__gov_detail_tab_picker_tab = memo(
+  function Node_governance_body_ref__governance_editor_dialog__gov_detail_tab_picker_tab(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -788,11 +857,11 @@ const Node_governance_body_ref__gov_detail_tab_picker_tab = memo(
 )
 
 /**
- * Node "governance-body-ref__gov-detail-tab-picker-list" · part shadcn:tabs-list ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-editor-dialog__gov-detail-tab-picker-list" · part
+ * shadcn:tabs-list · pages/governance.json
  */
-const Node_governance_body_ref__gov_detail_tab_picker_list = memo(
-  function Node_governance_body_ref__gov_detail_tab_picker_list() {
+const Node_governance_body_ref__governance_editor_dialog__gov_detail_tab_picker_list = memo(
+  function Node_governance_body_ref__governance_editor_dialog__gov_detail_tab_picker_list() {
     const t = useT(i18n)
     const attr_aria_label = t('console:gov.tabStructured')
     const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
@@ -800,7 +869,7 @@ const Node_governance_body_ref__gov_detail_tab_picker_list = memo(
     return (
       <Part_shadcn_tabs_list variant={'line'} attrs={attrs}>
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_governance_body_ref__gov_detail_tab_picker_tab
+          <Node_governance_body_ref__governance_editor_dialog__gov_detail_tab_picker_tab
             key={String((item as any)?.['id'] ?? itemIndex)}
             item={item}
             itemIndex={itemIndex}
@@ -811,9 +880,12 @@ const Node_governance_body_ref__gov_detail_tab_picker_list = memo(
   }
 )
 
-/** Node "governance-body-ref__gov-detail-tab-picker" · part shadcn:tabs · pages/governance.json */
-const Node_governance_body_ref__gov_detail_tab_picker = memo(
-  function Node_governance_body_ref__gov_detail_tab_picker() {
+/**
+ * Node "governance-body-ref__governance-editor-dialog__gov-detail-tab-picker" · part shadcn:tabs ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_detail_tab_picker = memo(
+  function Node_governance_body_ref__governance_editor_dialog__gov_detail_tab_picker() {
     const mountedRef = useRef(true)
     useEffect(() => {
       mountedRef.current = true
@@ -836,1217 +908,1343 @@ const Node_governance_body_ref__gov_detail_tab_picker = memo(
     }, [])
     return (
       <Part_shadcn_tabs value={bind_value} onChange={onChange}>
-        <Node_governance_body_ref__gov_detail_tab_picker_list />
+        <Node_governance_body_ref__governance_editor_dialog__gov_detail_tab_picker_list />
       </Part_shadcn_tabs>
     )
   }
 )
 
 /**
- * Node "governance-body-ref__gov-structured-theme-table-h-token" · part shadcn:table-head ·
- * pages/governance.json
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-theme-table__gov-structured-theme-table-h-token"
+ * · part shadcn:table-head · pages/governance.json
  */
-const Node_governance_body_ref__gov_structured_theme_table_h_token = memo(
-  function Node_governance_body_ref__gov_structured_theme_table_h_token() {
-    const t = useT(i18n)
-    return <Part_shadcn_table_head text={t('console:materials.colToken')} />
-  }
-)
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_h_token =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_h_token() {
+      const t = useT(i18n)
+      return <Part_shadcn_table_head text={t('console:materials.colToken')} />
+    }
+  )
 
 /**
- * Node "governance-body-ref__gov-structured-theme-table-h-dark" · part shadcn:table-head ·
- * pages/governance.json
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-theme-table__gov-structured-theme-table-h-dark"
+ * · part shadcn:table-head · pages/governance.json
  */
-const Node_governance_body_ref__gov_structured_theme_table_h_dark = memo(
-  function Node_governance_body_ref__gov_structured_theme_table_h_dark() {
-    const t = useT(i18n)
-    return <Part_shadcn_table_head text={t('console:materials.colDark')} />
-  }
-)
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_h_dark =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_h_dark() {
+      const t = useT(i18n)
+      return <Part_shadcn_table_head text={t('console:materials.colDark')} />
+    }
+  )
 
 /**
- * Node "governance-body-ref__gov-structured-theme-table-h-light" · part shadcn:table-head ·
- * pages/governance.json
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-theme-table__gov-structured-theme-table-h-light"
+ * · part shadcn:table-head · pages/governance.json
  */
-const Node_governance_body_ref__gov_structured_theme_table_h_light = memo(
-  function Node_governance_body_ref__gov_structured_theme_table_h_light() {
-    const t = useT(i18n)
-    return <Part_shadcn_table_head text={t('console:materials.colLight')} />
-  }
-)
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_h_light =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_h_light() {
+      const t = useT(i18n)
+      return <Part_shadcn_table_head text={t('console:materials.colLight')} />
+    }
+  )
 
 /**
- * Node "governance-body-ref__gov-structured-theme-table-head-row" · part shadcn:table-row ·
- * pages/governance.json
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-theme-table__gov-structured-theme-table-head-row"
+ * · part shadcn:table-row · pages/governance.json
  */
-const Node_governance_body_ref__gov_structured_theme_table_head_row = memo(
-  function Node_governance_body_ref__gov_structured_theme_table_head_row() {
-    return (
-      <Part_shadcn_table_row>
-        <Node_governance_body_ref__gov_structured_theme_table_h_token />
-        <Node_governance_body_ref__gov_structured_theme_table_h_dark />
-        <Node_governance_body_ref__gov_structured_theme_table_h_light />
-      </Part_shadcn_table_row>
-    )
-  }
-)
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_head_row =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_head_row() {
+      return (
+        <Part_shadcn_table_row>
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_h_token />
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_h_dark />
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_h_light />
+        </Part_shadcn_table_row>
+      )
+    }
+  )
 
 /**
- * Node "governance-body-ref__gov-structured-theme-table-header" · part shadcn:table-header ·
- * pages/governance.json
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-theme-table__gov-structured-theme-table-header"
+ * · part shadcn:table-header · pages/governance.json
  */
-const Node_governance_body_ref__gov_structured_theme_table_header = memo(
-  function Node_governance_body_ref__gov_structured_theme_table_header() {
-    return (
-      <Part_shadcn_table_header>
-        <Node_governance_body_ref__gov_structured_theme_table_head_row />
-      </Part_shadcn_table_header>
-    )
-  }
-)
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_header =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_header() {
+      return (
+        <Part_shadcn_table_header>
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_head_row />
+        </Part_shadcn_table_header>
+      )
+    }
+  )
 
 /**
- * Node "governance-body-ref__gov-structured-theme-table-c-token-text" · part shadcn:text ·
- * pages/governance.json
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-theme-table__gov-structured-theme-table-c-token-text"
+ * · part shadcn:text · pages/governance.json
  */
-const Node_governance_body_ref__gov_structured_theme_table_c_token_text = memo(
-  function Node_governance_body_ref__gov_structured_theme_table_c_token_text(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_text
-        variant={'inherit'}
-        text={(item as any)?.['token'] as any}
-        className={'font-bold'}
-      />
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-theme-table-c-token" · part shadcn:table-cell ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_theme_table_c_token = memo(
-  function Node_governance_body_ref__gov_structured_theme_table_c_token(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_table_cell>
-        <Node_governance_body_ref__gov_structured_theme_table_c_token_text
-          item={item}
-          itemIndex={itemIndex}
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_c_token_text =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_c_token_text(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_text
+          variant={'inherit'}
+          text={(item as any)?.['token'] as any}
+          className={'font-bold'}
         />
-      </Part_shadcn_table_cell>
-    )
-  }
-)
+      )
+    }
+  )
 
 /**
- * Node "governance-body-ref__gov-structured-theme-table-c-dark-input" · part shadcn:cell-input ·
- * pages/governance.json
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-theme-table__gov-structured-theme-table-c-token"
+ * · part shadcn:table-cell · pages/governance.json
  */
-const Node_governance_body_ref__gov_structured_theme_table_c_dark_input = memo(
-  function Node_governance_body_ref__gov_structured_theme_table_c_dark_input(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const genRef_change = useRef(0)
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        const __gen = ++genRef_change.current
-        try {
-          await run_gov_edit_structured_text({ table: 'theme', change: detail })
-          if (!mountedRef.current || genRef_change.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_change.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_shadcn_cell_input
-        rowKey={(item as any)?.['id'] as any}
-        column={'dark'}
-        value={(item as any)?.['dark'] as any}
-        onChange={onChange}
-      />
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-theme-table-c-dark" · part shadcn:table-cell ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_theme_table_c_dark = memo(
-  function Node_governance_body_ref__gov_structured_theme_table_c_dark(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_table_cell>
-        <Node_governance_body_ref__gov_structured_theme_table_c_dark_input
-          item={item}
-          itemIndex={itemIndex}
-        />
-      </Part_shadcn_table_cell>
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-theme-table-c-light-input" · part shadcn:cell-input ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_theme_table_c_light_input = memo(
-  function Node_governance_body_ref__gov_structured_theme_table_c_light_input(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const genRef_change = useRef(0)
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        const __gen = ++genRef_change.current
-        try {
-          await run_gov_edit_structured_text({ table: 'theme', change: detail })
-          if (!mountedRef.current || genRef_change.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_change.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_shadcn_cell_input
-        rowKey={(item as any)?.['id'] as any}
-        column={'light'}
-        value={(item as any)?.['light'] as any}
-        onChange={onChange}
-      />
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-theme-table-c-light" · part shadcn:table-cell ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_theme_table_c_light = memo(
-  function Node_governance_body_ref__gov_structured_theme_table_c_light(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_table_cell>
-        <Node_governance_body_ref__gov_structured_theme_table_c_light_input
-          item={item}
-          itemIndex={itemIndex}
-        />
-      </Part_shadcn_table_cell>
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-theme-table-row" · part shadcn:table-row ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_theme_table_row = memo(
-  function Node_governance_body_ref__gov_structured_theme_table_row(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_table_row>
-        <Node_governance_body_ref__gov_structured_theme_table_c_token
-          item={item}
-          itemIndex={itemIndex}
-        />
-        <Node_governance_body_ref__gov_structured_theme_table_c_dark
-          item={item}
-          itemIndex={itemIndex}
-        />
-        <Node_governance_body_ref__gov_structured_theme_table_c_light
-          item={item}
-          itemIndex={itemIndex}
-        />
-      </Part_shadcn_table_row>
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-theme-table-body" · part shadcn:table-body ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_theme_table_body = memo(
-  function Node_governance_body_ref__gov_structured_theme_table_body() {
-    const tplRows = (useDerive_governance_editor_view() as any)?.['themeRows']
-    return (
-      <Part_shadcn_table_body>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_governance_body_ref__gov_structured_theme_table_row
-            key={String((item as any)?.['id'] ?? itemIndex)}
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_c_token =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_c_token(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_table_cell>
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_c_token_text
             item={item}
             itemIndex={itemIndex}
           />
-        ))}
-      </Part_shadcn_table_body>
-    )
-  }
-)
+        </Part_shadcn_table_cell>
+      )
+    }
+  )
 
 /**
- * Node "governance-body-ref__gov-structured-theme-table" · part shadcn:table ·
- * pages/governance.json
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-theme-table__gov-structured-theme-table-c-dark-input"
+ * · part shadcn:cell-input · pages/governance.json
  */
-const Node_governance_body_ref__gov_structured_theme_table = memo(
-  function Node_governance_body_ref__gov_structured_theme_table() {
-    const cond_0 = (useDerive_governance_editor_view() as any)?.['isThemeKind']
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_table className={'ts-table'}>
-        <Node_governance_body_ref__gov_structured_theme_table_header />
-        <Node_governance_body_ref__gov_structured_theme_table_body />
-      </Part_shadcn_table>
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-live-preview-title" · part shadcn:text ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_live_preview_title = memo(
-  function Node_governance_body_ref__gov_structured_live_preview_title() {
-    const t = useT(i18n)
-    const cond_0 = (useDerive_governance_editor_view() as any)?.['isThemeKind']
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_text
-        text={t('console:gov.livePreviewTitle')}
-        className={'console-section-title'}
-      />
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-live-preview" · part console-theme-preview ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_live_preview = memo(
-  function Node_governance_body_ref__gov_structured_live_preview() {
-    const t = useT(i18n)
-    const cond_0 = (useDerive_governance_editor_view() as any)?.['isThemeKind']
-    const bind_themes = (useDerive_governance_editor_view() as any)?.['themePreview']
-    if (!cond_0) return null
-    return (
-      <Part_console_theme_preview sample={t('console:gov.previewSample')} themes={bind_themes} />
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-messages-table-h-key" · part shadcn:table-head ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_messages_table_h_key = memo(
-  function Node_governance_body_ref__gov_structured_messages_table_h_key() {
-    const t = useT(i18n)
-    return <Part_shadcn_table_head text={t('console:materials.colKey')} />
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-messages-table-h-zh" · part shadcn:table-head ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_messages_table_h_zh = memo(
-  function Node_governance_body_ref__gov_structured_messages_table_h_zh() {
-    const t = useT(i18n)
-    return <Part_shadcn_table_head text={t('console:materials.colZh')} />
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-messages-table-h-en" · part shadcn:table-head ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_messages_table_h_en = memo(
-  function Node_governance_body_ref__gov_structured_messages_table_h_en() {
-    const t = useT(i18n)
-    return <Part_shadcn_table_head text={t('console:materials.colEn')} />
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-messages-table-head-row" · part shadcn:table-row ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_messages_table_head_row = memo(
-  function Node_governance_body_ref__gov_structured_messages_table_head_row() {
-    return (
-      <Part_shadcn_table_row>
-        <Node_governance_body_ref__gov_structured_messages_table_h_key />
-        <Node_governance_body_ref__gov_structured_messages_table_h_zh />
-        <Node_governance_body_ref__gov_structured_messages_table_h_en />
-      </Part_shadcn_table_row>
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-messages-table-header" · part shadcn:table-header ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_messages_table_header = memo(
-  function Node_governance_body_ref__gov_structured_messages_table_header() {
-    return (
-      <Part_shadcn_table_header>
-        <Node_governance_body_ref__gov_structured_messages_table_head_row />
-      </Part_shadcn_table_header>
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-messages-table-c-key" · part shadcn:table-cell ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_messages_table_c_key = memo(
-  function Node_governance_body_ref__gov_structured_messages_table_c_key(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return <Part_shadcn_table_cell text={(item as any)?.['key'] as any} placeholder={'—'} />
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-messages-table-c-zh-input" · part shadcn:cell-input ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_messages_table_c_zh_input = memo(
-  function Node_governance_body_ref__gov_structured_messages_table_c_zh_input(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const genRef_change = useRef(0)
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        const __gen = ++genRef_change.current
-        try {
-          await run_gov_edit_structured_text({ table: 'messages', change: detail })
-          if (!mountedRef.current || genRef_change.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_change.current !== __gen) return
-          reportAppError(__unhandled, i18n)
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_c_dark_input =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_c_dark_input(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const mountedRef = useRef(true)
+      useEffect(() => {
+        mountedRef.current = true
+        return () => {
+          mountedRef.current = false
         }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_shadcn_cell_input
-        rowKey={(item as any)?.['id'] as any}
-        column={'zh'}
-        value={(item as any)?.['zh'] as any}
-        onChange={onChange}
-      />
-    )
-  }
-)
+      }, [])
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const genRef_change = useRef(0)
+      const onChange = useCallback(
+        async (detail?: unknown) => {
+          const __gen = ++genRef_change.current
+          try {
+            await run_gov_edit_structured_text({ table: 'theme', change: detail })
+            if (!mountedRef.current || genRef_change.current !== __gen) return
+          } catch (__unhandled) {
+            if (!mountedRef.current || genRef_change.current !== __gen) return
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      return (
+        <Part_shadcn_cell_input
+          rowKey={(item as any)?.['id'] as any}
+          column={'dark'}
+          value={(item as any)?.['dark'] as any}
+          onChange={onChange}
+        />
+      )
+    }
+  )
 
 /**
- * Node "governance-body-ref__gov-structured-messages-table-c-zh" · part shadcn:table-cell ·
- * pages/governance.json
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-theme-table__gov-structured-theme-table-c-dark"
+ * · part shadcn:table-cell · pages/governance.json
  */
-const Node_governance_body_ref__gov_structured_messages_table_c_zh = memo(
-  function Node_governance_body_ref__gov_structured_messages_table_c_zh(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_table_cell>
-        <Node_governance_body_ref__gov_structured_messages_table_c_zh_input
-          item={item}
-          itemIndex={itemIndex}
-        />
-      </Part_shadcn_table_cell>
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-messages-table-c-en-input" · part shadcn:cell-input ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_messages_table_c_en_input = memo(
-  function Node_governance_body_ref__gov_structured_messages_table_c_en_input(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const genRef_change = useRef(0)
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        const __gen = ++genRef_change.current
-        try {
-          await run_gov_edit_structured_text({ table: 'messages', change: detail })
-          if (!mountedRef.current || genRef_change.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_change.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_shadcn_cell_input
-        rowKey={(item as any)?.['id'] as any}
-        column={'en'}
-        value={(item as any)?.['en'] as any}
-        onChange={onChange}
-      />
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-messages-table-c-en" · part shadcn:table-cell ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_messages_table_c_en = memo(
-  function Node_governance_body_ref__gov_structured_messages_table_c_en(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_table_cell>
-        <Node_governance_body_ref__gov_structured_messages_table_c_en_input
-          item={item}
-          itemIndex={itemIndex}
-        />
-      </Part_shadcn_table_cell>
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-messages-table-row" · part shadcn:table-row ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_messages_table_row = memo(
-  function Node_governance_body_ref__gov_structured_messages_table_row(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_table_row>
-        <Node_governance_body_ref__gov_structured_messages_table_c_key
-          item={item}
-          itemIndex={itemIndex}
-        />
-        <Node_governance_body_ref__gov_structured_messages_table_c_zh
-          item={item}
-          itemIndex={itemIndex}
-        />
-        <Node_governance_body_ref__gov_structured_messages_table_c_en
-          item={item}
-          itemIndex={itemIndex}
-        />
-      </Part_shadcn_table_row>
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-messages-table-body" · part shadcn:table-body ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_messages_table_body = memo(
-  function Node_governance_body_ref__gov_structured_messages_table_body() {
-    const tplRows = (useDerive_governance_editor_view() as any)?.['messageRows']
-    return (
-      <Part_shadcn_table_body>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_governance_body_ref__gov_structured_messages_table_row
-            key={String((item as any)?.['id'] ?? itemIndex)}
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_c_dark =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_c_dark(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_table_cell>
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_c_dark_input
             item={item}
             itemIndex={itemIndex}
           />
-        ))}
-      </Part_shadcn_table_body>
-    )
-  }
-)
+        </Part_shadcn_table_cell>
+      )
+    }
+  )
 
 /**
- * Node "governance-body-ref__gov-structured-messages-table" · part shadcn:table ·
- * pages/governance.json
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-theme-table__gov-structured-theme-table-c-light-input"
+ * · part shadcn:cell-input · pages/governance.json
  */
-const Node_governance_body_ref__gov_structured_messages_table = memo(
-  function Node_governance_body_ref__gov_structured_messages_table() {
-    const cond_0 = (useDerive_governance_editor_view() as any)?.['isMessagesKind']
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_table className={'ts-table'}>
-        <Node_governance_body_ref__gov_structured_messages_table_header />
-        <Node_governance_body_ref__gov_structured_messages_table_body />
-      </Part_shadcn_table>
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-errors-table-h-code" · part shadcn:table-head ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_errors_table_h_code = memo(
-  function Node_governance_body_ref__gov_structured_errors_table_h_code() {
-    const t = useT(i18n)
-    return <Part_shadcn_table_head text={t('console:gov.colCode')} />
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-errors-table-h-message" · part shadcn:table-head ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_errors_table_h_message = memo(
-  function Node_governance_body_ref__gov_structured_errors_table_h_message() {
-    const t = useT(i18n)
-    return <Part_shadcn_table_head text={t('console:gov.colMessage')} />
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-errors-table-head-row" · part shadcn:table-row ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_errors_table_head_row = memo(
-  function Node_governance_body_ref__gov_structured_errors_table_head_row() {
-    return (
-      <Part_shadcn_table_row>
-        <Node_governance_body_ref__gov_structured_errors_table_h_code />
-        <Node_governance_body_ref__gov_structured_errors_table_h_message />
-      </Part_shadcn_table_row>
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-errors-table-header" · part shadcn:table-header ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_errors_table_header = memo(
-  function Node_governance_body_ref__gov_structured_errors_table_header() {
-    return (
-      <Part_shadcn_table_header>
-        <Node_governance_body_ref__gov_structured_errors_table_head_row />
-      </Part_shadcn_table_header>
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-errors-table-c-code" · part shadcn:table-cell ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_errors_table_c_code = memo(
-  function Node_governance_body_ref__gov_structured_errors_table_c_code(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return <Part_shadcn_table_cell text={(item as any)?.['code'] as any} placeholder={'—'} />
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-errors-table-c-message-input" · part shadcn:cell-input
- * · pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_errors_table_c_message_input = memo(
-  function Node_governance_body_ref__gov_structured_errors_table_c_message_input(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const genRef_change = useRef(0)
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        const __gen = ++genRef_change.current
-        try {
-          await run_gov_edit_structured_text({ table: 'errors', change: detail })
-          if (!mountedRef.current || genRef_change.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_change.current !== __gen) return
-          reportAppError(__unhandled, i18n)
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_c_light_input =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_c_light_input(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const mountedRef = useRef(true)
+      useEffect(() => {
+        mountedRef.current = true
+        return () => {
+          mountedRef.current = false
         }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_shadcn_cell_input
-        rowKey={(item as any)?.['id'] as any}
-        column={'message'}
-        value={(item as any)?.['message'] as any}
-        onChange={onChange}
-      />
-    )
-  }
-)
+      }, [])
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const genRef_change = useRef(0)
+      const onChange = useCallback(
+        async (detail?: unknown) => {
+          const __gen = ++genRef_change.current
+          try {
+            await run_gov_edit_structured_text({ table: 'theme', change: detail })
+            if (!mountedRef.current || genRef_change.current !== __gen) return
+          } catch (__unhandled) {
+            if (!mountedRef.current || genRef_change.current !== __gen) return
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      return (
+        <Part_shadcn_cell_input
+          rowKey={(item as any)?.['id'] as any}
+          column={'light'}
+          value={(item as any)?.['light'] as any}
+          onChange={onChange}
+        />
+      )
+    }
+  )
 
 /**
- * Node "governance-body-ref__gov-structured-errors-table-c-message" · part shadcn:table-cell ·
- * pages/governance.json
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-theme-table__gov-structured-theme-table-c-light"
+ * · part shadcn:table-cell · pages/governance.json
  */
-const Node_governance_body_ref__gov_structured_errors_table_c_message = memo(
-  function Node_governance_body_ref__gov_structured_errors_table_c_message(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_table_cell>
-        <Node_governance_body_ref__gov_structured_errors_table_c_message_input
-          item={item}
-          itemIndex={itemIndex}
-        />
-      </Part_shadcn_table_cell>
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-errors-table-row" · part shadcn:table-row ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_errors_table_row = memo(
-  function Node_governance_body_ref__gov_structured_errors_table_row(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_table_row>
-        <Node_governance_body_ref__gov_structured_errors_table_c_code
-          item={item}
-          itemIndex={itemIndex}
-        />
-        <Node_governance_body_ref__gov_structured_errors_table_c_message
-          item={item}
-          itemIndex={itemIndex}
-        />
-      </Part_shadcn_table_row>
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-errors-table-body" · part shadcn:table-body ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_errors_table_body = memo(
-  function Node_governance_body_ref__gov_structured_errors_table_body() {
-    const tplRows = (useDerive_governance_editor_view() as any)?.['errorRows']
-    return (
-      <Part_shadcn_table_body>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_governance_body_ref__gov_structured_errors_table_row
-            key={String((item as any)?.['id'] ?? itemIndex)}
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_c_light =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_c_light(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_table_cell>
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_c_light_input
             item={item}
             itemIndex={itemIndex}
           />
-        ))}
-      </Part_shadcn_table_body>
-    )
-  }
-)
+        </Part_shadcn_table_cell>
+      )
+    }
+  )
 
 /**
- * Node "governance-body-ref__gov-structured-errors-table" · part shadcn:table ·
- * pages/governance.json
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-theme-table__gov-structured-theme-table-row"
+ * · part shadcn:table-row · pages/governance.json
  */
-const Node_governance_body_ref__gov_structured_errors_table = memo(
-  function Node_governance_body_ref__gov_structured_errors_table() {
-    const cond_0 = (useDerive_governance_editor_view() as any)?.['isErrorsKind']
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_table className={'ts-table'}>
-        <Node_governance_body_ref__gov_structured_errors_table_header />
-        <Node_governance_body_ref__gov_structured_errors_table_body />
-      </Part_shadcn_table>
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-contract-table-h-field" · part shadcn:table-head ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_contract_table_h_field = memo(
-  function Node_governance_body_ref__gov_structured_contract_table_h_field() {
-    const t = useT(i18n)
-    return <Part_shadcn_table_head text={t('console:gov.colField')} />
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-contract-table-h-value" · part shadcn:table-head ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_contract_table_h_value = memo(
-  function Node_governance_body_ref__gov_structured_contract_table_h_value() {
-    const t = useT(i18n)
-    return <Part_shadcn_table_head text={t('console:gov.colValue')} />
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-contract-table-head-row" · part shadcn:table-row ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_contract_table_head_row = memo(
-  function Node_governance_body_ref__gov_structured_contract_table_head_row() {
-    return (
-      <Part_shadcn_table_row>
-        <Node_governance_body_ref__gov_structured_contract_table_h_field />
-        <Node_governance_body_ref__gov_structured_contract_table_h_value />
-      </Part_shadcn_table_row>
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-contract-table-header" · part shadcn:table-header ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_contract_table_header = memo(
-  function Node_governance_body_ref__gov_structured_contract_table_header() {
-    return (
-      <Part_shadcn_table_header>
-        <Node_governance_body_ref__gov_structured_contract_table_head_row />
-      </Part_shadcn_table_header>
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-contract-table-c-field" · part shadcn:table-cell ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_contract_table_c_field = memo(
-  function Node_governance_body_ref__gov_structured_contract_table_c_field(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return <Part_shadcn_table_cell text={(item as any)?.['field'] as any} placeholder={'—'} />
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-contract-table-c-value-input" · part shadcn:cell-input
- * · pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_contract_table_c_value_input = memo(
-  function Node_governance_body_ref__gov_structured_contract_table_c_value_input(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const genRef_change = useRef(0)
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        const __gen = ++genRef_change.current
-        try {
-          await run_gov_edit_structured_text({ table: 'contract', change: detail })
-          if (!mountedRef.current || genRef_change.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_change.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    if (!(item as any)?.['isText']) return null
-    return (
-      <Part_shadcn_cell_input
-        rowKey={(item as any)?.['id'] as any}
-        column={'value'}
-        value={(item as any)?.['value'] as any}
-        onChange={onChange}
-      />
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-contract-table-c-value-list" · part shadcn:cell-input ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_contract_table_c_value_list = memo(
-  function Node_governance_body_ref__gov_structured_contract_table_c_value_list(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const t = useT(i18n)
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const attr_aria_label = (item as any)?.['field']
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    const genRef_change = useRef(0)
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        const __gen = ++genRef_change.current
-        try {
-          await run_gov_edit_structured_text({ table: 'contract', change: detail })
-          if (!mountedRef.current || genRef_change.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_change.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    if (!(item as any)?.['isList']) return null
-    return (
-      <Part_shadcn_cell_input
-        rowKey={(item as any)?.['id'] as any}
-        column={'list'}
-        value={(item as any)?.['value'] as any}
-        placeholder={t('console:gov.listHint')}
-        attrs={attrs}
-        onChange={onChange}
-      />
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-contract-table-c-value-flag" · part shadcn:switch ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_contract_table_c_value_flag = memo(
-  function Node_governance_body_ref__gov_structured_contract_table_c_value_flag(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const attr_aria_label = (item as any)?.['field']
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    const genRef_change = useRef(0)
-    const onChange = useCallback(
-      async (detail?: unknown) => {
-        const __gen = ++genRef_change.current
-        try {
-          await run_gov_edit_structured_text({
-            table: 'contract',
-            change: { rowKey: (item as any)?.['id'], column: 'flag', value: detail }
-          })
-          if (!mountedRef.current || genRef_change.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_change.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    if (!(item as any)?.['isFlag']) return null
-    return (
-      <Part_shadcn_switch
-        checked={(item as any)?.['flag'] as any}
-        attrs={attrs}
-        onChange={onChange}
-      />
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-contract-table-c-value-text" · part shadcn:text ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_contract_table_c_value_text = memo(
-  function Node_governance_body_ref__gov_structured_contract_table_c_value_text(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    if (!(item as any)?.['isSummary']) return null
-    return <Part_shadcn_text text={(item as any)?.['value'] as any} variant={'inherit'} />
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-contract-table-c-value" · part shadcn:table-cell ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_contract_table_c_value = memo(
-  function Node_governance_body_ref__gov_structured_contract_table_c_value(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_table_cell>
-        <Node_governance_body_ref__gov_structured_contract_table_c_value_input
-          item={item}
-          itemIndex={itemIndex}
-        />
-        <Node_governance_body_ref__gov_structured_contract_table_c_value_list
-          item={item}
-          itemIndex={itemIndex}
-        />
-        <Node_governance_body_ref__gov_structured_contract_table_c_value_flag
-          item={item}
-          itemIndex={itemIndex}
-        />
-        <Node_governance_body_ref__gov_structured_contract_table_c_value_text
-          item={item}
-          itemIndex={itemIndex}
-        />
-      </Part_shadcn_table_cell>
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-contract-table-row" · part shadcn:table-row ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_contract_table_row = memo(
-  function Node_governance_body_ref__gov_structured_contract_table_row(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_table_row>
-        <Node_governance_body_ref__gov_structured_contract_table_c_field
-          item={item}
-          itemIndex={itemIndex}
-        />
-        <Node_governance_body_ref__gov_structured_contract_table_c_value
-          item={item}
-          itemIndex={itemIndex}
-        />
-      </Part_shadcn_table_row>
-    )
-  }
-)
-
-/**
- * Node "governance-body-ref__gov-structured-contract-table-body" · part shadcn:table-body ·
- * pages/governance.json
- */
-const Node_governance_body_ref__gov_structured_contract_table_body = memo(
-  function Node_governance_body_ref__gov_structured_contract_table_body() {
-    const tplRows = (useDerive_governance_editor_view() as any)?.['contractRows']
-    return (
-      <Part_shadcn_table_body>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_governance_body_ref__gov_structured_contract_table_row
-            key={String((item as any)?.['id'] ?? itemIndex)}
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_row =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_row(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_table_row>
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_c_token
             item={item}
             itemIndex={itemIndex}
           />
-        ))}
-      </Part_shadcn_table_body>
-    )
-  }
-)
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_c_dark
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_c_light
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_table_row>
+      )
+    }
+  )
 
 /**
- * Node "governance-body-ref__gov-structured-contract-table" · part shadcn:table ·
- * pages/governance.json
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-theme-table__gov-structured-theme-table-body"
+ * · part shadcn:table-body · pages/governance.json
  */
-const Node_governance_body_ref__gov_structured_contract_table = memo(
-  function Node_governance_body_ref__gov_structured_contract_table() {
-    const cond_0 = (useDerive_governance_editor_view() as any)?.['isContractKind']
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_table className={'ts-table'}>
-        <Node_governance_body_ref__gov_structured_contract_table_header />
-        <Node_governance_body_ref__gov_structured_contract_table_body />
-      </Part_shadcn_table>
-    )
-  }
-)
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_body =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_body() {
+      const tplRows = (useDerive_governance_editor_view() as any)?.['themeRows']
+      return (
+        <Part_shadcn_table_body>
+          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+            <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_row
+              key={String((item as any)?.['id'] ?? itemIndex)}
+              item={item}
+              itemIndex={itemIndex}
+            />
+          ))}
+        </Part_shadcn_table_body>
+      )
+    }
+  )
 
-/** Node "governance-body-ref__gov-structured-meta-error" · part shadcn:text · pages/governance.json */
-const Node_governance_body_ref__gov_structured_meta_error = memo(
-  function Node_governance_body_ref__gov_structured_meta_error() {
-    const bind_text = useSelect(store_ui, sel_ui_govDraftMetaError)
-    return <Part_shadcn_text text={bind_text} className={'text-xs text-[var(--danger)]'} />
-  }
-)
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-theme-table"
+ * · part shadcn:table · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table() {
+      const cond_0 = (useDerive_governance_editor_view() as any)?.['isThemeKind']
+      if (!cond_0) return null
+      return (
+        <Part_shadcn_table className={'ts-table'}>
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_header />
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table__gov_structured_theme_table_body />
+        </Part_shadcn_table>
+      )
+    }
+  )
 
-const ATTRS_governance_body_ref__gov_structured_save_error = { role: 'alert' } as const
-/** Node "governance-body-ref__gov-structured-save-error" · part shadcn:text · pages/governance.json */
-const Node_governance_body_ref__gov_structured_save_error = memo(
-  function Node_governance_body_ref__gov_structured_save_error() {
-    const cond_0 = useSelect(store_ui, sel_ui_dialogSlugError)
-    const bind_text = useSelect(store_ui, sel_ui_dialogSlugError)
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_text
-        text={bind_text}
-        attrs={ATTRS_governance_body_ref__gov_structured_save_error}
-        className={'text-xs text-[var(--danger)]'}
-      />
-    )
-  }
-)
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-live-preview-title"
+ * · part shadcn:text · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_live_preview_title =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_live_preview_title() {
+      const t = useT(i18n)
+      const cond_0 = (useDerive_governance_editor_view() as any)?.['isThemeKind']
+      if (!cond_0) return null
+      return (
+        <Part_shadcn_text
+          text={t('console:gov.livePreviewTitle')}
+          className={'console-section-title'}
+        />
+      )
+    }
+  )
 
-const ATTRS_governance_body_ref__gov_structured_theme_wrap = {
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-live-preview"
+ * · part console-theme-preview · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_live_preview =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_live_preview() {
+      const t = useT(i18n)
+      const cond_0 = (useDerive_governance_editor_view() as any)?.['isThemeKind']
+      const bind_themes = (useDerive_governance_editor_view() as any)?.['themePreview']
+      if (!cond_0) return null
+      return (
+        <Part_console_theme_preview sample={t('console:gov.previewSample')} themes={bind_themes} />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-messages-table__gov-structured-messages-table-h-key"
+ * · part shadcn:table-head · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_h_key =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_h_key() {
+      const t = useT(i18n)
+      return <Part_shadcn_table_head text={t('console:materials.colKey')} />
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-messages-table__gov-structured-messages-table-h-zh"
+ * · part shadcn:table-head · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_h_zh =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_h_zh() {
+      const t = useT(i18n)
+      return <Part_shadcn_table_head text={t('console:materials.colZh')} />
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-messages-table__gov-structured-messages-table-h-en"
+ * · part shadcn:table-head · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_h_en =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_h_en() {
+      const t = useT(i18n)
+      return <Part_shadcn_table_head text={t('console:materials.colEn')} />
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-messages-table__gov-structured-messages-table-head-row"
+ * · part shadcn:table-row · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_head_row =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_head_row() {
+      return (
+        <Part_shadcn_table_row>
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_h_key />
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_h_zh />
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_h_en />
+        </Part_shadcn_table_row>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-messages-table__gov-structured-messages-table-header"
+ * · part shadcn:table-header · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_header =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_header() {
+      return (
+        <Part_shadcn_table_header>
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_head_row />
+        </Part_shadcn_table_header>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-messages-table__gov-structured-messages-table-c-key"
+ * · part shadcn:table-cell · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_c_key =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_c_key(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return <Part_shadcn_table_cell text={(item as any)?.['key'] as any} placeholder={'—'} />
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-messages-table__gov-structured-messages-table-c-zh-input"
+ * · part shadcn:cell-input · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_c_zh_input =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_c_zh_input(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const mountedRef = useRef(true)
+      useEffect(() => {
+        mountedRef.current = true
+        return () => {
+          mountedRef.current = false
+        }
+      }, [])
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const genRef_change = useRef(0)
+      const onChange = useCallback(
+        async (detail?: unknown) => {
+          const __gen = ++genRef_change.current
+          try {
+            await run_gov_edit_structured_text({ table: 'messages', change: detail })
+            if (!mountedRef.current || genRef_change.current !== __gen) return
+          } catch (__unhandled) {
+            if (!mountedRef.current || genRef_change.current !== __gen) return
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      return (
+        <Part_shadcn_cell_input
+          rowKey={(item as any)?.['id'] as any}
+          column={'zh'}
+          value={(item as any)?.['zh'] as any}
+          onChange={onChange}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-messages-table__gov-structured-messages-table-c-zh"
+ * · part shadcn:table-cell · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_c_zh =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_c_zh(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_table_cell>
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_c_zh_input
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_table_cell>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-messages-table__gov-structured-messages-table-c-en-input"
+ * · part shadcn:cell-input · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_c_en_input =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_c_en_input(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const mountedRef = useRef(true)
+      useEffect(() => {
+        mountedRef.current = true
+        return () => {
+          mountedRef.current = false
+        }
+      }, [])
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const genRef_change = useRef(0)
+      const onChange = useCallback(
+        async (detail?: unknown) => {
+          const __gen = ++genRef_change.current
+          try {
+            await run_gov_edit_structured_text({ table: 'messages', change: detail })
+            if (!mountedRef.current || genRef_change.current !== __gen) return
+          } catch (__unhandled) {
+            if (!mountedRef.current || genRef_change.current !== __gen) return
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      return (
+        <Part_shadcn_cell_input
+          rowKey={(item as any)?.['id'] as any}
+          column={'en'}
+          value={(item as any)?.['en'] as any}
+          onChange={onChange}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-messages-table__gov-structured-messages-table-c-en"
+ * · part shadcn:table-cell · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_c_en =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_c_en(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_table_cell>
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_c_en_input
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_table_cell>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-messages-table__gov-structured-messages-table-row"
+ * · part shadcn:table-row · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_row =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_row(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_table_row>
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_c_key
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_c_zh
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_c_en
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_table_row>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-messages-table__gov-structured-messages-table-body"
+ * · part shadcn:table-body · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_body =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_body() {
+      const tplRows = (useDerive_governance_editor_view() as any)?.['messageRows']
+      return (
+        <Part_shadcn_table_body>
+          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+            <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_row
+              key={String((item as any)?.['id'] ?? itemIndex)}
+              item={item}
+              itemIndex={itemIndex}
+            />
+          ))}
+        </Part_shadcn_table_body>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-messages-table"
+ * · part shadcn:table · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table() {
+      const cond_0 = (useDerive_governance_editor_view() as any)?.['isMessagesKind']
+      if (!cond_0) return null
+      return (
+        <Part_shadcn_table className={'ts-table'}>
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_header />
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table__gov_structured_messages_table_body />
+        </Part_shadcn_table>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-errors-table-h-code"
+ * · part shadcn:table-head · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_h_code =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_h_code() {
+      const t = useT(i18n)
+      return <Part_shadcn_table_head text={t('console:gov.colCode')} />
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-errors-table-h-message"
+ * · part shadcn:table-head · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_h_message =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_h_message() {
+      const t = useT(i18n)
+      return <Part_shadcn_table_head text={t('console:gov.colMessage')} />
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-errors-table-head-row"
+ * · part shadcn:table-row · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_head_row =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_head_row() {
+      return (
+        <Part_shadcn_table_row>
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_h_code />
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_h_message />
+        </Part_shadcn_table_row>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-errors-table-header"
+ * · part shadcn:table-header · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_header =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_header() {
+      return (
+        <Part_shadcn_table_header>
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_head_row />
+        </Part_shadcn_table_header>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-errors-table-c-code"
+ * · part shadcn:table-cell · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_c_code =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_c_code(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return <Part_shadcn_table_cell text={(item as any)?.['code'] as any} placeholder={'—'} />
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-errors-table-c-message-input"
+ * · part shadcn:cell-input · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_c_message_input =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_c_message_input(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const mountedRef = useRef(true)
+      useEffect(() => {
+        mountedRef.current = true
+        return () => {
+          mountedRef.current = false
+        }
+      }, [])
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const genRef_change = useRef(0)
+      const onChange = useCallback(
+        async (detail?: unknown) => {
+          const __gen = ++genRef_change.current
+          try {
+            await run_gov_edit_structured_text({ table: 'errors', change: detail })
+            if (!mountedRef.current || genRef_change.current !== __gen) return
+          } catch (__unhandled) {
+            if (!mountedRef.current || genRef_change.current !== __gen) return
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      return (
+        <Part_shadcn_cell_input
+          rowKey={(item as any)?.['id'] as any}
+          column={'message'}
+          value={(item as any)?.['message'] as any}
+          onChange={onChange}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-errors-table-c-message"
+ * · part shadcn:table-cell · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_c_message =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_c_message(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_table_cell>
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_c_message_input
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_table_cell>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-errors-table-row"
+ * · part shadcn:table-row · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_row =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_row(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_table_row>
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_c_code
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_c_message
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_table_row>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-errors-table-body"
+ * · part shadcn:table-body · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_body =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_body() {
+      const tplRows = (useDerive_governance_editor_view() as any)?.['errorRows']
+      return (
+        <Part_shadcn_table_body>
+          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+            <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_row
+              key={String((item as any)?.['id'] ?? itemIndex)}
+              item={item}
+              itemIndex={itemIndex}
+            />
+          ))}
+        </Part_shadcn_table_body>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-errors-table"
+ * · part shadcn:table · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table() {
+      const cond_0 = (useDerive_governance_editor_view() as any)?.['isErrorsKind']
+      if (!cond_0) return null
+      return (
+        <Part_shadcn_table className={'ts-table'}>
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_header />
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table_body />
+        </Part_shadcn_table>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-contract-table__gov-structured-contract-table-h-field"
+ * · part shadcn:table-head · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_h_field =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_h_field() {
+      const t = useT(i18n)
+      return <Part_shadcn_table_head text={t('console:gov.colField')} />
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-contract-table__gov-structured-contract-table-h-value"
+ * · part shadcn:table-head · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_h_value =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_h_value() {
+      const t = useT(i18n)
+      return <Part_shadcn_table_head text={t('console:gov.colValue')} />
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-contract-table__gov-structured-contract-table-head-row"
+ * · part shadcn:table-row · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_head_row =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_head_row() {
+      return (
+        <Part_shadcn_table_row>
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_h_field />
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_h_value />
+        </Part_shadcn_table_row>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-contract-table__gov-structured-contract-table-header"
+ * · part shadcn:table-header · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_header =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_header() {
+      return (
+        <Part_shadcn_table_header>
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_head_row />
+        </Part_shadcn_table_header>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-contract-table__gov-structured-contract-table-c-field"
+ * · part shadcn:table-cell · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_c_field =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_c_field(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return <Part_shadcn_table_cell text={(item as any)?.['field'] as any} placeholder={'—'} />
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-contract-table__gov-structured-contract-table-c-value-input"
+ * · part shadcn:cell-input · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_c_value_input =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_c_value_input(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const mountedRef = useRef(true)
+      useEffect(() => {
+        mountedRef.current = true
+        return () => {
+          mountedRef.current = false
+        }
+      }, [])
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const genRef_change = useRef(0)
+      const onChange = useCallback(
+        async (detail?: unknown) => {
+          const __gen = ++genRef_change.current
+          try {
+            await run_gov_edit_structured_text({ table: 'contract', change: detail })
+            if (!mountedRef.current || genRef_change.current !== __gen) return
+          } catch (__unhandled) {
+            if (!mountedRef.current || genRef_change.current !== __gen) return
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      if (!(item as any)?.['isText']) return null
+      return (
+        <Part_shadcn_cell_input
+          rowKey={(item as any)?.['id'] as any}
+          column={'value'}
+          value={(item as any)?.['value'] as any}
+          onChange={onChange}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-contract-table__gov-structured-contract-table-c-value-list"
+ * · part shadcn:cell-input · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_c_value_list =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_c_value_list(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const t = useT(i18n)
+      const mountedRef = useRef(true)
+      useEffect(() => {
+        mountedRef.current = true
+        return () => {
+          mountedRef.current = false
+        }
+      }, [])
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const attr_aria_label = (item as any)?.['field']
+      const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+      const genRef_change = useRef(0)
+      const onChange = useCallback(
+        async (detail?: unknown) => {
+          const __gen = ++genRef_change.current
+          try {
+            await run_gov_edit_structured_text({ table: 'contract', change: detail })
+            if (!mountedRef.current || genRef_change.current !== __gen) return
+          } catch (__unhandled) {
+            if (!mountedRef.current || genRef_change.current !== __gen) return
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      if (!(item as any)?.['isList']) return null
+      return (
+        <Part_shadcn_cell_input
+          rowKey={(item as any)?.['id'] as any}
+          column={'list'}
+          value={(item as any)?.['value'] as any}
+          placeholder={t('console:gov.listHint')}
+          attrs={attrs}
+          onChange={onChange}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-contract-table__gov-structured-contract-table-c-value-flag"
+ * · part shadcn:switch · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_c_value_flag =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_c_value_flag(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const mountedRef = useRef(true)
+      useEffect(() => {
+        mountedRef.current = true
+        return () => {
+          mountedRef.current = false
+        }
+      }, [])
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const attr_aria_label = (item as any)?.['field']
+      const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+      const genRef_change = useRef(0)
+      const onChange = useCallback(
+        async (detail?: unknown) => {
+          const __gen = ++genRef_change.current
+          try {
+            await run_gov_edit_structured_text({
+              table: 'contract',
+              change: { rowKey: (item as any)?.['id'], column: 'flag', value: detail }
+            })
+            if (!mountedRef.current || genRef_change.current !== __gen) return
+          } catch (__unhandled) {
+            if (!mountedRef.current || genRef_change.current !== __gen) return
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      if (!(item as any)?.['isFlag']) return null
+      return (
+        <Part_shadcn_switch
+          checked={(item as any)?.['flag'] as any}
+          attrs={attrs}
+          onChange={onChange}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-contract-table__gov-structured-contract-table-c-value-text"
+ * · part shadcn:text · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_c_value_text =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_c_value_text(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      if (!(item as any)?.['isSummary']) return null
+      return <Part_shadcn_text text={(item as any)?.['value'] as any} variant={'inherit'} />
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-contract-table__gov-structured-contract-table-c-value"
+ * · part shadcn:table-cell · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_c_value =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_c_value(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_table_cell>
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_c_value_input
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_c_value_list
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_c_value_flag
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_c_value_text
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_table_cell>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-contract-table__gov-structured-contract-table-row"
+ * · part shadcn:table-row · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_row =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_row(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_table_row>
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_c_field
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_c_value
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_table_row>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-contract-table__gov-structured-contract-table-body"
+ * · part shadcn:table-body · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_body =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_body() {
+      const tplRows = (useDerive_governance_editor_view() as any)?.['contractRows']
+      return (
+        <Part_shadcn_table_body>
+          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+            <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_row
+              key={String((item as any)?.['id'] ?? itemIndex)}
+              item={item}
+              itemIndex={itemIndex}
+            />
+          ))}
+        </Part_shadcn_table_body>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-contract-table"
+ * · part shadcn:table · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table() {
+      const cond_0 = (useDerive_governance_editor_view() as any)?.['isContractKind']
+      if (!cond_0) return null
+      return (
+        <Part_shadcn_table className={'ts-table'}>
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_header />
+          <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table__gov_structured_contract_table_body />
+        </Part_shadcn_table>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-meta-error"
+ * · part shadcn:text · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_meta_error =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_meta_error() {
+      const bind_text = useSelect(store_ui, sel_ui_govDraftMetaError)
+      return <Part_shadcn_text text={bind_text} className={'text-xs text-[var(--danger)]'} />
+    }
+  )
+
+const ATTRS_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_save_error =
+  { role: 'alert' } as const
+/**
+ * Node
+ * "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap__gov-structured-save-error"
+ * · part shadcn:text · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_save_error =
+  memo(
+    function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_save_error() {
+      const cond_0 = useSelect(store_ui, sel_ui_dialogSlugError)
+      const bind_text = useSelect(store_ui, sel_ui_dialogSlugError)
+      if (!cond_0) return null
+      return (
+        <Part_shadcn_text
+          text={bind_text}
+          attrs={
+            ATTRS_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_save_error
+          }
+          className={'text-xs text-[var(--danger)]'}
+        />
+      )
+    }
+  )
+
+const ATTRS_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap = {
   'data-testid': 'gov-structured-editor'
 } as const
-/** Node "governance-body-ref__gov-structured-theme-wrap" · part shadcn:stack · pages/governance.json */
-const Node_governance_body_ref__gov_structured_theme_wrap = memo(
-  function Node_governance_body_ref__gov_structured_theme_wrap() {
+/**
+ * Node "governance-body-ref__governance-editor-dialog__gov-structured-theme-wrap" · part
+ * shadcn:stack · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap = memo(
+  function Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap() {
     const cond_0 = (useDerive_governance_editor_view() as any)?.['isStructuredTab']
     if (!cond_0) return null
     return (
-      <Part_shadcn_stack gap={'3'} attrs={ATTRS_governance_body_ref__gov_structured_theme_wrap}>
-        <Node_governance_body_ref__gov_structured_theme_table />
-        <Node_governance_body_ref__gov_structured_live_preview_title />
-        <Node_governance_body_ref__gov_structured_live_preview />
-        <Node_governance_body_ref__gov_structured_messages_table />
-        <Node_governance_body_ref__gov_structured_errors_table />
-        <Node_governance_body_ref__gov_structured_contract_table />
-        <Node_governance_body_ref__gov_structured_meta_error />
-        <Node_governance_body_ref__gov_structured_save_error />
+      <Part_shadcn_stack
+        gap={'3'}
+        attrs={ATTRS_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap}
+      >
+        <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_theme_table />
+        <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_live_preview_title />
+        <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_live_preview />
+        <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_messages_table />
+        <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_errors_table />
+        <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_contract_table />
+        <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_meta_error />
+        <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap__gov_structured_save_error />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "governance-body-ref__gov-draft-name" · part console-auth-field · pages/governance.json */
-const Node_governance_body_ref__gov_draft_name = memo(
-  function Node_governance_body_ref__gov_draft_name() {
+/**
+ * Node "governance-body-ref__governance-editor-dialog__gov-draft-name" · part console-auth-field ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_draft_name = memo(
+  function Node_governance_body_ref__governance_editor_dialog__gov_draft_name() {
     const t = useT(i18n)
     const bind_value = useSelect(store_ui, sel_ui_govDraftName)
     const bind_error = useSelect(store_ui, sel_ui_dialogNameError)
@@ -2072,9 +2270,12 @@ const Node_governance_body_ref__gov_draft_name = memo(
   }
 )
 
-/** Node "governance-body-ref__gov-draft-id" · part console-auth-field · pages/governance.json */
-const Node_governance_body_ref__gov_draft_id = memo(
-  function Node_governance_body_ref__gov_draft_id() {
+/**
+ * Node "governance-body-ref__governance-editor-dialog__gov-draft-id" · part console-auth-field ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_draft_id = memo(
+  function Node_governance_body_ref__governance_editor_dialog__gov_draft_id() {
     const t = useT(i18n)
     const bind_value = useSelect(store_ui, sel_ui_govDraftId)
     const onChange = useCallback(async (detail?: unknown) => {
@@ -2096,9 +2297,12 @@ const Node_governance_body_ref__gov_draft_id = memo(
   }
 )
 
-/** Node "governance-body-ref__gov-draft-version" · part console-auth-field · pages/governance.json */
-const Node_governance_body_ref__gov_draft_version = memo(
-  function Node_governance_body_ref__gov_draft_version() {
+/**
+ * Node "governance-body-ref__governance-editor-dialog__gov-draft-version" · part console-auth-field
+ * · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_draft_version = memo(
+  function Node_governance_body_ref__governance_editor_dialog__gov_draft_version() {
     const t = useT(i18n)
     const bind_value = useSelect(store_ui, sel_ui_govDraftVersion)
     const onChange = useCallback(async (detail?: unknown) => {
@@ -2120,9 +2324,12 @@ const Node_governance_body_ref__gov_draft_version = memo(
   }
 )
 
-/** Node "governance-body-ref__gov-draft-spec" · part console-code-editor · pages/governance.json */
-const Node_governance_body_ref__gov_draft_spec = memo(
-  function Node_governance_body_ref__gov_draft_spec() {
+/**
+ * Node "governance-body-ref__governance-editor-dialog__gov-draft-spec" · part console-code-editor ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_draft_spec = memo(
+  function Node_governance_body_ref__governance_editor_dialog__gov_draft_spec() {
     const t = useT(i18n)
     const cond_0 = (useDerive_governance_editor_view() as any)?.['isSourceTab']
     const bind_value = useSelect(store_ui, sel_ui_govDraftSpec)
@@ -2149,9 +2356,12 @@ const Node_governance_body_ref__gov_draft_spec = memo(
   }
 )
 
-/** Node "governance-body-ref__gov-draft-submit" · part console-action-btn · pages/governance.json */
-const Node_governance_body_ref__gov_draft_submit = memo(
-  function Node_governance_body_ref__gov_draft_submit() {
+/**
+ * Node "governance-body-ref__governance-editor-dialog__gov-draft-submit" · part console-action-btn
+ * · pages/governance.json
+ */
+const Node_governance_body_ref__governance_editor_dialog__gov_draft_submit = memo(
+  function Node_governance_body_ref__governance_editor_dialog__gov_draft_submit() {
     const t = useT(i18n)
     return (
       <Part_console_action_btn
@@ -2165,11 +2375,11 @@ const Node_governance_body_ref__gov_draft_submit = memo(
 )
 
 /**
- * Node "governance-body-ref__governance-editor-form" · part console-form-box ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-editor-dialog__governance-editor-form" · part
+ * console-form-box · pages/governance.json
  */
-const Node_governance_body_ref__governance_editor_form = memo(
-  function Node_governance_body_ref__governance_editor_form() {
+const Node_governance_body_ref__governance_editor_dialog__governance_editor_form = memo(
+  function Node_governance_body_ref__governance_editor_dialog__governance_editor_form() {
     const mountedRef = useRef(true)
     useEffect(() => {
       mountedRef.current = true
@@ -2190,42 +2400,42 @@ const Node_governance_body_ref__governance_editor_form = memo(
     }, [])
     return (
       <Part_console_form_box className={'ts-form max-h-[70vh] overflow-y-auto'} onSubmit={onSubmit}>
-        <Node_governance_body_ref__gov_draft_name />
-        <Node_governance_body_ref__gov_draft_id />
-        <Node_governance_body_ref__gov_draft_version />
-        <Node_governance_body_ref__gov_draft_spec />
-        <Node_governance_body_ref__gov_draft_submit />
+        <Node_governance_body_ref__governance_editor_dialog__gov_draft_name />
+        <Node_governance_body_ref__governance_editor_dialog__gov_draft_id />
+        <Node_governance_body_ref__governance_editor_dialog__gov_draft_version />
+        <Node_governance_body_ref__governance_editor_dialog__gov_draft_spec />
+        <Node_governance_body_ref__governance_editor_dialog__gov_draft_submit />
       </Part_console_form_box>
     )
   }
 )
 
 /**
- * Node "governance-body-ref__governance-editor-dialog-body" · part shadcn:stack ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-editor-dialog__governance-editor-dialog-body" · part
+ * shadcn:stack · pages/governance.json
  */
-const Node_governance_body_ref__governance_editor_dialog_body = memo(
-  function Node_governance_body_ref__governance_editor_dialog_body() {
+const Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_body = memo(
+  function Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_body() {
     return (
       <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
-        <Node_governance_body_ref__gov_detail_tab_picker />
-        <Node_governance_body_ref__gov_structured_theme_wrap />
-        <Node_governance_body_ref__governance_editor_form />
+        <Node_governance_body_ref__governance_editor_dialog__gov_detail_tab_picker />
+        <Node_governance_body_ref__governance_editor_dialog__gov_structured_theme_wrap />
+        <Node_governance_body_ref__governance_editor_dialog__governance_editor_form />
       </Part_shadcn_stack>
     )
   }
 )
 
 /**
- * Node "governance-body-ref__governance-editor-dialog-content" · part shadcn:dialog-content ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-editor-dialog__governance-editor-dialog-content" · part
+ * shadcn:dialog-content · pages/governance.json
  */
-const Node_governance_body_ref__governance_editor_dialog_content = memo(
-  function Node_governance_body_ref__governance_editor_dialog_content() {
+const Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_content = memo(
+  function Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_content() {
     return (
       <Part_shadcn_dialog_content className={'ts-dialog ts-dialog-lg'}>
-        <Node_governance_body_ref__governance_editor_dialog_header />
-        <Node_governance_body_ref__governance_editor_dialog_body />
+        <Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_header />
+        <Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_body />
       </Part_shadcn_dialog_content>
     )
   }
@@ -2257,74 +2467,86 @@ const Node_governance_body_ref__governance_editor_dialog = memo(
     if (!cond_0) return null
     return (
       <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
-        <Node_governance_body_ref__governance_editor_dialog_content />
+        <Node_governance_body_ref__governance_editor_dialog__governance_editor_dialog_content />
       </Part_shadcn_dialog>
     )
   }
 )
 
 /**
- * Node "governance-body-ref__governance-preview-dialog-title" · part shadcn:dialog-title ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-preview-dialog__governance-preview-dialog-title" · part
+ * shadcn:dialog-title · pages/governance.json
  */
-const Node_governance_body_ref__governance_preview_dialog_title = memo(
-  function Node_governance_body_ref__governance_preview_dialog_title() {
+const Node_governance_body_ref__governance_preview_dialog__governance_preview_dialog_title = memo(
+  function Node_governance_body_ref__governance_preview_dialog__governance_preview_dialog_title() {
     const t = useT(i18n)
     return <Part_shadcn_dialog_title text={t('console:gov.previewTitle')} />
   }
 )
 
 /**
- * Node "governance-body-ref__governance-preview-dialog-description" · part
- * shadcn:dialog-description · pages/governance.json
+ * Node "governance-body-ref__governance-preview-dialog__governance-preview-dialog-description" ·
+ * part shadcn:dialog-description · pages/governance.json
  */
-const Node_governance_body_ref__governance_preview_dialog_description = memo(
-  function Node_governance_body_ref__governance_preview_dialog_description() {
-    const t = useT(i18n)
-    return <Part_shadcn_dialog_description text={t('console:gov.previewDesc')} />
-  }
-)
+const Node_governance_body_ref__governance_preview_dialog__governance_preview_dialog_description =
+  memo(
+    function Node_governance_body_ref__governance_preview_dialog__governance_preview_dialog_description() {
+      const t = useT(i18n)
+      return <Part_shadcn_dialog_description text={t('console:gov.previewDesc')} />
+    }
+  )
 
 /**
- * Node "governance-body-ref__governance-preview-dialog-header" · part shadcn:dialog-header ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-preview-dialog__governance-preview-dialog-header" · part
+ * shadcn:dialog-header · pages/governance.json
  */
-const Node_governance_body_ref__governance_preview_dialog_header = memo(
-  function Node_governance_body_ref__governance_preview_dialog_header() {
+const Node_governance_body_ref__governance_preview_dialog__governance_preview_dialog_header = memo(
+  function Node_governance_body_ref__governance_preview_dialog__governance_preview_dialog_header() {
     return (
       <Part_shadcn_dialog_header className={'ts-dialog-h'}>
-        <Node_governance_body_ref__governance_preview_dialog_title />
-        <Node_governance_body_ref__governance_preview_dialog_description />
+        <Node_governance_body_ref__governance_preview_dialog__governance_preview_dialog_title />
+        <Node_governance_body_ref__governance_preview_dialog__governance_preview_dialog_description />
       </Part_shadcn_dialog_header>
     )
   }
 )
 
-/** Node "governance-body-ref__gov-preview-name" · part shadcn:text · pages/governance.json */
-const Node_governance_body_ref__gov_preview_name = memo(
-  function Node_governance_body_ref__gov_preview_name() {
+/**
+ * Node "governance-body-ref__governance-preview-dialog__gov-preview-name" · part shadcn:text ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_preview_dialog__gov_preview_name = memo(
+  function Node_governance_body_ref__governance_preview_dialog__gov_preview_name() {
     const bind_text = useSelect(store_ui, sel_ui_govActiveAssetName)
     return <Part_shadcn_text text={bind_text} className={'gov-ledger-name'} />
   }
 )
 
-/** Node "governance-body-ref__gov-preview-meta" · part shadcn:text · pages/governance.json */
-const Node_governance_body_ref__gov_preview_meta = memo(
-  function Node_governance_body_ref__gov_preview_meta() {
+/**
+ * Node "governance-body-ref__governance-preview-dialog__gov-preview-meta" · part shadcn:text ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_preview_dialog__gov_preview_meta = memo(
+  function Node_governance_body_ref__governance_preview_dialog__gov_preview_meta() {
     const bind_text = useSelect(store_ui, sel_ui_govActiveAssetMeta)
     return <Part_shadcn_text text={bind_text} className={'gov-ledger-id'} />
   }
 )
 
-const ATTRS_governance_body_ref__gov_preview_spec = { 'data-testid': 'gov-preview-spec' } as const
-/** Node "governance-body-ref__gov-preview-spec" · part shadcn:text · pages/governance.json */
-const Node_governance_body_ref__gov_preview_spec = memo(
-  function Node_governance_body_ref__gov_preview_spec() {
+const ATTRS_governance_body_ref__governance_preview_dialog__gov_preview_spec = {
+  'data-testid': 'gov-preview-spec'
+} as const
+/**
+ * Node "governance-body-ref__governance-preview-dialog__gov-preview-spec" · part shadcn:text ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_preview_dialog__gov_preview_spec = memo(
+  function Node_governance_body_ref__governance_preview_dialog__gov_preview_spec() {
     const bind_text = useSelect(store_ui, sel_ui_govActiveAssetSpec)
     return (
       <Part_shadcn_text
         text={bind_text}
-        attrs={ATTRS_governance_body_ref__gov_preview_spec}
+        attrs={ATTRS_governance_body_ref__governance_preview_dialog__gov_preview_spec}
         className={
           'block whitespace-pre-wrap max-h-[60vh] overflow-y-auto font-mono text-xs p-3 mt-3 rounded border border-[var(--line-soft)] bg-[var(--bg)]'
         }
@@ -2334,31 +2556,31 @@ const Node_governance_body_ref__gov_preview_spec = memo(
 )
 
 /**
- * Node "governance-body-ref__governance-preview-dialog-body" · part shadcn:stack ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-preview-dialog__governance-preview-dialog-body" · part
+ * shadcn:stack · pages/governance.json
  */
-const Node_governance_body_ref__governance_preview_dialog_body = memo(
-  function Node_governance_body_ref__governance_preview_dialog_body() {
+const Node_governance_body_ref__governance_preview_dialog__governance_preview_dialog_body = memo(
+  function Node_governance_body_ref__governance_preview_dialog__governance_preview_dialog_body() {
     return (
       <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
-        <Node_governance_body_ref__gov_preview_name />
-        <Node_governance_body_ref__gov_preview_meta />
-        <Node_governance_body_ref__gov_preview_spec />
+        <Node_governance_body_ref__governance_preview_dialog__gov_preview_name />
+        <Node_governance_body_ref__governance_preview_dialog__gov_preview_meta />
+        <Node_governance_body_ref__governance_preview_dialog__gov_preview_spec />
       </Part_shadcn_stack>
     )
   }
 )
 
 /**
- * Node "governance-body-ref__governance-preview-dialog-content" · part shadcn:dialog-content ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-preview-dialog__governance-preview-dialog-content" · part
+ * shadcn:dialog-content · pages/governance.json
  */
-const Node_governance_body_ref__governance_preview_dialog_content = memo(
-  function Node_governance_body_ref__governance_preview_dialog_content() {
+const Node_governance_body_ref__governance_preview_dialog__governance_preview_dialog_content = memo(
+  function Node_governance_body_ref__governance_preview_dialog__governance_preview_dialog_content() {
     return (
       <Part_shadcn_dialog_content className={'ts-dialog ts-dialog-lg'}>
-        <Node_governance_body_ref__governance_preview_dialog_header />
-        <Node_governance_body_ref__governance_preview_dialog_body />
+        <Node_governance_body_ref__governance_preview_dialog__governance_preview_dialog_header />
+        <Node_governance_body_ref__governance_preview_dialog__governance_preview_dialog_body />
       </Part_shadcn_dialog_content>
     )
   }
@@ -2393,71 +2615,77 @@ const Node_governance_body_ref__governance_preview_dialog = memo(
     if (!cond_0) return null
     return (
       <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
-        <Node_governance_body_ref__governance_preview_dialog_content />
+        <Node_governance_body_ref__governance_preview_dialog__governance_preview_dialog_content />
       </Part_shadcn_dialog>
     )
   }
 )
 
 /**
- * Node "governance-body-ref__governance-ship-dialog-title" · part shadcn:dialog-title ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-ship-dialog__governance-ship-dialog-title" · part
+ * shadcn:dialog-title · pages/governance.json
  */
-const Node_governance_body_ref__governance_ship_dialog_title = memo(
-  function Node_governance_body_ref__governance_ship_dialog_title() {
+const Node_governance_body_ref__governance_ship_dialog__governance_ship_dialog_title = memo(
+  function Node_governance_body_ref__governance_ship_dialog__governance_ship_dialog_title() {
     const t = useT(i18n)
     return <Part_shadcn_dialog_title text={t('console:gov.shipTitle')} />
   }
 )
 
 /**
- * Node "governance-body-ref__governance-ship-dialog-description" · part shadcn:dialog-description ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-ship-dialog__governance-ship-dialog-description" · part
+ * shadcn:dialog-description · pages/governance.json
  */
-const Node_governance_body_ref__governance_ship_dialog_description = memo(
-  function Node_governance_body_ref__governance_ship_dialog_description() {
+const Node_governance_body_ref__governance_ship_dialog__governance_ship_dialog_description = memo(
+  function Node_governance_body_ref__governance_ship_dialog__governance_ship_dialog_description() {
     const t = useT(i18n)
     return <Part_shadcn_dialog_description text={t('console:gov.shipDesc')} />
   }
 )
 
 /**
- * Node "governance-body-ref__governance-ship-dialog-header" · part shadcn:dialog-header ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-ship-dialog__governance-ship-dialog-header" · part
+ * shadcn:dialog-header · pages/governance.json
  */
-const Node_governance_body_ref__governance_ship_dialog_header = memo(
-  function Node_governance_body_ref__governance_ship_dialog_header() {
+const Node_governance_body_ref__governance_ship_dialog__governance_ship_dialog_header = memo(
+  function Node_governance_body_ref__governance_ship_dialog__governance_ship_dialog_header() {
     return (
       <Part_shadcn_dialog_header className={'ts-dialog-h'}>
-        <Node_governance_body_ref__governance_ship_dialog_title />
-        <Node_governance_body_ref__governance_ship_dialog_description />
+        <Node_governance_body_ref__governance_ship_dialog__governance_ship_dialog_title />
+        <Node_governance_body_ref__governance_ship_dialog__governance_ship_dialog_description />
       </Part_shadcn_dialog_header>
     )
   }
 )
 
-/** Node "governance-body-ref__gov-ship-target" · part shadcn:text · pages/governance.json */
-const Node_governance_body_ref__gov_ship_target = memo(
-  function Node_governance_body_ref__gov_ship_target() {
+/**
+ * Node "governance-body-ref__governance-ship-dialog__gov-ship-target" · part shadcn:text ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_ship_dialog__gov_ship_target = memo(
+  function Node_governance_body_ref__governance_ship_dialog__gov_ship_target() {
     const bind_text = useSelect(store_ui, sel_ui_govActiveAssetName)
     return <Part_shadcn_text text={bind_text} className={'gov-ledger-name'} />
   }
 )
 
-/** Node "governance-body-ref__gov-ship-bump-picker-label" · part shadcn:text · pages/governance.json */
-const Node_governance_body_ref__gov_ship_bump_picker_label = memo(
-  function Node_governance_body_ref__gov_ship_bump_picker_label() {
+/**
+ * Node "governance-body-ref__governance-ship-dialog__gov-ship-bump-picker-label" · part shadcn:text
+ * · pages/governance.json
+ */
+const Node_governance_body_ref__governance_ship_dialog__gov_ship_bump_picker_label = memo(
+  function Node_governance_body_ref__governance_ship_dialog__gov_ship_bump_picker_label() {
     const t = useT(i18n)
     return <Part_shadcn_text text={t('console:gov.shipBumpLabel')} className={'ts-field-label'} />
   }
 )
 
 /**
- * Node "governance-body-ref__gov-ship-bump-picker-option-text" · part shadcn:text ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-ship-dialog__gov-ship-bump-picker-option-text" · part
+ * shadcn:text · pages/governance.json
  */
-const Node_governance_body_ref__gov_ship_bump_picker_option_text = memo(
-  function Node_governance_body_ref__gov_ship_bump_picker_option_text(nodeProps: {
+const Node_governance_body_ref__governance_ship_dialog__gov_ship_bump_picker_option_text = memo(
+  function Node_governance_body_ref__governance_ship_dialog__gov_ship_bump_picker_option_text(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -2470,11 +2698,11 @@ const Node_governance_body_ref__gov_ship_bump_picker_option_text = memo(
 )
 
 /**
- * Node "governance-body-ref__gov-ship-bump-picker-option" · part shadcn:radio-card ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-ship-dialog__gov-ship-bump-picker-option" · part
+ * shadcn:radio-card · pages/governance.json
  */
-const Node_governance_body_ref__gov_ship_bump_picker_option = memo(
-  function Node_governance_body_ref__gov_ship_bump_picker_option(nodeProps: {
+const Node_governance_body_ref__governance_ship_dialog__gov_ship_bump_picker_option = memo(
+  function Node_governance_body_ref__governance_ship_dialog__gov_ship_bump_picker_option(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -2487,7 +2715,7 @@ const Node_governance_body_ref__gov_ship_bump_picker_option = memo(
         disabled={(item as any)?.['disabled'] as any}
         className={'ts-choice'}
       >
-        <Node_governance_body_ref__gov_ship_bump_picker_option_text
+        <Node_governance_body_ref__governance_ship_dialog__gov_ship_bump_picker_option_text
           item={item}
           itemIndex={itemIndex}
         />
@@ -2497,11 +2725,11 @@ const Node_governance_body_ref__gov_ship_bump_picker_option = memo(
 )
 
 /**
- * Node "governance-body-ref__gov-ship-bump-picker" · part shadcn:radio-group ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-ship-dialog__gov-ship-bump-picker" · part
+ * shadcn:radio-group · pages/governance.json
  */
-const Node_governance_body_ref__gov_ship_bump_picker = memo(
-  function Node_governance_body_ref__gov_ship_bump_picker() {
+const Node_governance_body_ref__governance_ship_dialog__gov_ship_bump_picker = memo(
+  function Node_governance_body_ref__governance_ship_dialog__gov_ship_bump_picker() {
     const t = useT(i18n)
     const mountedRef = useRef(true)
     useEffect(() => {
@@ -2535,7 +2763,7 @@ const Node_governance_body_ref__gov_ship_bump_picker = memo(
         onChange={onChange}
       >
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_governance_body_ref__gov_ship_bump_picker_option
+          <Node_governance_body_ref__governance_ship_dialog__gov_ship_bump_picker_option
             key={String((item as any)?.['id'] ?? itemIndex)}
             item={item}
             itemIndex={itemIndex}
@@ -2547,11 +2775,11 @@ const Node_governance_body_ref__gov_ship_bump_picker = memo(
 )
 
 /**
- * Node "governance-body-ref__gov-ship-channel-picker-label" · part shadcn:text ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-ship-dialog__gov-ship-channel-picker-label" · part
+ * shadcn:text · pages/governance.json
  */
-const Node_governance_body_ref__gov_ship_channel_picker_label = memo(
-  function Node_governance_body_ref__gov_ship_channel_picker_label() {
+const Node_governance_body_ref__governance_ship_dialog__gov_ship_channel_picker_label = memo(
+  function Node_governance_body_ref__governance_ship_dialog__gov_ship_channel_picker_label() {
     const t = useT(i18n)
     return (
       <Part_shadcn_text text={t('console:gov.shipChannelLabel')} className={'ts-field-label'} />
@@ -2560,11 +2788,11 @@ const Node_governance_body_ref__gov_ship_channel_picker_label = memo(
 )
 
 /**
- * Node "governance-body-ref__gov-ship-channel-picker-option-text" · part shadcn:text ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-ship-dialog__gov-ship-channel-picker-option-text" · part
+ * shadcn:text · pages/governance.json
  */
-const Node_governance_body_ref__gov_ship_channel_picker_option_text = memo(
-  function Node_governance_body_ref__gov_ship_channel_picker_option_text(nodeProps: {
+const Node_governance_body_ref__governance_ship_dialog__gov_ship_channel_picker_option_text = memo(
+  function Node_governance_body_ref__governance_ship_dialog__gov_ship_channel_picker_option_text(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -2577,11 +2805,11 @@ const Node_governance_body_ref__gov_ship_channel_picker_option_text = memo(
 )
 
 /**
- * Node "governance-body-ref__gov-ship-channel-picker-option" · part shadcn:radio-card ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-ship-dialog__gov-ship-channel-picker-option" · part
+ * shadcn:radio-card · pages/governance.json
  */
-const Node_governance_body_ref__gov_ship_channel_picker_option = memo(
-  function Node_governance_body_ref__gov_ship_channel_picker_option(nodeProps: {
+const Node_governance_body_ref__governance_ship_dialog__gov_ship_channel_picker_option = memo(
+  function Node_governance_body_ref__governance_ship_dialog__gov_ship_channel_picker_option(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -2594,7 +2822,7 @@ const Node_governance_body_ref__gov_ship_channel_picker_option = memo(
         disabled={(item as any)?.['disabled'] as any}
         className={'ts-choice'}
       >
-        <Node_governance_body_ref__gov_ship_channel_picker_option_text
+        <Node_governance_body_ref__governance_ship_dialog__gov_ship_channel_picker_option_text
           item={item}
           itemIndex={itemIndex}
         />
@@ -2604,11 +2832,11 @@ const Node_governance_body_ref__gov_ship_channel_picker_option = memo(
 )
 
 /**
- * Node "governance-body-ref__gov-ship-channel-picker" · part shadcn:radio-group ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-ship-dialog__gov-ship-channel-picker" · part
+ * shadcn:radio-group · pages/governance.json
  */
-const Node_governance_body_ref__gov_ship_channel_picker = memo(
-  function Node_governance_body_ref__gov_ship_channel_picker() {
+const Node_governance_body_ref__governance_ship_dialog__gov_ship_channel_picker = memo(
+  function Node_governance_body_ref__governance_ship_dialog__gov_ship_channel_picker() {
     const t = useT(i18n)
     const mountedRef = useRef(true)
     useEffect(() => {
@@ -2642,7 +2870,7 @@ const Node_governance_body_ref__gov_ship_channel_picker = memo(
         onChange={onChange}
       >
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_governance_body_ref__gov_ship_channel_picker_option
+          <Node_governance_body_ref__governance_ship_dialog__gov_ship_channel_picker_option
             key={String((item as any)?.['id'] ?? itemIndex)}
             item={item}
             itemIndex={itemIndex}
@@ -2654,11 +2882,11 @@ const Node_governance_body_ref__gov_ship_channel_picker = memo(
 )
 
 /**
- * Node "governance-body-ref__gov-ship-changelog-field" · part console-auth-field ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-ship-dialog__gov-ship-changelog-field" · part
+ * console-auth-field · pages/governance.json
  */
-const Node_governance_body_ref__gov_ship_changelog_field = memo(
-  function Node_governance_body_ref__gov_ship_changelog_field() {
+const Node_governance_body_ref__governance_ship_dialog__gov_ship_changelog_field = memo(
+  function Node_governance_body_ref__governance_ship_dialog__gov_ship_changelog_field() {
     const t = useT(i18n)
     const bind_value = useSelect(store_ui, sel_ui_govShipChangelog)
     const onChange = useCallback(async (detail?: unknown) => {
@@ -2680,9 +2908,12 @@ const Node_governance_body_ref__gov_ship_changelog_field = memo(
   }
 )
 
-/** Node "governance-body-ref__gov-ship-diff-title" · part shadcn:text · pages/governance.json */
-const Node_governance_body_ref__gov_ship_diff_title = memo(
-  function Node_governance_body_ref__gov_ship_diff_title() {
+/**
+ * Node "governance-body-ref__governance-ship-dialog__gov-ship-diff-title" · part shadcn:text ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_ship_dialog__gov_ship_diff_title = memo(
+  function Node_governance_body_ref__governance_ship_dialog__gov_ship_diff_title() {
     const t = useT(i18n)
     return (
       <Part_shadcn_text text={t('console:gov.shipDiffTitle')} className={'console-section-title'} />
@@ -2690,15 +2921,20 @@ const Node_governance_body_ref__gov_ship_diff_title = memo(
   }
 )
 
-const ATTRS_governance_body_ref__gov_ship_diff_preview = { 'data-testid': 'gov-ship-diff' } as const
-/** Node "governance-body-ref__gov-ship-diff-preview" · part shadcn:text · pages/governance.json */
-const Node_governance_body_ref__gov_ship_diff_preview = memo(
-  function Node_governance_body_ref__gov_ship_diff_preview() {
+const ATTRS_governance_body_ref__governance_ship_dialog__gov_ship_diff_preview = {
+  'data-testid': 'gov-ship-diff'
+} as const
+/**
+ * Node "governance-body-ref__governance-ship-dialog__gov-ship-diff-preview" · part shadcn:text ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_ship_dialog__gov_ship_diff_preview = memo(
+  function Node_governance_body_ref__governance_ship_dialog__gov_ship_diff_preview() {
     const bind_text = useSelect(store_ui, sel_ui_govShipDiff)
     return (
       <Part_shadcn_text
         text={bind_text}
-        attrs={ATTRS_governance_body_ref__gov_ship_diff_preview}
+        attrs={ATTRS_governance_body_ref__governance_ship_dialog__gov_ship_diff_preview}
         className={
           'block whitespace-pre-wrap max-h-[40vh] overflow-y-auto font-mono text-xs p-3 rounded border border-[var(--line-soft)] bg-[var(--bg)]'
         }
@@ -2707,9 +2943,12 @@ const Node_governance_body_ref__gov_ship_diff_preview = memo(
   }
 )
 
-/** Node "governance-body-ref__gov-ship-upgrade-title" · part shadcn:text · pages/governance.json */
-const Node_governance_body_ref__gov_ship_upgrade_title = memo(
-  function Node_governance_body_ref__gov_ship_upgrade_title() {
+/**
+ * Node "governance-body-ref__governance-ship-dialog__gov-ship-upgrade-title" · part shadcn:text ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_ship_dialog__gov_ship_upgrade_title = memo(
+  function Node_governance_body_ref__governance_ship_dialog__gov_ship_upgrade_title() {
     const t = useT(i18n)
     return (
       <Part_shadcn_text
@@ -2720,43 +2959,55 @@ const Node_governance_body_ref__gov_ship_upgrade_title = memo(
   }
 )
 
-const ATTRS_governance_body_ref__gov_ship_upgrade_summary = {
+const ATTRS_governance_body_ref__governance_ship_dialog__gov_ship_upgrade_summary = {
   'data-testid': 'gov-ship-upgrade'
 } as const
-/** Node "governance-body-ref__gov-ship-upgrade-summary" · part shadcn:text · pages/governance.json */
-const Node_governance_body_ref__gov_ship_upgrade_summary = memo(
-  function Node_governance_body_ref__gov_ship_upgrade_summary() {
+/**
+ * Node "governance-body-ref__governance-ship-dialog__gov-ship-upgrade-summary" · part shadcn:text ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_ship_dialog__gov_ship_upgrade_summary = memo(
+  function Node_governance_body_ref__governance_ship_dialog__gov_ship_upgrade_summary() {
     const bind_text = useSelect(store_ui, sel_ui_govShipSummary)
     return (
       <Part_shadcn_text
         text={bind_text}
-        attrs={ATTRS_governance_body_ref__gov_ship_upgrade_summary}
+        attrs={ATTRS_governance_body_ref__governance_ship_dialog__gov_ship_upgrade_summary}
         className={'ts-mono whitespace-pre-wrap'}
       />
     )
   }
 )
 
-/** Node "governance-body-ref__gov-ship-error-lead" · part shadcn:text · pages/governance.json */
-const Node_governance_body_ref__gov_ship_error_lead = memo(
-  function Node_governance_body_ref__gov_ship_error_lead() {
+/**
+ * Node "governance-body-ref__governance-ship-dialog__gov-ship-error-lead" · part shadcn:text ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_ship_dialog__gov_ship_error_lead = memo(
+  function Node_governance_body_ref__governance_ship_dialog__gov_ship_error_lead() {
     const t = useT(i18n)
     return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
   }
 )
 
-/** Node "governance-body-ref__gov-ship-error-message" · part shadcn:text · pages/governance.json */
-const Node_governance_body_ref__gov_ship_error_message = memo(
-  function Node_governance_body_ref__gov_ship_error_message() {
+/**
+ * Node "governance-body-ref__governance-ship-dialog__gov-ship-error-message" · part shadcn:text ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_ship_dialog__gov_ship_error_message = memo(
+  function Node_governance_body_ref__governance_ship_dialog__gov_ship_error_message() {
     const bind_text = useSelect(store_ui, sel_ui_dialogError)
     return <Part_shadcn_text variant={'inherit'} text={bind_text} />
   }
 )
 
-const ATTRS_governance_body_ref__gov_ship_error = { role: 'alert' } as const
-/** Node "governance-body-ref__gov-ship-error" · part shadcn:stack · pages/governance.json */
-const Node_governance_body_ref__gov_ship_error = memo(
-  function Node_governance_body_ref__gov_ship_error() {
+const ATTRS_governance_body_ref__governance_ship_dialog__gov_ship_error = { role: 'alert' } as const
+/**
+ * Node "governance-body-ref__governance-ship-dialog__gov-ship-error" · part shadcn:stack ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_ship_dialog__gov_ship_error = memo(
+  function Node_governance_body_ref__governance_ship_dialog__gov_ship_error() {
     const cond_0 = useSelect(store_ui, sel_ui_dialogError)
     if (!cond_0) return null
     return (
@@ -2764,19 +3015,22 @@ const Node_governance_body_ref__gov_ship_error = memo(
         direction={'row'}
         gap={'3'}
         align={'start'}
-        attrs={ATTRS_governance_body_ref__gov_ship_error}
+        attrs={ATTRS_governance_body_ref__governance_ship_dialog__gov_ship_error}
         className={'ts-alert'}
       >
-        <Node_governance_body_ref__gov_ship_error_lead />
-        <Node_governance_body_ref__gov_ship_error_message />
+        <Node_governance_body_ref__governance_ship_dialog__gov_ship_error_lead />
+        <Node_governance_body_ref__governance_ship_dialog__gov_ship_error_message />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "governance-body-ref__gov-ship-submit" · part console-action-btn · pages/governance.json */
-const Node_governance_body_ref__gov_ship_submit = memo(
-  function Node_governance_body_ref__gov_ship_submit() {
+/**
+ * Node "governance-body-ref__governance-ship-dialog__gov-ship-submit" · part console-action-btn ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_ship_dialog__gov_ship_submit = memo(
+  function Node_governance_body_ref__governance_ship_dialog__gov_ship_submit() {
     const t = useT(i18n)
     const bind_disabled = useSelect(store_ui, sel_ui_dialogBusy)
     const bind_ariaBusy = useSelect(store_ui, sel_ui_dialogBusy)
@@ -2793,9 +3047,12 @@ const Node_governance_body_ref__gov_ship_submit = memo(
   }
 )
 
-/** Node "governance-body-ref__gov-ship-form" · part console-form-box · pages/governance.json */
-const Node_governance_body_ref__gov_ship_form = memo(
-  function Node_governance_body_ref__gov_ship_form() {
+/**
+ * Node "governance-body-ref__governance-ship-dialog__gov-ship-form" · part console-form-box ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_ship_dialog__gov_ship_form = memo(
+  function Node_governance_body_ref__governance_ship_dialog__gov_ship_form() {
     const mountedRef = useRef(true)
     useEffect(() => {
       mountedRef.current = true
@@ -2816,47 +3073,47 @@ const Node_governance_body_ref__gov_ship_form = memo(
     }, [])
     return (
       <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
-        <Node_governance_body_ref__gov_ship_target />
-        <Node_governance_body_ref__gov_ship_bump_picker_label />
-        <Node_governance_body_ref__gov_ship_bump_picker />
-        <Node_governance_body_ref__gov_ship_channel_picker_label />
-        <Node_governance_body_ref__gov_ship_channel_picker />
-        <Node_governance_body_ref__gov_ship_changelog_field />
-        <Node_governance_body_ref__gov_ship_diff_title />
-        <Node_governance_body_ref__gov_ship_diff_preview />
-        <Node_governance_body_ref__gov_ship_upgrade_title />
-        <Node_governance_body_ref__gov_ship_upgrade_summary />
-        <Node_governance_body_ref__gov_ship_error />
-        <Node_governance_body_ref__gov_ship_submit />
+        <Node_governance_body_ref__governance_ship_dialog__gov_ship_target />
+        <Node_governance_body_ref__governance_ship_dialog__gov_ship_bump_picker_label />
+        <Node_governance_body_ref__governance_ship_dialog__gov_ship_bump_picker />
+        <Node_governance_body_ref__governance_ship_dialog__gov_ship_channel_picker_label />
+        <Node_governance_body_ref__governance_ship_dialog__gov_ship_channel_picker />
+        <Node_governance_body_ref__governance_ship_dialog__gov_ship_changelog_field />
+        <Node_governance_body_ref__governance_ship_dialog__gov_ship_diff_title />
+        <Node_governance_body_ref__governance_ship_dialog__gov_ship_diff_preview />
+        <Node_governance_body_ref__governance_ship_dialog__gov_ship_upgrade_title />
+        <Node_governance_body_ref__governance_ship_dialog__gov_ship_upgrade_summary />
+        <Node_governance_body_ref__governance_ship_dialog__gov_ship_error />
+        <Node_governance_body_ref__governance_ship_dialog__gov_ship_submit />
       </Part_console_form_box>
     )
   }
 )
 
 /**
- * Node "governance-body-ref__governance-ship-dialog-body" · part shadcn:stack ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-ship-dialog__governance-ship-dialog-body" · part
+ * shadcn:stack · pages/governance.json
  */
-const Node_governance_body_ref__governance_ship_dialog_body = memo(
-  function Node_governance_body_ref__governance_ship_dialog_body() {
+const Node_governance_body_ref__governance_ship_dialog__governance_ship_dialog_body = memo(
+  function Node_governance_body_ref__governance_ship_dialog__governance_ship_dialog_body() {
     return (
       <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
-        <Node_governance_body_ref__gov_ship_form />
+        <Node_governance_body_ref__governance_ship_dialog__gov_ship_form />
       </Part_shadcn_stack>
     )
   }
 )
 
 /**
- * Node "governance-body-ref__governance-ship-dialog-content" · part shadcn:dialog-content ·
- * pages/governance.json
+ * Node "governance-body-ref__governance-ship-dialog__governance-ship-dialog-content" · part
+ * shadcn:dialog-content · pages/governance.json
  */
-const Node_governance_body_ref__governance_ship_dialog_content = memo(
-  function Node_governance_body_ref__governance_ship_dialog_content() {
+const Node_governance_body_ref__governance_ship_dialog__governance_ship_dialog_content = memo(
+  function Node_governance_body_ref__governance_ship_dialog__governance_ship_dialog_content() {
     return (
       <Part_shadcn_dialog_content className={'ts-dialog'}>
-        <Node_governance_body_ref__governance_ship_dialog_header />
-        <Node_governance_body_ref__governance_ship_dialog_body />
+        <Node_governance_body_ref__governance_ship_dialog__governance_ship_dialog_header />
+        <Node_governance_body_ref__governance_ship_dialog__governance_ship_dialog_body />
       </Part_shadcn_dialog_content>
     )
   }
@@ -2888,7 +3145,7 @@ const Node_governance_body_ref__governance_ship_dialog = memo(
     if (!cond_0) return null
     return (
       <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
-        <Node_governance_body_ref__governance_ship_dialog_content />
+        <Node_governance_body_ref__governance_ship_dialog__governance_ship_dialog_content />
       </Part_shadcn_dialog>
     )
   }

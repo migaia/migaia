@@ -1,0 +1,153 @@
+{
+  "id": "materials-messages-sec",
+  "title": {
+    "zh": "文案物料",
+    "en": "Materials messages sec"
+  },
+  "root": {
+    "id": "materials-messages-sec",
+    "part": "shadcn:stack",
+    "when": {
+      "derive": "materials-tokens-view",
+      "select": "hasMessages"
+    },
+    "className": "ts-set-sec",
+    "props": {
+      "gap": "0"
+    },
+    "children": [
+      {
+        "id": "materials-messages-sec-intro",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "0"
+        },
+        "children": [
+          {
+            "id": "materials-messages-sec-title",
+            "part": "shadcn:heading",
+            "props": {
+              "level": "3",
+              "text": {
+                "$t": "console:materials.messagesTitle"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "materials-messages-sec-body",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "0"
+        },
+        "children": [
+          {
+            "id": "materials-message-matrix",
+            "part": "shadcn:table",
+            "className": "ts-table",
+            "children": [
+              {
+                "id": "materials-message-matrix-header",
+                "part": "shadcn:table-header",
+                "children": [
+                  {
+                    "id": "materials-message-matrix-header-row",
+                    "part": "shadcn:table-row",
+                    "children": [
+                      {
+                        "id": "materials-message-matrix-h-key",
+                        "part": "shadcn:table-head",
+                        "props": {
+                          "text": {
+                            "$t": "console:materials.colKey"
+                          }
+                        }
+                      },
+                      {
+                        "id": "materials-message-matrix-h-zh",
+                        "part": "shadcn:table-head",
+                        "when": {
+                          "derive": "materials-tokens-view",
+                          "select": "messageMatrixShowZh"
+                        },
+                        "props": {
+                          "text": {
+                            "$t": "console:materials.colZh"
+                          }
+                        }
+                      },
+                      {
+                        "id": "materials-message-matrix-h-en",
+                        "part": "shadcn:table-head",
+                        "props": {
+                          "text": {
+                            "$t": "console:materials.colEn"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "materials-message-matrix-body",
+                "part": "shadcn:table-body",
+                "template": {
+                  "rows": {
+                    "derive": "materials-tokens-view",
+                    "select": "messageMatrixRows"
+                  },
+                  "itemKey": "key"
+                },
+                "children": [
+                  {
+                    "id": "materials-message-matrix-row",
+                    "part": "shadcn:table-row",
+                    "children": [
+                      {
+                        "id": "materials-message-matrix-c-key",
+                        "part": "shadcn:table-cell",
+                        "className": "ts-mono",
+                        "props": {
+                          "text": {
+                            "$item": "key"
+                          },
+                          "placeholder": "—"
+                        }
+                      },
+                      {
+                        "id": "materials-message-matrix-c-zh",
+                        "part": "shadcn:table-cell",
+                        "when": {
+                          "derive": "materials-tokens-view",
+                          "select": "messageMatrixShowZh"
+                        },
+                        "props": {
+                          "text": {
+                            "$item": "zh"
+                          },
+                          "placeholder": "—"
+                        }
+                      },
+                      {
+                        "id": "materials-message-matrix-c-en",
+                        "part": "shadcn:table-cell",
+                        "props": {
+                          "text": {
+                            "$item": "en"
+                          },
+                          "placeholder": "—"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

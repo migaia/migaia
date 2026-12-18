@@ -1,0 +1,66 @@
+{
+  "id": "gallery-danger",
+  "title": {
+    "zh": "危险操作样式",
+    "en": "Gallery danger"
+  },
+  "root": {
+    "id": "gallery-danger",
+    "part": "shadcn:stack",
+    "className": "ts-set-sec ts-set-sec-danger",
+    "props": {
+      "gap": "0"
+    },
+    "children": [
+      {
+        "id": "gallery-danger-intro",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "0"
+        },
+        "children": [
+          {
+            "id": "gallery-danger-title",
+            "part": "shadcn:heading",
+            "props": {
+              "level": "3",
+              "text": {
+                "$t": "console:settings.dangerTitle"
+              }
+            }
+          },
+          {
+            "id": "gallery-danger-description",
+            "part": "shadcn:text",
+            "className": "ts-set-desc",
+            "props": {
+              "text": {
+                "$t": "console:settings.dangerDesc"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "gallery-danger-body",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "4"
+        },
+        "children": [
+          {
+            "id": "gallery-danger-actions",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "justify": "end",
+              "gap": "0"
+            },
+            "children": []
+          }
+        ]
+      }
+    ]
+  }
+}

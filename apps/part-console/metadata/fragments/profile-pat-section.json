@@ -1,0 +1,384 @@
+{
+  "id": "profile-pat-section",
+  "title": {
+    "zh": "个人令牌",
+    "en": "Profile pat section"
+  },
+  "root": {
+    "id": "profile-pat-section",
+    "part": "shadcn:stack",
+    "className": "ts-set-sec",
+    "props": {
+      "gap": "0"
+    },
+    "children": [
+      {
+        "id": "profile-pat-section-intro",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "0"
+        },
+        "children": [
+          {
+            "id": "profile-pat-section-title",
+            "part": "shadcn:heading",
+            "props": {
+              "level": "3",
+              "text": {
+                "$t": "console:profile.tokenSecTitle"
+              }
+            }
+          },
+          {
+            "id": "profile-pat-section-description",
+            "part": "shadcn:text",
+            "className": "ts-set-desc",
+            "props": {
+              "text": {
+                "$t": "console:profile.tokenSecDesc"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "profile-pat-section-body",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "0"
+        },
+        "children": [
+          {
+            "id": "profile-pat-form",
+            "part": "console-form-box",
+            "className": "ts-form",
+            "on": {
+              "submit": {
+                "steps": [
+                  {
+                    "effect": "auth-create-pat"
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "profile-pat-name",
+                "part": "console-auth-field",
+                "props": {
+                  "fieldId": "profile-pat-name",
+                  "label": {
+                    "$t": "console:profile.tokenNameLabel"
+                  },
+                  "placeholder": {
+                    "$t": "console:profile.tokenNameExample"
+                  }
+                },
+                "bind": {
+                  "value": {
+                    "store": "forms",
+                    "select": "tokenName"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "forms",
+                          "select": "tokenName"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      },
+                      {
+                        "set": {
+                          "store": "forms",
+                          "select": "accountError"
+                        },
+                        "value": ""
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "profile-pat-access-label",
+                "part": "shadcn:text",
+                "className": "ts-field-label",
+                "props": {
+                  "text": {
+                    "$t": "console:profile.tokenAccessLabel"
+                  }
+                }
+              },
+              {
+                "id": "profile-pat-access",
+                "part": "shadcn:radio-group",
+                "className": "ts-choices ts-choices-compact",
+                "props": {
+                  "orientation": "horizontal"
+                },
+                "aria": {
+                  "label": {
+                    "$t": "console:profile.tokenAccessLabel"
+                  }
+                },
+                "bind": {
+                  "value": {
+                    "store": "forms",
+                    "select": "tokenAccess"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "forms",
+                          "select": "tokenAccess"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      },
+                      {
+                        "set": {
+                          "store": "forms",
+                          "select": "accountError"
+                        },
+                        "value": ""
+                      }
+                    ]
+                  }
+                },
+                "template": {
+                  "rows": {
+                    "derive": "members-outbox-view",
+                    "select": "tokenAccessOptions"
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "profile-pat-access-option",
+                    "part": "shadcn:radio-card",
+                    "className": "ts-choice",
+                    "props": {
+                      "value": {
+                        "$item": "id"
+                      },
+                      "disabled": {
+                        "$item": "disabled"
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "profile-pat-access-option-text",
+                        "part": "shadcn:text",
+                        "props": {
+                          "variant": "inherit"
+                        },
+                        "bind": {
+                          "text": {
+                            "$item": "label"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "profile-pat-submit",
+                "part": "console-action-btn",
+                "props": {
+                  "label": {
+                    "$t": "console:profile.createPatBtn"
+                  },
+                  "variant": "primary",
+                  "type": "submit"
+                }
+              }
+            ]
+          },
+          {
+            "id": "profile-pat-secret",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "2"
+            },
+            "when": {
+              "store": "forms",
+              "select": "createdToken"
+            },
+            "children": [
+              {
+                "id": "profile-pat-secret-label",
+                "part": "shadcn:text",
+                "props": {
+                  "text": {
+                    "$t": "console:profile.tokenSecretLabel"
+                  }
+                }
+              },
+              {
+                "id": "profile-pat-secret-value",
+                "part": "shadcn:input",
+                "props": {
+                  "readOnly": true,
+                  "testId": "profile-pat-secret"
+                },
+                "bind": {
+                  "value": {
+                    "store": "forms",
+                    "select": "createdToken"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "profile-token-list-title",
+            "part": "shadcn:heading",
+            "props": {
+              "level": "4",
+              "text": {
+                "$t": "console:account.tokensListTitle"
+              }
+            },
+            "className": "mt-6"
+          },
+          {
+            "id": "profile-token-list",
+            "part": "shadcn:stack",
+            "className": "member-list",
+            "when": {
+              "derive": "account-view",
+              "select": "hasTokens"
+            },
+            "props": {
+              "gap": "0"
+            },
+            "aria": {
+              "role": "list",
+              "label": {
+                "$t": "console:account.tokensListTitle"
+              }
+            },
+            "template": {
+              "rows": {
+                "derive": "account-view",
+                "select": "tokenRows"
+              },
+              "itemKey": "id"
+            },
+            "children": [
+              {
+                "id": "profile-token-row",
+                "part": "shadcn:stack",
+                "className": "member-row px-[14px] py-[10px] border-b border-[var(--line-soft)]",
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "justify": "between",
+                  "gap": "4"
+                },
+                "aria": {
+                  "role": "listitem"
+                },
+                "children": [
+                  {
+                    "id": "profile-token-row-text",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "gap": "0"
+                    },
+                    "children": [
+                      {
+                        "id": "profile-token-row-label",
+                        "part": "shadcn:text",
+                        "bind": {
+                          "text": {
+                            "$item": "label"
+                          }
+                        }
+                      },
+                      {
+                        "id": "profile-token-row-detail",
+                        "part": "shadcn:text",
+                        "className": "ts-set-desc",
+                        "bind": {
+                          "text": {
+                            "$item": "access"
+                          }
+                        }
+                      },
+                      {
+                        "id": "profile-token-row-expiry",
+                        "part": "shadcn:text",
+                        "className": "ts-set-desc",
+                        "bind": {
+                          "text": {
+                            "$item": "detail"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "profile-token-revoke-btn",
+                    "part": "console-action-btn",
+                    "props": {
+                      "label": {
+                        "$t": "console:account.revokeTokenBtn"
+                      },
+                      "variant": "ghost",
+                      "size": "sm",
+                      "testId": "profile-token-revoke-btn"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "confirm-open",
+                            "args": {
+                              "kind": "revokeToken",
+                              "value": {
+                                "$item": "id"
+                              },
+                              "name": {
+                                "$item": "label"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "profile-token-empty",
+            "part": "shadcn:text",
+            "className": "ts-set-desc",
+            "when": {
+              "$not": {
+                "derive": "account-view",
+                "select": "hasTokens"
+              }
+            },
+            "props": {
+              "text": {
+                "$t": "console:account.tokensEmpty"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

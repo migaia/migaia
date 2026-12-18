@@ -167,117 +167,178 @@ const Node_materials_scope_filter = memo(function Node_materials_scope_filter() 
   )
 })
 
-/** Node "materials-table-h-name" · part shadcn:table-head · pages/materials-delivery.json */
-const Node_materials_table_h_name = memo(function Node_materials_table_h_name() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:common.name')} />
-})
+/**
+ * Node "materials-table-scroll__materials-table-h-name" · part shadcn:table-head ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_table_scroll__materials_table_h_name = memo(
+  function Node_materials_table_scroll__materials_table_h_name() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:common.name')} />
+  }
+)
 
-/** Node "materials-table-h-kindLabel" · part shadcn:table-head · pages/materials-delivery.json */
-const Node_materials_table_h_kindLabel = memo(function Node_materials_table_h_kindLabel() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:materials.colKind')} />
-})
+/**
+ * Node "materials-table-scroll__materials-table-h-kindLabel" · part shadcn:table-head ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_table_scroll__materials_table_h_kindLabel = memo(
+  function Node_materials_table_scroll__materials_table_h_kindLabel() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:materials.colKind')} />
+  }
+)
 
-/** Node "materials-table-h-scopeLabel" · part shadcn:table-head · pages/materials-delivery.json */
-const Node_materials_table_h_scopeLabel = memo(function Node_materials_table_h_scopeLabel() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:materials.colScope')} />
-})
+/**
+ * Node "materials-table-scroll__materials-table-h-scopeLabel" · part shadcn:table-head ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_table_scroll__materials_table_h_scopeLabel = memo(
+  function Node_materials_table_scroll__materials_table_h_scopeLabel() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:materials.colScope')} />
+  }
+)
 
-/** Node "materials-table-h-description" · part shadcn:table-head · pages/materials-delivery.json */
-const Node_materials_table_h_description = memo(function Node_materials_table_h_description() {
-  const t = useT(i18n)
-  const cond_0 = (useDerive_data_materials_view() as any)?.['hasMaterialDescription']
-  if (!cond_0) return null
-  return <Part_shadcn_table_head text={t('console:materials.colDescription')} />
-})
+/**
+ * Node "materials-table-scroll__materials-table-h-description" · part shadcn:table-head ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_table_scroll__materials_table_h_description = memo(
+  function Node_materials_table_scroll__materials_table_h_description() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_data_materials_view() as any)?.['hasMaterialDescription']
+    if (!cond_0) return null
+    return <Part_shadcn_table_head text={t('console:materials.colDescription')} />
+  }
+)
 
-/** Node "materials-table-h-version" · part shadcn:table-head · pages/materials-delivery.json */
-const Node_materials_table_h_version = memo(function Node_materials_table_h_version() {
-  const t = useT(i18n)
-  const cond_0 = (useDerive_data_materials_view() as any)?.['hasMaterialVersion']
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_table_head
-      text={t('console:materials.colVersion')}
-      align={'right'}
-      className={'ts-actions'}
-    />
-  )
-})
+/**
+ * Node "materials-table-scroll__materials-table-h-version" · part shadcn:table-head ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_table_scroll__materials_table_h_version = memo(
+  function Node_materials_table_scroll__materials_table_h_version() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_data_materials_view() as any)?.['hasMaterialVersion']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_table_head
+        text={t('console:materials.colVersion')}
+        align={'right'}
+        className={'ts-actions'}
+      />
+    )
+  }
+)
 
-/** Node "materials-table-head-row" · part shadcn:table-row · pages/materials-delivery.json */
-const Node_materials_table_head_row = memo(function Node_materials_table_head_row() {
-  return (
-    <Part_shadcn_table_row>
-      <Node_materials_table_h_name />
-      <Node_materials_table_h_kindLabel />
-      <Node_materials_table_h_scopeLabel />
-      <Node_materials_table_h_description />
-      <Node_materials_table_h_version />
-    </Part_shadcn_table_row>
-  )
-})
+/**
+ * Node "materials-table-scroll__materials-table-head-row" · part shadcn:table-row ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_table_scroll__materials_table_head_row = memo(
+  function Node_materials_table_scroll__materials_table_head_row() {
+    return (
+      <Part_shadcn_table_row>
+        <Node_materials_table_scroll__materials_table_h_name />
+        <Node_materials_table_scroll__materials_table_h_kindLabel />
+        <Node_materials_table_scroll__materials_table_h_scopeLabel />
+        <Node_materials_table_scroll__materials_table_h_description />
+        <Node_materials_table_scroll__materials_table_h_version />
+      </Part_shadcn_table_row>
+    )
+  }
+)
 
-/** Node "materials-table-header" · part shadcn:table-header · pages/materials-delivery.json */
-const Node_materials_table_header = memo(function Node_materials_table_header() {
-  return (
-    <Part_shadcn_table_header>
-      <Node_materials_table_head_row />
-    </Part_shadcn_table_header>
-  )
-})
+/**
+ * Node "materials-table-scroll__materials-table-header" · part shadcn:table-header ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_table_scroll__materials_table_header = memo(
+  function Node_materials_table_scroll__materials_table_header() {
+    return (
+      <Part_shadcn_table_header>
+        <Node_materials_table_scroll__materials_table_head_row />
+      </Part_shadcn_table_header>
+    )
+  }
+)
 
-/** Node "materials-table-c-name-mono" · part shadcn:text · pages/materials-delivery.json */
-const Node_materials_table_c_name_mono = memo(function Node_materials_table_c_name_mono(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  if (!(item as any)?.['nameMono']) return null
-  return <Part_shadcn_text text={(item as any)?.['name'] as any} className={'ts-mono font-mono'} />
-})
+/**
+ * Node "materials-table-scroll__materials-table-c-name-mono" · part shadcn:text ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_table_scroll__materials_table_c_name_mono = memo(
+  function Node_materials_table_scroll__materials_table_c_name_mono(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    if (!(item as any)?.['nameMono']) return null
+    return (
+      <Part_shadcn_text text={(item as any)?.['name'] as any} className={'ts-mono font-mono'} />
+    )
+  }
+)
 
-/** Node "materials-table-c-name-text" · part shadcn:text · pages/materials-delivery.json */
-const Node_materials_table_c_name_text = memo(function Node_materials_table_c_name_text(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  if ((item as any)?.['nameMono']) return null
-  return (
-    <Part_shadcn_text
-      variant={'inherit'}
-      text={(item as any)?.['name'] as any}
-      className={'font-bold'}
-    />
-  )
-})
+/**
+ * Node "materials-table-scroll__materials-table-c-name-text" · part shadcn:text ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_table_scroll__materials_table_c_name_text = memo(
+  function Node_materials_table_scroll__materials_table_c_name_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    if ((item as any)?.['nameMono']) return null
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['name'] as any}
+        className={'font-bold'}
+      />
+    )
+  }
+)
 
-/** Node "materials-table-c-name" · part shadcn:table-cell · pages/materials-delivery.json */
-const Node_materials_table_c_name = memo(function Node_materials_table_c_name(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell>
-      <Node_materials_table_c_name_mono item={item} itemIndex={itemIndex} />
-      <Node_materials_table_c_name_text item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_cell>
-  )
-})
+/**
+ * Node "materials-table-scroll__materials-table-c-name" · part shadcn:table-cell ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_table_scroll__materials_table_c_name = memo(
+  function Node_materials_table_scroll__materials_table_c_name(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell>
+        <Node_materials_table_scroll__materials_table_c_name_mono
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_materials_table_scroll__materials_table_c_name_text
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
 
-/** Node "materials-table-c-kindLabel-text" · part shadcn:text · pages/materials-delivery.json */
-const Node_materials_table_c_kindLabel_text = memo(
-  function Node_materials_table_c_kindLabel_text(nodeProps: {
+/**
+ * Node "materials-table-scroll__materials-table-c-kindLabel-text" · part shadcn:text ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_table_scroll__materials_table_c_kindLabel_text = memo(
+  function Node_materials_table_scroll__materials_table_c_kindLabel_text(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -288,24 +349,35 @@ const Node_materials_table_c_kindLabel_text = memo(
   }
 )
 
-/** Node "materials-table-c-kindLabel" · part shadcn:table-cell · pages/materials-delivery.json */
-const Node_materials_table_c_kindLabel = memo(function Node_materials_table_c_kindLabel(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell>
-      <Node_materials_table_c_kindLabel_text item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_cell>
-  )
-})
+/**
+ * Node "materials-table-scroll__materials-table-c-kindLabel" · part shadcn:table-cell ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_table_scroll__materials_table_c_kindLabel = memo(
+  function Node_materials_table_scroll__materials_table_c_kindLabel(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell>
+        <Node_materials_table_scroll__materials_table_c_kindLabel_text
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
 
-/** Node "materials-table-c-scopeLabel-text" · part shadcn:text · pages/materials-delivery.json */
-const Node_materials_table_c_scopeLabel_text = memo(
-  function Node_materials_table_c_scopeLabel_text(nodeProps: {
+/**
+ * Node "materials-table-scroll__materials-table-c-scopeLabel-text" · part shadcn:text ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_table_scroll__materials_table_c_scopeLabel_text = memo(
+  function Node_materials_table_scroll__materials_table_c_scopeLabel_text(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -316,9 +388,12 @@ const Node_materials_table_c_scopeLabel_text = memo(
   }
 )
 
-/** Node "materials-table-c-scopeLabel" · part shadcn:table-cell · pages/materials-delivery.json */
-const Node_materials_table_c_scopeLabel = memo(
-  function Node_materials_table_c_scopeLabel(nodeProps: {
+/**
+ * Node "materials-table-scroll__materials-table-c-scopeLabel" · part shadcn:table-cell ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_table_scroll__materials_table_c_scopeLabel = memo(
+  function Node_materials_table_scroll__materials_table_c_scopeLabel(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -327,15 +402,21 @@ const Node_materials_table_c_scopeLabel = memo(
     void itemIndex
     return (
       <Part_shadcn_table_cell>
-        <Node_materials_table_c_scopeLabel_text item={item} itemIndex={itemIndex} />
+        <Node_materials_table_scroll__materials_table_c_scopeLabel_text
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_table_cell>
     )
   }
 )
 
-/** Node "materials-table-c-description" · part shadcn:table-cell · pages/materials-delivery.json */
-const Node_materials_table_c_description = memo(
-  function Node_materials_table_c_description(nodeProps: {
+/**
+ * Node "materials-table-scroll__materials-table-c-description" · part shadcn:table-cell ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_table_scroll__materials_table_c_description = memo(
+  function Node_materials_table_scroll__materials_table_c_description(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -348,96 +429,140 @@ const Node_materials_table_c_description = memo(
   }
 )
 
-/** Node "materials-table-c-version" · part shadcn:table-cell · pages/materials-delivery.json */
-const Node_materials_table_c_version = memo(function Node_materials_table_c_version(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  const cond_0 = (useDerive_data_materials_view() as any)?.['hasMaterialVersion']
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_table_cell
-      text={(item as any)?.['version'] as any}
-      align={'right'}
-      placeholder={'—'}
-      className={'ts-actions'}
-    />
-  )
-})
+/**
+ * Node "materials-table-scroll__materials-table-c-version" · part shadcn:table-cell ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_table_scroll__materials_table_c_version = memo(
+  function Node_materials_table_scroll__materials_table_c_version(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const cond_0 = (useDerive_data_materials_view() as any)?.['hasMaterialVersion']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_table_cell
+        text={(item as any)?.['version'] as any}
+        align={'right'}
+        placeholder={'—'}
+        className={'ts-actions'}
+      />
+    )
+  }
+)
 
-/** Node "materials-table-row" · part shadcn:table-row · pages/materials-delivery.json */
-const Node_materials_table_row = memo(function Node_materials_table_row(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_row>
-      <Node_materials_table_c_name item={item} itemIndex={itemIndex} />
-      <Node_materials_table_c_kindLabel item={item} itemIndex={itemIndex} />
-      <Node_materials_table_c_scopeLabel item={item} itemIndex={itemIndex} />
-      <Node_materials_table_c_description item={item} itemIndex={itemIndex} />
-      <Node_materials_table_c_version item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_row>
-  )
-})
-
-/** Node "materials-table-body" · part shadcn:table-body · pages/materials-delivery.json */
-const Node_materials_table_body = memo(function Node_materials_table_body() {
-  const tplRows = (useDerive_data_materials_view() as any)?.['materialRows']
-  return (
-    <Part_shadcn_table_body>
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_materials_table_row
-          key={String((item as any)?.['id'] ?? itemIndex)}
+/**
+ * Node "materials-table-scroll__materials-table-row" · part shadcn:table-row ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_table_scroll__materials_table_row = memo(
+  function Node_materials_table_scroll__materials_table_row(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_row>
+        <Node_materials_table_scroll__materials_table_c_name item={item} itemIndex={itemIndex} />
+        <Node_materials_table_scroll__materials_table_c_kindLabel
           item={item}
           itemIndex={itemIndex}
         />
-      ))}
-    </Part_shadcn_table_body>
-  )
-})
+        <Node_materials_table_scroll__materials_table_c_scopeLabel
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_materials_table_scroll__materials_table_c_description
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_materials_table_scroll__materials_table_c_version item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_row>
+    )
+  }
+)
 
-/** Node "materials-table" · part shadcn:table · pages/materials-delivery.json */
-const Node_materials_table = memo(function Node_materials_table() {
-  const cond_0 = (useDerive_data_materials_view() as any)?.['hasMaterials']
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_table className={'ts-table'}>
-      <Node_materials_table_header />
-      <Node_materials_table_body />
-    </Part_shadcn_table>
-  )
-})
+/**
+ * Node "materials-table-scroll__materials-table-body" · part shadcn:table-body ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_table_scroll__materials_table_body = memo(
+  function Node_materials_table_scroll__materials_table_body() {
+    const tplRows = (useDerive_data_materials_view() as any)?.['materialRows']
+    return (
+      <Part_shadcn_table_body>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_materials_table_scroll__materials_table_row
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_table_body>
+    )
+  }
+)
 
-/** Node "materials-empty-title" · part shadcn:heading · pages/materials-delivery.json */
-const Node_materials_empty_title = memo(function Node_materials_empty_title() {
-  const t = useT(i18n)
-  return <Part_shadcn_heading level={'3'} text={t('console:material.title')} />
-})
+/**
+ * Node "materials-table-scroll__materials-table" · part shadcn:table ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_table_scroll__materials_table = memo(
+  function Node_materials_table_scroll__materials_table() {
+    const cond_0 = (useDerive_data_materials_view() as any)?.['hasMaterials']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_table className={'ts-table'}>
+        <Node_materials_table_scroll__materials_table_header />
+        <Node_materials_table_scroll__materials_table_body />
+      </Part_shadcn_table>
+    )
+  }
+)
 
-/** Node "materials-empty-description" · part shadcn:text · pages/materials-delivery.json */
-const Node_materials_empty_description = memo(function Node_materials_empty_description() {
-  const t = useT(i18n)
-  return <Part_shadcn_text text={t('console:materials.empty')} className={'ts-empty-desc'} />
-})
+/**
+ * Node "materials-table-scroll__materials-empty-title" · part shadcn:heading ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_table_scroll__materials_empty_title = memo(
+  function Node_materials_table_scroll__materials_empty_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_heading level={'3'} text={t('console:material.title')} />
+  }
+)
 
-/** Node "materials-empty" · part shadcn:stack · pages/materials-delivery.json */
-const Node_materials_empty = memo(function Node_materials_empty() {
-  const cond_0 = (useDerive_data_materials_view() as any)?.['hasMaterials']
-  if (cond_0) return null
-  return (
-    <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
-      <Node_materials_empty_title />
-      <Node_materials_empty_description />
-    </Part_shadcn_stack>
-  )
-})
+/**
+ * Node "materials-table-scroll__materials-empty-description" · part shadcn:text ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_table_scroll__materials_empty_description = memo(
+  function Node_materials_table_scroll__materials_empty_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:materials.empty')} className={'ts-empty-desc'} />
+  }
+)
+
+/**
+ * Node "materials-table-scroll__materials-empty" · part shadcn:stack ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_table_scroll__materials_empty = memo(
+  function Node_materials_table_scroll__materials_empty() {
+    const cond_0 = (useDerive_data_materials_view() as any)?.['hasMaterials']
+    if (cond_0) return null
+    return (
+      <Part_shadcn_stack gap={'3'} align={'center'} className={'ts-empty'}>
+        <Node_materials_table_scroll__materials_empty_title />
+        <Node_materials_table_scroll__materials_empty_description />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
 /** Node "materials-table-scroll" · part shadcn:stack · pages/materials-delivery.json */
 const Node_materials_table_scroll = memo(function Node_materials_table_scroll() {
@@ -446,77 +571,106 @@ const Node_materials_table_scroll = memo(function Node_materials_table_scroll() 
       gap={'0'}
       className={'v2-materials-scroll max-h-[460px] overflow-y-auto min-w-0'}
     >
-      <Node_materials_table />
-      <Node_materials_empty />
+      <Node_materials_table_scroll__materials_table />
+      <Node_materials_table_scroll__materials_empty />
     </Part_shadcn_stack>
   )
 })
 
-/** Node "materials-tokens-sec-title" · part shadcn:heading · pages/materials-delivery.json */
-const Node_materials_tokens_sec_title = memo(function Node_materials_tokens_sec_title() {
-  const t = useT(i18n)
-  return <Part_shadcn_heading level={'3'} text={t('console:materials.tokensTitle')} />
-})
+/**
+ * Node "materials-tokens-sec__materials-tokens-sec-title" · part shadcn:heading ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_tokens_sec__materials_tokens_sec_title = memo(
+  function Node_materials_tokens_sec__materials_tokens_sec_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_heading level={'3'} text={t('console:materials.tokensTitle')} />
+  }
+)
 
-/** Node "materials-tokens-sec-intro" · part shadcn:stack · pages/materials-delivery.json */
-const Node_materials_tokens_sec_intro = memo(function Node_materials_tokens_sec_intro() {
-  return (
-    <Part_shadcn_stack gap={'0'}>
-      <Node_materials_tokens_sec_title />
-    </Part_shadcn_stack>
-  )
-})
+/**
+ * Node "materials-tokens-sec__materials-tokens-sec-intro" · part shadcn:stack ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_tokens_sec__materials_tokens_sec_intro = memo(
+  function Node_materials_tokens_sec__materials_tokens_sec_intro() {
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_materials_tokens_sec__materials_tokens_sec_title />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "materials-token-swatches-h-token" · part shadcn:table-head · pages/materials-delivery.json */
-const Node_materials_token_swatches_h_token = memo(
-  function Node_materials_token_swatches_h_token() {
+/**
+ * Node "materials-tokens-sec__materials-token-swatches-h-token" · part shadcn:table-head ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_tokens_sec__materials_token_swatches_h_token = memo(
+  function Node_materials_tokens_sec__materials_token_swatches_h_token() {
     const t = useT(i18n)
     return <Part_shadcn_table_head text={t('console:materials.colToken')} />
   }
 )
 
-/** Node "materials-token-swatches-h-dark" · part shadcn:table-head · pages/materials-delivery.json */
-const Node_materials_token_swatches_h_dark = memo(function Node_materials_token_swatches_h_dark() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:materials.colDark')} />
-})
+/**
+ * Node "materials-tokens-sec__materials-token-swatches-h-dark" · part shadcn:table-head ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_tokens_sec__materials_token_swatches_h_dark = memo(
+  function Node_materials_tokens_sec__materials_token_swatches_h_dark() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:materials.colDark')} />
+  }
+)
 
-/** Node "materials-token-swatches-h-light" · part shadcn:table-head · pages/materials-delivery.json */
-const Node_materials_token_swatches_h_light = memo(
-  function Node_materials_token_swatches_h_light() {
+/**
+ * Node "materials-tokens-sec__materials-token-swatches-h-light" · part shadcn:table-head ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_tokens_sec__materials_token_swatches_h_light = memo(
+  function Node_materials_tokens_sec__materials_token_swatches_h_light() {
     const t = useT(i18n)
     return <Part_shadcn_table_head text={t('console:materials.colLight')} />
   }
 )
 
 /**
- * Node "materials-token-swatches-header-row" · part shadcn:table-row ·
+ * Node "materials-tokens-sec__materials-token-swatches-header-row" · part shadcn:table-row ·
  * pages/materials-delivery.json
  */
-const Node_materials_token_swatches_header_row = memo(
-  function Node_materials_token_swatches_header_row() {
+const Node_materials_tokens_sec__materials_token_swatches_header_row = memo(
+  function Node_materials_tokens_sec__materials_token_swatches_header_row() {
     return (
       <Part_shadcn_table_row>
-        <Node_materials_token_swatches_h_token />
-        <Node_materials_token_swatches_h_dark />
-        <Node_materials_token_swatches_h_light />
+        <Node_materials_tokens_sec__materials_token_swatches_h_token />
+        <Node_materials_tokens_sec__materials_token_swatches_h_dark />
+        <Node_materials_tokens_sec__materials_token_swatches_h_light />
       </Part_shadcn_table_row>
     )
   }
 )
 
-/** Node "materials-token-swatches-header" · part shadcn:table-header · pages/materials-delivery.json */
-const Node_materials_token_swatches_header = memo(function Node_materials_token_swatches_header() {
-  return (
-    <Part_shadcn_table_header>
-      <Node_materials_token_swatches_header_row />
-    </Part_shadcn_table_header>
-  )
-})
+/**
+ * Node "materials-tokens-sec__materials-token-swatches-header" · part shadcn:table-header ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_tokens_sec__materials_token_swatches_header = memo(
+  function Node_materials_tokens_sec__materials_token_swatches_header() {
+    return (
+      <Part_shadcn_table_header>
+        <Node_materials_tokens_sec__materials_token_swatches_header_row />
+      </Part_shadcn_table_header>
+    )
+  }
+)
 
-/** Node "materials-token-swatches-c-token-label" · part shadcn:text · pages/materials-delivery.json */
-const Node_materials_token_swatches_c_token_label = memo(
-  function Node_materials_token_swatches_c_token_label(nodeProps: {
+/**
+ * Node "materials-tokens-sec__materials-token-swatches-c-token-label" · part shadcn:text ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_tokens_sec__materials_token_swatches_c_token_label = memo(
+  function Node_materials_tokens_sec__materials_token_swatches_c_token_label(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -534,9 +688,12 @@ const Node_materials_token_swatches_c_token_label = memo(
   }
 )
 
-/** Node "materials-token-swatches-c-token-name" · part shadcn:button · pages/materials-delivery.json */
-const Node_materials_token_swatches_c_token_name = memo(
-  function Node_materials_token_swatches_c_token_name(nodeProps: {
+/**
+ * Node "materials-tokens-sec__materials-token-swatches-c-token-name" · part shadcn:button ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_tokens_sec__materials_token_swatches_c_token_name = memo(
+  function Node_materials_tokens_sec__materials_token_swatches_c_token_name(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -576,9 +733,12 @@ const Node_materials_token_swatches_c_token_name = memo(
   }
 )
 
-/** Node "materials-token-swatches-c-token-stack" · part shadcn:stack · pages/materials-delivery.json */
-const Node_materials_token_swatches_c_token_stack = memo(
-  function Node_materials_token_swatches_c_token_stack(nodeProps: {
+/**
+ * Node "materials-tokens-sec__materials-token-swatches-c-token-stack" · part shadcn:stack ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_tokens_sec__materials_token_swatches_c_token_stack = memo(
+  function Node_materials_tokens_sec__materials_token_swatches_c_token_stack(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -589,16 +749,25 @@ const Node_materials_token_swatches_c_token_stack = memo(
     const attrs = useMemo(() => ({ 'data-labelled': attr_data_labelled }), [attr_data_labelled])
     return (
       <Part_shadcn_stack gap={'2px'} attrs={attrs} className={'ts-token'}>
-        <Node_materials_token_swatches_c_token_label item={item} itemIndex={itemIndex} />
-        <Node_materials_token_swatches_c_token_name item={item} itemIndex={itemIndex} />
+        <Node_materials_tokens_sec__materials_token_swatches_c_token_label
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_materials_tokens_sec__materials_token_swatches_c_token_name
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "materials-token-swatches-c-token" · part shadcn:table-cell · pages/materials-delivery.json */
-const Node_materials_token_swatches_c_token = memo(
-  function Node_materials_token_swatches_c_token(nodeProps: {
+/**
+ * Node "materials-tokens-sec__materials-token-swatches-c-token" · part shadcn:table-cell ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_tokens_sec__materials_token_swatches_c_token = memo(
+  function Node_materials_tokens_sec__materials_token_swatches_c_token(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -607,15 +776,21 @@ const Node_materials_token_swatches_c_token = memo(
     void itemIndex
     return (
       <Part_shadcn_table_cell>
-        <Node_materials_token_swatches_c_token_stack item={item} itemIndex={itemIndex} />
+        <Node_materials_tokens_sec__materials_token_swatches_c_token_stack
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_table_cell>
     )
   }
 )
 
-/** Node "materials-token-swatches-c-dark-chip" · part shadcn:swatch · pages/materials-delivery.json */
-const Node_materials_token_swatches_c_dark_chip = memo(
-  function Node_materials_token_swatches_c_dark_chip(nodeProps: {
+/**
+ * Node "materials-tokens-sec__materials-token-swatches-c-dark-chip" · part shadcn:swatch ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_tokens_sec__materials_token_swatches_c_dark_chip = memo(
+  function Node_materials_tokens_sec__materials_token_swatches_c_dark_chip(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -626,9 +801,12 @@ const Node_materials_token_swatches_c_dark_chip = memo(
   }
 )
 
-/** Node "materials-token-swatches-c-dark-text" · part shadcn:text · pages/materials-delivery.json */
-const Node_materials_token_swatches_c_dark_text = memo(
-  function Node_materials_token_swatches_c_dark_text(nodeProps: {
+/**
+ * Node "materials-tokens-sec__materials-token-swatches-c-dark-text" · part shadcn:text ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_tokens_sec__materials_token_swatches_c_dark_text = memo(
+  function Node_materials_tokens_sec__materials_token_swatches_c_dark_text(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -639,9 +817,12 @@ const Node_materials_token_swatches_c_dark_text = memo(
   }
 )
 
-/** Node "materials-token-swatches-c-dark-value" · part shadcn:stack · pages/materials-delivery.json */
-const Node_materials_token_swatches_c_dark_value = memo(
-  function Node_materials_token_swatches_c_dark_value(nodeProps: {
+/**
+ * Node "materials-tokens-sec__materials-token-swatches-c-dark-value" · part shadcn:stack ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_tokens_sec__materials_token_swatches_c_dark_value = memo(
+  function Node_materials_tokens_sec__materials_token_swatches_c_dark_value(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -650,16 +831,25 @@ const Node_materials_token_swatches_c_dark_value = memo(
     void itemIndex
     return (
       <Part_shadcn_stack direction={'row'} align={'center'} gap={'2'}>
-        <Node_materials_token_swatches_c_dark_chip item={item} itemIndex={itemIndex} />
-        <Node_materials_token_swatches_c_dark_text item={item} itemIndex={itemIndex} />
+        <Node_materials_tokens_sec__materials_token_swatches_c_dark_chip
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_materials_tokens_sec__materials_token_swatches_c_dark_text
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "materials-token-swatches-c-dark" · part shadcn:table-cell · pages/materials-delivery.json */
-const Node_materials_token_swatches_c_dark = memo(
-  function Node_materials_token_swatches_c_dark(nodeProps: {
+/**
+ * Node "materials-tokens-sec__materials-token-swatches-c-dark" · part shadcn:table-cell ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_tokens_sec__materials_token_swatches_c_dark = memo(
+  function Node_materials_tokens_sec__materials_token_swatches_c_dark(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -668,15 +858,21 @@ const Node_materials_token_swatches_c_dark = memo(
     void itemIndex
     return (
       <Part_shadcn_table_cell>
-        <Node_materials_token_swatches_c_dark_value item={item} itemIndex={itemIndex} />
+        <Node_materials_tokens_sec__materials_token_swatches_c_dark_value
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_table_cell>
     )
   }
 )
 
-/** Node "materials-token-swatches-c-light-chip" · part shadcn:swatch · pages/materials-delivery.json */
-const Node_materials_token_swatches_c_light_chip = memo(
-  function Node_materials_token_swatches_c_light_chip(nodeProps: {
+/**
+ * Node "materials-tokens-sec__materials-token-swatches-c-light-chip" · part shadcn:swatch ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_tokens_sec__materials_token_swatches_c_light_chip = memo(
+  function Node_materials_tokens_sec__materials_token_swatches_c_light_chip(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -687,9 +883,12 @@ const Node_materials_token_swatches_c_light_chip = memo(
   }
 )
 
-/** Node "materials-token-swatches-c-light-text" · part shadcn:text · pages/materials-delivery.json */
-const Node_materials_token_swatches_c_light_text = memo(
-  function Node_materials_token_swatches_c_light_text(nodeProps: {
+/**
+ * Node "materials-tokens-sec__materials-token-swatches-c-light-text" · part shadcn:text ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_tokens_sec__materials_token_swatches_c_light_text = memo(
+  function Node_materials_tokens_sec__materials_token_swatches_c_light_text(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -700,9 +899,12 @@ const Node_materials_token_swatches_c_light_text = memo(
   }
 )
 
-/** Node "materials-token-swatches-c-light-value" · part shadcn:stack · pages/materials-delivery.json */
-const Node_materials_token_swatches_c_light_value = memo(
-  function Node_materials_token_swatches_c_light_value(nodeProps: {
+/**
+ * Node "materials-tokens-sec__materials-token-swatches-c-light-value" · part shadcn:stack ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_tokens_sec__materials_token_swatches_c_light_value = memo(
+  function Node_materials_tokens_sec__materials_token_swatches_c_light_value(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -711,16 +913,25 @@ const Node_materials_token_swatches_c_light_value = memo(
     void itemIndex
     return (
       <Part_shadcn_stack direction={'row'} align={'center'} gap={'2'}>
-        <Node_materials_token_swatches_c_light_chip item={item} itemIndex={itemIndex} />
-        <Node_materials_token_swatches_c_light_text item={item} itemIndex={itemIndex} />
+        <Node_materials_tokens_sec__materials_token_swatches_c_light_chip
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_materials_tokens_sec__materials_token_swatches_c_light_text
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "materials-token-swatches-c-light" · part shadcn:table-cell · pages/materials-delivery.json */
-const Node_materials_token_swatches_c_light = memo(
-  function Node_materials_token_swatches_c_light(nodeProps: {
+/**
+ * Node "materials-tokens-sec__materials-token-swatches-c-light" · part shadcn:table-cell ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_tokens_sec__materials_token_swatches_c_light = memo(
+  function Node_materials_tokens_sec__materials_token_swatches_c_light(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -729,15 +940,21 @@ const Node_materials_token_swatches_c_light = memo(
     void itemIndex
     return (
       <Part_shadcn_table_cell>
-        <Node_materials_token_swatches_c_light_value item={item} itemIndex={itemIndex} />
+        <Node_materials_tokens_sec__materials_token_swatches_c_light_value
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_table_cell>
     )
   }
 )
 
-/** Node "materials-token-swatches-row" · part shadcn:table-row · pages/materials-delivery.json */
-const Node_materials_token_swatches_row = memo(
-  function Node_materials_token_swatches_row(nodeProps: {
+/**
+ * Node "materials-tokens-sec__materials-token-swatches-row" · part shadcn:table-row ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_tokens_sec__materials_token_swatches_row = memo(
+  function Node_materials_tokens_sec__materials_token_swatches_row(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -746,48 +963,72 @@ const Node_materials_token_swatches_row = memo(
     void itemIndex
     return (
       <Part_shadcn_table_row>
-        <Node_materials_token_swatches_c_token item={item} itemIndex={itemIndex} />
-        <Node_materials_token_swatches_c_dark item={item} itemIndex={itemIndex} />
-        <Node_materials_token_swatches_c_light item={item} itemIndex={itemIndex} />
+        <Node_materials_tokens_sec__materials_token_swatches_c_token
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_materials_tokens_sec__materials_token_swatches_c_dark
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_materials_tokens_sec__materials_token_swatches_c_light
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_table_row>
     )
   }
 )
 
-/** Node "materials-token-swatches-body" · part shadcn:table-body · pages/materials-delivery.json */
-const Node_materials_token_swatches_body = memo(function Node_materials_token_swatches_body() {
-  const tplRows = (useDerive_materials_tokens_view() as any)?.['tokenSwatchRows']
-  return (
-    <Part_shadcn_table_body>
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_materials_token_swatches_row
-          key={String((item as any)?.['name'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_table_body>
-  )
-})
+/**
+ * Node "materials-tokens-sec__materials-token-swatches-body" · part shadcn:table-body ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_tokens_sec__materials_token_swatches_body = memo(
+  function Node_materials_tokens_sec__materials_token_swatches_body() {
+    const tplRows = (useDerive_materials_tokens_view() as any)?.['tokenSwatchRows']
+    return (
+      <Part_shadcn_table_body>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_materials_tokens_sec__materials_token_swatches_row
+            key={String((item as any)?.['name'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_table_body>
+    )
+  }
+)
 
-/** Node "materials-token-swatches" · part shadcn:table · pages/materials-delivery.json */
-const Node_materials_token_swatches = memo(function Node_materials_token_swatches() {
-  return (
-    <Part_shadcn_table className={'ts-table'}>
-      <Node_materials_token_swatches_header />
-      <Node_materials_token_swatches_body />
-    </Part_shadcn_table>
-  )
-})
+/**
+ * Node "materials-tokens-sec__materials-token-swatches" · part shadcn:table ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_tokens_sec__materials_token_swatches = memo(
+  function Node_materials_tokens_sec__materials_token_swatches() {
+    return (
+      <Part_shadcn_table className={'ts-table'}>
+        <Node_materials_tokens_sec__materials_token_swatches_header />
+        <Node_materials_tokens_sec__materials_token_swatches_body />
+      </Part_shadcn_table>
+    )
+  }
+)
 
-/** Node "materials-tokens-sec-body" · part shadcn:stack · pages/materials-delivery.json */
-const Node_materials_tokens_sec_body = memo(function Node_materials_tokens_sec_body() {
-  return (
-    <Part_shadcn_stack gap={'0'}>
-      <Node_materials_token_swatches />
-    </Part_shadcn_stack>
-  )
-})
+/**
+ * Node "materials-tokens-sec__materials-tokens-sec-body" · part shadcn:stack ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_tokens_sec__materials_tokens_sec_body = memo(
+  function Node_materials_tokens_sec__materials_tokens_sec_body() {
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_materials_tokens_sec__materials_token_swatches />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
 /** Node "materials-tokens-sec" · part shadcn:stack · pages/materials-delivery.json */
 const Node_materials_tokens_sec = memo(function Node_materials_tokens_sec() {
@@ -795,75 +1036,108 @@ const Node_materials_tokens_sec = memo(function Node_materials_tokens_sec() {
   if (!cond_0) return null
   return (
     <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
-      <Node_materials_tokens_sec_intro />
-      <Node_materials_tokens_sec_body />
+      <Node_materials_tokens_sec__materials_tokens_sec_intro />
+      <Node_materials_tokens_sec__materials_tokens_sec_body />
     </Part_shadcn_stack>
   )
-})
-
-/** Node "materials-messages-sec-title" · part shadcn:heading · pages/materials-delivery.json */
-const Node_materials_messages_sec_title = memo(function Node_materials_messages_sec_title() {
-  const t = useT(i18n)
-  return <Part_shadcn_heading level={'3'} text={t('console:materials.messagesTitle')} />
-})
-
-/** Node "materials-messages-sec-intro" · part shadcn:stack · pages/materials-delivery.json */
-const Node_materials_messages_sec_intro = memo(function Node_materials_messages_sec_intro() {
-  return (
-    <Part_shadcn_stack gap={'0'}>
-      <Node_materials_messages_sec_title />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "materials-message-matrix-h-key" · part shadcn:table-head · pages/materials-delivery.json */
-const Node_materials_message_matrix_h_key = memo(function Node_materials_message_matrix_h_key() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:materials.colKey')} />
-})
-
-/** Node "materials-message-matrix-h-zh" · part shadcn:table-head · pages/materials-delivery.json */
-const Node_materials_message_matrix_h_zh = memo(function Node_materials_message_matrix_h_zh() {
-  const t = useT(i18n)
-  const cond_0 = (useDerive_materials_tokens_view() as any)?.['messageMatrixShowZh']
-  if (!cond_0) return null
-  return <Part_shadcn_table_head text={t('console:materials.colZh')} />
-})
-
-/** Node "materials-message-matrix-h-en" · part shadcn:table-head · pages/materials-delivery.json */
-const Node_materials_message_matrix_h_en = memo(function Node_materials_message_matrix_h_en() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:materials.colEn')} />
 })
 
 /**
- * Node "materials-message-matrix-header-row" · part shadcn:table-row ·
+ * Node "materials-messages-sec__materials-messages-sec-title" · part shadcn:heading ·
  * pages/materials-delivery.json
  */
-const Node_materials_message_matrix_header_row = memo(
-  function Node_materials_message_matrix_header_row() {
+const Node_materials_messages_sec__materials_messages_sec_title = memo(
+  function Node_materials_messages_sec__materials_messages_sec_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_heading level={'3'} text={t('console:materials.messagesTitle')} />
+  }
+)
+
+/**
+ * Node "materials-messages-sec__materials-messages-sec-intro" · part shadcn:stack ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_messages_sec__materials_messages_sec_intro = memo(
+  function Node_materials_messages_sec__materials_messages_sec_intro() {
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_materials_messages_sec__materials_messages_sec_title />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "materials-messages-sec__materials-message-matrix-h-key" · part shadcn:table-head ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_messages_sec__materials_message_matrix_h_key = memo(
+  function Node_materials_messages_sec__materials_message_matrix_h_key() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:materials.colKey')} />
+  }
+)
+
+/**
+ * Node "materials-messages-sec__materials-message-matrix-h-zh" · part shadcn:table-head ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_messages_sec__materials_message_matrix_h_zh = memo(
+  function Node_materials_messages_sec__materials_message_matrix_h_zh() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_materials_tokens_view() as any)?.['messageMatrixShowZh']
+    if (!cond_0) return null
+    return <Part_shadcn_table_head text={t('console:materials.colZh')} />
+  }
+)
+
+/**
+ * Node "materials-messages-sec__materials-message-matrix-h-en" · part shadcn:table-head ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_messages_sec__materials_message_matrix_h_en = memo(
+  function Node_materials_messages_sec__materials_message_matrix_h_en() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:materials.colEn')} />
+  }
+)
+
+/**
+ * Node "materials-messages-sec__materials-message-matrix-header-row" · part shadcn:table-row ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_messages_sec__materials_message_matrix_header_row = memo(
+  function Node_materials_messages_sec__materials_message_matrix_header_row() {
     return (
       <Part_shadcn_table_row>
-        <Node_materials_message_matrix_h_key />
-        <Node_materials_message_matrix_h_zh />
-        <Node_materials_message_matrix_h_en />
+        <Node_materials_messages_sec__materials_message_matrix_h_key />
+        <Node_materials_messages_sec__materials_message_matrix_h_zh />
+        <Node_materials_messages_sec__materials_message_matrix_h_en />
       </Part_shadcn_table_row>
     )
   }
 )
 
-/** Node "materials-message-matrix-header" · part shadcn:table-header · pages/materials-delivery.json */
-const Node_materials_message_matrix_header = memo(function Node_materials_message_matrix_header() {
-  return (
-    <Part_shadcn_table_header>
-      <Node_materials_message_matrix_header_row />
-    </Part_shadcn_table_header>
-  )
-})
+/**
+ * Node "materials-messages-sec__materials-message-matrix-header" · part shadcn:table-header ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_messages_sec__materials_message_matrix_header = memo(
+  function Node_materials_messages_sec__materials_message_matrix_header() {
+    return (
+      <Part_shadcn_table_header>
+        <Node_materials_messages_sec__materials_message_matrix_header_row />
+      </Part_shadcn_table_header>
+    )
+  }
+)
 
-/** Node "materials-message-matrix-c-key" · part shadcn:table-cell · pages/materials-delivery.json */
-const Node_materials_message_matrix_c_key = memo(
-  function Node_materials_message_matrix_c_key(nodeProps: {
+/**
+ * Node "materials-messages-sec__materials-message-matrix-c-key" · part shadcn:table-cell ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_messages_sec__materials_message_matrix_c_key = memo(
+  function Node_materials_messages_sec__materials_message_matrix_c_key(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -880,9 +1154,12 @@ const Node_materials_message_matrix_c_key = memo(
   }
 )
 
-/** Node "materials-message-matrix-c-zh" · part shadcn:table-cell · pages/materials-delivery.json */
-const Node_materials_message_matrix_c_zh = memo(
-  function Node_materials_message_matrix_c_zh(nodeProps: {
+/**
+ * Node "materials-messages-sec__materials-message-matrix-c-zh" · part shadcn:table-cell ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_messages_sec__materials_message_matrix_c_zh = memo(
+  function Node_materials_messages_sec__materials_message_matrix_c_zh(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -895,9 +1172,12 @@ const Node_materials_message_matrix_c_zh = memo(
   }
 )
 
-/** Node "materials-message-matrix-c-en" · part shadcn:table-cell · pages/materials-delivery.json */
-const Node_materials_message_matrix_c_en = memo(
-  function Node_materials_message_matrix_c_en(nodeProps: {
+/**
+ * Node "materials-messages-sec__materials-message-matrix-c-en" · part shadcn:table-cell ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_messages_sec__materials_message_matrix_c_en = memo(
+  function Node_materials_messages_sec__materials_message_matrix_c_en(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -908,9 +1188,12 @@ const Node_materials_message_matrix_c_en = memo(
   }
 )
 
-/** Node "materials-message-matrix-row" · part shadcn:table-row · pages/materials-delivery.json */
-const Node_materials_message_matrix_row = memo(
-  function Node_materials_message_matrix_row(nodeProps: {
+/**
+ * Node "materials-messages-sec__materials-message-matrix-row" · part shadcn:table-row ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_messages_sec__materials_message_matrix_row = memo(
+  function Node_materials_messages_sec__materials_message_matrix_row(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -919,48 +1202,72 @@ const Node_materials_message_matrix_row = memo(
     void itemIndex
     return (
       <Part_shadcn_table_row>
-        <Node_materials_message_matrix_c_key item={item} itemIndex={itemIndex} />
-        <Node_materials_message_matrix_c_zh item={item} itemIndex={itemIndex} />
-        <Node_materials_message_matrix_c_en item={item} itemIndex={itemIndex} />
+        <Node_materials_messages_sec__materials_message_matrix_c_key
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_materials_messages_sec__materials_message_matrix_c_zh
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_materials_messages_sec__materials_message_matrix_c_en
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_table_row>
     )
   }
 )
 
-/** Node "materials-message-matrix-body" · part shadcn:table-body · pages/materials-delivery.json */
-const Node_materials_message_matrix_body = memo(function Node_materials_message_matrix_body() {
-  const tplRows = (useDerive_materials_tokens_view() as any)?.['messageMatrixRows']
-  return (
-    <Part_shadcn_table_body>
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_materials_message_matrix_row
-          key={String((item as any)?.['key'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_table_body>
-  )
-})
+/**
+ * Node "materials-messages-sec__materials-message-matrix-body" · part shadcn:table-body ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_messages_sec__materials_message_matrix_body = memo(
+  function Node_materials_messages_sec__materials_message_matrix_body() {
+    const tplRows = (useDerive_materials_tokens_view() as any)?.['messageMatrixRows']
+    return (
+      <Part_shadcn_table_body>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_materials_messages_sec__materials_message_matrix_row
+            key={String((item as any)?.['key'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_table_body>
+    )
+  }
+)
 
-/** Node "materials-message-matrix" · part shadcn:table · pages/materials-delivery.json */
-const Node_materials_message_matrix = memo(function Node_materials_message_matrix() {
-  return (
-    <Part_shadcn_table className={'ts-table'}>
-      <Node_materials_message_matrix_header />
-      <Node_materials_message_matrix_body />
-    </Part_shadcn_table>
-  )
-})
+/**
+ * Node "materials-messages-sec__materials-message-matrix" · part shadcn:table ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_messages_sec__materials_message_matrix = memo(
+  function Node_materials_messages_sec__materials_message_matrix() {
+    return (
+      <Part_shadcn_table className={'ts-table'}>
+        <Node_materials_messages_sec__materials_message_matrix_header />
+        <Node_materials_messages_sec__materials_message_matrix_body />
+      </Part_shadcn_table>
+    )
+  }
+)
 
-/** Node "materials-messages-sec-body" · part shadcn:stack · pages/materials-delivery.json */
-const Node_materials_messages_sec_body = memo(function Node_materials_messages_sec_body() {
-  return (
-    <Part_shadcn_stack gap={'0'}>
-      <Node_materials_message_matrix />
-    </Part_shadcn_stack>
-  )
-})
+/**
+ * Node "materials-messages-sec__materials-messages-sec-body" · part shadcn:stack ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_messages_sec__materials_messages_sec_body = memo(
+  function Node_materials_messages_sec__materials_messages_sec_body() {
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_materials_messages_sec__materials_message_matrix />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
 /** Node "materials-messages-sec" · part shadcn:stack · pages/materials-delivery.json */
 const Node_materials_messages_sec = memo(function Node_materials_messages_sec() {
@@ -968,34 +1275,43 @@ const Node_materials_messages_sec = memo(function Node_materials_messages_sec() 
   if (!cond_0) return null
   return (
     <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
-      <Node_materials_messages_sec_intro />
-      <Node_materials_messages_sec_body />
+      <Node_materials_messages_sec__materials_messages_sec_intro />
+      <Node_materials_messages_sec__materials_messages_sec_body />
     </Part_shadcn_stack>
   )
 })
 
-/** Node "materials-integrations-sec-title" · part shadcn:heading · pages/materials-delivery.json */
-const Node_materials_integrations_sec_title = memo(
-  function Node_materials_integrations_sec_title() {
+/**
+ * Node "materials-integrations-sec__materials-integrations-sec-title" · part shadcn:heading ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_integrations_sec__materials_integrations_sec_title = memo(
+  function Node_materials_integrations_sec__materials_integrations_sec_title() {
     const t = useT(i18n)
     return <Part_shadcn_heading level={'3'} text={t('console:materials.integrationsTitle')} />
   }
 )
 
-/** Node "materials-integrations-sec-intro" · part shadcn:stack · pages/materials-delivery.json */
-const Node_materials_integrations_sec_intro = memo(
-  function Node_materials_integrations_sec_intro() {
+/**
+ * Node "materials-integrations-sec__materials-integrations-sec-intro" · part shadcn:stack ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_integrations_sec__materials_integrations_sec_intro = memo(
+  function Node_materials_integrations_sec__materials_integrations_sec_intro() {
     return (
       <Part_shadcn_stack gap={'0'}>
-        <Node_materials_integrations_sec_title />
+        <Node_materials_integrations_sec__materials_integrations_sec_title />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "materials-integration-card-name" · part shadcn:heading · pages/materials-delivery.json */
-const Node_materials_integration_card_name = memo(
-  function Node_materials_integration_card_name(nodeProps: {
+/**
+ * Node "materials-integrations-sec__materials-integration-card-name" · part shadcn:heading ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_integrations_sec__materials_integration_card_name = memo(
+  function Node_materials_integrations_sec__materials_integration_card_name(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1012,9 +1328,12 @@ const Node_materials_integration_card_name = memo(
   }
 )
 
-/** Node "materials-integration-card-meta" · part shadcn:text · pages/materials-delivery.json */
-const Node_materials_integration_card_meta = memo(
-  function Node_materials_integration_card_meta(nodeProps: {
+/**
+ * Node "materials-integrations-sec__materials-integration-card-meta" · part shadcn:text ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_integrations_sec__materials_integration_card_meta = memo(
+  function Node_materials_integrations_sec__materials_integration_card_meta(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1025,9 +1344,12 @@ const Node_materials_integration_card_meta = memo(
   }
 )
 
-/** Node "materials-integration-card-title" · part shadcn:stack · pages/materials-delivery.json */
-const Node_materials_integration_card_title = memo(
-  function Node_materials_integration_card_title(nodeProps: {
+/**
+ * Node "materials-integrations-sec__materials-integration-card-title" · part shadcn:stack ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_integrations_sec__materials_integration_card_title = memo(
+  function Node_materials_integrations_sec__materials_integration_card_title(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1036,16 +1358,25 @@ const Node_materials_integration_card_title = memo(
     void itemIndex
     return (
       <Part_shadcn_stack gap={'2px'} className={'min-w-0'}>
-        <Node_materials_integration_card_name item={item} itemIndex={itemIndex} />
-        <Node_materials_integration_card_meta item={item} itemIndex={itemIndex} />
+        <Node_materials_integrations_sec__materials_integration_card_name
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_materials_integrations_sec__materials_integration_card_meta
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "materials-integration-card-dot" · part shadcn:stack · pages/materials-delivery.json */
-const Node_materials_integration_card_dot = memo(
-  function Node_materials_integration_card_dot(nodeProps: {
+/**
+ * Node "materials-integrations-sec__materials-integration-card-dot" · part shadcn:stack ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_integrations_sec__materials_integration_card_dot = memo(
+  function Node_materials_integrations_sec__materials_integration_card_dot(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1061,9 +1392,12 @@ const Node_materials_integration_card_dot = memo(
   }
 )
 
-/** Node "materials-integration-card-status-label" · part shadcn:text · pages/materials-delivery.json */
-const Node_materials_integration_card_status_label = memo(
-  function Node_materials_integration_card_status_label(nodeProps: {
+/**
+ * Node "materials-integrations-sec__materials-integration-card-status-label" · part shadcn:text ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_integrations_sec__materials_integration_card_status_label = memo(
+  function Node_materials_integrations_sec__materials_integration_card_status_label(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1074,9 +1408,12 @@ const Node_materials_integration_card_status_label = memo(
   }
 )
 
-/** Node "materials-integration-card-status" · part shadcn:stack · pages/materials-delivery.json */
-const Node_materials_integration_card_status = memo(
-  function Node_materials_integration_card_status(nodeProps: {
+/**
+ * Node "materials-integrations-sec__materials-integration-card-status" · part shadcn:stack ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_integrations_sec__materials_integration_card_status = memo(
+  function Node_materials_integrations_sec__materials_integration_card_status(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1085,16 +1422,25 @@ const Node_materials_integration_card_status = memo(
     void itemIndex
     return (
       <Part_shadcn_stack direction={'row'} align={'center'} className={'ts-tag'}>
-        <Node_materials_integration_card_dot item={item} itemIndex={itemIndex} />
-        <Node_materials_integration_card_status_label item={item} itemIndex={itemIndex} />
+        <Node_materials_integrations_sec__materials_integration_card_dot
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_materials_integrations_sec__materials_integration_card_status_label
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "materials-integration-card-head" · part shadcn:stack · pages/materials-delivery.json */
-const Node_materials_integration_card_head = memo(
-  function Node_materials_integration_card_head(nodeProps: {
+/**
+ * Node "materials-integrations-sec__materials-integration-card-head" · part shadcn:stack ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_integrations_sec__materials_integration_card_head = memo(
+  function Node_materials_integrations_sec__materials_integration_card_head(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1103,16 +1449,25 @@ const Node_materials_integration_card_head = memo(
     void itemIndex
     return (
       <Part_shadcn_stack direction={'row'} align={'center'} className={'ts-card-head'}>
-        <Node_materials_integration_card_title item={item} itemIndex={itemIndex} />
-        <Node_materials_integration_card_status item={item} itemIndex={itemIndex} />
+        <Node_materials_integrations_sec__materials_integration_card_title
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_materials_integrations_sec__materials_integration_card_status
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "materials-integration-card-foot" · part shadcn:stack · pages/materials-delivery.json */
-const Node_materials_integration_card_foot = memo(
-  function Node_materials_integration_card_foot(nodeProps: {
+/**
+ * Node "materials-integrations-sec__materials-integration-card-foot" · part shadcn:stack ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_integrations_sec__materials_integration_card_foot = memo(
+  function Node_materials_integrations_sec__materials_integration_card_foot(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1123,47 +1478,71 @@ const Node_materials_integration_card_foot = memo(
   }
 )
 
-const ATTRS_materials_integration_card = { role: 'article' } as const
-/** Node "materials-integration-card" · part shadcn:stack · pages/materials-delivery.json */
-const Node_materials_integration_card = memo(function Node_materials_integration_card(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_stack attrs={ATTRS_materials_integration_card} className={'ts-card'}>
-      <Node_materials_integration_card_head item={item} itemIndex={itemIndex} />
-      <Node_materials_integration_card_foot item={item} itemIndex={itemIndex} />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "materials-integrations-grid" · part shadcn:stack · pages/materials-delivery.json */
-const Node_materials_integrations_grid = memo(function Node_materials_integrations_grid() {
-  const tplRows = (useDerive_materials_integrations_view() as any)?.['integrationCards']
-  return (
-    <Part_shadcn_stack className={'grid grid-cols-3 gap-3'}>
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_materials_integration_card
-          key={String((item as any)?.['id'] ?? itemIndex)}
+const ATTRS_materials_integrations_sec__materials_integration_card = { role: 'article' } as const
+/**
+ * Node "materials-integrations-sec__materials-integration-card" · part shadcn:stack ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_integrations_sec__materials_integration_card = memo(
+  function Node_materials_integrations_sec__materials_integration_card(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack
+        attrs={ATTRS_materials_integrations_sec__materials_integration_card}
+        className={'ts-card'}
+      >
+        <Node_materials_integrations_sec__materials_integration_card_head
           item={item}
           itemIndex={itemIndex}
         />
-      ))}
-    </Part_shadcn_stack>
-  )
-})
+        <Node_materials_integrations_sec__materials_integration_card_foot
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "materials-integrations-sec-body" · part shadcn:stack · pages/materials-delivery.json */
-const Node_materials_integrations_sec_body = memo(function Node_materials_integrations_sec_body() {
-  return (
-    <Part_shadcn_stack gap={'0'}>
-      <Node_materials_integrations_grid />
-    </Part_shadcn_stack>
-  )
-})
+/**
+ * Node "materials-integrations-sec__materials-integrations-grid" · part shadcn:stack ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_integrations_sec__materials_integrations_grid = memo(
+  function Node_materials_integrations_sec__materials_integrations_grid() {
+    const tplRows = (useDerive_materials_integrations_view() as any)?.['integrationCards']
+    return (
+      <Part_shadcn_stack className={'grid grid-cols-3 gap-3'}>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_materials_integrations_sec__materials_integration_card
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "materials-integrations-sec__materials-integrations-sec-body" · part shadcn:stack ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_integrations_sec__materials_integrations_sec_body = memo(
+  function Node_materials_integrations_sec__materials_integrations_sec_body() {
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_materials_integrations_sec__materials_integrations_grid />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
 /** Node "materials-integrations-sec" · part shadcn:stack · pages/materials-delivery.json */
 const Node_materials_integrations_sec = memo(function Node_materials_integrations_sec() {
@@ -1171,8 +1550,8 @@ const Node_materials_integrations_sec = memo(function Node_materials_integration
   if (!cond_0) return null
   return (
     <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
-      <Node_materials_integrations_sec_intro />
-      <Node_materials_integrations_sec_body />
+      <Node_materials_integrations_sec__materials_integrations_sec_intro />
+      <Node_materials_integrations_sec__materials_integrations_sec_body />
     </Part_shadcn_stack>
   )
 })

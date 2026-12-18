@@ -1,0 +1,246 @@
+{
+  "id": "assets-table",
+  "title": {
+    "zh": "素材表格",
+    "en": "Assets table"
+  },
+  "root": {
+    "id": "assets-table",
+    "part": "shadcn:table",
+    "className": "ts-table",
+    "when": {
+      "derive": "assets-view",
+      "select": "hasAssets"
+    },
+    "data": {
+      "testid": "assets-table"
+    },
+    "children": [
+      {
+        "id": "assets-table-header",
+        "part": "shadcn:table-header",
+        "children": [
+          {
+            "id": "assets-table-head-row",
+            "part": "shadcn:table-row",
+            "children": [
+              {
+                "id": "assets-table-h-name",
+                "part": "shadcn:table-head",
+                "props": {
+                  "text": {
+                    "$t": "console:assets.colName"
+                  }
+                }
+              },
+              {
+                "id": "assets-table-h-type",
+                "part": "shadcn:table-head",
+                "props": {
+                  "text": {
+                    "$t": "console:assets.colType"
+                  }
+                }
+              },
+              {
+                "id": "assets-table-h-size",
+                "part": "shadcn:table-head",
+                "props": {
+                  "text": {
+                    "$t": "console:assets.colSize"
+                  }
+                }
+              },
+              {
+                "id": "assets-table-h-time",
+                "part": "shadcn:table-head",
+                "props": {
+                  "text": {
+                    "$t": "console:assets.colTime"
+                  }
+                }
+              },
+              {
+                "id": "assets-table-h-actions",
+                "part": "shadcn:table-head",
+                "className": "ts-actions",
+                "props": {
+                  "text": {
+                    "$t": "console:assets.colActions"
+                  },
+                  "align": "right"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "assets-table-body",
+        "part": "shadcn:table-body",
+        "template": {
+          "rows": {
+            "derive": "assets-view",
+            "select": "rows"
+          },
+          "itemKey": "id"
+        },
+        "children": [
+          {
+            "id": "assets-table-row",
+            "part": "shadcn:table-row",
+            "children": [
+              {
+                "id": "assets-table-c-name",
+                "part": "shadcn:table-cell",
+                "props": {},
+                "children": [
+                  {
+                    "id": "assets-table-c-name-text",
+                    "part": "shadcn:text",
+                    "className": "font-bold",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "name"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "assets-table-c-type",
+                "part": "shadcn:table-cell",
+                "props": {},
+                "children": [
+                  {
+                    "id": "assets-table-c-type-text",
+                    "part": "shadcn:text",
+                    "className": "ts-tag",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "type"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "assets-table-c-size",
+                "part": "shadcn:table-cell",
+                "props": {},
+                "children": [
+                  {
+                    "id": "assets-table-c-size-text",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "size"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "assets-table-c-time",
+                "part": "shadcn:table-cell",
+                "props": {},
+                "children": [
+                  {
+                    "id": "assets-table-c-time-text",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "createdAt"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "assets-table-c-actions",
+                "part": "shadcn:table-cell",
+                "className": "ts-actions",
+                "props": {
+                  "align": "right"
+                },
+                "children": [
+                  {
+                    "id": "assets-row-actions",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "direction": "row",
+                      "gap": "2",
+                      "justify": "end"
+                    },
+                    "children": [
+                      {
+                        "id": "assets-copy-ref-btn",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:assets.useBtn"
+                          },
+                          "variant": "ghost"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "copy-text",
+                                "args": {
+                                  "value": {
+                                    "$item": "ref"
+                                  },
+                                  "notice": "assets.copied"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "assets-delete-btn",
+                        "part": "console-action-btn",
+                        "when": {
+                          "derive": "project-view",
+                          "select": "canWrite"
+                        },
+                        "props": {
+                          "label": {
+                            "$t": "console:assets.deleteBtn"
+                          },
+                          "variant": "danger"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "asset-open-delete",
+                                "args": {
+                                  "value": {
+                                    "$item": "id"
+                                  },
+                                  "name": {
+                                    "$item": "name"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

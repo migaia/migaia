@@ -1,0 +1,206 @@
+{
+  "id": "profile-session-section",
+  "title": {
+    "zh": "登录设备",
+    "en": "Profile session section"
+  },
+  "root": {
+    "id": "profile-session-section",
+    "part": "shadcn:stack",
+    "className": "ts-set-sec",
+    "props": {
+      "gap": "0"
+    },
+    "children": [
+      {
+        "id": "profile-session-section-intro",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "0"
+        },
+        "children": [
+          {
+            "id": "profile-session-section-title",
+            "part": "shadcn:heading",
+            "props": {
+              "level": "3",
+              "text": {
+                "$t": "console:account.sessionsTitle"
+              }
+            }
+          },
+          {
+            "id": "profile-session-section-description",
+            "part": "shadcn:text",
+            "className": "ts-set-desc",
+            "props": {
+              "text": {
+                "$t": "console:account.sessionsDesc"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "profile-session-section-body",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "0"
+        },
+        "children": [
+          {
+            "id": "profile-session-list",
+            "part": "shadcn:stack",
+            "className": "member-list",
+            "when": {
+              "derive": "account-view",
+              "select": "hasSessions"
+            },
+            "props": {
+              "gap": "0"
+            },
+            "aria": {
+              "role": "list",
+              "label": {
+                "$t": "console:account.sessionsTitle"
+              }
+            },
+            "template": {
+              "rows": {
+                "derive": "account-view",
+                "select": "sessionRows"
+              },
+              "itemKey": "id"
+            },
+            "children": [
+              {
+                "id": "profile-session-row",
+                "part": "shadcn:stack",
+                "className": "member-row px-[14px] py-[10px] border-b border-[var(--line-soft)]",
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "justify": "between",
+                  "gap": "4"
+                },
+                "aria": {
+                  "role": "listitem"
+                },
+                "children": [
+                  {
+                    "id": "profile-session-row-text",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "gap": "0"
+                    },
+                    "children": [
+                      {
+                        "id": "profile-session-row-name",
+                        "part": "shadcn:text",
+                        "bind": {
+                          "text": {
+                            "$item": "name"
+                          }
+                        }
+                      },
+                      {
+                        "id": "profile-session-row-detail",
+                        "part": "shadcn:text",
+                        "className": "ts-set-desc",
+                        "bind": {
+                          "text": {
+                            "$item": "detail"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "profile-session-revoke-btn",
+                    "part": "console-action-btn",
+                    "when": {
+                      "$item": "canRevoke"
+                    },
+                    "props": {
+                      "label": {
+                        "$t": "console:account.revokeSessionBtn"
+                      },
+                      "variant": "ghost",
+                      "size": "sm",
+                      "testId": "profile-session-revoke-btn"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "confirm-open",
+                            "args": {
+                              "kind": "revokeSession",
+                              "value": {
+                                "$item": "publicId"
+                              },
+                              "name": {
+                                "$item": "revokeName"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "profile-session-revoke-others-btn",
+            "part": "console-action-btn",
+            "when": {
+              "derive": "account-view",
+              "select": "hasOtherSessions"
+            },
+            "props": {
+              "label": {
+                "$t": "console:account.revokeOthersBtn"
+              },
+              "variant": "secondary",
+              "testId": "profile-session-revoke-others-btn"
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "confirm-open",
+                    "args": {
+                      "kind": "revokeOtherSessions"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "profile-logout-btn",
+            "part": "console-action-btn",
+            "props": {
+              "label": {
+                "$t": "console:profile.logoutBtn"
+              },
+              "variant": "danger",
+              "testId": "profile-logout-btn"
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "auth-logout"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

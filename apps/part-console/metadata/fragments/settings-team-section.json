@@ -1,0 +1,180 @@
+{
+  "id": "settings-team-section",
+  "title": {
+    "zh": "团队设置",
+    "en": "Settings team section"
+  },
+  "root": {
+    "id": "settings-team-section",
+    "part": "shadcn:stack",
+    "className": "ts-set-sec",
+    "props": {
+      "gap": "0"
+    },
+    "children": [
+      {
+        "id": "settings-team-section-intro",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "0"
+        },
+        "children": [
+          {
+            "id": "settings-team-section-title",
+            "part": "shadcn:heading",
+            "props": {
+              "level": "3",
+              "text": {
+                "$t": "console:settings.teamTitle"
+              }
+            }
+          },
+          {
+            "id": "settings-team-section-description",
+            "part": "shadcn:text",
+            "className": "ts-set-desc",
+            "props": {
+              "text": {
+                "$t": "console:settings.teamDesc"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "settings-team-section-body",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "0"
+        },
+        "children": [
+          {
+            "id": "settings-team-form",
+            "part": "console-form-box",
+            "className": "ts-form",
+            "on": {
+              "submit": {
+                "steps": [
+                  {
+                    "effect": "create-tenant"
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "settings-new-team-name",
+                "part": "console-auth-field",
+                "props": {
+                  "fieldId": "settings-new-team-name",
+                  "label": {
+                    "$t": "console:settings.newTeamLabel"
+                  },
+                  "placeholder": {
+                    "$t": "console:settings.newTeamExample"
+                  }
+                },
+                "bind": {
+                  "value": {
+                    "store": "forms",
+                    "select": "newTenantName"
+                  },
+                  "error": {
+                    "store": "ui",
+                    "select": "dialogNameError"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "forms",
+                          "select": "newTenantName"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      },
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "dialogNameError"
+                        },
+                        "value": ""
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "settings-team-form-error",
+                "part": "shadcn:stack",
+                "className": "ts-alert",
+                "when": {
+                  "store": "ui",
+                  "select": "dialogError"
+                },
+                "aria": {
+                  "role": "alert"
+                },
+                "props": {
+                  "direction": "row",
+                  "gap": "3",
+                  "align": "start"
+                },
+                "children": [
+                  {
+                    "id": "settings-team-form-error-lead",
+                    "part": "shadcn:text",
+                    "className": "ts-alert-lead",
+                    "props": {
+                      "text": {
+                        "$t": "console:common.alertLead"
+                      }
+                    }
+                  },
+                  {
+                    "id": "settings-team-form-error-message",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "inherit"
+                    },
+                    "bind": {
+                      "text": {
+                        "store": "ui",
+                        "select": "dialogError"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "settings-create-team-btn",
+                "part": "console-action-btn",
+                "props": {
+                  "label": {
+                    "$t": "console:tenant.createBtn"
+                  },
+                  "variant": "default",
+                  "type": "submit",
+                  "testId": "tenant-create-team-btn"
+                },
+                "bind": {
+                  "disabled": {
+                    "store": "ui",
+                    "select": "dialogBusy"
+                  },
+                  "ariaBusy": {
+                    "store": "ui",
+                    "select": "dialogBusy"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

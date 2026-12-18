@@ -1,0 +1,234 @@
+{
+  "id": "platform-integrations-sec",
+  "title": {
+    "zh": "平台集成",
+    "en": "Platform integrations sec"
+  },
+  "root": {
+    "id": "platform-integrations-sec",
+    "part": "shadcn:stack",
+    "className": "ts-set-sec",
+    "props": {
+      "gap": "0"
+    },
+    "children": [
+      {
+        "id": "platform-integrations-sec-intro",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "0"
+        },
+        "children": [
+          {
+            "id": "platform-integrations-sec-title",
+            "part": "shadcn:heading",
+            "props": {
+              "level": "3",
+              "text": {
+                "$t": "console:platform.integrationsTitle"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "platform-integrations-sec-body",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "0"
+        },
+        "children": [
+          {
+            "id": "platform-integrations-table",
+            "part": "shadcn:table",
+            "className": "ts-table",
+            "children": [
+              {
+                "id": "platform-integrations-table-header",
+                "part": "shadcn:table-header",
+                "children": [
+                  {
+                    "id": "platform-integrations-table-head-row",
+                    "part": "shadcn:table-row",
+                    "children": [
+                      {
+                        "id": "platform-integrations-table-h-name",
+                        "part": "shadcn:table-head",
+                        "props": {
+                          "text": {
+                            "$t": "console:common.name"
+                          }
+                        }
+                      },
+                      {
+                        "id": "platform-integrations-table-h-category",
+                        "part": "shadcn:table-head",
+                        "props": {
+                          "text": {
+                            "$t": "console:platform.colCategory"
+                          }
+                        }
+                      },
+                      {
+                        "id": "platform-integrations-table-h-status",
+                        "part": "shadcn:table-head",
+                        "props": {
+                          "text": {
+                            "$t": "console:platform.colStatus"
+                          }
+                        }
+                      },
+                      {
+                        "id": "platform-integrations-table-h-version",
+                        "part": "shadcn:table-head",
+                        "when": {
+                          "derive": "platform-admin-view",
+                          "select": "hasIntegrationVersion"
+                        },
+                        "className": "ts-actions",
+                        "props": {
+                          "text": {
+                            "$t": "console:materials.colVersion"
+                          },
+                          "align": "right"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "platform-integrations-table-body",
+                "part": "shadcn:table-body",
+                "template": {
+                  "rows": {
+                    "derive": "platform-admin-view",
+                    "select": "integrationRows"
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "platform-integrations-table-row",
+                    "part": "shadcn:table-row",
+                    "children": [
+                      {
+                        "id": "platform-integrations-table-c-name",
+                        "part": "shadcn:table-cell",
+                        "props": {},
+                        "children": [
+                          {
+                            "id": "platform-integrations-table-c-name-text",
+                            "part": "shadcn:text",
+                            "className": "font-bold",
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$item": "name"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "platform-integrations-table-c-category",
+                        "part": "shadcn:table-cell",
+                        "props": {},
+                        "children": [
+                          {
+                            "id": "platform-integrations-table-c-category-text",
+                            "part": "shadcn:text",
+                            "className": "ts-tag",
+                            "props": {
+                              "text": {
+                                "$item": "category"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "platform-integrations-table-c-status",
+                        "part": "shadcn:table-cell",
+                        "props": {},
+                        "children": [
+                          {
+                            "id": "platform-integrations-table-c-status-text",
+                            "part": "shadcn:text",
+                            "className": "ts-tag",
+                            "props": {
+                              "text": {
+                                "$item": "status"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "platform-integrations-table-c-version",
+                        "part": "shadcn:table-cell",
+                        "when": {
+                          "derive": "platform-admin-view",
+                          "select": "hasIntegrationVersion"
+                        },
+                        "className": "ts-actions",
+                        "props": {
+                          "text": {
+                            "$item": "version"
+                          },
+                          "align": "right",
+                          "placeholder": "—"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "when": {
+              "derive": "platform-admin-view",
+              "select": "hasIntegrationRows"
+            }
+          },
+          {
+            "id": "platform-integrations-empty",
+            "part": "shadcn:stack",
+            "className": "ts-empty",
+            "props": {
+              "gap": "3",
+              "align": "center"
+            },
+            "children": [
+              {
+                "id": "platform-integrations-empty-title",
+                "part": "shadcn:heading",
+                "props": {
+                  "level": "3",
+                  "text": {
+                    "$t": "console:platform.integrationsTitle"
+                  }
+                }
+              },
+              {
+                "id": "platform-integrations-empty-description",
+                "part": "shadcn:text",
+                "className": "ts-empty-desc",
+                "props": {
+                  "text": {
+                    "$t": "console:platform.integrationsEmpty"
+                  }
+                }
+              }
+            ],
+            "when": {
+              "$not": {
+                "derive": "platform-admin-view",
+                "select": "hasIntegrationRows"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

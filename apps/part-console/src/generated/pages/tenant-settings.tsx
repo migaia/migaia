@@ -186,157 +186,203 @@ const Node_settings_basic_section = memo(function Node_settings_basic_section() 
   )
 })
 
-/** Node "settings-team-section-title" · part shadcn:heading · pages/tenant-settings.json */
-const Node_settings_team_section_title = memo(function Node_settings_team_section_title() {
-  const t = useT(i18n)
-  return <Part_shadcn_heading level={'3'} text={t('console:settings.teamTitle')} />
-})
+/**
+ * Node "settings-team-section__settings-team-section-title" · part shadcn:heading ·
+ * pages/tenant-settings.json
+ */
+const Node_settings_team_section__settings_team_section_title = memo(
+  function Node_settings_team_section__settings_team_section_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_heading level={'3'} text={t('console:settings.teamTitle')} />
+  }
+)
 
-/** Node "settings-team-section-description" · part shadcn:text · pages/tenant-settings.json */
-const Node_settings_team_section_description = memo(
-  function Node_settings_team_section_description() {
+/**
+ * Node "settings-team-section__settings-team-section-description" · part shadcn:text ·
+ * pages/tenant-settings.json
+ */
+const Node_settings_team_section__settings_team_section_description = memo(
+  function Node_settings_team_section__settings_team_section_description() {
     const t = useT(i18n)
     return <Part_shadcn_text text={t('console:settings.teamDesc')} className={'ts-set-desc'} />
   }
 )
 
-/** Node "settings-team-section-intro" · part shadcn:stack · pages/tenant-settings.json */
-const Node_settings_team_section_intro = memo(function Node_settings_team_section_intro() {
-  return (
-    <Part_shadcn_stack gap={'0'}>
-      <Node_settings_team_section_title />
-      <Node_settings_team_section_description />
-    </Part_shadcn_stack>
-  )
-})
+/**
+ * Node "settings-team-section__settings-team-section-intro" · part shadcn:stack ·
+ * pages/tenant-settings.json
+ */
+const Node_settings_team_section__settings_team_section_intro = memo(
+  function Node_settings_team_section__settings_team_section_intro() {
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_settings_team_section__settings_team_section_title />
+        <Node_settings_team_section__settings_team_section_description />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "settings-new-team-name" · part console-auth-field · pages/tenant-settings.json */
-const Node_settings_new_team_name = memo(function Node_settings_new_team_name() {
-  const t = useT(i18n)
-  const store_forms = useStore_forms()
-  const bind_value = useSelect(store_forms, sel_forms_newTenantName)
-  const bind_error = useSelect(store_ui, sel_ui_dialogNameError)
-  const onChange = useCallback(
-    async (detail?: unknown) => {
-      try {
-        store_forms.setField('newTenantName', detail)
-        store_ui.setField('dialogNameError', '')
-      } catch (__unhandled) {
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [store_forms]
-  )
-  return (
-    <Part_console_auth_field
-      fieldId={'settings-new-team-name'}
-      label={t('console:settings.newTeamLabel')}
-      placeholder={t('console:settings.newTeamExample')}
-      value={bind_value}
-      error={bind_error}
-      onChange={onChange}
-    />
-  )
-})
+/**
+ * Node "settings-team-section__settings-new-team-name" · part console-auth-field ·
+ * pages/tenant-settings.json
+ */
+const Node_settings_team_section__settings_new_team_name = memo(
+  function Node_settings_team_section__settings_new_team_name() {
+    const t = useT(i18n)
+    const store_forms = useStore_forms()
+    const bind_value = useSelect(store_forms, sel_forms_newTenantName)
+    const bind_error = useSelect(store_ui, sel_ui_dialogNameError)
+    const onChange = useCallback(
+      async (detail?: unknown) => {
+        try {
+          store_forms.setField('newTenantName', detail)
+          store_ui.setField('dialogNameError', '')
+        } catch (__unhandled) {
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    return (
+      <Part_console_auth_field
+        fieldId={'settings-new-team-name'}
+        label={t('console:settings.newTeamLabel')}
+        placeholder={t('console:settings.newTeamExample')}
+        value={bind_value}
+        error={bind_error}
+        onChange={onChange}
+      />
+    )
+  }
+)
 
-/** Node "settings-team-form-error-lead" · part shadcn:text · pages/tenant-settings.json */
-const Node_settings_team_form_error_lead = memo(function Node_settings_team_form_error_lead() {
-  const t = useT(i18n)
-  return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
-})
+/**
+ * Node "settings-team-section__settings-team-form-error-lead" · part shadcn:text ·
+ * pages/tenant-settings.json
+ */
+const Node_settings_team_section__settings_team_form_error_lead = memo(
+  function Node_settings_team_section__settings_team_form_error_lead() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+  }
+)
 
-/** Node "settings-team-form-error-message" · part shadcn:text · pages/tenant-settings.json */
-const Node_settings_team_form_error_message = memo(
-  function Node_settings_team_form_error_message() {
+/**
+ * Node "settings-team-section__settings-team-form-error-message" · part shadcn:text ·
+ * pages/tenant-settings.json
+ */
+const Node_settings_team_section__settings_team_form_error_message = memo(
+  function Node_settings_team_section__settings_team_form_error_message() {
     const bind_text = useSelect(store_ui, sel_ui_dialogError)
     return <Part_shadcn_text variant={'inherit'} text={bind_text} />
   }
 )
 
-const ATTRS_settings_team_form_error = { role: 'alert' } as const
-/** Node "settings-team-form-error" · part shadcn:stack · pages/tenant-settings.json */
-const Node_settings_team_form_error = memo(function Node_settings_team_form_error() {
-  const cond_0 = useSelect(store_ui, sel_ui_dialogError)
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_stack
-      direction={'row'}
-      gap={'3'}
-      align={'start'}
-      attrs={ATTRS_settings_team_form_error}
-      className={'ts-alert'}
-    >
-      <Node_settings_team_form_error_lead />
-      <Node_settings_team_form_error_message />
-    </Part_shadcn_stack>
-  )
-})
+const ATTRS_settings_team_section__settings_team_form_error = { role: 'alert' } as const
+/**
+ * Node "settings-team-section__settings-team-form-error" · part shadcn:stack ·
+ * pages/tenant-settings.json
+ */
+const Node_settings_team_section__settings_team_form_error = memo(
+  function Node_settings_team_section__settings_team_form_error() {
+    const cond_0 = useSelect(store_ui, sel_ui_dialogError)
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'3'}
+        align={'start'}
+        attrs={ATTRS_settings_team_section__settings_team_form_error}
+        className={'ts-alert'}
+      >
+        <Node_settings_team_section__settings_team_form_error_lead />
+        <Node_settings_team_section__settings_team_form_error_message />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "settings-create-team-btn" · part console-action-btn · pages/tenant-settings.json */
-const Node_settings_create_team_btn = memo(function Node_settings_create_team_btn() {
-  const t = useT(i18n)
-  const bind_disabled = useSelect(store_ui, sel_ui_dialogBusy)
-  const bind_ariaBusy = useSelect(store_ui, sel_ui_dialogBusy)
-  return (
-    <Part_console_action_btn
-      label={t('console:tenant.createBtn')}
-      variant={'default'}
-      type={'submit'}
-      testId={'tenant-create-team-btn'}
-      disabled={bind_disabled}
-      ariaBusy={bind_ariaBusy}
-    />
-  )
-})
+/**
+ * Node "settings-team-section__settings-create-team-btn" · part console-action-btn ·
+ * pages/tenant-settings.json
+ */
+const Node_settings_team_section__settings_create_team_btn = memo(
+  function Node_settings_team_section__settings_create_team_btn() {
+    const t = useT(i18n)
+    const bind_disabled = useSelect(store_ui, sel_ui_dialogBusy)
+    const bind_ariaBusy = useSelect(store_ui, sel_ui_dialogBusy)
+    return (
+      <Part_console_action_btn
+        label={t('console:tenant.createBtn')}
+        variant={'default'}
+        type={'submit'}
+        testId={'tenant-create-team-btn'}
+        disabled={bind_disabled}
+        ariaBusy={bind_ariaBusy}
+      />
+    )
+  }
+)
 
-/** Node "settings-team-form" · part console-form-box · pages/tenant-settings.json */
-const Node_settings_team_form = memo(function Node_settings_team_form() {
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const genRef_submit = useRef(0)
-  const store_forms = useStore_forms()
-  const onSubmit = useCallback(
-    async (detail?: unknown) => {
-      const __gen = ++genRef_submit.current
-      try {
-        await run_create_tenant(detail, { forms: store_forms })
-        if (!mountedRef.current || genRef_submit.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_submit.current !== __gen) return
-        reportAppError(__unhandled, i18n)
+/**
+ * Node "settings-team-section__settings-team-form" · part console-form-box ·
+ * pages/tenant-settings.json
+ */
+const Node_settings_team_section__settings_team_form = memo(
+  function Node_settings_team_section__settings_team_form() {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
       }
-    },
-    [store_forms]
-  )
-  return (
-    <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
-      <Node_settings_new_team_name />
-      <Node_settings_team_form_error />
-      <Node_settings_create_team_btn />
-    </Part_console_form_box>
-  )
-})
+    }, [])
+    const genRef_submit = useRef(0)
+    const store_forms = useStore_forms()
+    const onSubmit = useCallback(
+      async (detail?: unknown) => {
+        const __gen = ++genRef_submit.current
+        try {
+          await run_create_tenant(detail, { forms: store_forms })
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_submit.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [store_forms]
+    )
+    return (
+      <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
+        <Node_settings_team_section__settings_new_team_name />
+        <Node_settings_team_section__settings_team_form_error />
+        <Node_settings_team_section__settings_create_team_btn />
+      </Part_console_form_box>
+    )
+  }
+)
 
-/** Node "settings-team-section-body" · part shadcn:stack · pages/tenant-settings.json */
-const Node_settings_team_section_body = memo(function Node_settings_team_section_body() {
-  return (
-    <Part_shadcn_stack gap={'0'}>
-      <Node_settings_team_form />
-    </Part_shadcn_stack>
-  )
-})
+/**
+ * Node "settings-team-section__settings-team-section-body" · part shadcn:stack ·
+ * pages/tenant-settings.json
+ */
+const Node_settings_team_section__settings_team_section_body = memo(
+  function Node_settings_team_section__settings_team_section_body() {
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_settings_team_section__settings_team_form />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
 /** Node "settings-team-section" · part shadcn:stack · pages/tenant-settings.json */
 const Node_settings_team_section = memo(function Node_settings_team_section() {
   return (
     <Part_shadcn_stack gap={'0'} className={'ts-set-sec'}>
-      <Node_settings_team_section_intro />
-      <Node_settings_team_section_body />
+      <Node_settings_team_section__settings_team_section_intro />
+      <Node_settings_team_section__settings_team_section_body />
     </Part_shadcn_stack>
   )
 })
@@ -432,201 +478,264 @@ const Node_settings_danger_zone = memo(function Node_settings_danger_zone() {
   )
 })
 
-/** Node "settings-danger-dialog-title" · part shadcn:dialog-title · pages/tenant-settings.json */
-const Node_settings_danger_dialog_title = memo(function Node_settings_danger_dialog_title() {
-  const t = useT(i18n)
-  return <Part_shadcn_dialog_title text={t('console:settings.dangerConfirmTitle')} />
-})
-
 /**
- * Node "settings-danger-dialog-description" · part shadcn:dialog-description ·
+ * Node "settings-danger-dialog__settings-danger-dialog-title" · part shadcn:dialog-title ·
  * pages/tenant-settings.json
  */
-const Node_settings_danger_dialog_description = memo(
-  function Node_settings_danger_dialog_description() {
+const Node_settings_danger_dialog__settings_danger_dialog_title = memo(
+  function Node_settings_danger_dialog__settings_danger_dialog_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_title text={t('console:settings.dangerConfirmTitle')} />
+  }
+)
+
+/**
+ * Node "settings-danger-dialog__settings-danger-dialog-description" · part
+ * shadcn:dialog-description · pages/tenant-settings.json
+ */
+const Node_settings_danger_dialog__settings_danger_dialog_description = memo(
+  function Node_settings_danger_dialog__settings_danger_dialog_description() {
     const t = useT(i18n)
     return <Part_shadcn_dialog_description text={t('console:settings.dangerConfirmDesc')} />
   }
 )
 
-/** Node "settings-danger-dialog-header" · part shadcn:dialog-header · pages/tenant-settings.json */
-const Node_settings_danger_dialog_header = memo(function Node_settings_danger_dialog_header() {
-  return (
-    <Part_shadcn_dialog_header className={'ts-dialog-h'}>
-      <Node_settings_danger_dialog_title />
-      <Node_settings_danger_dialog_description />
-    </Part_shadcn_dialog_header>
-  )
-})
+/**
+ * Node "settings-danger-dialog__settings-danger-dialog-header" · part shadcn:dialog-header ·
+ * pages/tenant-settings.json
+ */
+const Node_settings_danger_dialog__settings_danger_dialog_header = memo(
+  function Node_settings_danger_dialog__settings_danger_dialog_header() {
+    return (
+      <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+        <Node_settings_danger_dialog__settings_danger_dialog_title />
+        <Node_settings_danger_dialog__settings_danger_dialog_description />
+      </Part_shadcn_dialog_header>
+    )
+  }
+)
 
-/** Node "settings-danger-name-field" · part console-auth-field · pages/tenant-settings.json */
-const Node_settings_danger_name_field = memo(function Node_settings_danger_name_field() {
-  const t = useT(i18n)
-  const bind_value = useSelect(store_ui, sel_ui_tenantDeleteName)
-  const bind_error = useSelect(store_ui, sel_ui_tenantDeleteNameError)
-  const bind_disabled = useSelect(store_ui, sel_ui_tenantDeleting)
-  const onChange = useCallback(async (detail?: unknown) => {
-    try {
-      store_ui.setField('tenantDeleteName', detail)
-      store_ui.setField('tenantDeleteNameError', '')
-    } catch (__unhandled) {
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_console_auth_field
-      fieldId={'settings-danger-name'}
-      label={t('console:settings.deleteNameLabel')}
-      help={t('console:settings.deleteNameHelp')}
-      required={true}
-      autoFocus={true}
-      value={bind_value}
-      error={bind_error}
-      disabled={bind_disabled}
-      onChange={onChange}
-    />
-  )
-})
+/**
+ * Node "settings-danger-dialog__settings-danger-name-field" · part console-auth-field ·
+ * pages/tenant-settings.json
+ */
+const Node_settings_danger_dialog__settings_danger_name_field = memo(
+  function Node_settings_danger_dialog__settings_danger_name_field() {
+    const t = useT(i18n)
+    const bind_value = useSelect(store_ui, sel_ui_tenantDeleteName)
+    const bind_error = useSelect(store_ui, sel_ui_tenantDeleteNameError)
+    const bind_disabled = useSelect(store_ui, sel_ui_tenantDeleting)
+    const onChange = useCallback(async (detail?: unknown) => {
+      try {
+        store_ui.setField('tenantDeleteName', detail)
+        store_ui.setField('tenantDeleteNameError', '')
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_auth_field
+        fieldId={'settings-danger-name'}
+        label={t('console:settings.deleteNameLabel')}
+        help={t('console:settings.deleteNameHelp')}
+        required={true}
+        autoFocus={true}
+        value={bind_value}
+        error={bind_error}
+        disabled={bind_disabled}
+        onChange={onChange}
+      />
+    )
+  }
+)
 
-/** Node "settings-danger-error-lead" · part shadcn:text · pages/tenant-settings.json */
-const Node_settings_danger_error_lead = memo(function Node_settings_danger_error_lead() {
-  const t = useT(i18n)
-  return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
-})
+/**
+ * Node "settings-danger-dialog__settings-danger-error-lead" · part shadcn:text ·
+ * pages/tenant-settings.json
+ */
+const Node_settings_danger_dialog__settings_danger_error_lead = memo(
+  function Node_settings_danger_dialog__settings_danger_error_lead() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+  }
+)
 
-/** Node "settings-danger-error-message" · part shadcn:text · pages/tenant-settings.json */
-const Node_settings_danger_error_message = memo(function Node_settings_danger_error_message() {
-  const bind_text = useSelect(store_ui, sel_ui_tenantDeleteError)
-  return <Part_shadcn_text variant={'inherit'} text={bind_text} />
-})
+/**
+ * Node "settings-danger-dialog__settings-danger-error-message" · part shadcn:text ·
+ * pages/tenant-settings.json
+ */
+const Node_settings_danger_dialog__settings_danger_error_message = memo(
+  function Node_settings_danger_dialog__settings_danger_error_message() {
+    const bind_text = useSelect(store_ui, sel_ui_tenantDeleteError)
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+  }
+)
 
-const ATTRS_settings_danger_error = { role: 'alert' } as const
-/** Node "settings-danger-error" · part shadcn:stack · pages/tenant-settings.json */
-const Node_settings_danger_error = memo(function Node_settings_danger_error() {
-  const cond_0 = useSelect(store_ui, sel_ui_tenantDeleteError)
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_stack
-      direction={'row'}
-      gap={'3'}
-      align={'start'}
-      attrs={ATTRS_settings_danger_error}
-      className={'ts-alert'}
-    >
-      <Node_settings_danger_error_lead />
-      <Node_settings_danger_error_message />
-    </Part_shadcn_stack>
-  )
-})
+const ATTRS_settings_danger_dialog__settings_danger_error = { role: 'alert' } as const
+/**
+ * Node "settings-danger-dialog__settings-danger-error" · part shadcn:stack ·
+ * pages/tenant-settings.json
+ */
+const Node_settings_danger_dialog__settings_danger_error = memo(
+  function Node_settings_danger_dialog__settings_danger_error() {
+    const cond_0 = useSelect(store_ui, sel_ui_tenantDeleteError)
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'3'}
+        align={'start'}
+        attrs={ATTRS_settings_danger_dialog__settings_danger_error}
+        className={'ts-alert'}
+      >
+        <Node_settings_danger_dialog__settings_danger_error_lead />
+        <Node_settings_danger_dialog__settings_danger_error_message />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "settings-danger-cancel" · part console-action-btn · pages/tenant-settings.json */
-const Node_settings_danger_cancel = memo(function Node_settings_danger_cancel() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const genRef_press = useRef(0)
-  const onPress = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_press.current
-    try {
-      await run_close_dialog({ dialog: 'dangerConfirmOpen' })
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_console_action_btn
-      label={t('console:delivery.cancel')}
-      variant={'ghost'}
-      type={'button'}
-      onPress={onPress}
-    />
-  )
-})
+/**
+ * Node "settings-danger-dialog__settings-danger-cancel" · part console-action-btn ·
+ * pages/tenant-settings.json
+ */
+const Node_settings_danger_dialog__settings_danger_cancel = memo(
+  function Node_settings_danger_dialog__settings_danger_cancel() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const genRef_press = useRef(0)
+    const onPress = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_close_dialog({ dialog: 'dangerConfirmOpen' })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_action_btn
+        label={t('console:delivery.cancel')}
+        variant={'ghost'}
+        type={'button'}
+        onPress={onPress}
+      />
+    )
+  }
+)
 
-/** Node "settings-danger-submit" · part console-action-btn · pages/tenant-settings.json */
-const Node_settings_danger_submit = memo(function Node_settings_danger_submit() {
-  const t = useT(i18n)
-  const bind_disabled = useSelect(store_ui, sel_ui_tenantDeleting)
-  const bind_ariaBusy = useSelect(store_ui, sel_ui_tenantDeleting)
-  return (
-    <Part_console_action_btn
-      label={t('console:settings.deleteSubmit')}
-      variant={'danger'}
-      type={'submit'}
-      testId={'settings-danger-submit'}
-      disabled={bind_disabled}
-      ariaBusy={bind_ariaBusy}
-    />
-  )
-})
+/**
+ * Node "settings-danger-dialog__settings-danger-submit" · part console-action-btn ·
+ * pages/tenant-settings.json
+ */
+const Node_settings_danger_dialog__settings_danger_submit = memo(
+  function Node_settings_danger_dialog__settings_danger_submit() {
+    const t = useT(i18n)
+    const bind_disabled = useSelect(store_ui, sel_ui_tenantDeleting)
+    const bind_ariaBusy = useSelect(store_ui, sel_ui_tenantDeleting)
+    return (
+      <Part_console_action_btn
+        label={t('console:settings.deleteSubmit')}
+        variant={'danger'}
+        type={'submit'}
+        testId={'settings-danger-submit'}
+        disabled={bind_disabled}
+        ariaBusy={bind_ariaBusy}
+      />
+    )
+  }
+)
 
-/** Node "settings-danger-actions" · part shadcn:stack · pages/tenant-settings.json */
-const Node_settings_danger_actions = memo(function Node_settings_danger_actions() {
-  return (
-    <Part_shadcn_stack direction={'row'} gap={'2'} justify={'end'} className={'ts-dialog-f'}>
-      <Node_settings_danger_cancel />
-      <Node_settings_danger_submit />
-    </Part_shadcn_stack>
-  )
-})
+/**
+ * Node "settings-danger-dialog__settings-danger-actions" · part shadcn:stack ·
+ * pages/tenant-settings.json
+ */
+const Node_settings_danger_dialog__settings_danger_actions = memo(
+  function Node_settings_danger_dialog__settings_danger_actions() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'2'} justify={'end'} className={'ts-dialog-f'}>
+        <Node_settings_danger_dialog__settings_danger_cancel />
+        <Node_settings_danger_dialog__settings_danger_submit />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "settings-danger-form" · part console-form-box · pages/tenant-settings.json */
-const Node_settings_danger_form = memo(function Node_settings_danger_form() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const attr_aria_label = t('console:settings.dangerConfirmTitle')
-  const attrs = useMemo(() => ({ role: 'form', 'aria-label': attr_aria_label }), [attr_aria_label])
-  const genRef_submit = useRef(0)
-  const onSubmit = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_submit.current
-    try {
-      await run_delete_tenant(detail)
-      if (!mountedRef.current || genRef_submit.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_submit.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_console_form_box attrs={attrs} className={'ts-form'} onSubmit={onSubmit}>
-      <Node_settings_danger_name_field />
-      <Node_settings_danger_error />
-      <Node_settings_danger_actions />
-    </Part_console_form_box>
-  )
-})
+/**
+ * Node "settings-danger-dialog__settings-danger-form" · part console-form-box ·
+ * pages/tenant-settings.json
+ */
+const Node_settings_danger_dialog__settings_danger_form = memo(
+  function Node_settings_danger_dialog__settings_danger_form() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const attr_aria_label = t('console:settings.dangerConfirmTitle')
+    const attrs = useMemo(
+      () => ({ role: 'form', 'aria-label': attr_aria_label }),
+      [attr_aria_label]
+    )
+    const genRef_submit = useRef(0)
+    const onSubmit = useCallback(async (detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        await run_delete_tenant(detail)
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_form_box attrs={attrs} className={'ts-form'} onSubmit={onSubmit}>
+        <Node_settings_danger_dialog__settings_danger_name_field />
+        <Node_settings_danger_dialog__settings_danger_error />
+        <Node_settings_danger_dialog__settings_danger_actions />
+      </Part_console_form_box>
+    )
+  }
+)
 
-/** Node "settings-danger-dialog-body" · part shadcn:stack · pages/tenant-settings.json */
-const Node_settings_danger_dialog_body = memo(function Node_settings_danger_dialog_body() {
-  return (
-    <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
-      <Node_settings_danger_form />
-    </Part_shadcn_stack>
-  )
-})
+/**
+ * Node "settings-danger-dialog__settings-danger-dialog-body" · part shadcn:stack ·
+ * pages/tenant-settings.json
+ */
+const Node_settings_danger_dialog__settings_danger_dialog_body = memo(
+  function Node_settings_danger_dialog__settings_danger_dialog_body() {
+    return (
+      <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+        <Node_settings_danger_dialog__settings_danger_form />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "settings-danger-dialog-content" · part shadcn:dialog-content · pages/tenant-settings.json */
-const Node_settings_danger_dialog_content = memo(function Node_settings_danger_dialog_content() {
-  return (
-    <Part_shadcn_dialog_content className={'ts-dialog ts-dialog-sm'}>
-      <Node_settings_danger_dialog_header />
-      <Node_settings_danger_dialog_body />
-    </Part_shadcn_dialog_content>
-  )
-})
+/**
+ * Node "settings-danger-dialog__settings-danger-dialog-content" · part shadcn:dialog-content ·
+ * pages/tenant-settings.json
+ */
+const Node_settings_danger_dialog__settings_danger_dialog_content = memo(
+  function Node_settings_danger_dialog__settings_danger_dialog_content() {
+    return (
+      <Part_shadcn_dialog_content className={'ts-dialog ts-dialog-sm'}>
+        <Node_settings_danger_dialog__settings_danger_dialog_header />
+        <Node_settings_danger_dialog__settings_danger_dialog_body />
+      </Part_shadcn_dialog_content>
+    )
+  }
+)
 
 /** Node "settings-danger-dialog" · part shadcn:dialog · pages/tenant-settings.json */
 const Node_settings_danger_dialog = memo(function Node_settings_danger_dialog() {
@@ -653,7 +762,7 @@ const Node_settings_danger_dialog = memo(function Node_settings_danger_dialog() 
   if (!cond_0) return null
   return (
     <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
-      <Node_settings_danger_dialog_content />
+      <Node_settings_danger_dialog__settings_danger_dialog_content />
     </Part_shadcn_dialog>
   )
 })

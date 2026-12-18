@@ -3,11 +3,11 @@
  * preset and lists it first. The project map's filter rail holds only controls that change the
  * map.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import newProject from '../metadata/models/new-project.ts'
 import { computeWorkspaceWizardView } from '../metadata/derives/workspace-wizard-view.ts'
 import { scaffoldPayload } from '../metadata/helpers/scaffold-payload.ts'
+import { readComposed } from './composed-metadata.ts'
 
 describe('new project default', () => {
   it('is the blank preset, listed first', () => {
@@ -23,9 +23,8 @@ describe('new project default', () => {
 
 describe('project map filter rail', () => {
   it('has no view switch and no depth select, which changed nothing there', () => {
-    const page = readFileSync(
-      new URL('../metadata/pages/workspaces-projects.json', import.meta.url),
-      'utf8'
+    const page = readComposed(
+      new URL('../metadata/pages/workspaces-projects.json', import.meta.url)
     )
     expect(page).not.toContain('"project-map-view-mode"')
     expect(page).not.toContain('"project-map-depth-control"')

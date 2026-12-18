@@ -6,10 +6,10 @@
  * - The delete is busy while it runs; on success the dialog closes, a toast says so, and the user
  *   goes to the organization picker.
  */
-import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { runDeleteTenant } from '../metadata/effects/delete-tenant.ts'
 import { tConsole } from '../metadata/messages/console.ts'
+import { readComposed } from './composed-metadata.ts'
 
 /** Store handle over a plain record. */
 function store(state: Record<string, unknown>) {
@@ -144,7 +144,7 @@ describe('delete organization dialog structure', () => {
     /** Page root. */
     const root = (
       JSON.parse(
-        readFileSync(new URL('../metadata/pages/tenant-settings.json', import.meta.url), 'utf8')
+        readComposed(new URL('../metadata/pages/tenant-settings.json', import.meta.url))
       ) as { readonly root: INode }
     ).root
     expect(findNode(root, 'settings-danger-form')?.on?.submit?.steps).toEqual([
@@ -199,7 +199,7 @@ describe('who sees the danger zone', () => {
     /** Page root. */
     const root = (
       JSON.parse(
-        readFileSync(new URL('../metadata/pages/tenant-settings.json', import.meta.url), 'utf8')
+        readComposed(new URL('../metadata/pages/tenant-settings.json', import.meta.url))
       ) as { readonly root: INode & { readonly when?: unknown } }
     ).root
     expect((findNode(root, 'settings-danger-zone') as { readonly when?: unknown }).when).toEqual({
@@ -214,7 +214,7 @@ describe('after the delete', () => {
     /** Picker root. */
     const root = (
       JSON.parse(
-        readFileSync(new URL('../metadata/pages/select-tenant.json', import.meta.url), 'utf8')
+        readComposed(new URL('../metadata/pages/select-tenant.json', import.meta.url))
       ) as { readonly root: INode }
     ).root
     /** Status line. */

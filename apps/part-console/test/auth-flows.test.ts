@@ -9,7 +9,6 @@
  *   token and comes back to the invitation after signing in;
  * - Each field shows its own error, and the submit button is busy while the request runs.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { runAuthAcceptInvite } from '../metadata/effects/auth-accept-invite.ts'
 import { runAuthForgot } from '../metadata/effects/auth-forgot.ts'
@@ -19,6 +18,7 @@ import { runAuthSignup } from '../metadata/effects/auth-signup.ts'
 import { signedInTarget } from '../metadata/helpers/auth-utils.ts'
 import { linkTokenOf } from '../metadata/helpers/link-token.ts'
 import { tConsole } from '../metadata/messages/console.ts'
+import { readComposed } from './composed-metadata.ts'
 
 /** Mutation request an effect sends. */
 type IMutation = { readonly path: string; readonly payload: Readonly<Record<string, unknown>> }
@@ -71,9 +71,9 @@ function findNode(node: INode, id: string): INode | undefined {
 /** Root node of console page `name`. */
 function pageRoot(name: string): INode {
   return (
-    JSON.parse(
-      readFileSync(new URL(`../metadata/pages/${name}.json`, import.meta.url), 'utf8')
-    ) as { readonly root: INode }
+    JSON.parse(readComposed(new URL(`../metadata/pages/${name}.json`, import.meta.url))) as {
+      readonly root: INode
+    }
   ).root
 }
 
@@ -238,7 +238,7 @@ describe('auth page structure', () => {
   it('gives the mailed reset link a page of its own', () => {
     /** Reset link page document. */
     const page = JSON.parse(
-      readFileSync(new URL('../metadata/pages/reset-link.json', import.meta.url), 'utf8')
+      readComposed(new URL('../metadata/pages/reset-link.json', import.meta.url))
     ) as { readonly route: string }
     expect(page.route).toBe('/reset/:token')
   })

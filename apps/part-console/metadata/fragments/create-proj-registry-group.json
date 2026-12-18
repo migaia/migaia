@@ -1,0 +1,361 @@
+{
+  "id": "create-proj-registry-group",
+  "title": {
+    "zh": "包来源设置",
+    "en": "Create proj registry group"
+  },
+  "root": {
+    "id": "create-proj-registry-group",
+    "part": "shadcn:stack",
+    "props": {
+      "direction": "column",
+      "gap": "2",
+      "align": "stretch"
+    },
+    "children": [
+      {
+        "id": "create-proj-registry-heading",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "row",
+          "gap": "1",
+          "align": "center"
+        },
+        "children": [
+          {
+            "id": "create-proj-registry-label",
+            "part": "shadcn:text",
+            "className": "ts-field-label",
+            "props": {},
+            "bind": {
+              "text": {
+                "derive": "wizard-config-view",
+                "select": "registryLabelText"
+              }
+            }
+          },
+          {
+            "id": "create-proj-registry-hint",
+            "part": "shadcn:tooltip",
+            "props": {
+              "delayDuration": 150
+            },
+            "children": [
+              {
+                "id": "create-proj-registry-hint-trigger",
+                "part": "shadcn:tooltip-trigger",
+                "props": {},
+                "children": [
+                  {
+                    "id": "create-proj-registry-hint-btn",
+                    "part": "shadcn:button",
+                    "props": {
+                      "variant": "ghost",
+                      "size": "icon",
+                      "icon": "info",
+                      "testId": "create-proj-registry-hint-btn"
+                    },
+                    "aria": {
+                      "label": {
+                        "$t": "console:wizard.registryHint"
+                      }
+                    },
+                    "className": "size-6 text-[var(--text-3)] [&_svg]:size-3.5"
+                  }
+                ]
+              },
+              {
+                "id": "create-proj-registry-hint-content",
+                "part": "shadcn:tooltip-content",
+                "props": {
+                  "side": "top"
+                },
+                "className": "max-w-xs leading-relaxed",
+                "bind": {
+                  "text": {
+                    "derive": "wizard-config-view",
+                    "select": "registryHintText"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "create-proj-registry-rows",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "column",
+          "gap": "2"
+        },
+        "template": {
+          "rows": {
+            "derive": "wizard-config-view",
+            "select": "registryRows"
+          },
+          "itemKey": "key"
+        },
+        "children": [
+          {
+            "id": "create-proj-registry-row",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "column",
+              "gap": "1"
+            },
+            "children": [
+              {
+                "id": "create-proj-registry-row-cells",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "row",
+                  "gap": "2"
+                },
+                "className": "grid grid-cols-[1.1fr_1.3fr_0.9fr_auto] items-center gap-2",
+                "children": [
+                  {
+                    "id": "create-proj-registry-scope",
+                    "part": "shadcn:input",
+                    "className": "ts-input w-full",
+                    "props": {},
+                    "bind": {
+                      "value": {
+                        "$item": "scope"
+                      },
+                      "placeholder": {
+                        "derive": "wizard-config-view",
+                        "select": "registryScopePlaceholderText"
+                      }
+                    },
+                    "aria": {
+                      "label": {
+                        "$item": "scopeLabel"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "patch": {
+                              "store": "ui",
+                              "ops": [
+                                {
+                                  "op": "merge",
+                                  "path": "wizardRegistries",
+                                  "match": {
+                                    "key": {
+                                      "$item": "key"
+                                    }
+                                  },
+                                  "value": {
+                                    "scope": {
+                                      "$event": true
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "create-proj-registry-url",
+                    "part": "shadcn:input",
+                    "className": "ts-input w-full",
+                    "props": {},
+                    "bind": {
+                      "value": {
+                        "$item": "url"
+                      },
+                      "placeholder": {
+                        "derive": "workspace-wizard-view",
+                        "select": "registryUrlExample"
+                      }
+                    },
+                    "aria": {
+                      "label": {
+                        "$item": "urlLabel"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "patch": {
+                              "store": "ui",
+                              "ops": [
+                                {
+                                  "op": "merge",
+                                  "path": "wizardRegistries",
+                                  "match": {
+                                    "key": {
+                                      "$item": "key"
+                                    }
+                                  },
+                                  "value": {
+                                    "url": {
+                                      "$event": true
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "create-proj-registry-token",
+                    "part": "shadcn:input",
+                    "className": "ts-input w-full",
+                    "props": {},
+                    "bind": {
+                      "value": {
+                        "$item": "tokenEnv"
+                      },
+                      "placeholder": {
+                        "derive": "workspace-wizard-view",
+                        "select": "registryTokenExample"
+                      }
+                    },
+                    "aria": {
+                      "label": {
+                        "$item": "tokenLabel"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "patch": {
+                              "store": "ui",
+                              "ops": [
+                                {
+                                  "op": "merge",
+                                  "path": "wizardRegistries",
+                                  "match": {
+                                    "key": {
+                                      "$item": "key"
+                                    }
+                                  },
+                                  "value": {
+                                    "tokenEnv": {
+                                      "$event": true
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "create-proj-registry-remove",
+                    "part": "shadcn:button",
+                    "props": {
+                      "variant": "ghost",
+                      "size": "icon",
+                      "icon": "trash"
+                    },
+                    "aria": {
+                      "label": {
+                        "$item": "removeLabel"
+                      }
+                    },
+                    "className": "size-10 text-[var(--text-3)]",
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "patch": {
+                              "store": "ui",
+                              "ops": [
+                                {
+                                  "op": "remove",
+                                  "path": "wizardRegistries",
+                                  "match": {
+                                    "key": {
+                                      "$item": "key"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "create-proj-registry-row-error",
+                "part": "shadcn:text",
+                "when": {
+                  "$item": "hasError"
+                },
+                "className": "text-xs text-[var(--danger)]",
+                "bind": {
+                  "text": {
+                    "$item": "error"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "when": {
+          "derive": "wizard-config-view",
+          "select": "hasRegistryRows"
+        }
+      },
+      {
+        "id": "create-proj-registry-add",
+        "part": "shadcn:button",
+        "className": "self-start",
+        "props": {
+          "variant": "outline",
+          "size": "sm",
+          "icon": "plus",
+          "label": {
+            "$t": "console:wizard.addRegistry"
+          },
+          "testId": "create-proj-registry-add"
+        },
+        "on": {
+          "press": {
+            "steps": [
+              {
+                "patch": {
+                  "store": "ui",
+                  "ops": [
+                    {
+                      "op": "insert",
+                      "path": "wizardRegistries",
+                      "at": "end",
+                      "value": {
+                        "key": {
+                          "derive": "wizard-config-view",
+                          "select": "nextRowKey"
+                        },
+                        "scope": "",
+                        "url": "",
+                        "tokenEnv": ""
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

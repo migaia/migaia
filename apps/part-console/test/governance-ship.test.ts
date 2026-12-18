@@ -5,12 +5,12 @@
  * asked again when the bump or channel changes; channel names are the delivery environment names in
  * the UI language; the changelog sits in the form above the confirm button.
  */
-import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { computeGovernanceEditorView } from '../metadata/derives/governance-editor-view.ts'
 import { runGovConfirmShip } from '../metadata/effects/gov-confirm-ship.ts'
 import { runGovPreviewShip } from '../metadata/effects/gov-preview-ship.ts'
+import { readComposed } from './composed-metadata.ts'
 
 /** Directory of the console's page metadata. */
 const PAGES = join(import.meta.dirname, '..', 'metadata', 'pages')
@@ -39,7 +39,7 @@ function findNode(node: INode, id: string): INode | undefined {
 /** Root node of the governance page body. */
 function governancePage(): INode {
   return (
-    JSON.parse(readFileSync(join(PAGES, '..', 'fragments', 'governance-body.json'), 'utf8')) as {
+    JSON.parse(readComposed(join(PAGES, '..', 'fragments', 'governance-body.json'))) as {
       readonly root: INode
     }
   ).root

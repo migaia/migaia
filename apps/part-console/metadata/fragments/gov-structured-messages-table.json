@@ -1,0 +1,154 @@
+{
+  "id": "gov-structured-messages-table",
+  "title": {
+    "zh": "文案表格",
+    "en": "Gov structured messages table"
+  },
+  "root": {
+    "id": "gov-structured-messages-table",
+    "part": "shadcn:table",
+    "className": "ts-table",
+    "when": {
+      "derive": "governance-editor-view",
+      "select": "isMessagesKind"
+    },
+    "children": [
+      {
+        "id": "gov-structured-messages-table-header",
+        "part": "shadcn:table-header",
+        "children": [
+          {
+            "id": "gov-structured-messages-table-head-row",
+            "part": "shadcn:table-row",
+            "children": [
+              {
+                "id": "gov-structured-messages-table-h-key",
+                "part": "shadcn:table-head",
+                "props": {
+                  "text": {
+                    "$t": "console:materials.colKey"
+                  }
+                }
+              },
+              {
+                "id": "gov-structured-messages-table-h-zh",
+                "part": "shadcn:table-head",
+                "props": {
+                  "text": {
+                    "$t": "console:materials.colZh"
+                  }
+                }
+              },
+              {
+                "id": "gov-structured-messages-table-h-en",
+                "part": "shadcn:table-head",
+                "props": {
+                  "text": {
+                    "$t": "console:materials.colEn"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gov-structured-messages-table-body",
+        "part": "shadcn:table-body",
+        "template": {
+          "rows": {
+            "derive": "governance-editor-view",
+            "select": "messageRows"
+          },
+          "itemKey": "id"
+        },
+        "children": [
+          {
+            "id": "gov-structured-messages-table-row",
+            "part": "shadcn:table-row",
+            "children": [
+              {
+                "id": "gov-structured-messages-table-c-key",
+                "part": "shadcn:table-cell",
+                "props": {
+                  "text": {
+                    "$item": "key"
+                  },
+                  "placeholder": "—"
+                }
+              },
+              {
+                "id": "gov-structured-messages-table-c-zh",
+                "part": "shadcn:table-cell",
+                "children": [
+                  {
+                    "id": "gov-structured-messages-table-c-zh-input",
+                    "part": "shadcn:cell-input",
+                    "props": {
+                      "rowKey": {
+                        "$item": "id"
+                      },
+                      "column": "zh",
+                      "value": {
+                        "$item": "zh"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "effect": "gov-edit-structured-text",
+                            "args": {
+                              "table": "messages",
+                              "change": {
+                                "$event": true
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "gov-structured-messages-table-c-en",
+                "part": "shadcn:table-cell",
+                "children": [
+                  {
+                    "id": "gov-structured-messages-table-c-en-input",
+                    "part": "shadcn:cell-input",
+                    "props": {
+                      "rowKey": {
+                        "$item": "id"
+                      },
+                      "column": "en",
+                      "value": {
+                        "$item": "en"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "effect": "gov-edit-structured-text",
+                            "args": {
+                              "table": "messages",
+                              "change": {
+                                "$event": true
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

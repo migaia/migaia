@@ -3,10 +3,10 @@
  * tables whose figures lead to the page that manages them, and a recent-activity rail at the right
  * edge that folds down to its nodes.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { computeHomeView } from '../metadata/derives/home-view.ts'
 import { runOpenGovernanceKind } from '../metadata/effects/open-governance-kind.ts'
+import { readComposed } from './composed-metadata.ts'
 
 /** Addresses the console navigated to. */
 const visited = vi.hoisted(() => [] as string[])
@@ -32,7 +32,7 @@ type INode = {
 
 /** Root node of the overview page. */
 const PAGE = (
-  JSON.parse(readFileSync(new URL('../metadata/pages/tenants.json', import.meta.url), 'utf8')) as {
+  JSON.parse(readComposed(new URL('../metadata/pages/tenants.json', import.meta.url))) as {
     readonly root: INode
   }
 ).root

@@ -1,0 +1,176 @@
+{
+  "id": "members-list",
+  "title": {
+    "zh": "成员列表",
+    "en": "Members list"
+  },
+  "root": {
+    "id": "members-list",
+    "part": "shadcn:stack",
+    "className": "member-list",
+    "when": {
+      "derive": "members-outbox-view",
+      "select": "hasMembers"
+    },
+    "props": {
+      "gap": "0"
+    },
+    "aria": {
+      "role": "list",
+      "label": {
+        "$t": "console:member.title"
+      }
+    },
+    "data": {
+      "testid": "members-directory-list"
+    },
+    "template": {
+      "rows": {
+        "derive": "members-outbox-view",
+        "select": "memberRows"
+      },
+      "itemKey": "id"
+    },
+    "children": [
+      {
+        "id": "member-row",
+        "part": "shadcn:stack",
+        "className": "member-row px-[14px] py-[10px] border-b border-[var(--line-soft)]",
+        "props": {
+          "direction": "row",
+          "align": "center",
+          "justify": "between",
+          "gap": "4"
+        },
+        "aria": {
+          "role": "listitem"
+        },
+        "children": [
+          {
+            "id": "member-row-summary",
+            "part": "shadcn:text",
+            "className": "member-row-summary",
+            "bind": {
+              "text": {
+                "$item": "summary"
+              }
+            }
+          },
+          {
+            "id": "member-row-actions",
+            "part": "shadcn:stack",
+            "className": "member-row-actions",
+            "when": {
+              "derive": "shell-view",
+              "select": "isOrgAdmin"
+            },
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "gap": "2"
+            },
+            "children": [
+              {
+                "id": "member-edit-role-btn",
+                "part": "console-action-btn",
+                "props": {
+                  "label": {
+                    "$t": "console:member.editRoleBtn"
+                  },
+                  "variant": "ghost",
+                  "size": "sm",
+                  "tabIndex": 0,
+                  "testId": "member-edit-role-btn"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "open-edit-role",
+                        "args": {
+                          "value": {
+                            "$item": "principal"
+                          },
+                          "name": {
+                            "$item": "name"
+                          },
+                          "role": {
+                            "$item": "role"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "member-edit-grant-btn",
+                "part": "console-action-btn",
+                "props": {
+                  "label": {
+                    "$t": "console:member.editGrantBtn"
+                  },
+                  "variant": "ghost",
+                  "size": "sm",
+                  "tabIndex": 0,
+                  "testId": "member-edit-grant-btn"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "open-edit-grant",
+                        "args": {
+                          "value": {
+                            "$item": "principal"
+                          },
+                          "name": {
+                            "$item": "name"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "member-remove-btn",
+                "part": "console-action-btn",
+                "when": {
+                  "$item": "canRemove"
+                },
+                "props": {
+                  "label": {
+                    "$t": "console:member.removeBtn"
+                  },
+                  "variant": "ghost",
+                  "size": "sm",
+                  "tabIndex": 0,
+                  "testId": "member-remove-btn"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "confirm-open",
+                        "args": {
+                          "kind": "removeMember",
+                          "value": {
+                            "$item": "principal"
+                          },
+                          "name": {
+                            "$item": "name"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

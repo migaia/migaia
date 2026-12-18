@@ -1,0 +1,357 @@
+{
+  "id": "create-proj-stepper",
+  "title": {
+    "zh": "新建项目：步骤",
+    "en": "Create proj stepper"
+  },
+  "root": {
+    "id": "create-proj-stepper",
+    "part": "shadcn:stepper",
+    "props": {
+      "testId": "wizard-flow",
+      "orientation": "vertical"
+    },
+    "bind": {
+      "value": {
+        "store": "ui",
+        "select": "createProjStep"
+      }
+    },
+    "on": {
+      "change": {
+        "steps": [
+          {
+            "set": {
+              "store": "ui",
+              "select": "createProjStep"
+            },
+            "value": {
+              "$event": true
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "id": "wizard-stepper",
+        "part": "shadcn:stepper-list",
+        "props": {
+          "ariaLabel": {
+            "$t": "console:wizard.stepsLabel"
+          },
+          "testId": "wizard-stepper"
+        },
+        "template": {
+          "rows": {
+            "derive": "workspace-wizard-view",
+            "select": "steps"
+          },
+          "itemKey": "value"
+        },
+        "children": [
+          {
+            "id": "wizard-stepper-step",
+            "part": "shadcn:stepper-step",
+            "bind": {
+              "step": {
+                "$item": "value"
+              },
+              "label": {
+                "$item": "label"
+              },
+              "testId": {
+                "$item": "testId"
+              }
+            }
+          }
+        ],
+        "className": "ts-wizard-steps"
+      },
+      {
+        "id": "create-project-main",
+        "part": "shadcn:stack",
+        "className": "ts-panel ts-wizard-main",
+        "props": {
+          "gap": "5"
+        },
+        "children": [
+          {
+            "id": "create-proj-form",
+            "part": "console-form-box",
+            "className": "ts-form",
+            "children": [
+              {
+                "id": "wizard-step-1-pane",
+                "part": "shadcn:stepper-panel",
+                "props": {
+                  "step": 1,
+                  "testId": "wizard-step-1-pane"
+                },
+                "children": [
+                  {
+                    "id": "create-proj-name",
+                    "part": "console-auth-field",
+                    "field": "newProjectTitle",
+                    "props": {
+                      "fieldId": "create-proj-name",
+                      "label": {
+                        "$t": "console:project.nameLabel"
+                      },
+                      "placeholder": {
+                        "$t": "console:dialog.projectNameExample"
+                      }
+                    },
+                    "bind": {
+                      "error": {
+                        "$field": "newProjectTitle",
+                        "select": "error"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "setField": {
+                              "field": "newProjectTitle",
+                              "value": {
+                                "$event": true
+                              }
+                            }
+                          },
+                          {
+                            "effect": "proj-title-change",
+                            "args": {
+                              "value": {
+                                "$event": true
+                              }
+                            },
+                            "then": [
+                              {
+                                "setField": {
+                                  "field": "newProjectId",
+                                  "value": {
+                                    "$result": true
+                                  },
+                                  "onlyIfPristine": true
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "create-proj-id-row",
+                    "part": "shadcn:stack",
+                    "className": "grid grid-cols-2 items-start gap-3",
+                    "props": {
+                      "direction": "row",
+                      "gap": "3"
+                    },
+                    "children": [
+                      {
+                        "id": "create-proj-slug",
+                        "part": "console-auth-field",
+                        "field": "newProjectId",
+                        "props": {
+                          "fieldId": "create-proj-slug",
+                          "label": {
+                            "$t": "console:project.slugLabel"
+                          },
+                          "placeholder": {
+                            "$t": "console:dialog.projectSlugExample"
+                          },
+                          "mono": true
+                        },
+                        "bind": {
+                          "error": {
+                            "$field": "newProjectId",
+                            "select": "error"
+                          }
+                        }
+                      },
+                      {
+                        "id": "create-proj-scope",
+                        "part": "console-auth-field",
+                        "field": "newProjectScope",
+                        "props": {
+                          "fieldId": "create-proj-scope",
+                          "label": {
+                            "$t": "console:project.scopeLabel"
+                          }
+                        },
+                        "bind": {
+                          "error": {
+                            "$field": "newProjectScope",
+                            "select": "error"
+                          },
+                          "placeholder": {
+                            "derive": "new-project-draft",
+                            "select": "scopePlaceholder"
+                          }
+                        },
+                        "when": {
+                          "derive": "new-project-draft",
+                          "select": "notMonorepo"
+                        }
+                      },
+                      {
+                        "id": "create-proj-package-name",
+                        "part": "shadcn:text",
+                        "className": "text-xs text-[var(--text-2)] self-end pb-2",
+                        "when": {
+                          "derive": "new-project-draft",
+                          "select": "inMonorepo"
+                        },
+                        "data": {
+                          "testid": "create-proj-package-name"
+                        },
+                        "bind": {
+                          "text": {
+                            "derive": "new-project-draft",
+                            "select": "packageNameText",
+                            "params": {
+                              "id": {
+                                "$field": "newProjectId"
+                              },
+                              "title": {
+                                "$field": "newProjectTitle"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "className": "grid gap-4"
+              },
+              {
+                "id": "wizard-step-2-pane",
+                "part": "",
+                "fragment": "wizard-step-2-pane"
+              },
+              {
+                "id": "wizard-step-3-pane",
+                "part": "shadcn:stepper-panel",
+                "props": {
+                  "step": 3,
+                  "testId": "wizard-step-3-pane"
+                },
+                "children": [
+                  {
+                    "id": "wizard-toolchain-fields",
+                    "fragment": "toolchain-fields"
+                  }
+                ],
+                "className": "grid gap-4",
+                "when": {
+                  "derive": "workspace-wizard-view",
+                  "select": "notMonorepo"
+                }
+              },
+              {
+                "id": "wizard-step-4-pane",
+                "part": "",
+                "fragment": "wizard-step-4-pane"
+              },
+              {
+                "id": "wizard-step-5-pane",
+                "part": "shadcn:stepper-panel",
+                "props": {
+                  "step": 5,
+                  "testId": "wizard-step-5-pane"
+                },
+                "className": "grid gap-4",
+                "children": [
+                  {
+                    "id": "wizard-repo-fields",
+                    "fragment": "repo-settings-fields"
+                  },
+                  {
+                    "id": "create-proj-custom-script",
+                    "part": "console-auth-field",
+                    "props": {
+                      "fieldId": "create-proj-custom-script",
+                      "label": {
+                        "$t": "console:project.customScriptLabel"
+                      },
+                      "placeholder": {
+                        "$t": "console:project.customScriptPlaceholder"
+                      }
+                    },
+                    "bind": {
+                      "error": {
+                        "$field": "newProjectCustomScript",
+                        "select": "error"
+                      }
+                    },
+                    "field": "newProjectCustomScript"
+                  }
+                ],
+                "when": {
+                  "derive": "workspace-wizard-view",
+                  "select": "notMonorepo"
+                }
+              },
+              {
+                "id": "create-proj-form-error",
+                "part": "shadcn:stack",
+                "className": "ts-alert",
+                "when": {
+                  "store": "ui",
+                  "select": "dialogError"
+                },
+                "aria": {
+                  "role": "alert"
+                },
+                "props": {
+                  "direction": "row",
+                  "gap": "3",
+                  "align": "start"
+                },
+                "children": [
+                  {
+                    "id": "create-proj-form-error-lead",
+                    "part": "shadcn:text",
+                    "className": "ts-alert-lead",
+                    "props": {
+                      "text": {
+                        "$t": "console:common.alertLead"
+                      }
+                    }
+                  },
+                  {
+                    "id": "create-proj-form-error-message",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "inherit"
+                    },
+                    "bind": {
+                      "text": {
+                        "store": "ui",
+                        "select": "dialogError"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "create-proj-footer",
+                "part": "",
+                "fragment": "create-proj-footer"
+              }
+            ],
+            "form": {
+              "model": "new-project",
+              "engine": "rhf"
+            }
+          }
+        ]
+      }
+    ],
+    "className": "ts-wizard"
+  }
+}

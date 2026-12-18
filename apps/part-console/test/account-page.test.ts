@@ -10,7 +10,6 @@
  *   service refuses.
  */
 import { PASSWORD_MIN_LENGTH } from '@migaia/part-contract/commands'
-import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it } from 'vitest'
 import { computeAccountView } from '../metadata/derives/account-view.ts'
 import { runAccountSubmit } from '../metadata/effects/account-submit.ts'
@@ -25,6 +24,7 @@ import {
   runCatalogMutation
 } from '../metadata/resources/catalog.ts'
 import { tConsole } from '../metadata/messages/console.ts'
+import { readComposed } from './composed-metadata.ts'
 
 /** Mutation request an effect sends. */
 type IMutation = { readonly path: string; readonly payload: Readonly<Record<string, unknown>> }
@@ -456,10 +456,7 @@ describe('password length', () => {
 
   it('the profile page wires each account form', () => {
     /** Profile page source. */
-    const page = readFileSync(
-      new URL('../metadata/pages/profile-outbox.json', import.meta.url),
-      'utf8'
-    )
+    const page = readComposed(new URL('../metadata/pages/profile-outbox.json', import.meta.url))
     for (const action of ['saveProfile', 'changeEmail', 'changePassword', 'setDefaultTenant']) {
       expect(page).toContain(`"action": "${action}"`)
     }

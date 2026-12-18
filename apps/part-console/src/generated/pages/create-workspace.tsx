@@ -133,8 +133,8 @@ const Node_ws_stepper_list = memo(function Node_ws_stepper_list() {
   )
 })
 
-/** Node "new-ws-name" · part console-auth-field · pages/create-workspace.json */
-const Node_new_ws_name = memo(function Node_new_ws_name() {
+/** Node "ws-step-1-pane__new-ws-name" · part console-auth-field · pages/create-workspace.json */
+const Node_ws_step_1_pane__new_ws_name = memo(function Node_ws_step_1_pane__new_ws_name() {
   const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
@@ -174,8 +174,8 @@ const Node_new_ws_name = memo(function Node_new_ws_name() {
   )
 })
 
-/** Node "new-ws-adv-btn" · part console-action-btn · pages/create-workspace.json */
-const Node_new_ws_adv_btn = memo(function Node_new_ws_adv_btn() {
+/** Node "ws-step-1-pane__new-ws-adv-btn" · part console-action-btn · pages/create-workspace.json */
+const Node_ws_step_1_pane__new_ws_adv_btn = memo(function Node_ws_step_1_pane__new_ws_adv_btn() {
   const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
@@ -204,8 +204,8 @@ const Node_new_ws_adv_btn = memo(function Node_new_ws_adv_btn() {
   )
 })
 
-/** Node "new-ws-slug" · part console-auth-field · pages/create-workspace.json */
-const Node_new_ws_slug = memo(function Node_new_ws_slug() {
+/** Node "ws-step-1-pane__new-ws-slug" · part console-auth-field · pages/create-workspace.json */
+const Node_ws_step_1_pane__new_ws_slug = memo(function Node_ws_step_1_pane__new_ws_slug() {
   const t = useT(i18n)
   const cond_0 = useSelect(store_ui, sel_ui_advancedSlugOpen)
   const store_forms = useStore_forms()
@@ -236,8 +236,8 @@ const Node_new_ws_slug = memo(function Node_new_ws_slug() {
   )
 })
 
-/** Node "new-ws-monorepo" · part shadcn:switch · pages/create-workspace.json */
-const Node_new_ws_monorepo = memo(function Node_new_ws_monorepo() {
+/** Node "ws-step-1-pane__new-ws-monorepo" · part shadcn:switch · pages/create-workspace.json */
+const Node_ws_step_1_pane__new_ws_monorepo = memo(function Node_ws_step_1_pane__new_ws_monorepo() {
   const store_forms = useStore_forms()
   const bind_checked = useSelect(store_forms, sel_forms_newWorkspaceMonorepo)
   const attr_aria_label = (useDerive_workspace_create_view() as any)?.['monorepoName']
@@ -262,84 +262,104 @@ const Node_new_ws_monorepo = memo(function Node_new_ws_monorepo() {
   )
 })
 
-/** Node "new-ws-monorepo-name" · part shadcn:text · pages/create-workspace.json */
-const Node_new_ws_monorepo_name = memo(function Node_new_ws_monorepo_name() {
-  const bind_text = (useDerive_workspace_create_view() as any)?.['monorepoName']
-  return <Part_shadcn_text text={bind_text} className={'text-sm font-medium'} />
-})
+/** Node "ws-step-1-pane__new-ws-monorepo-name" · part shadcn:text · pages/create-workspace.json */
+const Node_ws_step_1_pane__new_ws_monorepo_name = memo(
+  function Node_ws_step_1_pane__new_ws_monorepo_name() {
+    const bind_text = (useDerive_workspace_create_view() as any)?.['monorepoName']
+    return <Part_shadcn_text text={bind_text} className={'text-sm font-medium'} />
+  }
+)
 
-/** Node "new-ws-monorepo-desc" · part shadcn:text · pages/create-workspace.json */
-const Node_new_ws_monorepo_desc = memo(function Node_new_ws_monorepo_desc() {
-  const t = useT(i18n)
-  return (
-    <Part_shadcn_text
-      text={t('console:workspace.monorepoDesc')}
-      className={'text-xs text-[var(--text-3)]'}
-    />
-  )
-})
+/** Node "ws-step-1-pane__new-ws-monorepo-desc" · part shadcn:text · pages/create-workspace.json */
+const Node_ws_step_1_pane__new_ws_monorepo_desc = memo(
+  function Node_ws_step_1_pane__new_ws_monorepo_desc() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text
+        text={t('console:workspace.monorepoDesc')}
+        className={'text-xs text-[var(--text-3)]'}
+      />
+    )
+  }
+)
 
-/** Node "new-ws-monorepo-text" · part shadcn:stack · pages/create-workspace.json */
-const Node_new_ws_monorepo_text = memo(function Node_new_ws_monorepo_text() {
-  return (
-    <Part_shadcn_stack direction={'column'} gap={'0'}>
-      <Node_new_ws_monorepo_name />
-      <Node_new_ws_monorepo_desc />
-    </Part_shadcn_stack>
-  )
-})
+/** Node "ws-step-1-pane__new-ws-monorepo-text" · part shadcn:stack · pages/create-workspace.json */
+const Node_ws_step_1_pane__new_ws_monorepo_text = memo(
+  function Node_ws_step_1_pane__new_ws_monorepo_text() {
+    return (
+      <Part_shadcn_stack direction={'column'} gap={'0'}>
+        <Node_ws_step_1_pane__new_ws_monorepo_name />
+        <Node_ws_step_1_pane__new_ws_monorepo_desc />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "new-ws-monorepo-row" · part shadcn:stack · pages/create-workspace.json */
-const Node_new_ws_monorepo_row = memo(function Node_new_ws_monorepo_row() {
-  return (
-    <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'}>
-      <Node_new_ws_monorepo />
-      <Node_new_ws_monorepo_text />
-    </Part_shadcn_stack>
-  )
-})
+/** Node "ws-step-1-pane__new-ws-monorepo-row" · part shadcn:stack · pages/create-workspace.json */
+const Node_ws_step_1_pane__new_ws_monorepo_row = memo(
+  function Node_ws_step_1_pane__new_ws_monorepo_row() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'3'} align={'center'}>
+        <Node_ws_step_1_pane__new_ws_monorepo />
+        <Node_ws_step_1_pane__new_ws_monorepo_text />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "new-ws-monorepo-warning-lead" · part shadcn:text · pages/create-workspace.json */
-const Node_new_ws_monorepo_warning_lead = memo(function Node_new_ws_monorepo_warning_lead() {
-  const t = useT(i18n)
-  return (
-    <Part_shadcn_text
-      text={t('console:workspace.monorepoLockedLead')}
-      className={'ts-alert-lead'}
-    />
-  )
-})
+/**
+ * Node "ws-step-1-pane__new-ws-monorepo-warning-lead" · part shadcn:text ·
+ * pages/create-workspace.json
+ */
+const Node_ws_step_1_pane__new_ws_monorepo_warning_lead = memo(
+  function Node_ws_step_1_pane__new_ws_monorepo_warning_lead() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text
+        text={t('console:workspace.monorepoLockedLead')}
+        className={'ts-alert-lead'}
+      />
+    )
+  }
+)
 
-/** Node "new-ws-monorepo-warning-text" · part shadcn:text · pages/create-workspace.json */
-const Node_new_ws_monorepo_warning_text = memo(function Node_new_ws_monorepo_warning_text() {
-  const t = useT(i18n)
-  return <Part_shadcn_text variant={'inherit'} text={t('console:workspace.monorepoLocked')} />
-})
+/**
+ * Node "ws-step-1-pane__new-ws-monorepo-warning-text" · part shadcn:text ·
+ * pages/create-workspace.json
+ */
+const Node_ws_step_1_pane__new_ws_monorepo_warning_text = memo(
+  function Node_ws_step_1_pane__new_ws_monorepo_warning_text() {
+    const t = useT(i18n)
+    return <Part_shadcn_text variant={'inherit'} text={t('console:workspace.monorepoLocked')} />
+  }
+)
 
-const ATTRS_new_ws_monorepo_warning = {
+const ATTRS_ws_step_1_pane__new_ws_monorepo_warning = {
   role: 'alert',
   'data-testid': 'create-ws-monorepo-warning'
 } as const
-/** Node "new-ws-monorepo-warning" · part shadcn:stack · pages/create-workspace.json */
-const Node_new_ws_monorepo_warning = memo(function Node_new_ws_monorepo_warning() {
-  const cond_0 = (useDerive_workspace_create_view() as any)?.['monorepoOn']
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_stack
-      direction={'row'}
-      gap={'3'}
-      align={'start'}
-      attrs={ATTRS_new_ws_monorepo_warning}
-      className={'ts-alert ts-alert-warn'}
-    >
-      <Node_new_ws_monorepo_warning_lead />
-      <Node_new_ws_monorepo_warning_text />
-    </Part_shadcn_stack>
-  )
-})
+/** Node "ws-step-1-pane__new-ws-monorepo-warning" · part shadcn:stack · pages/create-workspace.json */
+const Node_ws_step_1_pane__new_ws_monorepo_warning = memo(
+  function Node_ws_step_1_pane__new_ws_monorepo_warning() {
+    const cond_0 = (useDerive_workspace_create_view() as any)?.['monorepoOn']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'3'}
+        align={'start'}
+        attrs={ATTRS_ws_step_1_pane__new_ws_monorepo_warning}
+        className={'ts-alert ts-alert-warn'}
+      >
+        <Node_ws_step_1_pane__new_ws_monorepo_warning_lead />
+        <Node_ws_step_1_pane__new_ws_monorepo_warning_text />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "new-ws-scope" · part console-auth-field · pages/create-workspace.json */
-const Node_new_ws_scope = memo(function Node_new_ws_scope() {
+/** Node "ws-step-1-pane__new-ws-scope" · part console-auth-field · pages/create-workspace.json */
+const Node_ws_step_1_pane__new_ws_scope = memo(function Node_ws_step_1_pane__new_ws_scope() {
   const t = useT(i18n)
   const cond_0 = (useDerive_workspace_create_view() as any)?.['monorepoOn']
   const store_forms = useStore_forms()
@@ -371,39 +391,45 @@ const Node_new_ws_scope = memo(function Node_new_ws_scope() {
   )
 })
 
-/** Node "new-ws-form-error-lead" · part shadcn:text · pages/create-workspace.json */
-const Node_new_ws_form_error_lead = memo(function Node_new_ws_form_error_lead() {
-  const t = useT(i18n)
-  return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
-})
+/** Node "ws-step-1-pane__new-ws-form-error-lead" · part shadcn:text · pages/create-workspace.json */
+const Node_ws_step_1_pane__new_ws_form_error_lead = memo(
+  function Node_ws_step_1_pane__new_ws_form_error_lead() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+  }
+)
 
-/** Node "new-ws-form-error-message" · part shadcn:text · pages/create-workspace.json */
-const Node_new_ws_form_error_message = memo(function Node_new_ws_form_error_message() {
-  const bind_text = useSelect(store_ui, sel_ui_dialogError)
-  return <Part_shadcn_text variant={'inherit'} text={bind_text} />
-})
+/** Node "ws-step-1-pane__new-ws-form-error-message" · part shadcn:text · pages/create-workspace.json */
+const Node_ws_step_1_pane__new_ws_form_error_message = memo(
+  function Node_ws_step_1_pane__new_ws_form_error_message() {
+    const bind_text = useSelect(store_ui, sel_ui_dialogError)
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+  }
+)
 
-const ATTRS_new_ws_form_error = { role: 'alert' } as const
-/** Node "new-ws-form-error" · part shadcn:stack · pages/create-workspace.json */
-const Node_new_ws_form_error = memo(function Node_new_ws_form_error() {
-  const cond_0 = useSelect(store_ui, sel_ui_dialogError)
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_stack
-      direction={'row'}
-      gap={'3'}
-      align={'start'}
-      attrs={ATTRS_new_ws_form_error}
-      className={'ts-alert'}
-    >
-      <Node_new_ws_form_error_lead />
-      <Node_new_ws_form_error_message />
-    </Part_shadcn_stack>
-  )
-})
+const ATTRS_ws_step_1_pane__new_ws_form_error = { role: 'alert' } as const
+/** Node "ws-step-1-pane__new-ws-form-error" · part shadcn:stack · pages/create-workspace.json */
+const Node_ws_step_1_pane__new_ws_form_error = memo(
+  function Node_ws_step_1_pane__new_ws_form_error() {
+    const cond_0 = useSelect(store_ui, sel_ui_dialogError)
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'3'}
+        align={'start'}
+        attrs={ATTRS_ws_step_1_pane__new_ws_form_error}
+        className={'ts-alert'}
+      >
+        <Node_ws_step_1_pane__new_ws_form_error_lead />
+        <Node_ws_step_1_pane__new_ws_form_error_message />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "ws-cancel-btn" · part console-action-btn · pages/create-workspace.json */
-const Node_ws_cancel_btn = memo(function Node_ws_cancel_btn() {
+/** Node "ws-step-1-pane__ws-cancel-btn" · part console-action-btn · pages/create-workspace.json */
+const Node_ws_step_1_pane__ws_cancel_btn = memo(function Node_ws_step_1_pane__ws_cancel_btn() {
   const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
@@ -438,13 +464,15 @@ const Node_ws_cancel_btn = memo(function Node_ws_cancel_btn() {
   )
 })
 
-/** Node "ws-basics-spacer" · part shadcn:stack · pages/create-workspace.json */
-const Node_ws_basics_spacer = memo(function Node_ws_basics_spacer() {
-  return <Part_shadcn_stack direction={'row'} className={'flex-1'} />
-})
+/** Node "ws-step-1-pane__ws-basics-spacer" · part shadcn:stack · pages/create-workspace.json */
+const Node_ws_step_1_pane__ws_basics_spacer = memo(
+  function Node_ws_step_1_pane__ws_basics_spacer() {
+    return <Part_shadcn_stack direction={'row'} className={'flex-1'} />
+  }
+)
 
-/** Node "new-ws-submit" · part console-action-btn · pages/create-workspace.json */
-const Node_new_ws_submit = memo(function Node_new_ws_submit() {
+/** Node "ws-step-1-pane__new-ws-submit" · part console-action-btn · pages/create-workspace.json */
+const Node_ws_step_1_pane__new_ws_submit = memo(function Node_ws_step_1_pane__new_ws_submit() {
   const bind_disabled = useSelect(store_ui, sel_ui_dialogBusy)
   const bind_ariaBusy = useSelect(store_ui, sel_ui_dialogBusy)
   const bind_label = (useDerive_workspace_create_view() as any)?.['submitLabel']
@@ -460,19 +488,21 @@ const Node_new_ws_submit = memo(function Node_new_ws_submit() {
   )
 })
 
-/** Node "ws-basics-footer" · part shadcn:stack · pages/create-workspace.json */
-const Node_ws_basics_footer = memo(function Node_ws_basics_footer() {
-  return (
-    <Part_shadcn_stack direction={'row'} gap={'2'} align={'center'} className={'ts-wizard-foot'}>
-      <Node_ws_cancel_btn />
-      <Node_ws_basics_spacer />
-      <Node_new_ws_submit />
-    </Part_shadcn_stack>
-  )
-})
+/** Node "ws-step-1-pane__ws-basics-footer" · part shadcn:stack · pages/create-workspace.json */
+const Node_ws_step_1_pane__ws_basics_footer = memo(
+  function Node_ws_step_1_pane__ws_basics_footer() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'2'} align={'center'} className={'ts-wizard-foot'}>
+        <Node_ws_step_1_pane__ws_cancel_btn />
+        <Node_ws_step_1_pane__ws_basics_spacer />
+        <Node_ws_step_1_pane__new_ws_submit />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "new-ws-form" · part console-form-box · pages/create-workspace.json */
-const Node_new_ws_form = memo(function Node_new_ws_form() {
+/** Node "ws-step-1-pane__new-ws-form" · part console-form-box · pages/create-workspace.json */
+const Node_ws_step_1_pane__new_ws_form = memo(function Node_ws_step_1_pane__new_ws_form() {
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -506,14 +536,14 @@ const Node_new_ws_form = memo(function Node_new_ws_form() {
   )
   return (
     <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
-      <Node_new_ws_name />
-      <Node_new_ws_adv_btn />
-      <Node_new_ws_slug />
-      <Node_new_ws_monorepo_row />
-      <Node_new_ws_monorepo_warning />
-      <Node_new_ws_scope />
-      <Node_new_ws_form_error />
-      <Node_ws_basics_footer />
+      <Node_ws_step_1_pane__new_ws_name />
+      <Node_ws_step_1_pane__new_ws_adv_btn />
+      <Node_ws_step_1_pane__new_ws_slug />
+      <Node_ws_step_1_pane__new_ws_monorepo_row />
+      <Node_ws_step_1_pane__new_ws_monorepo_warning />
+      <Node_ws_step_1_pane__new_ws_scope />
+      <Node_ws_step_1_pane__new_ws_form_error />
+      <Node_ws_step_1_pane__ws_basics_footer />
     </Part_console_form_box>
   )
 })
@@ -522,7 +552,7 @@ const Node_new_ws_form = memo(function Node_new_ws_form() {
 const Node_ws_step_1_pane = memo(function Node_ws_step_1_pane() {
   return (
     <Part_shadcn_stepper_panel step={1} testId={'ws-step-1-pane'}>
-      <Node_new_ws_form />
+      <Node_ws_step_1_pane__new_ws_form />
     </Part_shadcn_stepper_panel>
   )
 })
@@ -677,11 +707,11 @@ const Node_ws_toolchain_fields__create_proj_pm_group = memo(
 )
 
 /**
- * Node "ws-toolchain-fields__create-proj-tools-label" · part shadcn:text ·
- * pages/create-workspace.json
+ * Node "ws-toolchain-fields__create-proj-tools-section__create-proj-tools-label" · part shadcn:text
+ * · pages/create-workspace.json
  */
-const Node_ws_toolchain_fields__create_proj_tools_label = memo(
-  function Node_ws_toolchain_fields__create_proj_tools_label() {
+const Node_ws_toolchain_fields__create_proj_tools_section__create_proj_tools_label = memo(
+  function Node_ws_toolchain_fields__create_proj_tools_section__create_proj_tools_label() {
     const t = useT(i18n)
     return (
       <Part_shadcn_text
@@ -693,11 +723,11 @@ const Node_ws_toolchain_fields__create_proj_tools_label = memo(
 )
 
 /**
- * Node "ws-toolchain-fields__create-proj-tools-hint-btn" · part shadcn:button ·
- * pages/create-workspace.json
+ * Node "ws-toolchain-fields__create-proj-tools-section__create-proj-tools-hint-btn" · part
+ * shadcn:button · pages/create-workspace.json
  */
-const Node_ws_toolchain_fields__create_proj_tools_hint_btn = memo(
-  function Node_ws_toolchain_fields__create_proj_tools_hint_btn() {
+const Node_ws_toolchain_fields__create_proj_tools_section__create_proj_tools_hint_btn = memo(
+  function Node_ws_toolchain_fields__create_proj_tools_section__create_proj_tools_hint_btn() {
     const t = useT(i18n)
     const attr_aria_label = t('console:wizard.toolsHint')
     const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
@@ -715,25 +745,25 @@ const Node_ws_toolchain_fields__create_proj_tools_hint_btn = memo(
 )
 
 /**
- * Node "ws-toolchain-fields__create-proj-tools-hint-trigger" · part shadcn:tooltip-trigger ·
- * pages/create-workspace.json
+ * Node "ws-toolchain-fields__create-proj-tools-section__create-proj-tools-hint-trigger" · part
+ * shadcn:tooltip-trigger · pages/create-workspace.json
  */
-const Node_ws_toolchain_fields__create_proj_tools_hint_trigger = memo(
-  function Node_ws_toolchain_fields__create_proj_tools_hint_trigger() {
+const Node_ws_toolchain_fields__create_proj_tools_section__create_proj_tools_hint_trigger = memo(
+  function Node_ws_toolchain_fields__create_proj_tools_section__create_proj_tools_hint_trigger() {
     return (
       <Part_shadcn_tooltip_trigger>
-        <Node_ws_toolchain_fields__create_proj_tools_hint_btn />
+        <Node_ws_toolchain_fields__create_proj_tools_section__create_proj_tools_hint_btn />
       </Part_shadcn_tooltip_trigger>
     )
   }
 )
 
 /**
- * Node "ws-toolchain-fields__create-proj-tools-hint-content" · part shadcn:tooltip-content ·
- * pages/create-workspace.json
+ * Node "ws-toolchain-fields__create-proj-tools-section__create-proj-tools-hint-content" · part
+ * shadcn:tooltip-content · pages/create-workspace.json
  */
-const Node_ws_toolchain_fields__create_proj_tools_hint_content = memo(
-  function Node_ws_toolchain_fields__create_proj_tools_hint_content() {
+const Node_ws_toolchain_fields__create_proj_tools_section__create_proj_tools_hint_content = memo(
+  function Node_ws_toolchain_fields__create_proj_tools_section__create_proj_tools_hint_content() {
     const bind_text = (useDerive_wizard_config_view() as any)?.['toolsHintText']
     return (
       <Part_shadcn_tooltip_content
@@ -746,52 +776,52 @@ const Node_ws_toolchain_fields__create_proj_tools_hint_content = memo(
 )
 
 /**
- * Node "ws-toolchain-fields__create-proj-tools-hint" · part shadcn:tooltip ·
- * pages/create-workspace.json
+ * Node "ws-toolchain-fields__create-proj-tools-section__create-proj-tools-hint" · part
+ * shadcn:tooltip · pages/create-workspace.json
  */
-const Node_ws_toolchain_fields__create_proj_tools_hint = memo(
-  function Node_ws_toolchain_fields__create_proj_tools_hint() {
+const Node_ws_toolchain_fields__create_proj_tools_section__create_proj_tools_hint = memo(
+  function Node_ws_toolchain_fields__create_proj_tools_section__create_proj_tools_hint() {
     return (
       <Part_shadcn_tooltip delayDuration={150}>
-        <Node_ws_toolchain_fields__create_proj_tools_hint_trigger />
-        <Node_ws_toolchain_fields__create_proj_tools_hint_content />
+        <Node_ws_toolchain_fields__create_proj_tools_section__create_proj_tools_hint_trigger />
+        <Node_ws_toolchain_fields__create_proj_tools_section__create_proj_tools_hint_content />
       </Part_shadcn_tooltip>
     )
   }
 )
 
 /**
- * Node "ws-toolchain-fields__create-proj-tools-heading" · part shadcn:stack ·
- * pages/create-workspace.json
+ * Node "ws-toolchain-fields__create-proj-tools-section__create-proj-tools-heading" · part
+ * shadcn:stack · pages/create-workspace.json
  */
-const Node_ws_toolchain_fields__create_proj_tools_heading = memo(
-  function Node_ws_toolchain_fields__create_proj_tools_heading() {
+const Node_ws_toolchain_fields__create_proj_tools_section__create_proj_tools_heading = memo(
+  function Node_ws_toolchain_fields__create_proj_tools_section__create_proj_tools_heading() {
     return (
       <Part_shadcn_stack direction={'row'} gap={'1'} align={'center'}>
-        <Node_ws_toolchain_fields__create_proj_tools_label />
-        <Node_ws_toolchain_fields__create_proj_tools_hint />
+        <Node_ws_toolchain_fields__create_proj_tools_section__create_proj_tools_label />
+        <Node_ws_toolchain_fields__create_proj_tools_section__create_proj_tools_hint />
       </Part_shadcn_stack>
     )
   }
 )
 
 /**
- * Node "ws-toolchain-fields__create-proj-lint-label" · part shadcn:text ·
- * pages/create-workspace.json
+ * Node "ws-toolchain-fields__create-proj-tools-section__create-proj-lint-label" · part shadcn:text
+ * · pages/create-workspace.json
  */
-const Node_ws_toolchain_fields__create_proj_lint_label = memo(
-  function Node_ws_toolchain_fields__create_proj_lint_label() {
+const Node_ws_toolchain_fields__create_proj_tools_section__create_proj_lint_label = memo(
+  function Node_ws_toolchain_fields__create_proj_tools_section__create_proj_lint_label() {
     const t = useT(i18n)
     return <Part_shadcn_text text={t('console:tool.lintLabel')} className={'ts-field-label'} />
   }
 )
 
 /**
- * Node "ws-toolchain-fields__create-proj-lint-card-title" · part shadcn:text ·
- * pages/create-workspace.json
+ * Node "ws-toolchain-fields__create-proj-tools-section__create-proj-lint-card-title" · part
+ * shadcn:text · pages/create-workspace.json
  */
-const Node_ws_toolchain_fields__create_proj_lint_card_title = memo(
-  function Node_ws_toolchain_fields__create_proj_lint_card_title(nodeProps: {
+const Node_ws_toolchain_fields__create_proj_tools_section__create_proj_lint_card_title = memo(
+  function Node_ws_toolchain_fields__create_proj_tools_section__create_proj_lint_card_title(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -803,11 +833,11 @@ const Node_ws_toolchain_fields__create_proj_lint_card_title = memo(
 )
 
 /**
- * Node "ws-toolchain-fields__create-proj-lint-card-desc" · part shadcn:text ·
- * pages/create-workspace.json
+ * Node "ws-toolchain-fields__create-proj-tools-section__create-proj-lint-card-desc" · part
+ * shadcn:text · pages/create-workspace.json
  */
-const Node_ws_toolchain_fields__create_proj_lint_card_desc = memo(
-  function Node_ws_toolchain_fields__create_proj_lint_card_desc(nodeProps: {
+const Node_ws_toolchain_fields__create_proj_tools_section__create_proj_lint_card_desc = memo(
+  function Node_ws_toolchain_fields__create_proj_tools_section__create_proj_lint_card_desc(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -819,11 +849,11 @@ const Node_ws_toolchain_fields__create_proj_lint_card_desc = memo(
 )
 
 /**
- * Node "ws-toolchain-fields__create-proj-lint-card" · part shadcn:radio-card ·
- * pages/create-workspace.json
+ * Node "ws-toolchain-fields__create-proj-tools-section__create-proj-lint-card" · part
+ * shadcn:radio-card · pages/create-workspace.json
  */
-const Node_ws_toolchain_fields__create_proj_lint_card = memo(
-  function Node_ws_toolchain_fields__create_proj_lint_card(nodeProps: {
+const Node_ws_toolchain_fields__create_proj_tools_section__create_proj_lint_card = memo(
+  function Node_ws_toolchain_fields__create_proj_tools_section__create_proj_lint_card(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -837,19 +867,25 @@ const Node_ws_toolchain_fields__create_proj_lint_card = memo(
         testId={(item as any)?.['testId'] as any}
         className={'ts-choice'}
       >
-        <Node_ws_toolchain_fields__create_proj_lint_card_title item={item} itemIndex={itemIndex} />
-        <Node_ws_toolchain_fields__create_proj_lint_card_desc item={item} itemIndex={itemIndex} />
+        <Node_ws_toolchain_fields__create_proj_tools_section__create_proj_lint_card_title
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_ws_toolchain_fields__create_proj_tools_section__create_proj_lint_card_desc
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_radio_card>
     )
   }
 )
 
 /**
- * Node "ws-toolchain-fields__create-proj-lint" · part shadcn:radio-group ·
- * pages/create-workspace.json
+ * Node "ws-toolchain-fields__create-proj-tools-section__create-proj-lint" · part shadcn:radio-group
+ * · pages/create-workspace.json
  */
-const Node_ws_toolchain_fields__create_proj_lint = memo(
-  function Node_ws_toolchain_fields__create_proj_lint() {
+const Node_ws_toolchain_fields__create_proj_tools_section__create_proj_lint = memo(
+  function Node_ws_toolchain_fields__create_proj_tools_section__create_proj_lint() {
     const t = useT(i18n)
     const formScope = useFormScope()
     const fld_newProjectLinter = useRhfFieldHandle(formScope, 'newProjectLinter')
@@ -871,22 +907,26 @@ const Node_ws_toolchain_fields__create_proj_lint = memo(
       [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
     )
     const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
-    const deriveParam_ws_toolchain_fields__create_proj_lint_0_8_0 =
+    const deriveParam_ws_toolchain_fields__create_proj_tools_section__create_proj_lint_0_8_0 =
       fld_newProjectPackageManager.value as any
-    const deriveParam_ws_toolchain_fields__create_proj_lint_0_8_1 =
+    const deriveParam_ws_toolchain_fields__create_proj_tools_section__create_proj_lint_0_8_1 =
       fld_newProjectLinter.value as any
-    const deriveParams_ws_toolchain_fields__create_proj_lint_0_8 = useMemo(
-      () => ({
-        packageManager: deriveParam_ws_toolchain_fields__create_proj_lint_0_8_0,
-        linter: deriveParam_ws_toolchain_fields__create_proj_lint_0_8_1
-      }),
-      [
-        deriveParam_ws_toolchain_fields__create_proj_lint_0_8_0,
-        deriveParam_ws_toolchain_fields__create_proj_lint_0_8_1
-      ]
-    )
+    const deriveParams_ws_toolchain_fields__create_proj_tools_section__create_proj_lint_0_8 =
+      useMemo(
+        () => ({
+          packageManager:
+            deriveParam_ws_toolchain_fields__create_proj_tools_section__create_proj_lint_0_8_0,
+          linter: deriveParam_ws_toolchain_fields__create_proj_tools_section__create_proj_lint_0_8_1
+        }),
+        [
+          deriveParam_ws_toolchain_fields__create_proj_tools_section__create_proj_lint_0_8_0,
+          deriveParam_ws_toolchain_fields__create_proj_tools_section__create_proj_lint_0_8_1
+        ]
+      )
     const tplRows = (
-      useDerive_toolchain_choices(deriveParams_ws_toolchain_fields__create_proj_lint_0_8) as any
+      useDerive_toolchain_choices(
+        deriveParams_ws_toolchain_fields__create_proj_tools_section__create_proj_lint_0_8
+      ) as any
     )?.['lintChoices']
     return (
       <Part_shadcn_radio_group
@@ -897,7 +937,7 @@ const Node_ws_toolchain_fields__create_proj_lint = memo(
         className={'ts-choices'}
       >
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_ws_toolchain_fields__create_proj_lint_card
+          <Node_ws_toolchain_fields__create_proj_tools_section__create_proj_lint_card
             key={String((item as any)?.['id'] ?? itemIndex)}
             item={item}
             itemIndex={itemIndex}
@@ -909,37 +949,37 @@ const Node_ws_toolchain_fields__create_proj_lint = memo(
 )
 
 /**
- * Node "ws-toolchain-fields__create-proj-lint-group" · part shadcn:stack ·
- * pages/create-workspace.json
+ * Node "ws-toolchain-fields__create-proj-tools-section__create-proj-lint-group" · part shadcn:stack
+ * · pages/create-workspace.json
  */
-const Node_ws_toolchain_fields__create_proj_lint_group = memo(
-  function Node_ws_toolchain_fields__create_proj_lint_group() {
+const Node_ws_toolchain_fields__create_proj_tools_section__create_proj_lint_group = memo(
+  function Node_ws_toolchain_fields__create_proj_tools_section__create_proj_lint_group() {
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'}>
-        <Node_ws_toolchain_fields__create_proj_lint_label />
-        <Node_ws_toolchain_fields__create_proj_lint />
+        <Node_ws_toolchain_fields__create_proj_tools_section__create_proj_lint_label />
+        <Node_ws_toolchain_fields__create_proj_tools_section__create_proj_lint />
       </Part_shadcn_stack>
     )
   }
 )
 
 /**
- * Node "ws-toolchain-fields__create-proj-fmt-label" · part shadcn:text ·
+ * Node "ws-toolchain-fields__create-proj-tools-section__create-proj-fmt-label" · part shadcn:text ·
  * pages/create-workspace.json
  */
-const Node_ws_toolchain_fields__create_proj_fmt_label = memo(
-  function Node_ws_toolchain_fields__create_proj_fmt_label() {
+const Node_ws_toolchain_fields__create_proj_tools_section__create_proj_fmt_label = memo(
+  function Node_ws_toolchain_fields__create_proj_tools_section__create_proj_fmt_label() {
     const t = useT(i18n)
     return <Part_shadcn_text text={t('console:tool.formatLabel')} className={'ts-field-label'} />
   }
 )
 
 /**
- * Node "ws-toolchain-fields__create-proj-fmt-card-title" · part shadcn:text ·
- * pages/create-workspace.json
+ * Node "ws-toolchain-fields__create-proj-tools-section__create-proj-fmt-card-title" · part
+ * shadcn:text · pages/create-workspace.json
  */
-const Node_ws_toolchain_fields__create_proj_fmt_card_title = memo(
-  function Node_ws_toolchain_fields__create_proj_fmt_card_title(nodeProps: {
+const Node_ws_toolchain_fields__create_proj_tools_section__create_proj_fmt_card_title = memo(
+  function Node_ws_toolchain_fields__create_proj_tools_section__create_proj_fmt_card_title(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -951,11 +991,11 @@ const Node_ws_toolchain_fields__create_proj_fmt_card_title = memo(
 )
 
 /**
- * Node "ws-toolchain-fields__create-proj-fmt-card-desc" · part shadcn:text ·
- * pages/create-workspace.json
+ * Node "ws-toolchain-fields__create-proj-tools-section__create-proj-fmt-card-desc" · part
+ * shadcn:text · pages/create-workspace.json
  */
-const Node_ws_toolchain_fields__create_proj_fmt_card_desc = memo(
-  function Node_ws_toolchain_fields__create_proj_fmt_card_desc(nodeProps: {
+const Node_ws_toolchain_fields__create_proj_tools_section__create_proj_fmt_card_desc = memo(
+  function Node_ws_toolchain_fields__create_proj_tools_section__create_proj_fmt_card_desc(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -967,11 +1007,11 @@ const Node_ws_toolchain_fields__create_proj_fmt_card_desc = memo(
 )
 
 /**
- * Node "ws-toolchain-fields__create-proj-fmt-card" · part shadcn:radio-card ·
- * pages/create-workspace.json
+ * Node "ws-toolchain-fields__create-proj-tools-section__create-proj-fmt-card" · part
+ * shadcn:radio-card · pages/create-workspace.json
  */
-const Node_ws_toolchain_fields__create_proj_fmt_card = memo(
-  function Node_ws_toolchain_fields__create_proj_fmt_card(nodeProps: {
+const Node_ws_toolchain_fields__create_proj_tools_section__create_proj_fmt_card = memo(
+  function Node_ws_toolchain_fields__create_proj_tools_section__create_proj_fmt_card(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -985,19 +1025,25 @@ const Node_ws_toolchain_fields__create_proj_fmt_card = memo(
         testId={(item as any)?.['testId'] as any}
         className={'ts-choice'}
       >
-        <Node_ws_toolchain_fields__create_proj_fmt_card_title item={item} itemIndex={itemIndex} />
-        <Node_ws_toolchain_fields__create_proj_fmt_card_desc item={item} itemIndex={itemIndex} />
+        <Node_ws_toolchain_fields__create_proj_tools_section__create_proj_fmt_card_title
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_ws_toolchain_fields__create_proj_tools_section__create_proj_fmt_card_desc
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_radio_card>
     )
   }
 )
 
 /**
- * Node "ws-toolchain-fields__create-proj-fmt" · part shadcn:radio-group ·
- * pages/create-workspace.json
+ * Node "ws-toolchain-fields__create-proj-tools-section__create-proj-fmt" · part shadcn:radio-group
+ * · pages/create-workspace.json
  */
-const Node_ws_toolchain_fields__create_proj_fmt = memo(
-  function Node_ws_toolchain_fields__create_proj_fmt() {
+const Node_ws_toolchain_fields__create_proj_tools_section__create_proj_fmt = memo(
+  function Node_ws_toolchain_fields__create_proj_tools_section__create_proj_fmt() {
     const t = useT(i18n)
     const formScope = useFormScope()
     const fld_newProjectFormatter = useRhfFieldHandle(formScope, 'newProjectFormatter')
@@ -1019,22 +1065,27 @@ const Node_ws_toolchain_fields__create_proj_fmt = memo(
       [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
     )
     const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
-    const deriveParam_ws_toolchain_fields__create_proj_fmt_0_8_0 =
+    const deriveParam_ws_toolchain_fields__create_proj_tools_section__create_proj_fmt_0_8_0 =
       fld_newProjectPackageManager.value as any
     const fld_newProjectLinter = useRhfFieldHandle(formScope, 'newProjectLinter')
-    const deriveParam_ws_toolchain_fields__create_proj_fmt_0_8_1 = fld_newProjectLinter.value as any
-    const deriveParams_ws_toolchain_fields__create_proj_fmt_0_8 = useMemo(
-      () => ({
-        packageManager: deriveParam_ws_toolchain_fields__create_proj_fmt_0_8_0,
-        linter: deriveParam_ws_toolchain_fields__create_proj_fmt_0_8_1
-      }),
-      [
-        deriveParam_ws_toolchain_fields__create_proj_fmt_0_8_0,
-        deriveParam_ws_toolchain_fields__create_proj_fmt_0_8_1
-      ]
-    )
+    const deriveParam_ws_toolchain_fields__create_proj_tools_section__create_proj_fmt_0_8_1 =
+      fld_newProjectLinter.value as any
+    const deriveParams_ws_toolchain_fields__create_proj_tools_section__create_proj_fmt_0_8 =
+      useMemo(
+        () => ({
+          packageManager:
+            deriveParam_ws_toolchain_fields__create_proj_tools_section__create_proj_fmt_0_8_0,
+          linter: deriveParam_ws_toolchain_fields__create_proj_tools_section__create_proj_fmt_0_8_1
+        }),
+        [
+          deriveParam_ws_toolchain_fields__create_proj_tools_section__create_proj_fmt_0_8_0,
+          deriveParam_ws_toolchain_fields__create_proj_tools_section__create_proj_fmt_0_8_1
+        ]
+      )
     const tplRows = (
-      useDerive_toolchain_choices(deriveParams_ws_toolchain_fields__create_proj_fmt_0_8) as any
+      useDerive_toolchain_choices(
+        deriveParams_ws_toolchain_fields__create_proj_tools_section__create_proj_fmt_0_8
+      ) as any
     )?.['formatChoices']
     return (
       <Part_shadcn_radio_group
@@ -1045,7 +1096,7 @@ const Node_ws_toolchain_fields__create_proj_fmt = memo(
         className={'ts-choices'}
       >
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_ws_toolchain_fields__create_proj_fmt_card
+          <Node_ws_toolchain_fields__create_proj_tools_section__create_proj_fmt_card
             key={String((item as any)?.['id'] ?? itemIndex)}
             item={item}
             itemIndex={itemIndex}
@@ -1057,37 +1108,37 @@ const Node_ws_toolchain_fields__create_proj_fmt = memo(
 )
 
 /**
- * Node "ws-toolchain-fields__create-proj-fmt-group" · part shadcn:stack ·
- * pages/create-workspace.json
+ * Node "ws-toolchain-fields__create-proj-tools-section__create-proj-fmt-group" · part shadcn:stack
+ * · pages/create-workspace.json
  */
-const Node_ws_toolchain_fields__create_proj_fmt_group = memo(
-  function Node_ws_toolchain_fields__create_proj_fmt_group() {
+const Node_ws_toolchain_fields__create_proj_tools_section__create_proj_fmt_group = memo(
+  function Node_ws_toolchain_fields__create_proj_tools_section__create_proj_fmt_group() {
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'}>
-        <Node_ws_toolchain_fields__create_proj_fmt_label />
-        <Node_ws_toolchain_fields__create_proj_fmt />
+        <Node_ws_toolchain_fields__create_proj_tools_section__create_proj_fmt_label />
+        <Node_ws_toolchain_fields__create_proj_tools_section__create_proj_fmt />
       </Part_shadcn_stack>
     )
   }
 )
 
 /**
- * Node "ws-toolchain-fields__create-proj-check-label" · part shadcn:text ·
- * pages/create-workspace.json
+ * Node "ws-toolchain-fields__create-proj-tools-section__create-proj-check-label" · part shadcn:text
+ * · pages/create-workspace.json
  */
-const Node_ws_toolchain_fields__create_proj_check_label = memo(
-  function Node_ws_toolchain_fields__create_proj_check_label() {
+const Node_ws_toolchain_fields__create_proj_tools_section__create_proj_check_label = memo(
+  function Node_ws_toolchain_fields__create_proj_tools_section__create_proj_check_label() {
     const t = useT(i18n)
     return <Part_shadcn_text text={t('console:tool.checkLabel')} className={'ts-field-label'} />
   }
 )
 
 /**
- * Node "ws-toolchain-fields__create-proj-check-card-title" · part shadcn:text ·
- * pages/create-workspace.json
+ * Node "ws-toolchain-fields__create-proj-tools-section__create-proj-check-card-title" · part
+ * shadcn:text · pages/create-workspace.json
  */
-const Node_ws_toolchain_fields__create_proj_check_card_title = memo(
-  function Node_ws_toolchain_fields__create_proj_check_card_title(nodeProps: {
+const Node_ws_toolchain_fields__create_proj_tools_section__create_proj_check_card_title = memo(
+  function Node_ws_toolchain_fields__create_proj_tools_section__create_proj_check_card_title(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1099,11 +1150,11 @@ const Node_ws_toolchain_fields__create_proj_check_card_title = memo(
 )
 
 /**
- * Node "ws-toolchain-fields__create-proj-check-card-desc" · part shadcn:text ·
- * pages/create-workspace.json
+ * Node "ws-toolchain-fields__create-proj-tools-section__create-proj-check-card-desc" · part
+ * shadcn:text · pages/create-workspace.json
  */
-const Node_ws_toolchain_fields__create_proj_check_card_desc = memo(
-  function Node_ws_toolchain_fields__create_proj_check_card_desc(nodeProps: {
+const Node_ws_toolchain_fields__create_proj_tools_section__create_proj_check_card_desc = memo(
+  function Node_ws_toolchain_fields__create_proj_tools_section__create_proj_check_card_desc(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1115,11 +1166,11 @@ const Node_ws_toolchain_fields__create_proj_check_card_desc = memo(
 )
 
 /**
- * Node "ws-toolchain-fields__create-proj-check-card" · part shadcn:radio-card ·
- * pages/create-workspace.json
+ * Node "ws-toolchain-fields__create-proj-tools-section__create-proj-check-card" · part
+ * shadcn:radio-card · pages/create-workspace.json
  */
-const Node_ws_toolchain_fields__create_proj_check_card = memo(
-  function Node_ws_toolchain_fields__create_proj_check_card(nodeProps: {
+const Node_ws_toolchain_fields__create_proj_tools_section__create_proj_check_card = memo(
+  function Node_ws_toolchain_fields__create_proj_tools_section__create_proj_check_card(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1133,19 +1184,25 @@ const Node_ws_toolchain_fields__create_proj_check_card = memo(
         testId={(item as any)?.['testId'] as any}
         className={'ts-choice'}
       >
-        <Node_ws_toolchain_fields__create_proj_check_card_title item={item} itemIndex={itemIndex} />
-        <Node_ws_toolchain_fields__create_proj_check_card_desc item={item} itemIndex={itemIndex} />
+        <Node_ws_toolchain_fields__create_proj_tools_section__create_proj_check_card_title
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_ws_toolchain_fields__create_proj_tools_section__create_proj_check_card_desc
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_radio_card>
     )
   }
 )
 
 /**
- * Node "ws-toolchain-fields__create-proj-check" · part shadcn:radio-group ·
- * pages/create-workspace.json
+ * Node "ws-toolchain-fields__create-proj-tools-section__create-proj-check" · part
+ * shadcn:radio-group · pages/create-workspace.json
  */
-const Node_ws_toolchain_fields__create_proj_check = memo(
-  function Node_ws_toolchain_fields__create_proj_check() {
+const Node_ws_toolchain_fields__create_proj_tools_section__create_proj_check = memo(
+  function Node_ws_toolchain_fields__create_proj_tools_section__create_proj_check() {
     const t = useT(i18n)
     const formScope = useFormScope()
     const fld_newProjectTypeChecker = useRhfFieldHandle(formScope, 'newProjectTypeChecker')
@@ -1167,23 +1224,28 @@ const Node_ws_toolchain_fields__create_proj_check = memo(
       [attr_id, attr_aria_invalid, attr_aria_describedby, attr_aria_required, attr_aria_label]
     )
     const fld_newProjectPackageManager = useRhfFieldHandle(formScope, 'newProjectPackageManager')
-    const deriveParam_ws_toolchain_fields__create_proj_check_0_8_0 =
+    const deriveParam_ws_toolchain_fields__create_proj_tools_section__create_proj_check_0_8_0 =
       fld_newProjectPackageManager.value as any
     const fld_newProjectLinter = useRhfFieldHandle(formScope, 'newProjectLinter')
-    const deriveParam_ws_toolchain_fields__create_proj_check_0_8_1 =
+    const deriveParam_ws_toolchain_fields__create_proj_tools_section__create_proj_check_0_8_1 =
       fld_newProjectLinter.value as any
-    const deriveParams_ws_toolchain_fields__create_proj_check_0_8 = useMemo(
-      () => ({
-        packageManager: deriveParam_ws_toolchain_fields__create_proj_check_0_8_0,
-        linter: deriveParam_ws_toolchain_fields__create_proj_check_0_8_1
-      }),
-      [
-        deriveParam_ws_toolchain_fields__create_proj_check_0_8_0,
-        deriveParam_ws_toolchain_fields__create_proj_check_0_8_1
-      ]
-    )
+    const deriveParams_ws_toolchain_fields__create_proj_tools_section__create_proj_check_0_8 =
+      useMemo(
+        () => ({
+          packageManager:
+            deriveParam_ws_toolchain_fields__create_proj_tools_section__create_proj_check_0_8_0,
+          linter:
+            deriveParam_ws_toolchain_fields__create_proj_tools_section__create_proj_check_0_8_1
+        }),
+        [
+          deriveParam_ws_toolchain_fields__create_proj_tools_section__create_proj_check_0_8_0,
+          deriveParam_ws_toolchain_fields__create_proj_tools_section__create_proj_check_0_8_1
+        ]
+      )
     const tplRows = (
-      useDerive_toolchain_choices(deriveParams_ws_toolchain_fields__create_proj_check_0_8) as any
+      useDerive_toolchain_choices(
+        deriveParams_ws_toolchain_fields__create_proj_tools_section__create_proj_check_0_8
+      ) as any
     )?.['checkChoices']
     return (
       <Part_shadcn_radio_group
@@ -1194,7 +1256,7 @@ const Node_ws_toolchain_fields__create_proj_check = memo(
         className={'ts-choices'}
       >
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_ws_toolchain_fields__create_proj_check_card
+          <Node_ws_toolchain_fields__create_proj_tools_section__create_proj_check_card
             key={String((item as any)?.['id'] ?? itemIndex)}
             item={item}
             itemIndex={itemIndex}
@@ -1206,15 +1268,15 @@ const Node_ws_toolchain_fields__create_proj_check = memo(
 )
 
 /**
- * Node "ws-toolchain-fields__create-proj-check-group" · part shadcn:stack ·
- * pages/create-workspace.json
+ * Node "ws-toolchain-fields__create-proj-tools-section__create-proj-check-group" · part
+ * shadcn:stack · pages/create-workspace.json
  */
-const Node_ws_toolchain_fields__create_proj_check_group = memo(
-  function Node_ws_toolchain_fields__create_proj_check_group() {
+const Node_ws_toolchain_fields__create_proj_tools_section__create_proj_check_group = memo(
+  function Node_ws_toolchain_fields__create_proj_tools_section__create_proj_check_group() {
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'}>
-        <Node_ws_toolchain_fields__create_proj_check_label />
-        <Node_ws_toolchain_fields__create_proj_check />
+        <Node_ws_toolchain_fields__create_proj_tools_section__create_proj_check_label />
+        <Node_ws_toolchain_fields__create_proj_tools_section__create_proj_check />
       </Part_shadcn_stack>
     )
   }
@@ -1233,10 +1295,10 @@ const Node_ws_toolchain_fields__create_proj_tools_section = memo(
         align={'stretch'}
         className={'ts-form-section'}
       >
-        <Node_ws_toolchain_fields__create_proj_tools_heading />
-        <Node_ws_toolchain_fields__create_proj_lint_group />
-        <Node_ws_toolchain_fields__create_proj_fmt_group />
-        <Node_ws_toolchain_fields__create_proj_check_group />
+        <Node_ws_toolchain_fields__create_proj_tools_section__create_proj_tools_heading />
+        <Node_ws_toolchain_fields__create_proj_tools_section__create_proj_lint_group />
+        <Node_ws_toolchain_fields__create_proj_tools_section__create_proj_fmt_group />
+        <Node_ws_toolchain_fields__create_proj_tools_section__create_proj_check_group />
       </Part_shadcn_stack>
     )
   }
@@ -1665,22 +1727,22 @@ const Node_ws_repo_fields__create_proj_repo = memo(
 )
 
 /**
- * Node "ws-repo-fields__create-proj-registry-label" · part shadcn:text ·
- * pages/create-workspace.json
+ * Node "ws-repo-fields__create-proj-registry-group__create-proj-registry-label" · part shadcn:text
+ * · pages/create-workspace.json
  */
-const Node_ws_repo_fields__create_proj_registry_label = memo(
-  function Node_ws_repo_fields__create_proj_registry_label() {
+const Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_label = memo(
+  function Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_label() {
     const bind_text = (useDerive_wizard_config_view() as any)?.['registryLabelText']
     return <Part_shadcn_text text={bind_text} className={'ts-field-label'} />
   }
 )
 
 /**
- * Node "ws-repo-fields__create-proj-registry-hint-btn" · part shadcn:button ·
- * pages/create-workspace.json
+ * Node "ws-repo-fields__create-proj-registry-group__create-proj-registry-hint-btn" · part
+ * shadcn:button · pages/create-workspace.json
  */
-const Node_ws_repo_fields__create_proj_registry_hint_btn = memo(
-  function Node_ws_repo_fields__create_proj_registry_hint_btn() {
+const Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_hint_btn = memo(
+  function Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_hint_btn() {
     const t = useT(i18n)
     const attr_aria_label = t('console:wizard.registryHint')
     const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
@@ -1698,25 +1760,25 @@ const Node_ws_repo_fields__create_proj_registry_hint_btn = memo(
 )
 
 /**
- * Node "ws-repo-fields__create-proj-registry-hint-trigger" · part shadcn:tooltip-trigger ·
- * pages/create-workspace.json
+ * Node "ws-repo-fields__create-proj-registry-group__create-proj-registry-hint-trigger" · part
+ * shadcn:tooltip-trigger · pages/create-workspace.json
  */
-const Node_ws_repo_fields__create_proj_registry_hint_trigger = memo(
-  function Node_ws_repo_fields__create_proj_registry_hint_trigger() {
+const Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_hint_trigger = memo(
+  function Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_hint_trigger() {
     return (
       <Part_shadcn_tooltip_trigger>
-        <Node_ws_repo_fields__create_proj_registry_hint_btn />
+        <Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_hint_btn />
       </Part_shadcn_tooltip_trigger>
     )
   }
 )
 
 /**
- * Node "ws-repo-fields__create-proj-registry-hint-content" · part shadcn:tooltip-content ·
- * pages/create-workspace.json
+ * Node "ws-repo-fields__create-proj-registry-group__create-proj-registry-hint-content" · part
+ * shadcn:tooltip-content · pages/create-workspace.json
  */
-const Node_ws_repo_fields__create_proj_registry_hint_content = memo(
-  function Node_ws_repo_fields__create_proj_registry_hint_content() {
+const Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_hint_content = memo(
+  function Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_hint_content() {
     const bind_text = (useDerive_wizard_config_view() as any)?.['registryHintText']
     return (
       <Part_shadcn_tooltip_content
@@ -1729,41 +1791,41 @@ const Node_ws_repo_fields__create_proj_registry_hint_content = memo(
 )
 
 /**
- * Node "ws-repo-fields__create-proj-registry-hint" · part shadcn:tooltip ·
- * pages/create-workspace.json
+ * Node "ws-repo-fields__create-proj-registry-group__create-proj-registry-hint" · part
+ * shadcn:tooltip · pages/create-workspace.json
  */
-const Node_ws_repo_fields__create_proj_registry_hint = memo(
-  function Node_ws_repo_fields__create_proj_registry_hint() {
+const Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_hint = memo(
+  function Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_hint() {
     return (
       <Part_shadcn_tooltip delayDuration={150}>
-        <Node_ws_repo_fields__create_proj_registry_hint_trigger />
-        <Node_ws_repo_fields__create_proj_registry_hint_content />
+        <Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_hint_trigger />
+        <Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_hint_content />
       </Part_shadcn_tooltip>
     )
   }
 )
 
 /**
- * Node "ws-repo-fields__create-proj-registry-heading" · part shadcn:stack ·
- * pages/create-workspace.json
+ * Node "ws-repo-fields__create-proj-registry-group__create-proj-registry-heading" · part
+ * shadcn:stack · pages/create-workspace.json
  */
-const Node_ws_repo_fields__create_proj_registry_heading = memo(
-  function Node_ws_repo_fields__create_proj_registry_heading() {
+const Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_heading = memo(
+  function Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_heading() {
     return (
       <Part_shadcn_stack direction={'row'} gap={'1'} align={'center'}>
-        <Node_ws_repo_fields__create_proj_registry_label />
-        <Node_ws_repo_fields__create_proj_registry_hint />
+        <Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_label />
+        <Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_hint />
       </Part_shadcn_stack>
     )
   }
 )
 
 /**
- * Node "ws-repo-fields__create-proj-registry-scope" · part shadcn:input ·
- * pages/create-workspace.json
+ * Node "ws-repo-fields__create-proj-registry-group__create-proj-registry-scope" · part shadcn:input
+ * · pages/create-workspace.json
  */
-const Node_ws_repo_fields__create_proj_registry_scope = memo(
-  function Node_ws_repo_fields__create_proj_registry_scope(nodeProps: {
+const Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_scope = memo(
+  function Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_scope(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1805,9 +1867,12 @@ const Node_ws_repo_fields__create_proj_registry_scope = memo(
   }
 )
 
-/** Node "ws-repo-fields__create-proj-registry-url" · part shadcn:input · pages/create-workspace.json */
-const Node_ws_repo_fields__create_proj_registry_url = memo(
-  function Node_ws_repo_fields__create_proj_registry_url(nodeProps: {
+/**
+ * Node "ws-repo-fields__create-proj-registry-group__create-proj-registry-url" · part shadcn:input ·
+ * pages/create-workspace.json
+ */
+const Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_url = memo(
+  function Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_url(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1848,11 +1913,11 @@ const Node_ws_repo_fields__create_proj_registry_url = memo(
 )
 
 /**
- * Node "ws-repo-fields__create-proj-registry-token" · part shadcn:input ·
- * pages/create-workspace.json
+ * Node "ws-repo-fields__create-proj-registry-group__create-proj-registry-token" · part shadcn:input
+ * · pages/create-workspace.json
  */
-const Node_ws_repo_fields__create_proj_registry_token = memo(
-  function Node_ws_repo_fields__create_proj_registry_token(nodeProps: {
+const Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_token = memo(
+  function Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_token(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1893,11 +1958,11 @@ const Node_ws_repo_fields__create_proj_registry_token = memo(
 )
 
 /**
- * Node "ws-repo-fields__create-proj-registry-remove" · part shadcn:button ·
- * pages/create-workspace.json
+ * Node "ws-repo-fields__create-proj-registry-group__create-proj-registry-remove" · part
+ * shadcn:button · pages/create-workspace.json
  */
-const Node_ws_repo_fields__create_proj_registry_remove = memo(
-  function Node_ws_repo_fields__create_proj_registry_remove(nodeProps: {
+const Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_remove = memo(
+  function Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_remove(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1932,11 +1997,11 @@ const Node_ws_repo_fields__create_proj_registry_remove = memo(
 )
 
 /**
- * Node "ws-repo-fields__create-proj-registry-row-cells" · part shadcn:stack ·
- * pages/create-workspace.json
+ * Node "ws-repo-fields__create-proj-registry-group__create-proj-registry-row-cells" · part
+ * shadcn:stack · pages/create-workspace.json
  */
-const Node_ws_repo_fields__create_proj_registry_row_cells = memo(
-  function Node_ws_repo_fields__create_proj_registry_row_cells(nodeProps: {
+const Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_row_cells = memo(
+  function Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_row_cells(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1949,21 +2014,33 @@ const Node_ws_repo_fields__create_proj_registry_row_cells = memo(
         gap={'2'}
         className={'grid grid-cols-[1.1fr_1.3fr_0.9fr_auto] items-center gap-2'}
       >
-        <Node_ws_repo_fields__create_proj_registry_scope item={item} itemIndex={itemIndex} />
-        <Node_ws_repo_fields__create_proj_registry_url item={item} itemIndex={itemIndex} />
-        <Node_ws_repo_fields__create_proj_registry_token item={item} itemIndex={itemIndex} />
-        <Node_ws_repo_fields__create_proj_registry_remove item={item} itemIndex={itemIndex} />
+        <Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_scope
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_url
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_token
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_remove
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_stack>
     )
   }
 )
 
 /**
- * Node "ws-repo-fields__create-proj-registry-row-error" · part shadcn:text ·
- * pages/create-workspace.json
+ * Node "ws-repo-fields__create-proj-registry-group__create-proj-registry-row-error" · part
+ * shadcn:text · pages/create-workspace.json
  */
-const Node_ws_repo_fields__create_proj_registry_row_error = memo(
-  function Node_ws_repo_fields__create_proj_registry_row_error(nodeProps: {
+const Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_row_error = memo(
+  function Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_row_error(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1976,9 +2053,12 @@ const Node_ws_repo_fields__create_proj_registry_row_error = memo(
   }
 )
 
-/** Node "ws-repo-fields__create-proj-registry-row" · part shadcn:stack · pages/create-workspace.json */
-const Node_ws_repo_fields__create_proj_registry_row = memo(
-  function Node_ws_repo_fields__create_proj_registry_row(nodeProps: {
+/**
+ * Node "ws-repo-fields__create-proj-registry-group__create-proj-registry-row" · part shadcn:stack ·
+ * pages/create-workspace.json
+ */
+const Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_row = memo(
+  function Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_row(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1987,26 +2067,32 @@ const Node_ws_repo_fields__create_proj_registry_row = memo(
     void itemIndex
     return (
       <Part_shadcn_stack direction={'column'} gap={'1'}>
-        <Node_ws_repo_fields__create_proj_registry_row_cells item={item} itemIndex={itemIndex} />
-        <Node_ws_repo_fields__create_proj_registry_row_error item={item} itemIndex={itemIndex} />
+        <Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_row_cells
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_row_error
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_stack>
     )
   }
 )
 
 /**
- * Node "ws-repo-fields__create-proj-registry-rows" · part shadcn:stack ·
- * pages/create-workspace.json
+ * Node "ws-repo-fields__create-proj-registry-group__create-proj-registry-rows" · part shadcn:stack
+ * · pages/create-workspace.json
  */
-const Node_ws_repo_fields__create_proj_registry_rows = memo(
-  function Node_ws_repo_fields__create_proj_registry_rows() {
+const Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_rows = memo(
+  function Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_rows() {
     const cond_0 = (useDerive_wizard_config_view() as any)?.['hasRegistryRows']
     const tplRows = (useDerive_wizard_config_view() as any)?.['registryRows']
     if (!cond_0) return null
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'}>
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_ws_repo_fields__create_proj_registry_row
+          <Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_row
             key={String((item as any)?.['key'] ?? itemIndex)}
             item={item}
             itemIndex={itemIndex}
@@ -2018,11 +2104,11 @@ const Node_ws_repo_fields__create_proj_registry_rows = memo(
 )
 
 /**
- * Node "ws-repo-fields__create-proj-registry-add" · part shadcn:button ·
- * pages/create-workspace.json
+ * Node "ws-repo-fields__create-proj-registry-group__create-proj-registry-add" · part shadcn:button
+ * · pages/create-workspace.json
  */
-const Node_ws_repo_fields__create_proj_registry_add = memo(
-  function Node_ws_repo_fields__create_proj_registry_add() {
+const Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_add = memo(
+  function Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_add() {
     const t = useT(i18n)
     const stepVal_0 = (useDerive_wizard_config_view() as any)?.['nextRowKey']
     const onPress = useCallback(
@@ -2064,9 +2150,9 @@ const Node_ws_repo_fields__create_proj_registry_group = memo(
   function Node_ws_repo_fields__create_proj_registry_group() {
     return (
       <Part_shadcn_stack direction={'column'} gap={'2'} align={'stretch'}>
-        <Node_ws_repo_fields__create_proj_registry_heading />
-        <Node_ws_repo_fields__create_proj_registry_rows />
-        <Node_ws_repo_fields__create_proj_registry_add />
+        <Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_heading />
+        <Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_rows />
+        <Node_ws_repo_fields__create_proj_registry_group__create_proj_registry_add />
       </Part_shadcn_stack>
     )
   }

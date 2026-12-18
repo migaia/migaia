@@ -1,0 +1,153 @@
+{
+  "id": "members-invites",
+  "title": {
+    "zh": "待接受的邀请",
+    "en": "Members invites"
+  },
+  "root": {
+    "id": "members-invites",
+    "part": "shadcn:stack",
+    "className": "member-invites",
+    "when": {
+      "derive": "invites-view",
+      "select": "hasInvites"
+    },
+    "props": {
+      "gap": "2"
+    },
+    "children": [
+      {
+        "id": "members-invites-title",
+        "part": "shadcn:heading",
+        "props": {
+          "level": "3",
+          "text": {
+            "$t": "console:member.invitesTitle"
+          }
+        }
+      },
+      {
+        "id": "members-invites-list",
+        "part": "shadcn:stack",
+        "className": "member-list",
+        "props": {
+          "gap": "0"
+        },
+        "aria": {
+          "role": "list",
+          "label": {
+            "$t": "console:member.invitesTitle"
+          }
+        },
+        "template": {
+          "rows": {
+            "derive": "invites-view",
+            "select": "inviteRows"
+          },
+          "itemKey": "id"
+        },
+        "children": [
+          {
+            "id": "invite-row",
+            "part": "shadcn:stack",
+            "className": "member-row px-[14px] py-[10px] border-b border-[var(--line-soft)]",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "justify": "between",
+              "gap": "4"
+            },
+            "aria": {
+              "role": "listitem"
+            },
+            "children": [
+              {
+                "id": "invite-row-summary",
+                "part": "shadcn:text",
+                "className": "member-row-summary",
+                "bind": {
+                  "text": {
+                    "$item": "summary"
+                  }
+                }
+              },
+              {
+                "id": "invite-row-actions",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "gap": "2"
+                },
+                "children": [
+                  {
+                    "id": "invite-resend-btn",
+                    "part": "console-action-btn",
+                    "props": {
+                      "label": {
+                        "$t": "console:member.inviteResendBtn"
+                      },
+                      "variant": "ghost",
+                      "size": "sm",
+                      "testId": "invite-resend-btn"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "invite-resend",
+                            "args": {
+                              "value": {
+                                "$item": "id"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "bind": {
+                      "disabled": {
+                        "store": "ui",
+                        "select": "inviteResending"
+                      }
+                    }
+                  },
+                  {
+                    "id": "invite-revoke-btn",
+                    "part": "console-action-btn",
+                    "props": {
+                      "label": {
+                        "$t": "console:member.inviteRevokeBtn"
+                      },
+                      "variant": "ghost",
+                      "size": "sm",
+                      "testId": "invite-revoke-btn"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "confirm-open",
+                            "args": {
+                              "kind": "revokeInvite",
+                              "value": {
+                                "$item": "id"
+                              },
+                              "name": {
+                                "$item": "email"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

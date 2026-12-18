@@ -4,15 +4,11 @@
  * subtitle styled by `ts-page-sub`. Actions sit in a trailing `ts-actions` stack. Empty states and
  * alerts follow the same rule: `ts-empty` and `ts-alert` stacks of heading and text parts.
  */
-import { readdirSync, readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { composedDocuments } from './composed-metadata.ts'
 
-/** Console metadata folders that hold page and fragment node trees. */
-const NODE_DIRS = ['../metadata/pages', '../metadata/fragments'].map((dir) =>
-  resolve(fileURLToPath(new URL(dir, import.meta.url)))
-)
+/** Every console page and shared fragment. */
+const DOCUMENTS = composedDocuments(new URL('../metadata/', import.meta.url))
 
 /** Loose metadata node shape read from page JSON. */
 type IPageNode = {
@@ -100,13 +96,7 @@ function collectForcedText(node: unknown, container: string | undefined, out: st
 function nodesOfPart(part: string): IPageNode[] {
   /** Collected nodes. */
   const nodes: IPageNode[] = []
-  for (const dir of NODE_DIRS) {
-    for (const file of readdirSync(dir)) {
-      if (file.endsWith('.json')) {
-        collectByPart(JSON.parse(readFileSync(resolve(dir, file), 'utf8')), nodes, part)
-      }
-    }
-  }
+  for (const document of DOCUMENTS) collectByPart(document, nodes, part)
   return nodes
 }
 
@@ -114,13 +104,7 @@ function nodesOfPart(part: string): IPageNode[] {
 function pageHeads(cls = 'ts-page-head'): IPageNode[] {
   /** Collected heads. */
   const heads: IPageNode[] = []
-  for (const dir of NODE_DIRS) {
-    for (const file of readdirSync(dir)) {
-      if (file.endsWith('.json')) {
-        collectPageHeads(JSON.parse(readFileSync(resolve(dir, file), 'utf8')), heads, cls)
-      }
-    }
-  }
+  for (const document of DOCUMENTS) collectPageHeads(document, heads, cls)
   return heads
 }
 
@@ -641,17 +625,7 @@ describe('console page heads, empty states and alerts', () => {
   it('let modifier-only text inside a ts container take the container type', () => {
     /** Texts that would force their own size and colour inside a styled container. */
     const offenders: string[] = []
-    for (const dir of NODE_DIRS) {
-      for (const file of readdirSync(dir)) {
-        if (file.endsWith('.json')) {
-          collectForcedText(
-            JSON.parse(readFileSync(resolve(dir, file), 'utf8')),
-            undefined,
-            offenders
-          )
-        }
-      }
-    }
+    for (const document of DOCUMENTS) collectForcedText(document, undefined, offenders)
     expect(offenders).toEqual([])
   })
 

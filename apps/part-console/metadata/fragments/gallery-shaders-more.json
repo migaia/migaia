@@ -1,0 +1,230 @@
+{
+  "id": "gallery-shaders-more",
+  "title": {
+    "zh": "更多图形材质",
+    "en": "Gallery shaders more"
+  },
+  "root": {
+    "id": "gallery-shaders-more",
+    "part": "shadcn:stack",
+    "props": {
+      "direction": "row",
+      "gap": 16
+    },
+    "children": [
+      {
+        "id": "gallery-graph-map-tile",
+        "part": "",
+        "fragment": "gallery-tile",
+        "props": {
+          "name": {
+            "$t": "console:gallery.material.graph-map"
+          }
+        },
+        "slots": {
+          "material": {
+            "id": "gallery-graph-map",
+            "part": "graphics:graph-map",
+            "props": {
+              "width": 200,
+              "height": 130,
+              "ariaLabel": {
+                "$t": "console:map.graphAria"
+              }
+            },
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
+          }
+        }
+      },
+      {
+        "id": "gallery-shimmer-tile",
+        "part": "",
+        "fragment": "gallery-tile",
+        "props": {
+          "name": {
+            "$t": "console:gallery.material.shimmer"
+          }
+        },
+        "slots": {
+          "material": {
+            "id": "gallery-shimmer",
+            "part": "graphics:shimmer",
+            "props": {
+              "speed": 1,
+              "intensity": 0.55,
+              "height": 130,
+              "testId": "gallery-shimmer"
+            },
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
+          }
+        }
+      },
+      {
+        "id": "gallery-transition-tile",
+        "part": "",
+        "fragment": "gallery-tile",
+        "props": {
+          "name": {
+            "$t": "console:gallery.material.transition"
+          }
+        },
+        "slots": {
+          "material": {
+            "id": "gallery-transition",
+            "part": "graphics:transition",
+            "props": {
+              "trigger": 1,
+              "mode": "dissolve",
+              "durationMs": 180,
+              "height": 130,
+              "testId": "gallery-transition"
+            },
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
+          }
+        }
+      },
+      {
+        "id": "gallery-vignette-tile",
+        "part": "",
+        "fragment": "gallery-tile",
+        "props": {
+          "name": {
+            "$t": "console:gallery.material.vignette"
+          }
+        },
+        "slots": {
+          "material": {
+            "id": "gallery-vignette",
+            "part": "graphics:vignette",
+            "props": {
+              "strength": 0.55,
+              "radius": 0.72,
+              "height": 130,
+              "testId": "gallery-vignette"
+            },
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
+          }
+        }
+      },
+      {
+        "id": "gallery-backdrop-blur-tile",
+        "part": "",
+        "fragment": "gallery-tile",
+        "props": {
+          "name": {
+            "$t": "console:gallery.material.backdrop-blur"
+          }
+        },
+        "slots": {
+          "material": {
+            "id": "gallery-backdrop-blur",
+            "part": "graphics:backdrop-blur",
+            "props": {
+              "strength": 0.65,
+              "tint": 0.3,
+              "height": 130,
+              "testId": "gallery-backdrop-blur"
+            },
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
+          }
+        }
+      },
+      {
+        "id": "gallery-ripple-tile",
+        "part": "",
+        "fragment": "gallery-tile",
+        "props": {
+          "name": {
+            "$t": "console:gallery.material.ripple"
+          }
+        },
+        "slots": {
+          "material": {
+            "id": "gallery-ripple",
+            "part": "graphics:ripple",
+            "props": {
+              "trigger": 1,
+              "x": 0.5,
+              "y": 0.5,
+              "height": 130,
+              "testId": "gallery-ripple"
+            },
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
+          }
+        }
+      },
+      {
+        "id": "gallery-focus-glow-tile",
+        "part": "",
+        "fragment": "gallery-tile",
+        "props": {
+          "name": {
+            "$t": "console:gallery.material.focus-glow"
+          }
+        },
+        "slots": {
+          "material": {
+            "id": "gallery-focus-glow",
+            "part": "graphics:focus-glow",
+            "props": {
+              "active": true,
+              "intensity": 0.7,
+              "height": 130,
+              "testId": "gallery-focus-glow"
+            },
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
+          }
+        }
+      },
+      {
+        "id": "gallery-chart-glow-tile",
+        "part": "",
+        "fragment": "gallery-tile",
+        "props": {
+          "name": {
+            "$t": "console:gallery.material.chart-glow"
+          }
+        },
+        "slots": {
+          "material": {
+            "id": "gallery-chart-glow",
+            "part": "graphics:chart-glow",
+            "props": {
+              "activeIndex": 1,
+              "count": 4,
+              "intensity": 0.65,
+              "height": 130,
+              "testId": "gallery-chart-glow"
+            },
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
+          }
+        }
+      },
+      {
+        "id": "gallery-noise-field-tile",
+        "part": "",
+        "fragment": "gallery-tile",
+        "props": {
+          "name": {
+            "$t": "console:gallery.material.noise-field"
+          }
+        },
+        "slots": {
+          "material": {
+            "id": "gallery-noise-field",
+            "part": "graphics:noise-field",
+            "props": {
+              "speed": 0.5,
+              "scale": 1.8,
+              "intensity": 0.45,
+              "height": 130,
+              "testId": "gallery-noise-field"
+            },
+            "className": "border border-[var(--line-soft)] rounded-[var(--r-panel)] overflow-hidden"
+          }
+        }
+      }
+    ],
+    "className": "grid grid-cols-1 md:grid-cols-3 gap-4"
+  }
+}

@@ -1,0 +1,336 @@
+{
+  "id": "org-matrix-table-body",
+  "title": {
+    "zh": "物料汇总内容",
+    "en": "Org matrix table body"
+  },
+  "root": {
+    "id": "org-matrix-table-body",
+    "part": "shadcn:table-body",
+    "template": {
+      "rows": {
+        "derive": "home-view",
+        "select": "matrixRows"
+      },
+      "itemKey": "id"
+    },
+    "children": [
+      {
+        "id": "org-matrix-table-row",
+        "part": "shadcn:table-row",
+        "children": [
+          {
+            "id": "org-matrix-table-c-kind",
+            "part": "shadcn:table-cell",
+            "props": {},
+            "children": [
+              {
+                "id": "org-matrix-table-c-kind-text",
+                "part": "shadcn:text",
+                "className": "font-bold",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$item": "kind"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "org-matrix-table-c-orgDefined",
+            "part": "shadcn:table-cell",
+            "className": "ts-actions",
+            "props": {
+              "align": "right"
+            },
+            "children": [
+              {
+                "id": "org-matrix-orgDefined-fig",
+                "part": "shadcn:stack",
+                "className": "ts-fig",
+                "props": {
+                  "direction": "row",
+                  "gap": "0"
+                },
+                "children": [
+                  {
+                    "id": "org-matrix-orgDefined-text",
+                    "part": "shadcn:text",
+                    "className": "ts-num",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "orgDefined"
+                      }
+                    }
+                  },
+                  {
+                    "id": "org-matrix-orgDefined-open",
+                    "part": "shadcn:button",
+                    "className": "ts-quick",
+                    "aria": {
+                      "label": {
+                        "$t": "console:org.openOrgMaterials"
+                      }
+                    },
+                    "props": {
+                      "variant": "ghost",
+                      "size": "icon-sm",
+                      "icon": "open",
+                      "title": {
+                        "$t": "console:org.openOrgMaterials"
+                      }
+                    },
+                    "when": {
+                      "$item": "orgHref"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "open-governance-kind",
+                            "args": {
+                              "value": {
+                                "$item": "kindId"
+                              },
+                              "role": {
+                                "$item": "domain"
+                              },
+                              "path": {
+                                "$item": "orgHref"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "org-matrix-table-c-wsOverrides",
+            "part": "",
+            "fragment": "org-matrix-table-c-wsoverrides"
+          },
+          {
+            "id": "org-matrix-table-c-projOverrides",
+            "part": "shadcn:table-cell",
+            "className": "ts-actions",
+            "props": {
+              "align": "right"
+            },
+            "children": [
+              {
+                "id": "org-matrix-projOverrides-fig",
+                "part": "shadcn:stack",
+                "className": "ts-fig",
+                "props": {
+                  "direction": "row",
+                  "gap": "0"
+                },
+                "children": [
+                  {
+                    "id": "org-matrix-projOverrides-text",
+                    "part": "shadcn:text",
+                    "className": "ts-num",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "projOverrides"
+                      }
+                    }
+                  },
+                  {
+                    "id": "org-matrix-projOverrides-menu",
+                    "part": "shadcn:dropdown-menu",
+                    "when": {
+                      "$item": "hasProjectTargets"
+                    },
+                    "children": [
+                      {
+                        "id": "org-matrix-projOverrides-trigger",
+                        "part": "shadcn:dropdown-menu-trigger",
+                        "children": [
+                          {
+                            "id": "org-matrix-projOverrides-open",
+                            "part": "shadcn:button",
+                            "className": "ts-quick",
+                            "aria": {
+                              "label": {
+                                "$t": "console:org.openProjMaterials"
+                              }
+                            },
+                            "props": {
+                              "variant": "ghost",
+                              "size": "icon-sm",
+                              "icon": "open",
+                              "title": {
+                                "$t": "console:org.openProjMaterials"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "org-matrix-projOverrides-targets",
+                        "part": "shadcn:dropdown-menu-content",
+                        "className": "max-h-72 overflow-y-auto min-w-44",
+                        "props": {
+                          "align": "end"
+                        },
+                        "template": {
+                          "rows": {
+                            "$item": "projectTargets"
+                          },
+                          "itemKey": "id"
+                        },
+                        "children": [
+                          {
+                            "id": "org-matrix-projOverrides-target",
+                            "part": "shadcn:dropdown-menu-item",
+                            "props": {
+                              "text": {
+                                "$item": "label"
+                              },
+                              "value": {
+                                "$item": "id"
+                              }
+                            },
+                            "on": {
+                              "select": {
+                                "steps": [
+                                  {
+                                    "effect": "navigate",
+                                    "args": {
+                                      "path": {
+                                        "$item": "href"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "org-matrix-table-c-syncLabel",
+            "part": "shadcn:table-cell",
+            "className": "ts-actions",
+            "props": {
+              "align": "right"
+            },
+            "children": [
+              {
+                "id": "org-matrix-syncLabel-fig",
+                "part": "shadcn:stack",
+                "className": "ts-fig",
+                "props": {
+                  "direction": "row",
+                  "gap": "0"
+                },
+                "children": [
+                  {
+                    "id": "org-matrix-syncLabel-text",
+                    "part": "shadcn:text",
+                    "className": "ts-num",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "syncLabel"
+                      }
+                    }
+                  },
+                  {
+                    "id": "org-matrix-syncLabel-menu",
+                    "part": "shadcn:dropdown-menu",
+                    "when": {
+                      "$item": "hasProjectTargets"
+                    },
+                    "children": [
+                      {
+                        "id": "org-matrix-syncLabel-trigger",
+                        "part": "shadcn:dropdown-menu-trigger",
+                        "children": [
+                          {
+                            "id": "org-matrix-syncLabel-open",
+                            "part": "shadcn:button",
+                            "className": "ts-quick",
+                            "aria": {
+                              "label": {
+                                "$t": "console:org.openSync"
+                              }
+                            },
+                            "props": {
+                              "variant": "ghost",
+                              "size": "icon-sm",
+                              "icon": "open",
+                              "title": {
+                                "$t": "console:org.openSync"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "org-matrix-syncLabel-targets",
+                        "part": "shadcn:dropdown-menu-content",
+                        "className": "max-h-72 overflow-y-auto min-w-44",
+                        "props": {
+                          "align": "end"
+                        },
+                        "template": {
+                          "rows": {
+                            "$item": "projectTargets"
+                          },
+                          "itemKey": "id"
+                        },
+                        "children": [
+                          {
+                            "id": "org-matrix-syncLabel-target",
+                            "part": "shadcn:dropdown-menu-item",
+                            "props": {
+                              "text": {
+                                "$item": "label"
+                              },
+                              "value": {
+                                "$item": "id"
+                              }
+                            },
+                            "on": {
+                              "select": {
+                                "steps": [
+                                  {
+                                    "effect": "navigate",
+                                    "args": {
+                                      "path": {
+                                        "$item": "href"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

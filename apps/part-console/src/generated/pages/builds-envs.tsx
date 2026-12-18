@@ -192,123 +192,143 @@ const Node_builds_head = memo(function Node_builds_head() {
   )
 })
 
-/** Node "builds-pipeline-title" · part shadcn:heading · pages/builds-envs.json */
-const Node_builds_pipeline_title = memo(function Node_builds_pipeline_title() {
-  const t = useT(i18n)
-  return (
-    <Part_shadcn_heading
-      level={'2'}
-      text={t('console:project.deliveryTitle')}
-      className={'ts-sec-title'}
-    />
-  )
-})
+/** Node "builds-pipeline__builds-pipeline-title" · part shadcn:heading · pages/builds-envs.json */
+const Node_builds_pipeline__builds_pipeline_title = memo(
+  function Node_builds_pipeline__builds_pipeline_title() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_heading
+        level={'2'}
+        text={t('console:project.deliveryTitle')}
+        className={'ts-sec-title'}
+      />
+    )
+  }
+)
 
-/** Node "builds-pipeline-point-dot" · part shadcn:stack · pages/builds-envs.json */
-const Node_builds_pipeline_point_dot = memo(function Node_builds_pipeline_point_dot(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return <Part_shadcn_stack />
-})
+/** Node "builds-pipeline__builds-pipeline-point-dot" · part shadcn:stack · pages/builds-envs.json */
+const Node_builds_pipeline__builds_pipeline_point_dot = memo(
+  function Node_builds_pipeline__builds_pipeline_point_dot(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_stack />
+  }
+)
 
-const ATTRS_builds_pipeline_point = { 'aria-hidden': 'true' } as const
-/** Node "builds-pipeline-point" · part shadcn:stack · pages/builds-envs.json */
-const Node_builds_pipeline_point = memo(function Node_builds_pipeline_point(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_stack gap={'0'} attrs={ATTRS_builds_pipeline_point} className={'ts-pt'}>
-      <Node_builds_pipeline_point_dot item={item} itemIndex={itemIndex} />
-    </Part_shadcn_stack>
-  )
-})
+const ATTRS_builds_pipeline__builds_pipeline_point = { 'aria-hidden': 'true' } as const
+/** Node "builds-pipeline__builds-pipeline-point" · part shadcn:stack · pages/builds-envs.json */
+const Node_builds_pipeline__builds_pipeline_point = memo(
+  function Node_builds_pipeline__builds_pipeline_point(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack
+        gap={'0'}
+        attrs={ATTRS_builds_pipeline__builds_pipeline_point}
+        className={'ts-pt'}
+      >
+        <Node_builds_pipeline__builds_pipeline_point_dot item={item} itemIndex={itemIndex} />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "builds-pipeline-step-title" · part shadcn:text · pages/builds-envs.json */
-const Node_builds_pipeline_step_title = memo(function Node_builds_pipeline_step_title(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return <Part_shadcn_text text={(item as any)?.['title'] as any} className={'ts-title'} />
-})
+/** Node "builds-pipeline__builds-pipeline-step-title" · part shadcn:text · pages/builds-envs.json */
+const Node_builds_pipeline__builds_pipeline_step_title = memo(
+  function Node_builds_pipeline__builds_pipeline_step_title(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text text={(item as any)?.['title'] as any} className={'ts-title'} />
+  }
+)
 
-/** Node "builds-pipeline-step-sub" · part shadcn:text · pages/builds-envs.json */
-const Node_builds_pipeline_step_sub = memo(function Node_builds_pipeline_step_sub(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return <Part_shadcn_text text={(item as any)?.['subtitle'] as any} className={'ts-sub'} />
-})
+/** Node "builds-pipeline__builds-pipeline-step-sub" · part shadcn:text · pages/builds-envs.json */
+const Node_builds_pipeline__builds_pipeline_step_sub = memo(
+  function Node_builds_pipeline__builds_pipeline_step_sub(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text text={(item as any)?.['subtitle'] as any} className={'ts-sub'} />
+  }
+)
 
-/** Node "builds-pipeline-body" · part shadcn:stack · pages/builds-envs.json */
-const Node_builds_pipeline_body = memo(function Node_builds_pipeline_body(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_stack gap={'0'}>
-      <Node_builds_pipeline_step_title item={item} itemIndex={itemIndex} />
-      <Node_builds_pipeline_step_sub item={item} itemIndex={itemIndex} />
-    </Part_shadcn_stack>
-  )
-})
+/** Node "builds-pipeline__builds-pipeline-body" · part shadcn:stack · pages/builds-envs.json */
+const Node_builds_pipeline__builds_pipeline_body = memo(
+  function Node_builds_pipeline__builds_pipeline_body(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack gap={'0'}>
+        <Node_builds_pipeline__builds_pipeline_step_title item={item} itemIndex={itemIndex} />
+        <Node_builds_pipeline__builds_pipeline_step_sub item={item} itemIndex={itemIndex} />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "builds-pipeline-step" · part shadcn:stack · pages/builds-envs.json */
-const Node_builds_pipeline_step = memo(function Node_builds_pipeline_step(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  const attr_data_live = (item as any)?.['live']
-  const attrs = useMemo(() => ({ 'data-live': attr_data_live }), [attr_data_live])
-  return (
-    <Part_shadcn_stack gap={'0'} attrs={attrs} className={'ts-pipe'}>
-      <Node_builds_pipeline_point item={item} itemIndex={itemIndex} />
-      <Node_builds_pipeline_body item={item} itemIndex={itemIndex} />
-    </Part_shadcn_stack>
-  )
-})
+/** Node "builds-pipeline__builds-pipeline-step" · part shadcn:stack · pages/builds-envs.json */
+const Node_builds_pipeline__builds_pipeline_step = memo(
+  function Node_builds_pipeline__builds_pipeline_step(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const attr_data_live = (item as any)?.['live']
+    const attrs = useMemo(() => ({ 'data-live': attr_data_live }), [attr_data_live])
+    return (
+      <Part_shadcn_stack gap={'0'} attrs={attrs} className={'ts-pipe'}>
+        <Node_builds_pipeline__builds_pipeline_point item={item} itemIndex={itemIndex} />
+        <Node_builds_pipeline__builds_pipeline_body item={item} itemIndex={itemIndex} />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "builds-pipeline-steps" · part shadcn:stack · pages/builds-envs.json */
-const Node_builds_pipeline_steps = memo(function Node_builds_pipeline_steps() {
-  const tplRows = (useDerive_project_view() as any)?.['deliverySteps']
-  return (
-    <Part_shadcn_stack gap={'0'} className={'ts-pipeline'}>
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_builds_pipeline_step
-          key={String((item as any)?.['id'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_stack>
-  )
-})
+/** Node "builds-pipeline__builds-pipeline-steps" · part shadcn:stack · pages/builds-envs.json */
+const Node_builds_pipeline__builds_pipeline_steps = memo(
+  function Node_builds_pipeline__builds_pipeline_steps() {
+    const tplRows = (useDerive_project_view() as any)?.['deliverySteps']
+    return (
+      <Part_shadcn_stack gap={'0'} className={'ts-pipeline'}>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_builds_pipeline__builds_pipeline_step
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_stack>
+    )
+  }
+)
 
 /** Node "builds-pipeline" · part shadcn:stack · pages/builds-envs.json */
 const Node_builds_pipeline = memo(function Node_builds_pipeline() {
   return (
     <Part_shadcn_stack gap={'0'} className={'ts-panel'}>
-      <Node_builds_pipeline_title />
-      <Node_builds_pipeline_steps />
+      <Node_builds_pipeline__builds_pipeline_title />
+      <Node_builds_pipeline__builds_pipeline_steps />
     </Part_shadcn_stack>
   )
 })
@@ -320,224 +340,256 @@ const Node_builds_loading_shimmer = memo(function Node_builds_loading_shimmer() 
   return <Part_graphics_shimmer height={48} speed={1} intensity={0.45} testId={'builds-shimmer'} />
 })
 
-/** Node "builds-table-h-shortId" · part shadcn:table-head · pages/builds-envs.json */
-const Node_builds_table_h_shortId = memo(function Node_builds_table_h_shortId() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:builds.colId')} />
-})
+/** Node "builds-table__builds-table-h-shortId" · part shadcn:table-head · pages/builds-envs.json */
+const Node_builds_table__builds_table_h_shortId = memo(
+  function Node_builds_table__builds_table_h_shortId() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:builds.colId')} />
+  }
+)
 
-/** Node "builds-table-h-env" · part shadcn:table-head · pages/builds-envs.json */
-const Node_builds_table_h_env = memo(function Node_builds_table_h_env() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:builds.colEnv')} />
-})
+/** Node "builds-table__builds-table-h-env" · part shadcn:table-head · pages/builds-envs.json */
+const Node_builds_table__builds_table_h_env = memo(
+  function Node_builds_table__builds_table_h_env() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:builds.colEnv')} />
+  }
+)
 
-/** Node "builds-table-h-status" · part shadcn:table-head · pages/builds-envs.json */
-const Node_builds_table_h_status = memo(function Node_builds_table_h_status() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:builds.colStatus')} />
-})
+/** Node "builds-table__builds-table-h-status" · part shadcn:table-head · pages/builds-envs.json */
+const Node_builds_table__builds_table_h_status = memo(
+  function Node_builds_table__builds_table_h_status() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:builds.colStatus')} />
+  }
+)
 
-/** Node "builds-table-h-logs" · part shadcn:table-head · pages/builds-envs.json */
-const Node_builds_table_h_logs = memo(function Node_builds_table_h_logs() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:builds.logsAction')} />
-})
+/** Node "builds-table__builds-table-h-logs" · part shadcn:table-head · pages/builds-envs.json */
+const Node_builds_table__builds_table_h_logs = memo(
+  function Node_builds_table__builds_table_h_logs() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:builds.logsAction')} />
+  }
+)
 
-/** Node "builds-table-h-createdAt" · part shadcn:table-head · pages/builds-envs.json */
-const Node_builds_table_h_createdAt = memo(function Node_builds_table_h_createdAt() {
-  const t = useT(i18n)
-  return (
-    <Part_shadcn_table_head
-      text={t('console:builds.colTime')}
-      align={'right'}
-      className={'ts-actions'}
-    />
-  )
-})
+/** Node "builds-table__builds-table-h-createdAt" · part shadcn:table-head · pages/builds-envs.json */
+const Node_builds_table__builds_table_h_createdAt = memo(
+  function Node_builds_table__builds_table_h_createdAt() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_table_head
+        text={t('console:builds.colTime')}
+        align={'right'}
+        className={'ts-actions'}
+      />
+    )
+  }
+)
 
-/** Node "builds-table-head-row" · part shadcn:table-row · pages/builds-envs.json */
-const Node_builds_table_head_row = memo(function Node_builds_table_head_row() {
-  return (
-    <Part_shadcn_table_row>
-      <Node_builds_table_h_shortId />
-      <Node_builds_table_h_env />
-      <Node_builds_table_h_status />
-      <Node_builds_table_h_logs />
-      <Node_builds_table_h_createdAt />
-    </Part_shadcn_table_row>
-  )
-})
+/** Node "builds-table__builds-table-head-row" · part shadcn:table-row · pages/builds-envs.json */
+const Node_builds_table__builds_table_head_row = memo(
+  function Node_builds_table__builds_table_head_row() {
+    return (
+      <Part_shadcn_table_row>
+        <Node_builds_table__builds_table_h_shortId />
+        <Node_builds_table__builds_table_h_env />
+        <Node_builds_table__builds_table_h_status />
+        <Node_builds_table__builds_table_h_logs />
+        <Node_builds_table__builds_table_h_createdAt />
+      </Part_shadcn_table_row>
+    )
+  }
+)
 
-/** Node "builds-table-header" · part shadcn:table-header · pages/builds-envs.json */
-const Node_builds_table_header = memo(function Node_builds_table_header() {
-  return (
-    <Part_shadcn_table_header>
-      <Node_builds_table_head_row />
-    </Part_shadcn_table_header>
-  )
-})
+/** Node "builds-table__builds-table-header" · part shadcn:table-header · pages/builds-envs.json */
+const Node_builds_table__builds_table_header = memo(
+  function Node_builds_table__builds_table_header() {
+    return (
+      <Part_shadcn_table_header>
+        <Node_builds_table__builds_table_head_row />
+      </Part_shadcn_table_header>
+    )
+  }
+)
 
-/** Node "builds-table-c-shortId-text" · part shadcn:text · pages/builds-envs.json */
-const Node_builds_table_c_shortId_text = memo(function Node_builds_table_c_shortId_text(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_text
-      variant={'inherit'}
-      text={(item as any)?.['shortId'] as any}
-      className={'font-bold'}
-    />
-  )
-})
+/** Node "builds-table__builds-table-c-shortId-text" · part shadcn:text · pages/builds-envs.json */
+const Node_builds_table__builds_table_c_shortId_text = memo(
+  function Node_builds_table__builds_table_c_shortId_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['shortId'] as any}
+        className={'font-bold'}
+      />
+    )
+  }
+)
 
-/** Node "builds-table-c-shortId" · part shadcn:table-cell · pages/builds-envs.json */
-const Node_builds_table_c_shortId = memo(function Node_builds_table_c_shortId(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell>
-      <Node_builds_table_c_shortId_text item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_cell>
-  )
-})
+/** Node "builds-table__builds-table-c-shortId" · part shadcn:table-cell · pages/builds-envs.json */
+const Node_builds_table__builds_table_c_shortId = memo(
+  function Node_builds_table__builds_table_c_shortId(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell>
+        <Node_builds_table__builds_table_c_shortId_text item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
 
-/** Node "builds-table-c-env-text" · part shadcn:text · pages/builds-envs.json */
-const Node_builds_table_c_env_text = memo(function Node_builds_table_c_env_text(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return <Part_shadcn_text text={(item as any)?.['env'] as any} className={'ts-tag'} />
-})
+/** Node "builds-table__builds-table-c-env-text" · part shadcn:text · pages/builds-envs.json */
+const Node_builds_table__builds_table_c_env_text = memo(
+  function Node_builds_table__builds_table_c_env_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text text={(item as any)?.['env'] as any} className={'ts-tag'} />
+  }
+)
 
-/** Node "builds-table-c-env" · part shadcn:table-cell · pages/builds-envs.json */
-const Node_builds_table_c_env = memo(function Node_builds_table_c_env(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell>
-      <Node_builds_table_c_env_text item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_cell>
-  )
-})
+/** Node "builds-table__builds-table-c-env" · part shadcn:table-cell · pages/builds-envs.json */
+const Node_builds_table__builds_table_c_env = memo(
+  function Node_builds_table__builds_table_c_env(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell>
+        <Node_builds_table__builds_table_c_env_text item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
 
-/** Node "builds-table-c-status-text" · part shadcn:text · pages/builds-envs.json */
-const Node_builds_table_c_status_text = memo(function Node_builds_table_c_status_text(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return <Part_shadcn_text text={(item as any)?.['status'] as any} className={'ts-tag'} />
-})
+/** Node "builds-table__builds-table-c-status-text" · part shadcn:text · pages/builds-envs.json */
+const Node_builds_table__builds_table_c_status_text = memo(
+  function Node_builds_table__builds_table_c_status_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text text={(item as any)?.['status'] as any} className={'ts-tag'} />
+  }
+)
 
-/** Node "builds-table-c-status" · part shadcn:table-cell · pages/builds-envs.json */
-const Node_builds_table_c_status = memo(function Node_builds_table_c_status(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell>
-      <Node_builds_table_c_status_text item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_cell>
-  )
-})
+/** Node "builds-table__builds-table-c-status" · part shadcn:table-cell · pages/builds-envs.json */
+const Node_builds_table__builds_table_c_status = memo(
+  function Node_builds_table__builds_table_c_status(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell>
+        <Node_builds_table__builds_table_c_status_text item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
 
-/** Node "builds-table-c-logs" · part shadcn:table-cell · pages/builds-envs.json */
-const Node_builds_table_c_logs = memo(function Node_builds_table_c_logs(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return <Part_shadcn_table_cell text={(item as any)?.['logs'] as any} placeholder={'—'} />
-})
+/** Node "builds-table__builds-table-c-logs" · part shadcn:table-cell · pages/builds-envs.json */
+const Node_builds_table__builds_table_c_logs = memo(
+  function Node_builds_table__builds_table_c_logs(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_table_cell text={(item as any)?.['logs'] as any} placeholder={'—'} />
+  }
+)
 
-/** Node "builds-table-c-createdAt" · part shadcn:table-cell · pages/builds-envs.json */
-const Node_builds_table_c_createdAt = memo(function Node_builds_table_c_createdAt(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell
-      text={(item as any)?.['createdAt'] as any}
-      align={'right'}
-      placeholder={'—'}
-      className={'ts-actions'}
-    />
-  )
-})
+/** Node "builds-table__builds-table-c-createdAt" · part shadcn:table-cell · pages/builds-envs.json */
+const Node_builds_table__builds_table_c_createdAt = memo(
+  function Node_builds_table__builds_table_c_createdAt(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell
+        text={(item as any)?.['createdAt'] as any}
+        align={'right'}
+        placeholder={'—'}
+        className={'ts-actions'}
+      />
+    )
+  }
+)
 
-/** Node "builds-table-row" · part shadcn:table-row · pages/builds-envs.json */
-const Node_builds_table_row = memo(function Node_builds_table_row(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  const genRef_press = useRef(0)
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_open_build_log({ row: item })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
+/** Node "builds-table__builds-table-row" · part shadcn:table-row · pages/builds-envs.json */
+const Node_builds_table__builds_table_row = memo(
+  function Node_builds_table__builds_table_row(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
       }
-    },
-    [item, itemIndex]
-  )
-  return (
-    <Part_shadcn_table_row className={'cursor-pointer'} onPress={onPress}>
-      <Node_builds_table_c_shortId item={item} itemIndex={itemIndex} />
-      <Node_builds_table_c_env item={item} itemIndex={itemIndex} />
-      <Node_builds_table_c_status item={item} itemIndex={itemIndex} />
-      <Node_builds_table_c_logs item={item} itemIndex={itemIndex} />
-      <Node_builds_table_c_createdAt item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_row>
-  )
-})
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const genRef_press = useRef(0)
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_open_build_log({ row: item })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_shadcn_table_row className={'cursor-pointer'} onPress={onPress}>
+        <Node_builds_table__builds_table_c_shortId item={item} itemIndex={itemIndex} />
+        <Node_builds_table__builds_table_c_env item={item} itemIndex={itemIndex} />
+        <Node_builds_table__builds_table_c_status item={item} itemIndex={itemIndex} />
+        <Node_builds_table__builds_table_c_logs item={item} itemIndex={itemIndex} />
+        <Node_builds_table__builds_table_c_createdAt item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_row>
+    )
+  }
+)
 
-/** Node "builds-table-body" · part shadcn:table-body · pages/builds-envs.json */
-const Node_builds_table_body = memo(function Node_builds_table_body() {
+/** Node "builds-table__builds-table-body" · part shadcn:table-body · pages/builds-envs.json */
+const Node_builds_table__builds_table_body = memo(function Node_builds_table__builds_table_body() {
   const tplRows = (useDerive_builds_audit_view() as any)?.['buildRows']
   return (
     <Part_shadcn_table_body>
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_builds_table_row
+        <Node_builds_table__builds_table_row
           key={String((item as any)?.['id'] ?? itemIndex)}
           item={item}
           itemIndex={itemIndex}
@@ -553,8 +605,8 @@ const Node_builds_table = memo(function Node_builds_table() {
   if (!cond_0) return null
   return (
     <Part_shadcn_table className={'ts-table'}>
-      <Node_builds_table_header />
-      <Node_builds_table_body />
+      <Node_builds_table__builds_table_header />
+      <Node_builds_table__builds_table_body />
     </Part_shadcn_table>
   )
 })

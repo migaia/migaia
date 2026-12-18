@@ -1,0 +1,128 @@
+{
+  "id": "data-models-table",
+  "title": {
+    "zh": "数据模型表格",
+    "en": "Data models table"
+  },
+  "root": {
+    "id": "data-models-table",
+    "part": "shadcn:table",
+    "className": "ts-table",
+    "children": [
+      {
+        "id": "data-models-table-header",
+        "part": "shadcn:table-header",
+        "children": [
+          {
+            "id": "data-models-table-head-row",
+            "part": "shadcn:table-row",
+            "children": [
+              {
+                "id": "data-models-table-h-name",
+                "part": "shadcn:table-head",
+                "props": {
+                  "text": {
+                    "$t": "console:common.name"
+                  }
+                }
+              },
+              {
+                "id": "data-models-table-h-kind",
+                "part": "shadcn:table-head",
+                "props": {
+                  "text": {
+                    "$t": "console:common.kind"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "data-models-table-body",
+        "part": "shadcn:table-body",
+        "template": {
+          "rows": {
+            "derive": "data-view",
+            "select": "modelRows"
+          },
+          "itemKey": "id"
+        },
+        "children": [
+          {
+            "id": "data-models-table-row",
+            "part": "shadcn:table-row",
+            "children": [
+              {
+                "id": "data-models-table-c-name",
+                "part": "shadcn:table-cell",
+                "props": {},
+                "children": [
+                  {
+                    "id": "data-models-table-c-name-mono",
+                    "part": "shadcn:text",
+                    "className": "ts-mono font-mono",
+                    "when": {
+                      "$item": "nameMono"
+                    },
+                    "props": {
+                      "text": {
+                        "$item": "name"
+                      }
+                    }
+                  },
+                  {
+                    "id": "data-models-table-c-name-text",
+                    "part": "shadcn:text",
+                    "className": "font-bold",
+                    "when": {
+                      "$not": {
+                        "$item": "nameMono"
+                      }
+                    },
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "name"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "data-models-table-c-kind",
+                "part": "shadcn:table-cell",
+                "props": {},
+                "children": [
+                  {
+                    "id": "data-models-table-c-kind-text",
+                    "part": "shadcn:text",
+                    "className": "ts-tag",
+                    "props": {
+                      "text": {
+                        "$item": "kind"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "when": {
+      "$and": [
+        {
+          "derive": "data-view",
+          "select": "isModelsTab"
+        },
+        {
+          "derive": "data-view",
+          "select": "hasModels"
+        }
+      ]
+    }
+  }
+}

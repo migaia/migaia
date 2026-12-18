@@ -55,634 +55,838 @@ const sel_ui_workspaceDeleteError = (s: IState_ui) => s.workspaceDeleteError
 const sel_ui_workspaceDeleteOpen = (s: IState_ui) => s.workspaceDeleteOpen
 const sel_ui_activityCollapsed = (s: IState_ui) => s.activityCollapsed
 
-/** Node "tenant-title" · part shadcn:heading · pages/tenants.json */
-const Node_tenant_title = memo(function Node_tenant_title() {
-  const t = useT(i18n)
-  return <Part_shadcn_heading level={'1'} text={t('console:nav.overview')} />
-})
+/** Node "tenant-primary-col__tenant-title" · part shadcn:heading · pages/tenants.json */
+const Node_tenant_primary_col__tenant_title = memo(
+  function Node_tenant_primary_col__tenant_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_heading level={'1'} text={t('console:nav.overview')} />
+  }
+)
 
-/** Node "tenant-head-text" · part shadcn:stack · pages/tenants.json */
-const Node_tenant_head_text = memo(function Node_tenant_head_text() {
-  return (
-    <Part_shadcn_stack gap={'1'}>
-      <Node_tenant_title />
-    </Part_shadcn_stack>
-  )
-})
+/** Node "tenant-primary-col__tenant-head-text" · part shadcn:stack · pages/tenants.json */
+const Node_tenant_primary_col__tenant_head_text = memo(
+  function Node_tenant_primary_col__tenant_head_text() {
+    return (
+      <Part_shadcn_stack gap={'1'}>
+        <Node_tenant_primary_col__tenant_title />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "tenant-stat-strip-label" · part shadcn:text · pages/tenants.json */
-const Node_tenant_stat_strip_label = memo(function Node_tenant_stat_strip_label(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return <Part_shadcn_text text={(item as any)?.['label'] as any} className={'ts-k'} />
-})
+/** Node "tenant-primary-col__tenant-stat-strip-label" · part shadcn:text · pages/tenants.json */
+const Node_tenant_primary_col__tenant_stat_strip_label = memo(
+  function Node_tenant_primary_col__tenant_stat_strip_label(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text text={(item as any)?.['label'] as any} className={'ts-k'} />
+  }
+)
 
-/** Node "tenant-stat-strip-value" · part shadcn:text · pages/tenants.json */
-const Node_tenant_stat_strip_value = memo(function Node_tenant_stat_strip_value(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return <Part_shadcn_text text={(item as any)?.['value'] as any} className={'ts-v ts-num'} />
-})
+/** Node "tenant-primary-col__tenant-stat-strip-value" · part shadcn:text · pages/tenants.json */
+const Node_tenant_primary_col__tenant_stat_strip_value = memo(
+  function Node_tenant_primary_col__tenant_stat_strip_value(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text text={(item as any)?.['value'] as any} className={'ts-v ts-num'} />
+  }
+)
 
-/** Node "tenant-stat-strip-cell" · part shadcn:stack · pages/tenants.json */
-const Node_tenant_stat_strip_cell = memo(function Node_tenant_stat_strip_cell(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_stack gap={'0'} className={'ts-stat'}>
-      <Node_tenant_stat_strip_label item={item} itemIndex={itemIndex} />
-      <Node_tenant_stat_strip_value item={item} itemIndex={itemIndex} />
-    </Part_shadcn_stack>
-  )
-})
+/** Node "tenant-primary-col__tenant-stat-strip-cell" · part shadcn:stack · pages/tenants.json */
+const Node_tenant_primary_col__tenant_stat_strip_cell = memo(
+  function Node_tenant_primary_col__tenant_stat_strip_cell(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack gap={'0'} className={'ts-stat'}>
+        <Node_tenant_primary_col__tenant_stat_strip_label item={item} itemIndex={itemIndex} />
+        <Node_tenant_primary_col__tenant_stat_strip_value item={item} itemIndex={itemIndex} />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "tenant-stat-strip" · part shadcn:stack · pages/tenants.json */
-const Node_tenant_stat_strip = memo(function Node_tenant_stat_strip() {
-  const tplRows = (useDerive_home_view() as any)?.['stats']
-  return (
-    <Part_shadcn_stack direction={'row'} gap={'0'} className={'ts-stats'}>
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_tenant_stat_strip_cell
-          key={String((item as any)?.['id'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_stack>
-  )
-})
+/** Node "tenant-primary-col__tenant-stat-strip" · part shadcn:stack · pages/tenants.json */
+const Node_tenant_primary_col__tenant_stat_strip = memo(
+  function Node_tenant_primary_col__tenant_stat_strip() {
+    const tplRows = (useDerive_home_view() as any)?.['stats']
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'0'} className={'ts-stats'}>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_tenant_primary_col__tenant_stat_strip_cell
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "tenant-ws-demo-cta" · part console-action-btn · pages/tenants.json */
-const Node_tenant_ws_demo_cta = memo(function Node_tenant_ws_demo_cta() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const genRef_press = useRef(0)
-  const onPress = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_press.current
-    try {
-      await run_navigate_demo(detail)
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_console_action_btn
-      label={t('console:tenant.exploreDemoBtn')}
-      variant={'ghost'}
-      tabIndex={0}
-      ariaLabel={t('console:tenant.exploreDemoBtn')}
-      testId={'explore-demo-btn'}
-      onPress={onPress}
-    />
-  )
-})
+/** Node "tenant-primary-col__tenant-ws-demo-cta" · part console-action-btn · pages/tenants.json */
+const Node_tenant_primary_col__tenant_ws_demo_cta = memo(
+  function Node_tenant_primary_col__tenant_ws_demo_cta() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const genRef_press = useRef(0)
+    const onPress = useCallback(async (detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_navigate_demo(detail)
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_action_btn
+        label={t('console:tenant.exploreDemoBtn')}
+        variant={'ghost'}
+        tabIndex={0}
+        ariaLabel={t('console:tenant.exploreDemoBtn')}
+        testId={'explore-demo-btn'}
+        onPress={onPress}
+      />
+    )
+  }
+)
 
-/** Node "tenant-hero-actions" · part shadcn:stack · pages/tenants.json */
-const Node_tenant_hero_actions = memo(function Node_tenant_hero_actions() {
-  const cond_0 = (useDerive_home_view() as any)?.['showExploreDemo']
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_stack direction={'row'} gap={'2'} className={'ts-actions'}>
-      <Node_tenant_ws_demo_cta />
-    </Part_shadcn_stack>
-  )
-})
+/** Node "tenant-primary-col__tenant-hero-actions" · part shadcn:stack · pages/tenants.json */
+const Node_tenant_primary_col__tenant_hero_actions = memo(
+  function Node_tenant_primary_col__tenant_hero_actions() {
+    const cond_0 = (useDerive_home_view() as any)?.['showExploreDemo']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'2'} className={'ts-actions'}>
+        <Node_tenant_primary_col__tenant_ws_demo_cta />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "tenant-hero" · part shadcn:stack · pages/tenants.json */
-const Node_tenant_hero = memo(function Node_tenant_hero() {
+/** Node "tenant-primary-col__tenant-hero" · part shadcn:stack · pages/tenants.json */
+const Node_tenant_primary_col__tenant_hero = memo(function Node_tenant_primary_col__tenant_hero() {
   return (
     <Part_shadcn_stack direction={'row'} align={'end'} gap={'6'} className={'ts-page-head'}>
-      <Node_tenant_head_text />
-      <Node_tenant_stat_strip />
-      <Node_tenant_hero_actions />
+      <Node_tenant_primary_col__tenant_head_text />
+      <Node_tenant_primary_col__tenant_stat_strip />
+      <Node_tenant_primary_col__tenant_hero_actions />
     </Part_shadcn_stack>
   )
 })
 
-/** Node "tenant-workspaces-heading" · part shadcn:text · pages/tenants.json */
-const Node_tenant_workspaces_heading = memo(function Node_tenant_workspaces_heading() {
-  const t = useT(i18n)
-  return <Part_shadcn_text text={t('console:nav.workspaces')} className={'ts-table-card-title'} />
-})
+/**
+ * Node "tenant-primary-col__tenant-workspaces-panel__tenant-workspaces-heading" · part shadcn:text
+ * · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_workspaces_panel__tenant_workspaces_heading = memo(
+  function Node_tenant_primary_col__tenant_workspaces_panel__tenant_workspaces_heading() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:nav.workspaces')} className={'ts-table-card-title'} />
+  }
+)
 
-/** Node "tenant-create-ws-btn" · part console-action-btn · pages/tenants.json */
-const Node_tenant_create_ws_btn = memo(function Node_tenant_create_ws_btn() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const cond_0 = (useDerive_home_view() as any)?.['canWrite']
-  const genRef_press = useRef(0)
-  const stepVal_0 = (useDerive_shell_view() as any)?.['newWorkspacePath']
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_navigate({ path: stepVal_0 })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
+/**
+ * Node "tenant-primary-col__tenant-workspaces-panel__tenant-create-ws-btn" · part
+ * console-action-btn · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_workspaces_panel__tenant_create_ws_btn = memo(
+  function Node_tenant_primary_col__tenant_workspaces_panel__tenant_create_ws_btn() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
       }
-    },
-    [stepVal_0]
-  )
-  if (!cond_0) return null
-  return (
-    <Part_console_action_btn
-      label={t('console:workspace.createBtn')}
-      tabIndex={0}
-      ariaLabel={t('console:workspace.createBtn')}
-      testId={'tenant-home-primary-btn'}
-      size={'sm'}
-      variant={'primary'}
-      onPress={onPress}
-    />
-  )
-})
+    }, [])
+    const cond_0 = (useDerive_home_view() as any)?.['canWrite']
+    const genRef_press = useRef(0)
+    const stepVal_0 = (useDerive_shell_view() as any)?.['newWorkspacePath']
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_navigate({ path: stepVal_0 })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [stepVal_0]
+    )
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:workspace.createBtn')}
+        tabIndex={0}
+        ariaLabel={t('console:workspace.createBtn')}
+        testId={'tenant-home-primary-btn'}
+        size={'sm'}
+        variant={'primary'}
+        onPress={onPress}
+      />
+    )
+  }
+)
 
-/** Node "tenant-workspaces-head" · part shadcn:stack · pages/tenants.json */
-const Node_tenant_workspaces_head = memo(function Node_tenant_workspaces_head() {
-  return (
-    <Part_shadcn_stack direction={'row'} align={'center'} className={'ts-table-card-head'}>
-      <Node_tenant_workspaces_heading />
-      <Node_tenant_create_ws_btn />
-    </Part_shadcn_stack>
-  )
-})
+/**
+ * Node "tenant-primary-col__tenant-workspaces-panel__tenant-workspaces-head" · part shadcn:stack ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_workspaces_panel__tenant_workspaces_head = memo(
+  function Node_tenant_primary_col__tenant_workspaces_panel__tenant_workspaces_head() {
+    return (
+      <Part_shadcn_stack direction={'row'} align={'center'} className={'ts-table-card-head'}>
+        <Node_tenant_primary_col__tenant_workspaces_panel__tenant_workspaces_heading />
+        <Node_tenant_primary_col__tenant_workspaces_panel__tenant_create_ws_btn />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "tenant-ws-h-title" · part shadcn:table-head · pages/tenants.json */
-const Node_tenant_ws_h_title = memo(function Node_tenant_ws_h_title() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:common.name')} />
-})
+/**
+ * Node "tenant-primary-col__tenant-workspaces-panel__tenant-ws-h-title" · part shadcn:table-head ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_h_title = memo(
+  function Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_h_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:common.name')} />
+  }
+)
 
-/** Node "tenant-ws-h-id" · part shadcn:table-head · pages/tenants.json */
-const Node_tenant_ws_h_id = memo(function Node_tenant_ws_h_id() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:common.id')} />
-})
+/**
+ * Node "tenant-primary-col__tenant-workspaces-panel__tenant-ws-h-id" · part shadcn:table-head ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_h_id = memo(
+  function Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_h_id() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:common.id')} />
+  }
+)
 
-/** Node "tenant-ws-h-projects" · part shadcn:table-head · pages/tenants.json */
-const Node_tenant_ws_h_projects = memo(function Node_tenant_ws_h_projects() {
-  const t = useT(i18n)
-  return (
-    <Part_shadcn_table_head
-      text={t('console:org.wsColProjects')}
-      align={'right'}
-      className={'ts-actions'}
-    />
-  )
-})
+/**
+ * Node "tenant-primary-col__tenant-workspaces-panel__tenant-ws-h-projects" · part shadcn:table-head
+ * · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_h_projects = memo(
+  function Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_h_projects() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_table_head
+        text={t('console:org.wsColProjects')}
+        align={'right'}
+        className={'ts-actions'}
+      />
+    )
+  }
+)
 
-/** Node "tenant-ws-h-actions" · part shadcn:table-head · pages/tenants.json */
-const Node_tenant_ws_h_actions = memo(function Node_tenant_ws_h_actions() {
-  const t = useT(i18n)
-  const attr_aria_label = t('console:workspace.delete')
-  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-  return <Part_shadcn_table_head attrs={attrs} className={'w-14'} />
-})
+/**
+ * Node "tenant-primary-col__tenant-workspaces-panel__tenant-ws-h-actions" · part shadcn:table-head
+ * · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_h_actions = memo(
+  function Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_h_actions() {
+    const t = useT(i18n)
+    const attr_aria_label = t('console:workspace.delete')
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    return <Part_shadcn_table_head attrs={attrs} className={'w-14'} />
+  }
+)
 
-/** Node "tenant-ws-table-head-row" · part shadcn:table-row · pages/tenants.json */
-const Node_tenant_ws_table_head_row = memo(function Node_tenant_ws_table_head_row() {
-  return (
-    <Part_shadcn_table_row>
-      <Node_tenant_ws_h_title />
-      <Node_tenant_ws_h_id />
-      <Node_tenant_ws_h_projects />
-      <Node_tenant_ws_h_actions />
-    </Part_shadcn_table_row>
-  )
-})
-
-/** Node "tenant-ws-table-header" · part shadcn:table-header · pages/tenants.json */
-const Node_tenant_ws_table_header = memo(function Node_tenant_ws_table_header() {
-  return (
-    <Part_shadcn_table_header>
-      <Node_tenant_ws_table_head_row />
-    </Part_shadcn_table_header>
-  )
-})
-
-/** Node "tenant-ws-open" · part console-action-btn · pages/tenants.json */
-const Node_tenant_ws_open = memo(function Node_tenant_ws_open(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  const bind_label = (item as any)?.['title']
-  const genRef_press = useRef(0)
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_navigate({ path: (item as any)?.['href'] })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [item, itemIndex]
-  )
-  return (
-    <Part_console_action_btn
-      variant={'ghost'}
-      tabIndex={0}
-      label={bind_label}
-      className={'ts-row-link'}
-      onPress={onPress}
-    />
-  )
-})
-
-/** Node "tenant-ws-c-title" · part shadcn:table-cell · pages/tenants.json */
-const Node_tenant_ws_c_title = memo(function Node_tenant_ws_c_title(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell>
-      <Node_tenant_ws_open item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_cell>
-  )
-})
-
-/** Node "tenant-ws-c-id-text" · part shadcn:text · pages/tenants.json */
-const Node_tenant_ws_c_id_text = memo(function Node_tenant_ws_c_id_text(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_text
-      variant={'inherit'}
-      text={(item as any)?.['id'] as any}
-      className={'ts-mono'}
-    />
-  )
-})
-
-/** Node "tenant-ws-c-id" · part shadcn:table-cell · pages/tenants.json */
-const Node_tenant_ws_c_id = memo(function Node_tenant_ws_c_id(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell>
-      <Node_tenant_ws_c_id_text item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_cell>
-  )
-})
-
-/** Node "tenant-ws-c-projects-text" · part shadcn:text · pages/tenants.json */
-const Node_tenant_ws_c_projects_text = memo(function Node_tenant_ws_c_projects_text(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_text
-      variant={'inherit'}
-      text={(item as any)?.['projectCount'] as any}
-      className={'ts-num'}
-    />
-  )
-})
-
-/** Node "tenant-ws-quick-open" · part shadcn:button · pages/tenants.json */
-const Node_tenant_ws_quick_open = memo(function Node_tenant_ws_quick_open(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  const attr_aria_label = t('console:org.openWorkspace')
-  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-  const genRef_press = useRef(0)
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_navigate({ path: (item as any)?.['href'] })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [item, itemIndex]
-  )
-  return (
-    <Part_shadcn_button
-      variant={'ghost'}
-      size={'icon-sm'}
-      icon={'open'}
-      title={t('console:org.openWorkspace')}
-      attrs={attrs}
-      className={'ts-quick'}
-      onPress={onPress}
-    />
-  )
-})
-
-/** Node "tenant-ws-c-projects-fig" · part shadcn:stack · pages/tenants.json */
-const Node_tenant_ws_c_projects_fig = memo(function Node_tenant_ws_c_projects_fig(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_stack direction={'row'} gap={'0'} className={'ts-fig'}>
-      <Node_tenant_ws_c_projects_text item={item} itemIndex={itemIndex} />
-      <Node_tenant_ws_quick_open item={item} itemIndex={itemIndex} />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "tenant-ws-c-projects" · part shadcn:table-cell · pages/tenants.json */
-const Node_tenant_ws_c_projects = memo(function Node_tenant_ws_c_projects(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell align={'right'} className={'ts-actions'}>
-      <Node_tenant_ws_c_projects_fig item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_cell>
-  )
-})
-
-/** Node "tenant-ws-delete" · part shadcn:button · pages/tenants.json */
-const Node_tenant_ws_delete = memo(function Node_tenant_ws_delete(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  const attr_aria_label = t('console:workspace.delete')
-  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-  const genRef_press = useRef(0)
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_open_workspace_delete({ value: (item as any)?.['id'] })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [item, itemIndex]
-  )
-  if (!(item as any)?.['canDelete']) return null
-  return (
-    <Part_shadcn_button
-      variant={'ghost'}
-      size={'icon-sm'}
-      icon={'trash'}
-      title={t('console:workspace.delete')}
-      testId={'tenant-ws-delete'}
-      attrs={attrs}
-      className={'ts-quick ts-quick-danger'}
-      onPress={onPress}
-    />
-  )
-})
-
-/** Node "tenant-ws-c-actions" · part shadcn:table-cell · pages/tenants.json */
-const Node_tenant_ws_c_actions = memo(function Node_tenant_ws_c_actions(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell align={'right'}>
-      <Node_tenant_ws_delete item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_cell>
-  )
-})
-
-/** Node "tenant-ws-row" · part shadcn:table-row · pages/tenants.json */
-const Node_tenant_ws_row = memo(function Node_tenant_ws_row(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_row>
-      <Node_tenant_ws_c_title item={item} itemIndex={itemIndex} />
-      <Node_tenant_ws_c_id item={item} itemIndex={itemIndex} />
-      <Node_tenant_ws_c_projects item={item} itemIndex={itemIndex} />
-      <Node_tenant_ws_c_actions item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_row>
-  )
-})
-
-/** Node "tenant-ws-table-body" · part shadcn:table-body · pages/tenants.json */
-const Node_tenant_ws_table_body = memo(function Node_tenant_ws_table_body() {
-  const tplRows = (useDerive_home_view() as any)?.['workspaceRows']
-  return (
-    <Part_shadcn_table_body>
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_tenant_ws_row
-          key={String((item as any)?.['id'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_table_body>
-  )
-})
-
-/** Node "tenant-ws-table" · part shadcn:table · pages/tenants.json */
-const Node_tenant_ws_table = memo(function Node_tenant_ws_table() {
-  const cond_0 = (useDerive_home_view() as any)?.['hasWorkspaces']
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_table className={'ts-table'}>
-      <Node_tenant_ws_table_header />
-      <Node_tenant_ws_table_body />
-    </Part_shadcn_table>
-  )
-})
-
-/** Node "tenant-ws-empty-note" · part shadcn:text · pages/tenants.json */
-const Node_tenant_ws_empty_note = memo(function Node_tenant_ws_empty_note() {
-  const t = useT(i18n)
-  const cond_0 = (useDerive_home_view() as any)?.['isEmptyWorkspaces']
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_text
-      text={t('console:tenant.emptyWorkspaces')}
-      className={'ts-table-card-empty'}
-    />
-  )
-})
-
-/** Node "tenant-workspaces-panel" · part shadcn:stack · pages/tenants.json */
-const Node_tenant_workspaces_panel = memo(function Node_tenant_workspaces_panel() {
-  const t = useT(i18n)
-  const attr_aria_label = t('console:nav.workspaces')
-  const attrs = useMemo(
-    () => ({
-      role: 'region',
-      'aria-label': attr_aria_label,
-      'data-testid': 'tenant-workspaces-panel'
-    }),
-    [attr_aria_label]
-  )
-  return (
-    <Part_shadcn_stack gap={'0'} direction={'column'} attrs={attrs} className={'ts-table-card'}>
-      <Node_tenant_workspaces_head />
-      <Node_tenant_ws_table />
-      <Node_tenant_ws_empty_note />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "tenant-deleted-ws-heading" · part shadcn:text · pages/tenants.json */
-const Node_tenant_deleted_ws_heading = memo(function Node_tenant_deleted_ws_heading() {
-  const t = useT(i18n)
-  return (
-    <Part_shadcn_text
-      text={t('console:workspace.deletedTitle')}
-      className={'ts-table-card-title'}
-    />
-  )
-})
-
-/** Node "tenant-deleted-ws-head" · part shadcn:stack · pages/tenants.json */
-const Node_tenant_deleted_ws_head = memo(function Node_tenant_deleted_ws_head() {
-  return (
-    <Part_shadcn_stack direction={'row'} align={'center'} className={'ts-table-card-head'}>
-      <Node_tenant_deleted_ws_heading />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "tenant-deleted-ws-h-title" · part shadcn:table-head · pages/tenants.json */
-const Node_tenant_deleted_ws_h_title = memo(function Node_tenant_deleted_ws_h_title() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:common.name')} />
-})
-
-/** Node "tenant-deleted-ws-h-id" · part shadcn:table-head · pages/tenants.json */
-const Node_tenant_deleted_ws_h_id = memo(function Node_tenant_deleted_ws_h_id() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:common.id')} />
-})
-
-/** Node "tenant-deleted-ws-h-purge" · part shadcn:table-head · pages/tenants.json */
-const Node_tenant_deleted_ws_h_purge = memo(function Node_tenant_deleted_ws_h_purge() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:workspace.purgeColumn')} />
-})
-
-/** Node "tenant-deleted-ws-h-actions" · part shadcn:table-head · pages/tenants.json */
-const Node_tenant_deleted_ws_h_actions = memo(function Node_tenant_deleted_ws_h_actions() {
-  const t = useT(i18n)
-  const attr_aria_label = t('console:workspace.restore')
-  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-  return <Part_shadcn_table_head attrs={attrs} className={'w-24'} />
-})
-
-/** Node "tenant-deleted-ws-table-head-row" · part shadcn:table-row · pages/tenants.json */
-const Node_tenant_deleted_ws_table_head_row = memo(
-  function Node_tenant_deleted_ws_table_head_row() {
+/**
+ * Node "tenant-primary-col__tenant-workspaces-panel__tenant-ws-table-head-row" · part
+ * shadcn:table-row · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_table_head_row = memo(
+  function Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_table_head_row() {
     return (
       <Part_shadcn_table_row>
-        <Node_tenant_deleted_ws_h_title />
-        <Node_tenant_deleted_ws_h_id />
-        <Node_tenant_deleted_ws_h_purge />
-        <Node_tenant_deleted_ws_h_actions />
+        <Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_h_title />
+        <Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_h_id />
+        <Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_h_projects />
+        <Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_h_actions />
       </Part_shadcn_table_row>
     )
   }
 )
 
-/** Node "tenant-deleted-ws-table-header" · part shadcn:table-header · pages/tenants.json */
-const Node_tenant_deleted_ws_table_header = memo(function Node_tenant_deleted_ws_table_header() {
-  return (
-    <Part_shadcn_table_header>
-      <Node_tenant_deleted_ws_table_head_row />
-    </Part_shadcn_table_header>
-  )
-})
+/**
+ * Node "tenant-primary-col__tenant-workspaces-panel__tenant-ws-table-header" · part
+ * shadcn:table-header · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_table_header = memo(
+  function Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_table_header() {
+    return (
+      <Part_shadcn_table_header>
+        <Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_table_head_row />
+      </Part_shadcn_table_header>
+    )
+  }
+)
 
-/** Node "tenant-deleted-ws-c-title-text" · part shadcn:text · pages/tenants.json */
-const Node_tenant_deleted_ws_c_title_text = memo(
-  function Node_tenant_deleted_ws_c_title_text(nodeProps: {
+/**
+ * Node "tenant-primary-col__tenant-workspaces-panel__tenant-ws-open" · part console-action-btn ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_open = memo(
+  function Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_open(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_label = (item as any)?.['title']
+    const genRef_press = useRef(0)
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_navigate({ path: (item as any)?.['href'] })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_console_action_btn
+        variant={'ghost'}
+        tabIndex={0}
+        label={bind_label}
+        className={'ts-row-link'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "tenant-primary-col__tenant-workspaces-panel__tenant-ws-c-title" · part shadcn:table-cell ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_c_title = memo(
+  function Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_c_title(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell>
+        <Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_open
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
+
+/**
+ * Node "tenant-primary-col__tenant-workspaces-panel__tenant-ws-c-id-text" · part shadcn:text ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_c_id_text = memo(
+  function Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_c_id_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['id'] as any}
+        className={'ts-mono'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "tenant-primary-col__tenant-workspaces-panel__tenant-ws-c-id" · part shadcn:table-cell ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_c_id = memo(
+  function Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_c_id(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell>
+        <Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_c_id_text
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
+
+/**
+ * Node "tenant-primary-col__tenant-workspaces-panel__tenant-ws-c-projects-text" · part shadcn:text
+ * · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_c_projects_text = memo(
+  function Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_c_projects_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['projectCount'] as any}
+        className={'ts-num'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "tenant-primary-col__tenant-workspaces-panel__tenant-ws-quick-open" · part shadcn:button ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_quick_open = memo(
+  function Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_quick_open(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const attr_aria_label = t('console:org.openWorkspace')
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    const genRef_press = useRef(0)
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_navigate({ path: (item as any)?.['href'] })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_shadcn_button
+        variant={'ghost'}
+        size={'icon-sm'}
+        icon={'open'}
+        title={t('console:org.openWorkspace')}
+        attrs={attrs}
+        className={'ts-quick'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "tenant-primary-col__tenant-workspaces-panel__tenant-ws-c-projects-fig" · part shadcn:stack
+ * · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_c_projects_fig = memo(
+  function Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_c_projects_fig(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'0'} className={'ts-fig'}>
+        <Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_c_projects_text
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_quick_open
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "tenant-primary-col__tenant-workspaces-panel__tenant-ws-c-projects" · part shadcn:table-cell
+ * · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_c_projects = memo(
+  function Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_c_projects(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell align={'right'} className={'ts-actions'}>
+        <Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_c_projects_fig
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
+
+/**
+ * Node "tenant-primary-col__tenant-workspaces-panel__tenant-ws-delete" · part shadcn:button ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_delete = memo(
+  function Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_delete(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const attr_aria_label = t('console:workspace.delete')
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    const genRef_press = useRef(0)
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_open_workspace_delete({ value: (item as any)?.['id'] })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    if (!(item as any)?.['canDelete']) return null
+    return (
+      <Part_shadcn_button
+        variant={'ghost'}
+        size={'icon-sm'}
+        icon={'trash'}
+        title={t('console:workspace.delete')}
+        testId={'tenant-ws-delete'}
+        attrs={attrs}
+        className={'ts-quick ts-quick-danger'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
+/**
+ * Node "tenant-primary-col__tenant-workspaces-panel__tenant-ws-c-actions" · part shadcn:table-cell
+ * · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_c_actions = memo(
+  function Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_c_actions(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell align={'right'}>
+        <Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_delete
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
+
+/**
+ * Node "tenant-primary-col__tenant-workspaces-panel__tenant-ws-row" · part shadcn:table-row ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_row = memo(
+  function Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_row(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_row>
+        <Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_c_title
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_c_id
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_c_projects
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_c_actions
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_table_row>
+    )
+  }
+)
+
+/**
+ * Node "tenant-primary-col__tenant-workspaces-panel__tenant-ws-table-body" · part shadcn:table-body
+ * · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_table_body = memo(
+  function Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_table_body() {
+    const tplRows = (useDerive_home_view() as any)?.['workspaceRows']
+    return (
+      <Part_shadcn_table_body>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_row
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_table_body>
+    )
+  }
+)
+
+/**
+ * Node "tenant-primary-col__tenant-workspaces-panel__tenant-ws-table" · part shadcn:table ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_table = memo(
+  function Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_table() {
+    const cond_0 = (useDerive_home_view() as any)?.['hasWorkspaces']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_table className={'ts-table'}>
+        <Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_table_header />
+        <Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_table_body />
+      </Part_shadcn_table>
+    )
+  }
+)
+
+/**
+ * Node "tenant-primary-col__tenant-workspaces-panel__tenant-ws-empty-note" · part shadcn:text ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_empty_note = memo(
+  function Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_empty_note() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_home_view() as any)?.['isEmptyWorkspaces']
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_text
+        text={t('console:tenant.emptyWorkspaces')}
+        className={'ts-table-card-empty'}
+      />
+    )
+  }
+)
+
+/** Node "tenant-primary-col__tenant-workspaces-panel" · part shadcn:stack · pages/tenants.json */
+const Node_tenant_primary_col__tenant_workspaces_panel = memo(
+  function Node_tenant_primary_col__tenant_workspaces_panel() {
+    const t = useT(i18n)
+    const attr_aria_label = t('console:nav.workspaces')
+    const attrs = useMemo(
+      () => ({
+        role: 'region',
+        'aria-label': attr_aria_label,
+        'data-testid': 'tenant-workspaces-panel'
+      }),
+      [attr_aria_label]
+    )
+    return (
+      <Part_shadcn_stack gap={'0'} direction={'column'} attrs={attrs} className={'ts-table-card'}>
+        <Node_tenant_primary_col__tenant_workspaces_panel__tenant_workspaces_head />
+        <Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_table />
+        <Node_tenant_primary_col__tenant_workspaces_panel__tenant_ws_empty_note />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "tenant-primary-col__tenant-deleted-ws-panel__tenant-deleted-ws-heading" · part shadcn:text
+ * · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_heading = memo(
+  function Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_heading() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text
+        text={t('console:workspace.deletedTitle')}
+        className={'ts-table-card-title'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "tenant-primary-col__tenant-deleted-ws-panel__tenant-deleted-ws-head" · part shadcn:stack ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_head = memo(
+  function Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_head() {
+    return (
+      <Part_shadcn_stack direction={'row'} align={'center'} className={'ts-table-card-head'}>
+        <Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_heading />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/**
+ * Node "tenant-primary-col__tenant-deleted-ws-panel__tenant-deleted-ws-h-title" · part
+ * shadcn:table-head · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_h_title = memo(
+  function Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_h_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:common.name')} />
+  }
+)
+
+/**
+ * Node "tenant-primary-col__tenant-deleted-ws-panel__tenant-deleted-ws-h-id" · part
+ * shadcn:table-head · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_h_id = memo(
+  function Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_h_id() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:common.id')} />
+  }
+)
+
+/**
+ * Node "tenant-primary-col__tenant-deleted-ws-panel__tenant-deleted-ws-h-purge" · part
+ * shadcn:table-head · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_h_purge = memo(
+  function Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_h_purge() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:workspace.purgeColumn')} />
+  }
+)
+
+/**
+ * Node "tenant-primary-col__tenant-deleted-ws-panel__tenant-deleted-ws-h-actions" · part
+ * shadcn:table-head · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_h_actions = memo(
+  function Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_h_actions() {
+    const t = useT(i18n)
+    const attr_aria_label = t('console:workspace.restore')
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    return <Part_shadcn_table_head attrs={attrs} className={'w-24'} />
+  }
+)
+
+/**
+ * Node "tenant-primary-col__tenant-deleted-ws-panel__tenant-deleted-ws-table-head-row" · part
+ * shadcn:table-row · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_table_head_row = memo(
+  function Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_table_head_row() {
+    return (
+      <Part_shadcn_table_row>
+        <Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_h_title />
+        <Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_h_id />
+        <Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_h_purge />
+        <Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_h_actions />
+      </Part_shadcn_table_row>
+    )
+  }
+)
+
+/**
+ * Node "tenant-primary-col__tenant-deleted-ws-panel__tenant-deleted-ws-table-header" · part
+ * shadcn:table-header · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_table_header = memo(
+  function Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_table_header() {
+    return (
+      <Part_shadcn_table_header>
+        <Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_table_head_row />
+      </Part_shadcn_table_header>
+    )
+  }
+)
+
+/**
+ * Node "tenant-primary-col__tenant-deleted-ws-panel__tenant-deleted-ws-c-title-text" · part
+ * shadcn:text · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_c_title_text = memo(
+  function Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_c_title_text(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -693,56 +897,80 @@ const Node_tenant_deleted_ws_c_title_text = memo(
   }
 )
 
-/** Node "tenant-deleted-ws-c-title" · part shadcn:table-cell · pages/tenants.json */
-const Node_tenant_deleted_ws_c_title = memo(function Node_tenant_deleted_ws_c_title(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell>
-      <Node_tenant_deleted_ws_c_title_text item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_cell>
-  )
-})
+/**
+ * Node "tenant-primary-col__tenant-deleted-ws-panel__tenant-deleted-ws-c-title" · part
+ * shadcn:table-cell · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_c_title = memo(
+  function Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_c_title(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell>
+        <Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_c_title_text
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
 
-/** Node "tenant-deleted-ws-c-id-text" · part shadcn:text · pages/tenants.json */
-const Node_tenant_deleted_ws_c_id_text = memo(function Node_tenant_deleted_ws_c_id_text(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_text
-      variant={'inherit'}
-      text={(item as any)?.['id'] as any}
-      className={'ts-mono'}
-    />
-  )
-})
+/**
+ * Node "tenant-primary-col__tenant-deleted-ws-panel__tenant-deleted-ws-c-id-text" · part
+ * shadcn:text · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_c_id_text = memo(
+  function Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_c_id_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['id'] as any}
+        className={'ts-mono'}
+      />
+    )
+  }
+)
 
-/** Node "tenant-deleted-ws-c-id" · part shadcn:table-cell · pages/tenants.json */
-const Node_tenant_deleted_ws_c_id = memo(function Node_tenant_deleted_ws_c_id(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell>
-      <Node_tenant_deleted_ws_c_id_text item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_cell>
-  )
-})
+/**
+ * Node "tenant-primary-col__tenant-deleted-ws-panel__tenant-deleted-ws-c-id" · part
+ * shadcn:table-cell · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_c_id = memo(
+  function Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_c_id(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell>
+        <Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_c_id_text
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
 
-/** Node "tenant-deleted-ws-c-purge-text" · part shadcn:text · pages/tenants.json */
-const Node_tenant_deleted_ws_c_purge_text = memo(
-  function Node_tenant_deleted_ws_c_purge_text(nodeProps: {
+/**
+ * Node "tenant-primary-col__tenant-deleted-ws-panel__tenant-deleted-ws-c-purge-text" · part
+ * shadcn:text · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_c_purge_text = memo(
+  function Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_c_purge_text(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -753,192 +981,263 @@ const Node_tenant_deleted_ws_c_purge_text = memo(
   }
 )
 
-/** Node "tenant-deleted-ws-c-purge" · part shadcn:table-cell · pages/tenants.json */
-const Node_tenant_deleted_ws_c_purge = memo(function Node_tenant_deleted_ws_c_purge(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell>
-      <Node_tenant_deleted_ws_c_purge_text item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_cell>
-  )
-})
-
-/** Node "tenant-deleted-ws-restore" · part console-action-btn · pages/tenants.json */
-const Node_tenant_deleted_ws_restore = memo(function Node_tenant_deleted_ws_restore(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  const genRef_press = useRef(0)
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_restore_workspace({ value: (item as any)?.['id'] })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [item, itemIndex]
-  )
-  return (
-    <Part_console_action_btn
-      label={t('console:workspace.restore')}
-      variant={'default'}
-      size={'sm'}
-      tabIndex={0}
-      testId={'tenant-deleted-ws-restore'}
-      onPress={onPress}
-    />
-  )
-})
-
-/** Node "tenant-deleted-ws-c-actions" · part shadcn:table-cell · pages/tenants.json */
-const Node_tenant_deleted_ws_c_actions = memo(function Node_tenant_deleted_ws_c_actions(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell align={'right'}>
-      <Node_tenant_deleted_ws_restore item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_cell>
-  )
-})
-
-/** Node "tenant-deleted-ws-row" · part shadcn:table-row · pages/tenants.json */
-const Node_tenant_deleted_ws_row = memo(function Node_tenant_deleted_ws_row(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_row>
-      <Node_tenant_deleted_ws_c_title item={item} itemIndex={itemIndex} />
-      <Node_tenant_deleted_ws_c_id item={item} itemIndex={itemIndex} />
-      <Node_tenant_deleted_ws_c_purge item={item} itemIndex={itemIndex} />
-      <Node_tenant_deleted_ws_c_actions item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_row>
-  )
-})
-
-/** Node "tenant-deleted-ws-table-body" · part shadcn:table-body · pages/tenants.json */
-const Node_tenant_deleted_ws_table_body = memo(function Node_tenant_deleted_ws_table_body() {
-  const tplRows = (useDerive_home_view() as any)?.['deletedWorkspaceRows']
-  return (
-    <Part_shadcn_table_body>
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_tenant_deleted_ws_row
-          key={String((item as any)?.['id'] ?? itemIndex)}
+/**
+ * Node "tenant-primary-col__tenant-deleted-ws-panel__tenant-deleted-ws-c-purge" · part
+ * shadcn:table-cell · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_c_purge = memo(
+  function Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_c_purge(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell>
+        <Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_c_purge_text
           item={item}
           itemIndex={itemIndex}
         />
-      ))}
-    </Part_shadcn_table_body>
-  )
-})
+      </Part_shadcn_table_cell>
+    )
+  }
+)
 
-/** Node "tenant-deleted-ws-table" · part shadcn:table · pages/tenants.json */
-const Node_tenant_deleted_ws_table = memo(function Node_tenant_deleted_ws_table() {
-  return (
-    <Part_shadcn_table className={'ts-table'}>
-      <Node_tenant_deleted_ws_table_header />
-      <Node_tenant_deleted_ws_table_body />
-    </Part_shadcn_table>
-  )
-})
+/**
+ * Node "tenant-primary-col__tenant-deleted-ws-panel__tenant-deleted-ws-restore" · part
+ * console-action-btn · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_restore = memo(
+  function Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_restore(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const genRef_press = useRef(0)
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_restore_workspace({ value: (item as any)?.['id'] })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_console_action_btn
+        label={t('console:workspace.restore')}
+        variant={'default'}
+        size={'sm'}
+        tabIndex={0}
+        testId={'tenant-deleted-ws-restore'}
+        onPress={onPress}
+      />
+    )
+  }
+)
 
-/** Node "tenant-deleted-ws-panel" · part shadcn:stack · pages/tenants.json */
-const Node_tenant_deleted_ws_panel = memo(function Node_tenant_deleted_ws_panel() {
-  const t = useT(i18n)
-  const cond_0 = (useDerive_home_view() as any)?.['hasDeletedWorkspaces']
-  const attr_aria_label = t('console:workspace.deletedTitle')
-  const attrs = useMemo(
-    () => ({
-      role: 'region',
-      'aria-label': attr_aria_label,
-      'data-testid': 'tenant-deleted-ws-panel'
-    }),
-    [attr_aria_label]
-  )
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_stack gap={'0'} direction={'column'} attrs={attrs} className={'ts-table-card'}>
-      <Node_tenant_deleted_ws_head />
-      <Node_tenant_deleted_ws_table />
-    </Part_shadcn_stack>
-  )
-})
+/**
+ * Node "tenant-primary-col__tenant-deleted-ws-panel__tenant-deleted-ws-c-actions" · part
+ * shadcn:table-cell · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_c_actions = memo(
+  function Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_c_actions(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell align={'right'}>
+        <Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_restore
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
 
-/** Node "org-matrix-heading" · part shadcn:text · pages/tenants.json */
-const Node_org_matrix_heading = memo(function Node_org_matrix_heading() {
-  const t = useT(i18n)
-  return <Part_shadcn_text text={t('console:org.matrixTitle')} className={'ts-table-card-title'} />
-})
+/**
+ * Node "tenant-primary-col__tenant-deleted-ws-panel__tenant-deleted-ws-row" · part shadcn:table-row
+ * · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_row = memo(
+  function Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_row(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_row>
+        <Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_c_title
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_c_id
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_c_purge
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_c_actions
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_table_row>
+    )
+  }
+)
 
-/** Node "org-matrix-head" · part shadcn:stack · pages/tenants.json */
-const Node_org_matrix_head = memo(function Node_org_matrix_head() {
-  return (
-    <Part_shadcn_stack direction={'row'} align={'center'} className={'ts-table-card-head'}>
-      <Node_org_matrix_heading />
-    </Part_shadcn_stack>
-  )
-})
+/**
+ * Node "tenant-primary-col__tenant-deleted-ws-panel__tenant-deleted-ws-table-body" · part
+ * shadcn:table-body · pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_table_body = memo(
+  function Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_table_body() {
+    const tplRows = (useDerive_home_view() as any)?.['deletedWorkspaceRows']
+    return (
+      <Part_shadcn_table_body>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_row
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_table_body>
+    )
+  }
+)
 
-/** Node "org-matrix-table-h-kind" · part shadcn:table-head · pages/tenants.json */
-const Node_org_matrix_table_h_kind = memo(function Node_org_matrix_table_h_kind() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:org.matrixColKind')} />
-})
+/**
+ * Node "tenant-primary-col__tenant-deleted-ws-panel__tenant-deleted-ws-table" · part shadcn:table ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_table = memo(
+  function Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_table() {
+    return (
+      <Part_shadcn_table className={'ts-table'}>
+        <Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_table_header />
+        <Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_table_body />
+      </Part_shadcn_table>
+    )
+  }
+)
 
-/** Node "org-matrix-table-h-orgDefined" · part shadcn:table-head · pages/tenants.json */
-const Node_org_matrix_table_h_orgDefined = memo(function Node_org_matrix_table_h_orgDefined() {
-  const t = useT(i18n)
-  return (
-    <Part_shadcn_table_head
-      text={t('console:org.matrixColOrg')}
-      align={'right'}
-      className={'ts-actions'}
-    />
-  )
-})
+/** Node "tenant-primary-col__tenant-deleted-ws-panel" · part shadcn:stack · pages/tenants.json */
+const Node_tenant_primary_col__tenant_deleted_ws_panel = memo(
+  function Node_tenant_primary_col__tenant_deleted_ws_panel() {
+    const t = useT(i18n)
+    const cond_0 = (useDerive_home_view() as any)?.['hasDeletedWorkspaces']
+    const attr_aria_label = t('console:workspace.deletedTitle')
+    const attrs = useMemo(
+      () => ({
+        role: 'region',
+        'aria-label': attr_aria_label,
+        'data-testid': 'tenant-deleted-ws-panel'
+      }),
+      [attr_aria_label]
+    )
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack gap={'0'} direction={'column'} attrs={attrs} className={'ts-table-card'}>
+        <Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_head />
+        <Node_tenant_primary_col__tenant_deleted_ws_panel__tenant_deleted_ws_table />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "org-matrix-table-h-wsOverrides" · part shadcn:table-head · pages/tenants.json */
-const Node_org_matrix_table_h_wsOverrides = memo(function Node_org_matrix_table_h_wsOverrides() {
-  const t = useT(i18n)
-  return (
-    <Part_shadcn_table_head
-      text={t('console:org.matrixColWs')}
-      align={'right'}
-      className={'ts-actions'}
-    />
-  )
-})
+/** Node "tenant-primary-col__org-matrix-heading" · part shadcn:text · pages/tenants.json */
+const Node_tenant_primary_col__org_matrix_heading = memo(
+  function Node_tenant_primary_col__org_matrix_heading() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text text={t('console:org.matrixTitle')} className={'ts-table-card-title'} />
+    )
+  }
+)
 
-/** Node "org-matrix-table-h-projOverrides" · part shadcn:table-head · pages/tenants.json */
-const Node_org_matrix_table_h_projOverrides = memo(
-  function Node_org_matrix_table_h_projOverrides() {
+/** Node "tenant-primary-col__org-matrix-head" · part shadcn:stack · pages/tenants.json */
+const Node_tenant_primary_col__org_matrix_head = memo(
+  function Node_tenant_primary_col__org_matrix_head() {
+    return (
+      <Part_shadcn_stack direction={'row'} align={'center'} className={'ts-table-card-head'}>
+        <Node_tenant_primary_col__org_matrix_heading />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/** Node "tenant-primary-col__org-matrix-table-h-kind" · part shadcn:table-head · pages/tenants.json */
+const Node_tenant_primary_col__org_matrix_table_h_kind = memo(
+  function Node_tenant_primary_col__org_matrix_table_h_kind() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:org.matrixColKind')} />
+  }
+)
+
+/**
+ * Node "tenant-primary-col__org-matrix-table-h-orgDefined" · part shadcn:table-head ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_h_orgDefined = memo(
+  function Node_tenant_primary_col__org_matrix_table_h_orgDefined() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_table_head
+        text={t('console:org.matrixColOrg')}
+        align={'right'}
+        className={'ts-actions'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "tenant-primary-col__org-matrix-table-h-wsOverrides" · part shadcn:table-head ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_h_wsOverrides = memo(
+  function Node_tenant_primary_col__org_matrix_table_h_wsOverrides() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_table_head
+        text={t('console:org.matrixColWs')}
+        align={'right'}
+        className={'ts-actions'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "tenant-primary-col__org-matrix-table-h-projOverrides" · part shadcn:table-head ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_h_projOverrides = memo(
+  function Node_tenant_primary_col__org_matrix_table_h_projOverrides() {
     const t = useT(i18n)
     return (
       <Part_shadcn_table_head
@@ -950,43 +1249,58 @@ const Node_org_matrix_table_h_projOverrides = memo(
   }
 )
 
-/** Node "org-matrix-table-h-syncLabel" · part shadcn:table-head · pages/tenants.json */
-const Node_org_matrix_table_h_syncLabel = memo(function Node_org_matrix_table_h_syncLabel() {
-  const t = useT(i18n)
-  return (
-    <Part_shadcn_table_head
-      text={t('console:org.matrixColSync')}
-      align={'right'}
-      className={'ts-actions'}
-    />
-  )
-})
+/**
+ * Node "tenant-primary-col__org-matrix-table-h-syncLabel" · part shadcn:table-head ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_h_syncLabel = memo(
+  function Node_tenant_primary_col__org_matrix_table_h_syncLabel() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_table_head
+        text={t('console:org.matrixColSync')}
+        align={'right'}
+        className={'ts-actions'}
+      />
+    )
+  }
+)
 
-/** Node "org-matrix-table-head-row" · part shadcn:table-row · pages/tenants.json */
-const Node_org_matrix_table_head_row = memo(function Node_org_matrix_table_head_row() {
-  return (
-    <Part_shadcn_table_row>
-      <Node_org_matrix_table_h_kind />
-      <Node_org_matrix_table_h_orgDefined />
-      <Node_org_matrix_table_h_wsOverrides />
-      <Node_org_matrix_table_h_projOverrides />
-      <Node_org_matrix_table_h_syncLabel />
-    </Part_shadcn_table_row>
-  )
-})
+/** Node "tenant-primary-col__org-matrix-table-head-row" · part shadcn:table-row · pages/tenants.json */
+const Node_tenant_primary_col__org_matrix_table_head_row = memo(
+  function Node_tenant_primary_col__org_matrix_table_head_row() {
+    return (
+      <Part_shadcn_table_row>
+        <Node_tenant_primary_col__org_matrix_table_h_kind />
+        <Node_tenant_primary_col__org_matrix_table_h_orgDefined />
+        <Node_tenant_primary_col__org_matrix_table_h_wsOverrides />
+        <Node_tenant_primary_col__org_matrix_table_h_projOverrides />
+        <Node_tenant_primary_col__org_matrix_table_h_syncLabel />
+      </Part_shadcn_table_row>
+    )
+  }
+)
 
-/** Node "org-matrix-table-header" · part shadcn:table-header · pages/tenants.json */
-const Node_org_matrix_table_header = memo(function Node_org_matrix_table_header() {
-  return (
-    <Part_shadcn_table_header>
-      <Node_org_matrix_table_head_row />
-    </Part_shadcn_table_header>
-  )
-})
+/**
+ * Node "tenant-primary-col__org-matrix-table-header" · part shadcn:table-header ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_header = memo(
+  function Node_tenant_primary_col__org_matrix_table_header() {
+    return (
+      <Part_shadcn_table_header>
+        <Node_tenant_primary_col__org_matrix_table_head_row />
+      </Part_shadcn_table_header>
+    )
+  }
+)
 
-/** Node "org-matrix-table-c-kind-text" · part shadcn:text · pages/tenants.json */
-const Node_org_matrix_table_c_kind_text = memo(
-  function Node_org_matrix_table_c_kind_text(nodeProps: {
+/**
+ * Node "tenant-primary-col__org-matrix-table-body__org-matrix-table-c-kind-text" · part shadcn:text
+ * · pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_kind_text = memo(
+  function Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_kind_text(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1003,107 +1317,12 @@ const Node_org_matrix_table_c_kind_text = memo(
   }
 )
 
-/** Node "org-matrix-table-c-kind" · part shadcn:table-cell · pages/tenants.json */
-const Node_org_matrix_table_c_kind = memo(function Node_org_matrix_table_c_kind(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell>
-      <Node_org_matrix_table_c_kind_text item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_cell>
-  )
-})
-
-/** Node "org-matrix-orgDefined-text" · part shadcn:text · pages/tenants.json */
-const Node_org_matrix_orgDefined_text = memo(function Node_org_matrix_orgDefined_text(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_text
-      variant={'inherit'}
-      text={(item as any)?.['orgDefined'] as any}
-      className={'ts-num'}
-    />
-  )
-})
-
-/** Node "org-matrix-orgDefined-open" · part shadcn:button · pages/tenants.json */
-const Node_org_matrix_orgDefined_open = memo(function Node_org_matrix_orgDefined_open(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  const attr_aria_label = t('console:org.openOrgMaterials')
-  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-  const genRef_press = useRef(0)
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_open_governance_kind({
-          value: (item as any)?.['kindId'],
-          role: (item as any)?.['domain'],
-          path: (item as any)?.['orgHref']
-        })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [item, itemIndex]
-  )
-  if (!(item as any)?.['orgHref']) return null
-  return (
-    <Part_shadcn_button
-      variant={'ghost'}
-      size={'icon-sm'}
-      icon={'open'}
-      title={t('console:org.openOrgMaterials')}
-      attrs={attrs}
-      className={'ts-quick'}
-      onPress={onPress}
-    />
-  )
-})
-
-/** Node "org-matrix-orgDefined-fig" · part shadcn:stack · pages/tenants.json */
-const Node_org_matrix_orgDefined_fig = memo(function Node_org_matrix_orgDefined_fig(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_stack direction={'row'} gap={'0'} className={'ts-fig'}>
-      <Node_org_matrix_orgDefined_text item={item} itemIndex={itemIndex} />
-      <Node_org_matrix_orgDefined_open item={item} itemIndex={itemIndex} />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "org-matrix-table-c-orgDefined" · part shadcn:table-cell · pages/tenants.json */
-const Node_org_matrix_table_c_orgDefined = memo(
-  function Node_org_matrix_table_c_orgDefined(nodeProps: {
+/**
+ * Node "tenant-primary-col__org-matrix-table-body__org-matrix-table-c-kind" · part
+ * shadcn:table-cell · pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_kind = memo(
+  function Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_kind(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1111,56 +1330,22 @@ const Node_org_matrix_table_c_orgDefined = memo(
     void item
     void itemIndex
     return (
-      <Part_shadcn_table_cell align={'right'} className={'ts-actions'}>
-        <Node_org_matrix_orgDefined_fig item={item} itemIndex={itemIndex} />
+      <Part_shadcn_table_cell>
+        <Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_kind_text
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_table_cell>
     )
   }
 )
 
-/** Node "org-matrix-wsOverrides-text" · part shadcn:text · pages/tenants.json */
-const Node_org_matrix_wsOverrides_text = memo(function Node_org_matrix_wsOverrides_text(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_text
-      variant={'inherit'}
-      text={(item as any)?.['wsOverrides'] as any}
-      className={'ts-num'}
-    />
-  )
-})
-
-/** Node "org-matrix-wsOverrides-open" · part shadcn:button · pages/tenants.json */
-const Node_org_matrix_wsOverrides_open = memo(function Node_org_matrix_wsOverrides_open(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const t = useT(i18n)
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  const attr_aria_label = t('console:org.openWsMaterials')
-  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-  return (
-    <Part_shadcn_button
-      variant={'ghost'}
-      size={'icon-sm'}
-      icon={'open'}
-      title={t('console:org.openWsMaterials')}
-      attrs={attrs}
-      className={'ts-quick'}
-    />
-  )
-})
-
-/** Node "org-matrix-wsOverrides-trigger" · part shadcn:dropdown-menu-trigger · pages/tenants.json */
-const Node_org_matrix_wsOverrides_trigger = memo(
-  function Node_org_matrix_wsOverrides_trigger(nodeProps: {
+/**
+ * Node "tenant-primary-col__org-matrix-table-body__org-matrix-orgDefined-text" · part shadcn:text ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_orgDefined_text = memo(
+  function Node_tenant_primary_col__org_matrix_table_body__org_matrix_orgDefined_text(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1168,19 +1353,25 @@ const Node_org_matrix_wsOverrides_trigger = memo(
     void item
     void itemIndex
     return (
-      <Part_shadcn_dropdown_menu_trigger>
-        <Node_org_matrix_wsOverrides_open item={item} itemIndex={itemIndex} />
-      </Part_shadcn_dropdown_menu_trigger>
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['orgDefined'] as any}
+        className={'ts-num'}
+      />
     )
   }
 )
 
-/** Node "org-matrix-wsOverrides-target" · part shadcn:dropdown-menu-item · pages/tenants.json */
-const Node_org_matrix_wsOverrides_target = memo(
-  function Node_org_matrix_wsOverrides_target(nodeProps: {
+/**
+ * Node "tenant-primary-col__org-matrix-table-body__org-matrix-orgDefined-open" · part shadcn:button
+ * · pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_orgDefined_open = memo(
+  function Node_tenant_primary_col__org_matrix_table_body__org_matrix_orgDefined_open(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
+    const t = useT(i18n)
     const mountedRef = useRef(true)
     useEffect(() => {
       mountedRef.current = true
@@ -1191,97 +1382,74 @@ const Node_org_matrix_wsOverrides_target = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const genRef_select = useRef(0)
-    const onSelect = useCallback(
+    const attr_aria_label = t('console:org.openOrgMaterials')
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    const genRef_press = useRef(0)
+    const onPress = useCallback(
       async (_detail?: unknown) => {
-        const __gen = ++genRef_select.current
+        const __gen = ++genRef_press.current
         try {
           await run_open_governance_kind({
             value: (item as any)?.['kindId'],
             role: (item as any)?.['domain'],
-            path: (item as any)?.['href']
+            path: (item as any)?.['orgHref']
           })
-          if (!mountedRef.current || genRef_select.current !== __gen) return
+          if (!mountedRef.current || genRef_press.current !== __gen) return
         } catch (__unhandled) {
-          if (!mountedRef.current || genRef_select.current !== __gen) return
+          if (!mountedRef.current || genRef_press.current !== __gen) return
           reportAppError(__unhandled, i18n)
         }
       },
       [item, itemIndex]
     )
+    if (!(item as any)?.['orgHref']) return null
     return (
-      <Part_shadcn_dropdown_menu_item
-        text={(item as any)?.['label'] as any}
-        value={(item as any)?.['id'] as any}
-        onSelect={onSelect}
+      <Part_shadcn_button
+        variant={'ghost'}
+        size={'icon-sm'}
+        icon={'open'}
+        title={t('console:org.openOrgMaterials')}
+        attrs={attrs}
+        className={'ts-quick'}
+        onPress={onPress}
       />
     )
   }
 )
 
-/** Node "org-matrix-wsOverrides-targets" · part shadcn:dropdown-menu-content · pages/tenants.json */
-const Node_org_matrix_wsOverrides_targets = memo(
-  function Node_org_matrix_wsOverrides_targets(nodeProps: {
+/**
+ * Node "tenant-primary-col__org-matrix-table-body__org-matrix-orgDefined-fig" · part shadcn:stack ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_orgDefined_fig = memo(
+  function Node_tenant_primary_col__org_matrix_table_body__org_matrix_orgDefined_fig(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const tplRows = (item as any)?.['workspaceTargets']
     return (
-      <Part_shadcn_dropdown_menu_content
-        align={'end'}
-        className={'max-h-72 overflow-y-auto min-w-44'}
-      >
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_org_matrix_wsOverrides_target
-            key={String((item as any)?.['id'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_dropdown_menu_content>
+      <Part_shadcn_stack direction={'row'} gap={'0'} className={'ts-fig'}>
+        <Node_tenant_primary_col__org_matrix_table_body__org_matrix_orgDefined_text
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_tenant_primary_col__org_matrix_table_body__org_matrix_orgDefined_open
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "org-matrix-wsOverrides-menu" · part shadcn:dropdown-menu · pages/tenants.json */
-const Node_org_matrix_wsOverrides_menu = memo(function Node_org_matrix_wsOverrides_menu(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  if (!(item as any)?.['hasWorkspaceTargets']) return null
-  return (
-    <Part_shadcn_dropdown_menu>
-      <Node_org_matrix_wsOverrides_trigger item={item} itemIndex={itemIndex} />
-      <Node_org_matrix_wsOverrides_targets item={item} itemIndex={itemIndex} />
-    </Part_shadcn_dropdown_menu>
-  )
-})
-
-/** Node "org-matrix-wsOverrides-fig" · part shadcn:stack · pages/tenants.json */
-const Node_org_matrix_wsOverrides_fig = memo(function Node_org_matrix_wsOverrides_fig(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_stack direction={'row'} gap={'0'} className={'ts-fig'}>
-      <Node_org_matrix_wsOverrides_text item={item} itemIndex={itemIndex} />
-      <Node_org_matrix_wsOverrides_menu item={item} itemIndex={itemIndex} />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "org-matrix-table-c-wsOverrides" · part shadcn:table-cell · pages/tenants.json */
-const Node_org_matrix_table_c_wsOverrides = memo(
-  function Node_org_matrix_table_c_wsOverrides(nodeProps: {
+/**
+ * Node "tenant-primary-col__org-matrix-table-body__org-matrix-table-c-orgDefined" · part
+ * shadcn:table-cell · pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_orgDefined = memo(
+  function Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_orgDefined(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1290,15 +1458,263 @@ const Node_org_matrix_table_c_wsOverrides = memo(
     void itemIndex
     return (
       <Part_shadcn_table_cell align={'right'} className={'ts-actions'}>
-        <Node_org_matrix_wsOverrides_fig item={item} itemIndex={itemIndex} />
+        <Node_tenant_primary_col__org_matrix_table_body__org_matrix_orgDefined_fig
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_table_cell>
     )
   }
 )
 
-/** Node "org-matrix-projOverrides-text" · part shadcn:text · pages/tenants.json */
-const Node_org_matrix_projOverrides_text = memo(
-  function Node_org_matrix_projOverrides_text(nodeProps: {
+/**
+ * Node
+ * "tenant-primary-col__org-matrix-table-body__org-matrix-table-c-wsOverrides__org-matrix-wsOverrides-text"
+ * · part shadcn:text · pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_wsOverrides__org_matrix_wsOverrides_text =
+  memo(
+    function Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_wsOverrides__org_matrix_wsOverrides_text(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_text
+          variant={'inherit'}
+          text={(item as any)?.['wsOverrides'] as any}
+          className={'ts-num'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "tenant-primary-col__org-matrix-table-body__org-matrix-table-c-wsOverrides__org-matrix-wsOverrides-open"
+ * · part shadcn:button · pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_wsOverrides__org_matrix_wsOverrides_open =
+  memo(
+    function Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_wsOverrides__org_matrix_wsOverrides_open(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const t = useT(i18n)
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const attr_aria_label = t('console:org.openWsMaterials')
+      const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+      return (
+        <Part_shadcn_button
+          variant={'ghost'}
+          size={'icon-sm'}
+          icon={'open'}
+          title={t('console:org.openWsMaterials')}
+          attrs={attrs}
+          className={'ts-quick'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "tenant-primary-col__org-matrix-table-body__org-matrix-table-c-wsOverrides__org-matrix-wsOverrides-trigger"
+ * · part shadcn:dropdown-menu-trigger · pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_wsOverrides__org_matrix_wsOverrides_trigger =
+  memo(
+    function Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_wsOverrides__org_matrix_wsOverrides_trigger(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_dropdown_menu_trigger>
+          <Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_wsOverrides__org_matrix_wsOverrides_open
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_dropdown_menu_trigger>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "tenant-primary-col__org-matrix-table-body__org-matrix-table-c-wsOverrides__org-matrix-wsOverrides-target"
+ * · part shadcn:dropdown-menu-item · pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_wsOverrides__org_matrix_wsOverrides_target =
+  memo(
+    function Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_wsOverrides__org_matrix_wsOverrides_target(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const mountedRef = useRef(true)
+      useEffect(() => {
+        mountedRef.current = true
+        return () => {
+          mountedRef.current = false
+        }
+      }, [])
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const genRef_select = useRef(0)
+      const onSelect = useCallback(
+        async (_detail?: unknown) => {
+          const __gen = ++genRef_select.current
+          try {
+            await run_open_governance_kind({
+              value: (item as any)?.['kindId'],
+              role: (item as any)?.['domain'],
+              path: (item as any)?.['href']
+            })
+            if (!mountedRef.current || genRef_select.current !== __gen) return
+          } catch (__unhandled) {
+            if (!mountedRef.current || genRef_select.current !== __gen) return
+            reportAppError(__unhandled, i18n)
+          }
+        },
+        [item, itemIndex]
+      )
+      return (
+        <Part_shadcn_dropdown_menu_item
+          text={(item as any)?.['label'] as any}
+          value={(item as any)?.['id'] as any}
+          onSelect={onSelect}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "tenant-primary-col__org-matrix-table-body__org-matrix-table-c-wsOverrides__org-matrix-wsOverrides-targets"
+ * · part shadcn:dropdown-menu-content · pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_wsOverrides__org_matrix_wsOverrides_targets =
+  memo(
+    function Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_wsOverrides__org_matrix_wsOverrides_targets(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      const tplRows = (item as any)?.['workspaceTargets']
+      return (
+        <Part_shadcn_dropdown_menu_content
+          align={'end'}
+          className={'max-h-72 overflow-y-auto min-w-44'}
+        >
+          {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+            <Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_wsOverrides__org_matrix_wsOverrides_target
+              key={String((item as any)?.['id'] ?? itemIndex)}
+              item={item}
+              itemIndex={itemIndex}
+            />
+          ))}
+        </Part_shadcn_dropdown_menu_content>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "tenant-primary-col__org-matrix-table-body__org-matrix-table-c-wsOverrides__org-matrix-wsOverrides-menu"
+ * · part shadcn:dropdown-menu · pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_wsOverrides__org_matrix_wsOverrides_menu =
+  memo(
+    function Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_wsOverrides__org_matrix_wsOverrides_menu(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      if (!(item as any)?.['hasWorkspaceTargets']) return null
+      return (
+        <Part_shadcn_dropdown_menu>
+          <Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_wsOverrides__org_matrix_wsOverrides_trigger
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_wsOverrides__org_matrix_wsOverrides_targets
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_dropdown_menu>
+      )
+    }
+  )
+
+/**
+ * Node
+ * "tenant-primary-col__org-matrix-table-body__org-matrix-table-c-wsOverrides__org-matrix-wsOverrides-fig"
+ * · part shadcn:stack · pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_wsOverrides__org_matrix_wsOverrides_fig =
+  memo(
+    function Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_wsOverrides__org_matrix_wsOverrides_fig(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_stack direction={'row'} gap={'0'} className={'ts-fig'}>
+          <Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_wsOverrides__org_matrix_wsOverrides_text
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_wsOverrides__org_matrix_wsOverrides_menu
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_stack>
+      )
+    }
+  )
+
+/**
+ * Node "tenant-primary-col__org-matrix-table-body__org-matrix-table-c-wsOverrides" · part
+ * shadcn:table-cell · pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_wsOverrides = memo(
+  function Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_wsOverrides(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell align={'right'} className={'ts-actions'}>
+        <Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_wsOverrides__org_matrix_wsOverrides_fig
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
+
+/**
+ * Node "tenant-primary-col__org-matrix-table-body__org-matrix-projOverrides-text" · part
+ * shadcn:text · pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_projOverrides_text = memo(
+  function Node_tenant_primary_col__org_matrix_table_body__org_matrix_projOverrides_text(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1315,9 +1731,12 @@ const Node_org_matrix_projOverrides_text = memo(
   }
 )
 
-/** Node "org-matrix-projOverrides-open" · part shadcn:button · pages/tenants.json */
-const Node_org_matrix_projOverrides_open = memo(
-  function Node_org_matrix_projOverrides_open(nodeProps: {
+/**
+ * Node "tenant-primary-col__org-matrix-table-body__org-matrix-projOverrides-open" · part
+ * shadcn:button · pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_projOverrides_open = memo(
+  function Node_tenant_primary_col__org_matrix_table_body__org_matrix_projOverrides_open(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1340,9 +1759,12 @@ const Node_org_matrix_projOverrides_open = memo(
   }
 )
 
-/** Node "org-matrix-projOverrides-trigger" · part shadcn:dropdown-menu-trigger · pages/tenants.json */
-const Node_org_matrix_projOverrides_trigger = memo(
-  function Node_org_matrix_projOverrides_trigger(nodeProps: {
+/**
+ * Node "tenant-primary-col__org-matrix-table-body__org-matrix-projOverrides-trigger" · part
+ * shadcn:dropdown-menu-trigger · pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_projOverrides_trigger = memo(
+  function Node_tenant_primary_col__org_matrix_table_body__org_matrix_projOverrides_trigger(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1351,15 +1773,21 @@ const Node_org_matrix_projOverrides_trigger = memo(
     void itemIndex
     return (
       <Part_shadcn_dropdown_menu_trigger>
-        <Node_org_matrix_projOverrides_open item={item} itemIndex={itemIndex} />
+        <Node_tenant_primary_col__org_matrix_table_body__org_matrix_projOverrides_open
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_dropdown_menu_trigger>
     )
   }
 )
 
-/** Node "org-matrix-projOverrides-target" · part shadcn:dropdown-menu-item · pages/tenants.json */
-const Node_org_matrix_projOverrides_target = memo(
-  function Node_org_matrix_projOverrides_target(nodeProps: {
+/**
+ * Node "tenant-primary-col__org-matrix-table-body__org-matrix-projOverrides-target" · part
+ * shadcn:dropdown-menu-item · pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_projOverrides_target = memo(
+  function Node_tenant_primary_col__org_matrix_table_body__org_matrix_projOverrides_target(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1397,9 +1825,12 @@ const Node_org_matrix_projOverrides_target = memo(
   }
 )
 
-/** Node "org-matrix-projOverrides-targets" · part shadcn:dropdown-menu-content · pages/tenants.json */
-const Node_org_matrix_projOverrides_targets = memo(
-  function Node_org_matrix_projOverrides_targets(nodeProps: {
+/**
+ * Node "tenant-primary-col__org-matrix-table-body__org-matrix-projOverrides-targets" · part
+ * shadcn:dropdown-menu-content · pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_projOverrides_targets = memo(
+  function Node_tenant_primary_col__org_matrix_table_body__org_matrix_projOverrides_targets(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1413,7 +1844,7 @@ const Node_org_matrix_projOverrides_targets = memo(
         className={'max-h-72 overflow-y-auto min-w-44'}
       >
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_org_matrix_projOverrides_target
+          <Node_tenant_primary_col__org_matrix_table_body__org_matrix_projOverrides_target
             key={String((item as any)?.['id'] ?? itemIndex)}
             item={item}
             itemIndex={itemIndex}
@@ -1424,9 +1855,12 @@ const Node_org_matrix_projOverrides_targets = memo(
   }
 )
 
-/** Node "org-matrix-projOverrides-menu" · part shadcn:dropdown-menu · pages/tenants.json */
-const Node_org_matrix_projOverrides_menu = memo(
-  function Node_org_matrix_projOverrides_menu(nodeProps: {
+/**
+ * Node "tenant-primary-col__org-matrix-table-body__org-matrix-projOverrides-menu" · part
+ * shadcn:dropdown-menu · pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_projOverrides_menu = memo(
+  function Node_tenant_primary_col__org_matrix_table_body__org_matrix_projOverrides_menu(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1436,16 +1870,25 @@ const Node_org_matrix_projOverrides_menu = memo(
     if (!(item as any)?.['hasProjectTargets']) return null
     return (
       <Part_shadcn_dropdown_menu>
-        <Node_org_matrix_projOverrides_trigger item={item} itemIndex={itemIndex} />
-        <Node_org_matrix_projOverrides_targets item={item} itemIndex={itemIndex} />
+        <Node_tenant_primary_col__org_matrix_table_body__org_matrix_projOverrides_trigger
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_tenant_primary_col__org_matrix_table_body__org_matrix_projOverrides_targets
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_dropdown_menu>
     )
   }
 )
 
-/** Node "org-matrix-projOverrides-fig" · part shadcn:stack · pages/tenants.json */
-const Node_org_matrix_projOverrides_fig = memo(
-  function Node_org_matrix_projOverrides_fig(nodeProps: {
+/**
+ * Node "tenant-primary-col__org-matrix-table-body__org-matrix-projOverrides-fig" · part
+ * shadcn:stack · pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_projOverrides_fig = memo(
+  function Node_tenant_primary_col__org_matrix_table_body__org_matrix_projOverrides_fig(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1454,16 +1897,25 @@ const Node_org_matrix_projOverrides_fig = memo(
     void itemIndex
     return (
       <Part_shadcn_stack direction={'row'} gap={'0'} className={'ts-fig'}>
-        <Node_org_matrix_projOverrides_text item={item} itemIndex={itemIndex} />
-        <Node_org_matrix_projOverrides_menu item={item} itemIndex={itemIndex} />
+        <Node_tenant_primary_col__org_matrix_table_body__org_matrix_projOverrides_text
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_tenant_primary_col__org_matrix_table_body__org_matrix_projOverrides_menu
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_stack>
     )
   }
 )
 
-/** Node "org-matrix-table-c-projOverrides" · part shadcn:table-cell · pages/tenants.json */
-const Node_org_matrix_table_c_projOverrides = memo(
-  function Node_org_matrix_table_c_projOverrides(nodeProps: {
+/**
+ * Node "tenant-primary-col__org-matrix-table-body__org-matrix-table-c-projOverrides" · part
+ * shadcn:table-cell · pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_projOverrides = memo(
+  function Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_projOverrides(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1472,55 +1924,71 @@ const Node_org_matrix_table_c_projOverrides = memo(
     void itemIndex
     return (
       <Part_shadcn_table_cell align={'right'} className={'ts-actions'}>
-        <Node_org_matrix_projOverrides_fig item={item} itemIndex={itemIndex} />
+        <Node_tenant_primary_col__org_matrix_table_body__org_matrix_projOverrides_fig
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_table_cell>
     )
   }
 )
 
-/** Node "org-matrix-syncLabel-text" · part shadcn:text · pages/tenants.json */
-const Node_org_matrix_syncLabel_text = memo(function Node_org_matrix_syncLabel_text(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_text
-      variant={'inherit'}
-      text={(item as any)?.['syncLabel'] as any}
-      className={'ts-num'}
-    />
-  )
-})
+/**
+ * Node "tenant-primary-col__org-matrix-table-body__org-matrix-syncLabel-text" · part shadcn:text ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_syncLabel_text = memo(
+  function Node_tenant_primary_col__org_matrix_table_body__org_matrix_syncLabel_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['syncLabel'] as any}
+        className={'ts-num'}
+      />
+    )
+  }
+)
 
-/** Node "org-matrix-syncLabel-open" · part shadcn:button · pages/tenants.json */
-const Node_org_matrix_syncLabel_open = memo(function Node_org_matrix_syncLabel_open(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const t = useT(i18n)
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  const attr_aria_label = t('console:org.openSync')
-  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-  return (
-    <Part_shadcn_button
-      variant={'ghost'}
-      size={'icon-sm'}
-      icon={'open'}
-      title={t('console:org.openSync')}
-      attrs={attrs}
-      className={'ts-quick'}
-    />
-  )
-})
+/**
+ * Node "tenant-primary-col__org-matrix-table-body__org-matrix-syncLabel-open" · part shadcn:button
+ * · pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_syncLabel_open = memo(
+  function Node_tenant_primary_col__org_matrix_table_body__org_matrix_syncLabel_open(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const t = useT(i18n)
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const attr_aria_label = t('console:org.openSync')
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    return (
+      <Part_shadcn_button
+        variant={'ghost'}
+        size={'icon-sm'}
+        icon={'open'}
+        title={t('console:org.openSync')}
+        attrs={attrs}
+        className={'ts-quick'}
+      />
+    )
+  }
+)
 
-/** Node "org-matrix-syncLabel-trigger" · part shadcn:dropdown-menu-trigger · pages/tenants.json */
-const Node_org_matrix_syncLabel_trigger = memo(
-  function Node_org_matrix_syncLabel_trigger(nodeProps: {
+/**
+ * Node "tenant-primary-col__org-matrix-table-body__org-matrix-syncLabel-trigger" · part
+ * shadcn:dropdown-menu-trigger · pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_syncLabel_trigger = memo(
+  function Node_tenant_primary_col__org_matrix_table_body__org_matrix_syncLabel_trigger(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1529,53 +1997,64 @@ const Node_org_matrix_syncLabel_trigger = memo(
     void itemIndex
     return (
       <Part_shadcn_dropdown_menu_trigger>
-        <Node_org_matrix_syncLabel_open item={item} itemIndex={itemIndex} />
+        <Node_tenant_primary_col__org_matrix_table_body__org_matrix_syncLabel_open
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_dropdown_menu_trigger>
     )
   }
 )
 
-/** Node "org-matrix-syncLabel-target" · part shadcn:dropdown-menu-item · pages/tenants.json */
-const Node_org_matrix_syncLabel_target = memo(function Node_org_matrix_syncLabel_target(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  const genRef_select = useRef(0)
-  const onSelect = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_select.current
-      try {
-        await run_navigate({ path: (item as any)?.['href'] })
-        if (!mountedRef.current || genRef_select.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_select.current !== __gen) return
-        reportAppError(__unhandled, i18n)
+/**
+ * Node "tenant-primary-col__org-matrix-table-body__org-matrix-syncLabel-target" · part
+ * shadcn:dropdown-menu-item · pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_syncLabel_target = memo(
+  function Node_tenant_primary_col__org_matrix_table_body__org_matrix_syncLabel_target(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
       }
-    },
-    [item, itemIndex]
-  )
-  return (
-    <Part_shadcn_dropdown_menu_item
-      text={(item as any)?.['label'] as any}
-      value={(item as any)?.['id'] as any}
-      onSelect={onSelect}
-    />
-  )
-})
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const genRef_select = useRef(0)
+    const onSelect = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_select.current
+        try {
+          await run_navigate({ path: (item as any)?.['href'] })
+          if (!mountedRef.current || genRef_select.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_select.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    return (
+      <Part_shadcn_dropdown_menu_item
+        text={(item as any)?.['label'] as any}
+        value={(item as any)?.['id'] as any}
+        onSelect={onSelect}
+      />
+    )
+  }
+)
 
-/** Node "org-matrix-syncLabel-targets" · part shadcn:dropdown-menu-content · pages/tenants.json */
-const Node_org_matrix_syncLabel_targets = memo(
-  function Node_org_matrix_syncLabel_targets(nodeProps: {
+/**
+ * Node "tenant-primary-col__org-matrix-table-body__org-matrix-syncLabel-targets" · part
+ * shadcn:dropdown-menu-content · pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_syncLabel_targets = memo(
+  function Node_tenant_primary_col__org_matrix_table_body__org_matrix_syncLabel_targets(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1589,7 +2068,7 @@ const Node_org_matrix_syncLabel_targets = memo(
         className={'max-h-72 overflow-y-auto min-w-44'}
       >
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_org_matrix_syncLabel_target
+          <Node_tenant_primary_col__org_matrix_table_body__org_matrix_syncLabel_target
             key={String((item as any)?.['id'] ?? itemIndex)}
             item={item}
             itemIndex={itemIndex}
@@ -1600,42 +2079,67 @@ const Node_org_matrix_syncLabel_targets = memo(
   }
 )
 
-/** Node "org-matrix-syncLabel-menu" · part shadcn:dropdown-menu · pages/tenants.json */
-const Node_org_matrix_syncLabel_menu = memo(function Node_org_matrix_syncLabel_menu(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  if (!(item as any)?.['hasProjectTargets']) return null
-  return (
-    <Part_shadcn_dropdown_menu>
-      <Node_org_matrix_syncLabel_trigger item={item} itemIndex={itemIndex} />
-      <Node_org_matrix_syncLabel_targets item={item} itemIndex={itemIndex} />
-    </Part_shadcn_dropdown_menu>
-  )
-})
+/**
+ * Node "tenant-primary-col__org-matrix-table-body__org-matrix-syncLabel-menu" · part
+ * shadcn:dropdown-menu · pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_syncLabel_menu = memo(
+  function Node_tenant_primary_col__org_matrix_table_body__org_matrix_syncLabel_menu(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    if (!(item as any)?.['hasProjectTargets']) return null
+    return (
+      <Part_shadcn_dropdown_menu>
+        <Node_tenant_primary_col__org_matrix_table_body__org_matrix_syncLabel_trigger
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_tenant_primary_col__org_matrix_table_body__org_matrix_syncLabel_targets
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_dropdown_menu>
+    )
+  }
+)
 
-/** Node "org-matrix-syncLabel-fig" · part shadcn:stack · pages/tenants.json */
-const Node_org_matrix_syncLabel_fig = memo(function Node_org_matrix_syncLabel_fig(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_stack direction={'row'} gap={'0'} className={'ts-fig'}>
-      <Node_org_matrix_syncLabel_text item={item} itemIndex={itemIndex} />
-      <Node_org_matrix_syncLabel_menu item={item} itemIndex={itemIndex} />
-    </Part_shadcn_stack>
-  )
-})
+/**
+ * Node "tenant-primary-col__org-matrix-table-body__org-matrix-syncLabel-fig" · part shadcn:stack ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_syncLabel_fig = memo(
+  function Node_tenant_primary_col__org_matrix_table_body__org_matrix_syncLabel_fig(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'0'} className={'ts-fig'}>
+        <Node_tenant_primary_col__org_matrix_table_body__org_matrix_syncLabel_text
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_tenant_primary_col__org_matrix_table_body__org_matrix_syncLabel_menu
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "org-matrix-table-c-syncLabel" · part shadcn:table-cell · pages/tenants.json */
-const Node_org_matrix_table_c_syncLabel = memo(
-  function Node_org_matrix_table_c_syncLabel(nodeProps: {
+/**
+ * Node "tenant-primary-col__org-matrix-table-body__org-matrix-table-c-syncLabel" · part
+ * shadcn:table-cell · pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_syncLabel = memo(
+  function Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_syncLabel(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1644,373 +2148,505 @@ const Node_org_matrix_table_c_syncLabel = memo(
     void itemIndex
     return (
       <Part_shadcn_table_cell align={'right'} className={'ts-actions'}>
-        <Node_org_matrix_syncLabel_fig item={item} itemIndex={itemIndex} />
+        <Node_tenant_primary_col__org_matrix_table_body__org_matrix_syncLabel_fig
+          item={item}
+          itemIndex={itemIndex}
+        />
       </Part_shadcn_table_cell>
     )
   }
 )
 
-/** Node "org-matrix-table-row" · part shadcn:table-row · pages/tenants.json */
-const Node_org_matrix_table_row = memo(function Node_org_matrix_table_row(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_row>
-      <Node_org_matrix_table_c_kind item={item} itemIndex={itemIndex} />
-      <Node_org_matrix_table_c_orgDefined item={item} itemIndex={itemIndex} />
-      <Node_org_matrix_table_c_wsOverrides item={item} itemIndex={itemIndex} />
-      <Node_org_matrix_table_c_projOverrides item={item} itemIndex={itemIndex} />
-      <Node_org_matrix_table_c_syncLabel item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_row>
-  )
-})
-
-/** Node "org-matrix-table-body" · part shadcn:table-body · pages/tenants.json */
-const Node_org_matrix_table_body = memo(function Node_org_matrix_table_body() {
-  const tplRows = (useDerive_home_view() as any)?.['matrixRows']
-  return (
-    <Part_shadcn_table_body>
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_org_matrix_table_row
-          key={String((item as any)?.['id'] ?? itemIndex)}
+/**
+ * Node "tenant-primary-col__org-matrix-table-body__org-matrix-table-row" · part shadcn:table-row ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_row = memo(
+  function Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_row(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_row>
+        <Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_kind
           item={item}
           itemIndex={itemIndex}
         />
-      ))}
-    </Part_shadcn_table_body>
-  )
-})
+        <Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_orgDefined
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_wsOverrides
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_projOverrides
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_c_syncLabel
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_table_row>
+    )
+  }
+)
 
-/** Node "org-matrix-table" · part shadcn:table · pages/tenants.json */
-const Node_org_matrix_table = memo(function Node_org_matrix_table() {
-  return (
-    <Part_shadcn_table className={'ts-table'}>
-      <Node_org_matrix_table_header />
-      <Node_org_matrix_table_body />
-    </Part_shadcn_table>
-  )
-})
+/** Node "tenant-primary-col__org-matrix-table-body" · part shadcn:table-body · pages/tenants.json */
+const Node_tenant_primary_col__org_matrix_table_body = memo(
+  function Node_tenant_primary_col__org_matrix_table_body() {
+    const tplRows = (useDerive_home_view() as any)?.['matrixRows']
+    return (
+      <Part_shadcn_table_body>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_tenant_primary_col__org_matrix_table_body__org_matrix_table_row
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_table_body>
+    )
+  }
+)
 
-const ATTRS_org_matrix_section = { 'data-testid': 'org-inheritance-matrix' } as const
-/** Node "org-matrix-section" · part shadcn:stack · pages/tenants.json */
-const Node_org_matrix_section = memo(function Node_org_matrix_section() {
-  return (
-    <Part_shadcn_stack
-      gap={'0'}
-      direction={'column'}
-      attrs={ATTRS_org_matrix_section}
-      className={'ts-table-card'}
-    >
-      <Node_org_matrix_head />
-      <Node_org_matrix_table />
-    </Part_shadcn_stack>
-  )
-})
+/** Node "tenant-primary-col__org-matrix-table" · part shadcn:table · pages/tenants.json */
+const Node_tenant_primary_col__org_matrix_table = memo(
+  function Node_tenant_primary_col__org_matrix_table() {
+    return (
+      <Part_shadcn_table className={'ts-table'}>
+        <Node_tenant_primary_col__org_matrix_table_header />
+        <Node_tenant_primary_col__org_matrix_table_body />
+      </Part_shadcn_table>
+    )
+  }
+)
 
-/** Node "workspace-delete-dialog-title" · part shadcn:dialog-title · pages/tenants.json */
-const Node_workspace_delete_dialog_title = memo(function Node_workspace_delete_dialog_title() {
-  const t = useT(i18n)
-  return <Part_shadcn_dialog_title text={t('console:workspace.deleteTitle')} />
-})
+const ATTRS_tenant_primary_col__org_matrix_section = {
+  'data-testid': 'org-inheritance-matrix'
+} as const
+/** Node "tenant-primary-col__org-matrix-section" · part shadcn:stack · pages/tenants.json */
+const Node_tenant_primary_col__org_matrix_section = memo(
+  function Node_tenant_primary_col__org_matrix_section() {
+    return (
+      <Part_shadcn_stack
+        gap={'0'}
+        direction={'column'}
+        attrs={ATTRS_tenant_primary_col__org_matrix_section}
+        className={'ts-table-card'}
+      >
+        <Node_tenant_primary_col__org_matrix_head />
+        <Node_tenant_primary_col__org_matrix_table />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "workspace-delete-dialog-description" · part shadcn:dialog-description · pages/tenants.json */
-const Node_workspace_delete_dialog_description = memo(
-  function Node_workspace_delete_dialog_description() {
+/**
+ * Node "tenant-primary-col__workspace-delete-dialog__workspace-delete-dialog-title" · part
+ * shadcn:dialog-title · pages/tenants.json
+ */
+const Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_dialog_title = memo(
+  function Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_dialog_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_title text={t('console:workspace.deleteTitle')} />
+  }
+)
+
+/**
+ * Node "tenant-primary-col__workspace-delete-dialog__workspace-delete-dialog-description" · part
+ * shadcn:dialog-description · pages/tenants.json
+ */
+const Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_dialog_description = memo(
+  function Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_dialog_description() {
     const t = useT(i18n)
     return <Part_shadcn_dialog_description text={t('console:workspace.deleteDesc')} />
   }
 )
 
-/** Node "workspace-delete-dialog-header" · part shadcn:dialog-header · pages/tenants.json */
-const Node_workspace_delete_dialog_header = memo(function Node_workspace_delete_dialog_header() {
-  return (
-    <Part_shadcn_dialog_header className={'ts-dialog-h'}>
-      <Node_workspace_delete_dialog_title />
-      <Node_workspace_delete_dialog_description />
-    </Part_shadcn_dialog_header>
-  )
-})
+/**
+ * Node "tenant-primary-col__workspace-delete-dialog__workspace-delete-dialog-header" · part
+ * shadcn:dialog-header · pages/tenants.json
+ */
+const Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_dialog_header = memo(
+  function Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_dialog_header() {
+    return (
+      <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+        <Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_dialog_title />
+        <Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_dialog_description />
+      </Part_shadcn_dialog_header>
+    )
+  }
+)
 
-/** Node "workspace-delete-target" · part shadcn:text · pages/tenants.json */
-const Node_workspace_delete_target = memo(function Node_workspace_delete_target() {
-  const bind_text = useSelect(store_ui, sel_ui_workspaceDeleteId)
-  return <Part_shadcn_text variant={'inherit'} text={bind_text} className={'ts-mono'} />
-})
+/**
+ * Node "tenant-primary-col__workspace-delete-dialog__workspace-delete-target" · part shadcn:text ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_target = memo(
+  function Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_target() {
+    const bind_text = useSelect(store_ui, sel_ui_workspaceDeleteId)
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} className={'ts-mono'} />
+  }
+)
 
-/** Node "workspace-delete-hold-label" · part shadcn:text · pages/tenants.json */
-const Node_workspace_delete_hold_label = memo(function Node_workspace_delete_hold_label(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return <Part_shadcn_text variant={'muted'} text={(item as any)?.['label'] as any} />
-})
+/**
+ * Node "tenant-primary-col__workspace-delete-dialog__workspace-delete-hold-label" · part
+ * shadcn:text · pages/tenants.json
+ */
+const Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_hold_label = memo(
+  function Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_hold_label(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text variant={'muted'} text={(item as any)?.['label'] as any} />
+  }
+)
 
-/** Node "workspace-delete-hold-count" · part shadcn:text · pages/tenants.json */
-const Node_workspace_delete_hold_count = memo(function Node_workspace_delete_hold_count(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_text
-      variant={'inherit'}
-      text={(item as any)?.['count'] as any}
-      className={'ts-num'}
-    />
-  )
-})
+/**
+ * Node "tenant-primary-col__workspace-delete-dialog__workspace-delete-hold-count" · part
+ * shadcn:text · pages/tenants.json
+ */
+const Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_hold_count = memo(
+  function Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_hold_count(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['count'] as any}
+        className={'ts-num'}
+      />
+    )
+  }
+)
 
-/** Node "workspace-delete-hold" · part shadcn:stack · pages/tenants.json */
-const Node_workspace_delete_hold = memo(function Node_workspace_delete_hold(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_stack direction={'row'} align={'center'} justify={'between'} gap={'3'}>
-      <Node_workspace_delete_hold_label item={item} itemIndex={itemIndex} />
-      <Node_workspace_delete_hold_count item={item} itemIndex={itemIndex} />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "workspace-delete-holds" · part shadcn:stack · pages/tenants.json */
-const Node_workspace_delete_holds = memo(function Node_workspace_delete_holds() {
-  const tplRows = useSelect(store_ui, sel_ui_workspaceDeleteContents)
-  return (
-    <Part_shadcn_stack gap={'2'} className={'ts-holds'}>
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_workspace_delete_hold
-          key={String((item as any)?.['id'] ?? itemIndex)}
+/**
+ * Node "tenant-primary-col__workspace-delete-dialog__workspace-delete-hold" · part shadcn:stack ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_hold = memo(
+  function Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_hold(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_stack direction={'row'} align={'center'} justify={'between'} gap={'3'}>
+        <Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_hold_label
           item={item}
           itemIndex={itemIndex}
         />
-      ))}
-    </Part_shadcn_stack>
-  )
-})
+        <Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_hold_count
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "workspace-delete-confirm-field" · part console-auth-field · pages/tenants.json */
-const Node_workspace_delete_confirm_field = memo(function Node_workspace_delete_confirm_field() {
-  const t = useT(i18n)
-  const bind_value = useSelect(store_ui, sel_ui_workspaceDeleteConfirm)
-  const bind_error = useSelect(store_ui, sel_ui_workspaceDeleteConfirmError)
-  const bind_disabled = useSelect(store_ui, sel_ui_workspaceDeleting)
-  const onChange = useCallback(async (detail?: unknown) => {
-    try {
-      store_ui.setField('workspaceDeleteConfirm', detail)
-      store_ui.setField('workspaceDeleteConfirmError', '')
-    } catch (__unhandled) {
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_console_auth_field
-      fieldId={'workspace-delete-confirm'}
-      label={t('console:workspace.deleteConfirmLabel')}
-      help={t('console:workspace.deleteConfirmHelp')}
-      required={true}
-      autoFocus={true}
-      value={bind_value}
-      error={bind_error}
-      disabled={bind_disabled}
-      onChange={onChange}
-    />
-  )
-})
+/**
+ * Node "tenant-primary-col__workspace-delete-dialog__workspace-delete-holds" · part shadcn:stack ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_holds = memo(
+  function Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_holds() {
+    const tplRows = useSelect(store_ui, sel_ui_workspaceDeleteContents)
+    return (
+      <Part_shadcn_stack gap={'2'} className={'ts-holds'}>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_hold
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "workspace-delete-error-lead" · part shadcn:text · pages/tenants.json */
-const Node_workspace_delete_error_lead = memo(function Node_workspace_delete_error_lead() {
-  const t = useT(i18n)
-  return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
-})
+/**
+ * Node "tenant-primary-col__workspace-delete-dialog__workspace-delete-confirm-field" · part
+ * console-auth-field · pages/tenants.json
+ */
+const Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_confirm_field = memo(
+  function Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_confirm_field() {
+    const t = useT(i18n)
+    const bind_value = useSelect(store_ui, sel_ui_workspaceDeleteConfirm)
+    const bind_error = useSelect(store_ui, sel_ui_workspaceDeleteConfirmError)
+    const bind_disabled = useSelect(store_ui, sel_ui_workspaceDeleting)
+    const onChange = useCallback(async (detail?: unknown) => {
+      try {
+        store_ui.setField('workspaceDeleteConfirm', detail)
+        store_ui.setField('workspaceDeleteConfirmError', '')
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_auth_field
+        fieldId={'workspace-delete-confirm'}
+        label={t('console:workspace.deleteConfirmLabel')}
+        help={t('console:workspace.deleteConfirmHelp')}
+        required={true}
+        autoFocus={true}
+        value={bind_value}
+        error={bind_error}
+        disabled={bind_disabled}
+        onChange={onChange}
+      />
+    )
+  }
+)
 
-/** Node "workspace-delete-error-message" · part shadcn:text · pages/tenants.json */
-const Node_workspace_delete_error_message = memo(function Node_workspace_delete_error_message() {
-  const bind_text = useSelect(store_ui, sel_ui_workspaceDeleteError)
-  return <Part_shadcn_text variant={'inherit'} text={bind_text} />
-})
+/**
+ * Node "tenant-primary-col__workspace-delete-dialog__workspace-delete-error-lead" · part
+ * shadcn:text · pages/tenants.json
+ */
+const Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_error_lead = memo(
+  function Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_error_lead() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+  }
+)
 
-const ATTRS_workspace_delete_error = { role: 'alert' } as const
-/** Node "workspace-delete-error" · part shadcn:stack · pages/tenants.json */
-const Node_workspace_delete_error = memo(function Node_workspace_delete_error() {
-  const cond_0 = useSelect(store_ui, sel_ui_workspaceDeleteError)
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_stack
-      direction={'row'}
-      gap={'3'}
-      align={'start'}
-      attrs={ATTRS_workspace_delete_error}
-      className={'ts-alert'}
-    >
-      <Node_workspace_delete_error_lead />
-      <Node_workspace_delete_error_message />
-    </Part_shadcn_stack>
-  )
-})
+/**
+ * Node "tenant-primary-col__workspace-delete-dialog__workspace-delete-error-message" · part
+ * shadcn:text · pages/tenants.json
+ */
+const Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_error_message = memo(
+  function Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_error_message() {
+    const bind_text = useSelect(store_ui, sel_ui_workspaceDeleteError)
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+  }
+)
 
-/** Node "workspace-delete-cancel" · part console-action-btn · pages/tenants.json */
-const Node_workspace_delete_cancel = memo(function Node_workspace_delete_cancel() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const genRef_press = useRef(0)
-  const onPress = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_press.current
-    try {
-      await run_close_dialog({ dialog: 'workspaceDeleteOpen' })
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_console_action_btn
-      label={t('console:delivery.cancel')}
-      variant={'ghost'}
-      type={'button'}
-      onPress={onPress}
-    />
-  )
-})
+const ATTRS_tenant_primary_col__workspace_delete_dialog__workspace_delete_error = {
+  role: 'alert'
+} as const
+/**
+ * Node "tenant-primary-col__workspace-delete-dialog__workspace-delete-error" · part shadcn:stack ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_error = memo(
+  function Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_error() {
+    const cond_0 = useSelect(store_ui, sel_ui_workspaceDeleteError)
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'3'}
+        align={'start'}
+        attrs={ATTRS_tenant_primary_col__workspace_delete_dialog__workspace_delete_error}
+        className={'ts-alert'}
+      >
+        <Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_error_lead />
+        <Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_error_message />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "workspace-delete-submit" · part console-action-btn · pages/tenants.json */
-const Node_workspace_delete_submit = memo(function Node_workspace_delete_submit() {
-  const t = useT(i18n)
-  const bind_disabled = useSelect(store_ui, sel_ui_workspaceDeleting)
-  const bind_ariaBusy = useSelect(store_ui, sel_ui_workspaceDeleting)
-  return (
-    <Part_console_action_btn
-      label={t('console:workspace.deleteSubmit')}
-      variant={'danger'}
-      type={'submit'}
-      testId={'workspace-delete-submit'}
-      disabled={bind_disabled}
-      ariaBusy={bind_ariaBusy}
-    />
-  )
-})
+/**
+ * Node "tenant-primary-col__workspace-delete-dialog__workspace-delete-cancel" · part
+ * console-action-btn · pages/tenants.json
+ */
+const Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_cancel = memo(
+  function Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_cancel() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const genRef_press = useRef(0)
+    const onPress = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_close_dialog({ dialog: 'workspaceDeleteOpen' })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_action_btn
+        label={t('console:delivery.cancel')}
+        variant={'ghost'}
+        type={'button'}
+        onPress={onPress}
+      />
+    )
+  }
+)
 
-/** Node "workspace-delete-actions" · part shadcn:stack · pages/tenants.json */
-const Node_workspace_delete_actions = memo(function Node_workspace_delete_actions() {
-  return (
-    <Part_shadcn_stack direction={'row'} gap={'2'} justify={'end'} className={'ts-dialog-f'}>
-      <Node_workspace_delete_cancel />
-      <Node_workspace_delete_submit />
-    </Part_shadcn_stack>
-  )
-})
+/**
+ * Node "tenant-primary-col__workspace-delete-dialog__workspace-delete-submit" · part
+ * console-action-btn · pages/tenants.json
+ */
+const Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_submit = memo(
+  function Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_submit() {
+    const t = useT(i18n)
+    const bind_disabled = useSelect(store_ui, sel_ui_workspaceDeleting)
+    const bind_ariaBusy = useSelect(store_ui, sel_ui_workspaceDeleting)
+    return (
+      <Part_console_action_btn
+        label={t('console:workspace.deleteSubmit')}
+        variant={'danger'}
+        type={'submit'}
+        testId={'workspace-delete-submit'}
+        disabled={bind_disabled}
+        ariaBusy={bind_ariaBusy}
+      />
+    )
+  }
+)
 
-/** Node "workspace-delete-form" · part console-form-box · pages/tenants.json */
-const Node_workspace_delete_form = memo(function Node_workspace_delete_form() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const attr_aria_label = t('console:workspace.deleteTitle')
-  const attrs = useMemo(() => ({ role: 'form', 'aria-label': attr_aria_label }), [attr_aria_label])
-  const genRef_submit = useRef(0)
-  const onSubmit = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_submit.current
-    try {
-      await run_delete_workspace(detail)
-      if (!mountedRef.current || genRef_submit.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_submit.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_console_form_box attrs={attrs} className={'ts-form'} onSubmit={onSubmit}>
-      <Node_workspace_delete_target />
-      <Node_workspace_delete_holds />
-      <Node_workspace_delete_confirm_field />
-      <Node_workspace_delete_error />
-      <Node_workspace_delete_actions />
-    </Part_console_form_box>
-  )
-})
+/**
+ * Node "tenant-primary-col__workspace-delete-dialog__workspace-delete-actions" · part shadcn:stack
+ * · pages/tenants.json
+ */
+const Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_actions = memo(
+  function Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_actions() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'2'} justify={'end'} className={'ts-dialog-f'}>
+        <Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_cancel />
+        <Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_submit />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "workspace-delete-dialog-body" · part shadcn:stack · pages/tenants.json */
-const Node_workspace_delete_dialog_body = memo(function Node_workspace_delete_dialog_body() {
-  return (
-    <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
-      <Node_workspace_delete_form />
-    </Part_shadcn_stack>
-  )
-})
+/**
+ * Node "tenant-primary-col__workspace-delete-dialog__workspace-delete-form" · part console-form-box
+ * · pages/tenants.json
+ */
+const Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_form = memo(
+  function Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_form() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const attr_aria_label = t('console:workspace.deleteTitle')
+    const attrs = useMemo(
+      () => ({ role: 'form', 'aria-label': attr_aria_label }),
+      [attr_aria_label]
+    )
+    const genRef_submit = useRef(0)
+    const onSubmit = useCallback(async (detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        await run_delete_workspace(detail)
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_form_box attrs={attrs} className={'ts-form'} onSubmit={onSubmit}>
+        <Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_target />
+        <Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_holds />
+        <Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_confirm_field />
+        <Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_error />
+        <Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_actions />
+      </Part_console_form_box>
+    )
+  }
+)
 
-/** Node "workspace-delete-dialog-content" · part shadcn:dialog-content · pages/tenants.json */
-const Node_workspace_delete_dialog_content = memo(function Node_workspace_delete_dialog_content() {
-  return (
-    <Part_shadcn_dialog_content className={'ts-dialog ts-dialog-sm'}>
-      <Node_workspace_delete_dialog_header />
-      <Node_workspace_delete_dialog_body />
-    </Part_shadcn_dialog_content>
-  )
-})
+/**
+ * Node "tenant-primary-col__workspace-delete-dialog__workspace-delete-dialog-body" · part
+ * shadcn:stack · pages/tenants.json
+ */
+const Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_dialog_body = memo(
+  function Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_dialog_body() {
+    return (
+      <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+        <Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_form />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "workspace-delete-dialog" · part shadcn:dialog · pages/tenants.json */
-const Node_workspace_delete_dialog = memo(function Node_workspace_delete_dialog() {
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const cond_0 = useSelect(store_ui, sel_ui_workspaceDeleteOpen)
-  const bind_open = useSelect(store_ui, sel_ui_workspaceDeleteOpen)
-  const genRef_openChange = useRef(0)
-  const onOpenChange = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_openChange.current
-    try {
-      await run_close_dialog({ dialog: 'workspaceDeleteOpen' })
-      if (!mountedRef.current || genRef_openChange.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_openChange.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
-      <Node_workspace_delete_dialog_content />
-    </Part_shadcn_dialog>
-  )
-})
+/**
+ * Node "tenant-primary-col__workspace-delete-dialog__workspace-delete-dialog-content" · part
+ * shadcn:dialog-content · pages/tenants.json
+ */
+const Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_dialog_content = memo(
+  function Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_dialog_content() {
+    return (
+      <Part_shadcn_dialog_content className={'ts-dialog ts-dialog-sm'}>
+        <Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_dialog_header />
+        <Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_dialog_body />
+      </Part_shadcn_dialog_content>
+    )
+  }
+)
+
+/** Node "tenant-primary-col__workspace-delete-dialog" · part shadcn:dialog · pages/tenants.json */
+const Node_tenant_primary_col__workspace_delete_dialog = memo(
+  function Node_tenant_primary_col__workspace_delete_dialog() {
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const cond_0 = useSelect(store_ui, sel_ui_workspaceDeleteOpen)
+    const bind_open = useSelect(store_ui, sel_ui_workspaceDeleteOpen)
+    const genRef_openChange = useRef(0)
+    const onOpenChange = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_openChange.current
+      try {
+        await run_close_dialog({ dialog: 'workspaceDeleteOpen' })
+        if (!mountedRef.current || genRef_openChange.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_openChange.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
+        <Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_dialog_content />
+      </Part_shadcn_dialog>
+    )
+  }
+)
 
 /** Node "tenant-primary-col" · part shadcn:stack · pages/tenants.json */
 const Node_tenant_primary_col = memo(function Node_tenant_primary_col() {
   return (
     <Part_shadcn_stack gap={'6'} direction={'column'} className={'min-w-0 ts-overview-main'}>
-      <Node_tenant_hero />
-      <Node_tenant_workspaces_panel />
-      <Node_tenant_deleted_ws_panel />
-      <Node_org_matrix_section />
-      <Node_workspace_delete_dialog />
+      <Node_tenant_primary_col__tenant_hero />
+      <Node_tenant_primary_col__tenant_workspaces_panel />
+      <Node_tenant_primary_col__tenant_deleted_ws_panel />
+      <Node_tenant_primary_col__org_matrix_section />
+      <Node_tenant_primary_col__workspace_delete_dialog />
     </Part_shadcn_stack>
   )
 })

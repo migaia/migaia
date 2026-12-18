@@ -1,0 +1,210 @@
+{
+  "id": "history-table",
+  "title": {
+    "zh": "历史版本表格",
+    "en": "History table"
+  },
+  "root": {
+    "id": "history-table",
+    "part": "shadcn:table",
+    "className": "ts-table",
+    "when": {
+      "derive": "history-view",
+      "select": "hasHistory"
+    },
+    "data": {
+      "testid": "history-table"
+    },
+    "children": [
+      {
+        "id": "history-table-header",
+        "part": "shadcn:table-header",
+        "children": [
+          {
+            "id": "history-table-head-row",
+            "part": "shadcn:table-row",
+            "children": [
+              {
+                "id": "history-table-h-kind",
+                "part": "shadcn:table-head",
+                "props": {
+                  "text": {
+                    "$t": "console:history.colKind"
+                  }
+                }
+              },
+              {
+                "id": "history-table-h-name",
+                "part": "shadcn:table-head",
+                "props": {
+                  "text": {
+                    "$t": "console:history.colName"
+                  }
+                }
+              },
+              {
+                "id": "history-table-h-note",
+                "part": "shadcn:table-head",
+                "props": {
+                  "text": {
+                    "$t": "console:history.colNote"
+                  }
+                }
+              },
+              {
+                "id": "history-table-h-time",
+                "part": "shadcn:table-head",
+                "props": {
+                  "text": {
+                    "$t": "console:history.colTime"
+                  }
+                }
+              },
+              {
+                "id": "history-table-h-actions",
+                "part": "shadcn:table-head",
+                "className": "ts-actions",
+                "props": {
+                  "text": {
+                    "$t": "console:history.colActions"
+                  },
+                  "align": "right"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "history-table-body",
+        "part": "shadcn:table-body",
+        "template": {
+          "rows": {
+            "derive": "history-view",
+            "select": "rows"
+          },
+          "itemKey": "ref"
+        },
+        "children": [
+          {
+            "id": "history-table-row",
+            "part": "shadcn:table-row",
+            "children": [
+              {
+                "id": "history-table-c-kind",
+                "part": "shadcn:table-cell",
+                "props": {},
+                "children": [
+                  {
+                    "id": "history-table-c-kind-text",
+                    "part": "shadcn:text",
+                    "className": "ts-tag",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "kind"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "history-table-c-name",
+                "part": "shadcn:table-cell",
+                "props": {},
+                "children": [
+                  {
+                    "id": "history-table-c-name-text",
+                    "part": "shadcn:text",
+                    "className": "font-bold",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "name"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "history-table-c-note",
+                "part": "shadcn:table-cell",
+                "props": {},
+                "children": [
+                  {
+                    "id": "history-table-c-note-text",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "title"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "history-table-c-time",
+                "part": "shadcn:table-cell",
+                "props": {},
+                "children": [
+                  {
+                    "id": "history-table-c-time-text",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "createdAt"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "history-table-c-actions",
+                "part": "shadcn:table-cell",
+                "className": "ts-actions",
+                "props": {
+                  "align": "right"
+                },
+                "children": [
+                  {
+                    "id": "history-restore-btn",
+                    "part": "console-action-btn",
+                    "when": {
+                      "derive": "project-view",
+                      "select": "canWrite"
+                    },
+                    "props": {
+                      "label": {
+                        "$t": "console:history.restoreBtn"
+                      },
+                      "variant": "ghost"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "history-open-restore",
+                            "args": {
+                              "value": {
+                                "$item": "ref"
+                              },
+                              "name": {
+                                "$item": "name"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

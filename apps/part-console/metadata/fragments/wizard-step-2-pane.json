@@ -1,0 +1,163 @@
+{
+  "id": "wizard-step-2-pane",
+  "title": {
+    "zh": "新建项目：工具链",
+    "en": "Wizard step 2 pane"
+  },
+  "root": {
+    "id": "wizard-step-2-pane",
+    "part": "shadcn:stepper-panel",
+    "props": {
+      "step": 2,
+      "testId": "wizard-step-2-pane"
+    },
+    "children": [
+      {
+        "id": "create-proj-preset-grid",
+        "part": "shadcn:radio-group",
+        "className": "ts-presets",
+        "props": {
+          "orientation": "horizontal"
+        },
+        "template": {
+          "rows": {
+            "derive": "workspace-wizard-view",
+            "select": "presetCards"
+          },
+          "itemKey": "id"
+        },
+        "children": [
+          {
+            "id": "create-proj-preset-grid-card",
+            "part": "shadcn:radio-card",
+            "className": "ts-preset",
+            "props": {
+              "value": {
+                "$item": "id"
+              },
+              "disabled": {
+                "$item": "disabled"
+              }
+            },
+            "children": [
+              {
+                "id": "create-proj-preset-grid-title",
+                "part": "shadcn:text",
+                "className": "font-bold",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$item": "title"
+                  }
+                }
+              },
+              {
+                "id": "create-proj-preset-grid-description",
+                "part": "shadcn:text",
+                "className": "ts-preset-desc",
+                "props": {
+                  "text": {
+                    "$item": "description"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "field": "newProjectPreset"
+      },
+      {
+        "id": "create-proj-pkg-kind-group",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "column",
+          "gap": "2",
+          "align": "stretch"
+        },
+        "children": [
+          {
+            "id": "create-proj-pkg-kind-label",
+            "part": "shadcn:text",
+            "className": "ts-field-label",
+            "props": {
+              "text": {
+                "$t": "console:project.kindLabel"
+              }
+            }
+          },
+          {
+            "id": "create-proj-pkg-kind",
+            "part": "shadcn:radio-group",
+            "className": "ts-choices ts-choices-compact",
+            "props": {
+              "orientation": "horizontal"
+            },
+            "aria": {
+              "label": {
+                "$t": "console:project.kindLabel"
+              }
+            },
+            "bind": {
+              "value": {
+                "store": "ui",
+                "select": "newProjectKind"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "set": {
+                      "store": "ui",
+                      "select": "newProjectKind"
+                    },
+                    "value": {
+                      "$event": true
+                    }
+                  }
+                ]
+              }
+            },
+            "template": {
+              "rows": {
+                "derive": "workspace-wizard-view",
+                "select": "projectKindOptions"
+              },
+              "itemKey": "id"
+            },
+            "children": [
+              {
+                "id": "create-proj-pkg-kind-option",
+                "part": "shadcn:radio-card",
+                "className": "ts-choice",
+                "props": {
+                  "value": {
+                    "$item": "id"
+                  },
+                  "disabled": {
+                    "$item": "disabled"
+                  }
+                },
+                "children": [
+                  {
+                    "id": "create-proj-pkg-kind-option-text",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "inherit"
+                    },
+                    "bind": {
+                      "text": {
+                        "$item": "label"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "className": "grid gap-4"
+  }
+}

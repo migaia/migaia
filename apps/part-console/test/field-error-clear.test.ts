@@ -2,9 +2,10 @@
  * A form field that shows a stored error must clear that error when the user edits the field, so a
  * message about the old value never stays next to a corrected one.
  */
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { readComposed } from './composed-metadata.ts'
 
 /** One page node, as far as this check reads it. */
 type INode = {
@@ -29,7 +30,7 @@ function roots(): { readonly file: string; readonly root: INode }[] {
   return dirs.flatMap((dir) =>
     readdirSync(dir)
       .filter((f) => f.endsWith('.json') && !f.endsWith('.schema.json'))
-      .map((f) => ({ file: f, root: JSON.parse(readFileSync(join(dir, f), 'utf8')).root as INode }))
+      .map((f) => ({ file: f, root: JSON.parse(readComposed(join(dir, f))).root as INode }))
   )
 }
 

@@ -1,0 +1,289 @@
+{
+  "id": "assets-upload-dialog",
+  "title": {
+    "zh": "上传素材",
+    "en": "Assets upload dialog"
+  },
+  "root": {
+    "id": "assets-upload-dialog",
+    "part": "shadcn:dialog",
+    "when": {
+      "store": "ui",
+      "select": "uploadAssetOpen"
+    },
+    "bind": {
+      "open": {
+        "store": "ui",
+        "select": "uploadAssetOpen"
+      }
+    },
+    "on": {
+      "openChange": {
+        "steps": [
+          {
+            "effect": "close-dialog",
+            "args": {
+              "dialog": "uploadAssetOpen"
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "id": "assets-upload-dialog-content",
+        "part": "shadcn:dialog-content",
+        "className": "ts-dialog",
+        "data": {
+          "testid": "assets-upload-dialog"
+        },
+        "children": [
+          {
+            "id": "assets-upload-dialog-header",
+            "part": "shadcn:dialog-header",
+            "className": "ts-dialog-h",
+            "children": [
+              {
+                "id": "assets-upload-dialog-title",
+                "part": "shadcn:dialog-title",
+                "props": {
+                  "text": {
+                    "$t": "console:assets.uploadDialogTitle"
+                  }
+                }
+              },
+              {
+                "id": "assets-upload-dialog-description",
+                "part": "shadcn:dialog-description",
+                "props": {
+                  "text": {
+                    "$t": "console:assets.uploadDialogDesc"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "assets-upload-dialog-body",
+            "part": "shadcn:stack",
+            "className": "ts-dialog-b",
+            "props": {
+              "gap": "0"
+            },
+            "children": [
+              {
+                "id": "assets-upload-form",
+                "part": "console-form-box",
+                "className": "ts-form",
+                "aria": {
+                  "role": "form",
+                  "label": {
+                    "$t": "console:assets.uploadDialogTitle"
+                  }
+                },
+                "props": {},
+                "on": {
+                  "submit": {
+                    "steps": [
+                      {
+                        "effect": "asset-upload"
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "assets-file-picker",
+                    "part": "console-file-picker",
+                    "props": {
+                      "fieldId": "assets-file",
+                      "label": {
+                        "$t": "console:assets.fileLabel"
+                      },
+                      "help": {
+                        "$t": "console:assets.fileHelp"
+                      },
+                      "required": true
+                    },
+                    "bind": {
+                      "error": {
+                        "store": "ui",
+                        "select": "assetFileError"
+                      },
+                      "disabled": {
+                        "store": "ui",
+                        "select": "assetUploading"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "assetFile"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          },
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "assetFileError"
+                            },
+                            "value": ""
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "assets-file-field",
+                    "part": "console-auth-field",
+                    "props": {
+                      "fieldId": "assets-file-name",
+                      "label": {
+                        "$t": "console:assets.fileNameLabel"
+                      },
+                      "help": {
+                        "$t": "console:assets.nameHelp"
+                      },
+                      "placeholder": {
+                        "$t": "console:assets.fileNameExample"
+                      }
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "ui",
+                        "select": "assetNameDraft"
+                      },
+                      "disabled": {
+                        "store": "ui",
+                        "select": "assetUploading"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "assetNameDraft"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "assets-upload-error",
+                    "part": "shadcn:stack",
+                    "className": "ts-alert",
+                    "when": {
+                      "store": "ui",
+                      "select": "assetDialogError"
+                    },
+                    "aria": {
+                      "role": "alert"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "gap": "3",
+                      "align": "start"
+                    },
+                    "children": [
+                      {
+                        "id": "assets-upload-error-lead",
+                        "part": "shadcn:text",
+                        "className": "ts-alert-lead",
+                        "props": {
+                          "text": {
+                            "$t": "console:common.alertLead"
+                          }
+                        }
+                      },
+                      {
+                        "id": "assets-upload-error-message",
+                        "part": "shadcn:text",
+                        "props": {
+                          "variant": "inherit"
+                        },
+                        "bind": {
+                          "text": {
+                            "store": "ui",
+                            "select": "assetDialogError"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "assets-upload-dialog-actions",
+                    "part": "shadcn:stack",
+                    "className": "ts-dialog-f",
+                    "props": {
+                      "direction": "row",
+                      "gap": "2",
+                      "justify": "end"
+                    },
+                    "children": [
+                      {
+                        "id": "assets-upload-cancel",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:assets.cancel"
+                          },
+                          "variant": "ghost",
+                          "type": "button"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "close-dialog",
+                                "args": {
+                                  "dialog": "uploadAssetOpen"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "assets-upload-submit",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:assets.uploadSubmit"
+                          },
+                          "variant": "primary",
+                          "type": "submit",
+                          "testId": "assets-upload-submit"
+                        },
+                        "bind": {
+                          "disabled": {
+                            "store": "ui",
+                            "select": "assetUploading"
+                          },
+                          "ariaBusy": {
+                            "store": "ui",
+                            "select": "assetUploading"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

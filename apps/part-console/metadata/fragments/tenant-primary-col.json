@@ -1,0 +1,263 @@
+{
+  "id": "tenant-primary-col",
+  "title": {
+    "zh": "概览主栏",
+    "en": "Tenant primary col"
+  },
+  "root": {
+    "id": "tenant-primary-col",
+    "part": "shadcn:stack",
+    "className": "min-w-0 ts-overview-main",
+    "props": {
+      "gap": "6",
+      "direction": "column"
+    },
+    "children": [
+      {
+        "id": "tenant-hero",
+        "part": "shadcn:stack",
+        "className": "ts-page-head",
+        "props": {
+          "direction": "row",
+          "align": "end",
+          "gap": "6"
+        },
+        "children": [
+          {
+            "id": "tenant-head-text",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "1"
+            },
+            "children": [
+              {
+                "id": "tenant-title",
+                "part": "shadcn:heading",
+                "props": {
+                  "level": "1",
+                  "text": {
+                    "$t": "console:nav.overview"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "tenant-stat-strip",
+            "part": "shadcn:stack",
+            "className": "ts-stats",
+            "props": {
+              "direction": "row",
+              "gap": "0"
+            },
+            "template": {
+              "rows": {
+                "derive": "home-view",
+                "select": "stats"
+              },
+              "itemKey": "id"
+            },
+            "children": [
+              {
+                "id": "tenant-stat-strip-cell",
+                "part": "shadcn:stack",
+                "className": "ts-stat",
+                "props": {
+                  "gap": "0"
+                },
+                "children": [
+                  {
+                    "id": "tenant-stat-strip-label",
+                    "part": "shadcn:text",
+                    "className": "ts-k",
+                    "props": {
+                      "text": {
+                        "$item": "label"
+                      }
+                    }
+                  },
+                  {
+                    "id": "tenant-stat-strip-value",
+                    "part": "shadcn:text",
+                    "className": "ts-v ts-num",
+                    "props": {
+                      "text": {
+                        "$item": "value"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "tenant-hero-actions",
+            "part": "shadcn:stack",
+            "className": "ts-actions",
+            "props": {
+              "direction": "row",
+              "gap": "2"
+            },
+            "children": [
+              {
+                "id": "tenant-ws-demo-cta",
+                "part": "console-action-btn",
+                "props": {
+                  "label": {
+                    "$t": "console:tenant.exploreDemoBtn"
+                  },
+                  "variant": "ghost",
+                  "tabIndex": 0,
+                  "ariaLabel": {
+                    "$t": "console:tenant.exploreDemoBtn"
+                  },
+                  "testId": "explore-demo-btn"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "navigate-demo"
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "when": {
+              "derive": "home-view",
+              "select": "showExploreDemo"
+            }
+          }
+        ]
+      },
+      {
+        "id": "tenant-workspaces-panel",
+        "part": "",
+        "fragment": "tenant-workspaces-panel"
+      },
+      {
+        "id": "tenant-deleted-ws-panel",
+        "part": "",
+        "fragment": "tenant-deleted-ws-panel"
+      },
+      {
+        "id": "org-matrix-section",
+        "part": "shadcn:stack",
+        "className": "ts-table-card",
+        "props": {
+          "gap": "0",
+          "direction": "column"
+        },
+        "data": {
+          "testid": "org-inheritance-matrix"
+        },
+        "children": [
+          {
+            "id": "org-matrix-head",
+            "part": "shadcn:stack",
+            "className": "ts-table-card-head",
+            "props": {
+              "direction": "row",
+              "align": "center"
+            },
+            "children": [
+              {
+                "id": "org-matrix-heading",
+                "part": "shadcn:text",
+                "className": "ts-table-card-title",
+                "props": {
+                  "text": {
+                    "$t": "console:org.matrixTitle"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "org-matrix-table",
+            "part": "shadcn:table",
+            "className": "ts-table",
+            "children": [
+              {
+                "id": "org-matrix-table-header",
+                "part": "shadcn:table-header",
+                "children": [
+                  {
+                    "id": "org-matrix-table-head-row",
+                    "part": "shadcn:table-row",
+                    "children": [
+                      {
+                        "id": "org-matrix-table-h-kind",
+                        "part": "shadcn:table-head",
+                        "props": {
+                          "text": {
+                            "$t": "console:org.matrixColKind"
+                          }
+                        }
+                      },
+                      {
+                        "id": "org-matrix-table-h-orgDefined",
+                        "part": "shadcn:table-head",
+                        "className": "ts-actions",
+                        "props": {
+                          "text": {
+                            "$t": "console:org.matrixColOrg"
+                          },
+                          "align": "right"
+                        }
+                      },
+                      {
+                        "id": "org-matrix-table-h-wsOverrides",
+                        "part": "shadcn:table-head",
+                        "className": "ts-actions",
+                        "props": {
+                          "text": {
+                            "$t": "console:org.matrixColWs"
+                          },
+                          "align": "right"
+                        }
+                      },
+                      {
+                        "id": "org-matrix-table-h-projOverrides",
+                        "part": "shadcn:table-head",
+                        "className": "ts-actions",
+                        "props": {
+                          "text": {
+                            "$t": "console:org.matrixColProj"
+                          },
+                          "align": "right"
+                        }
+                      },
+                      {
+                        "id": "org-matrix-table-h-syncLabel",
+                        "part": "shadcn:table-head",
+                        "className": "ts-actions",
+                        "props": {
+                          "text": {
+                            "$t": "console:org.matrixColSync"
+                          },
+                          "align": "right"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "org-matrix-table-body",
+                "part": "",
+                "fragment": "org-matrix-table-body"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "workspace-delete-dialog",
+        "part": "",
+        "fragment": "workspace-delete-dialog"
+      }
+    ]
+  }
+}

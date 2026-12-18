@@ -140,33 +140,33 @@ const Node_workspace_presets_body_ref__presets_head = memo(
 )
 
 /**
- * Node "workspace-presets-body-ref__presets-table-h-name" · part shadcn:table-head ·
+ * Node "workspace-presets-body-ref__presets-table__presets-table-h-name" · part shadcn:table-head ·
  * pages/workspace-presets.json
  */
-const Node_workspace_presets_body_ref__presets_table_h_name = memo(
-  function Node_workspace_presets_body_ref__presets_table_h_name() {
+const Node_workspace_presets_body_ref__presets_table__presets_table_h_name = memo(
+  function Node_workspace_presets_body_ref__presets_table__presets_table_h_name() {
     const t = useT(i18n)
     return <Part_shadcn_table_head text={t('console:common.name')} />
   }
 )
 
 /**
- * Node "workspace-presets-body-ref__presets-table-h-id" · part shadcn:table-head ·
+ * Node "workspace-presets-body-ref__presets-table__presets-table-h-id" · part shadcn:table-head ·
  * pages/workspace-presets.json
  */
-const Node_workspace_presets_body_ref__presets_table_h_id = memo(
-  function Node_workspace_presets_body_ref__presets_table_h_id() {
+const Node_workspace_presets_body_ref__presets_table__presets_table_h_id = memo(
+  function Node_workspace_presets_body_ref__presets_table__presets_table_h_id() {
     const t = useT(i18n)
     return <Part_shadcn_table_head text={t('console:common.id')} />
   }
 )
 
 /**
- * Node "workspace-presets-body-ref__presets-table-h-version" · part shadcn:table-head ·
- * pages/workspace-presets.json
+ * Node "workspace-presets-body-ref__presets-table__presets-table-h-version" · part
+ * shadcn:table-head · pages/workspace-presets.json
  */
-const Node_workspace_presets_body_ref__presets_table_h_version = memo(
-  function Node_workspace_presets_body_ref__presets_table_h_version() {
+const Node_workspace_presets_body_ref__presets_table__presets_table_h_version = memo(
+  function Node_workspace_presets_body_ref__presets_table__presets_table_h_version() {
     const t = useT(i18n)
     const cond_0 = (useDerive_presets_audit_view() as any)?.['hasPresetVersion']
     if (!cond_0) return null
@@ -175,41 +175,41 @@ const Node_workspace_presets_body_ref__presets_table_h_version = memo(
 )
 
 /**
- * Node "workspace-presets-body-ref__presets-table-head-row" · part shadcn:table-row ·
- * pages/workspace-presets.json
+ * Node "workspace-presets-body-ref__presets-table__presets-table-head-row" · part shadcn:table-row
+ * · pages/workspace-presets.json
  */
-const Node_workspace_presets_body_ref__presets_table_head_row = memo(
-  function Node_workspace_presets_body_ref__presets_table_head_row() {
+const Node_workspace_presets_body_ref__presets_table__presets_table_head_row = memo(
+  function Node_workspace_presets_body_ref__presets_table__presets_table_head_row() {
     return (
       <Part_shadcn_table_row>
-        <Node_workspace_presets_body_ref__presets_table_h_name />
-        <Node_workspace_presets_body_ref__presets_table_h_id />
-        <Node_workspace_presets_body_ref__presets_table_h_version />
+        <Node_workspace_presets_body_ref__presets_table__presets_table_h_name />
+        <Node_workspace_presets_body_ref__presets_table__presets_table_h_id />
+        <Node_workspace_presets_body_ref__presets_table__presets_table_h_version />
       </Part_shadcn_table_row>
     )
   }
 )
 
 /**
- * Node "workspace-presets-body-ref__presets-table-header" · part shadcn:table-header ·
- * pages/workspace-presets.json
+ * Node "workspace-presets-body-ref__presets-table__presets-table-header" · part shadcn:table-header
+ * · pages/workspace-presets.json
  */
-const Node_workspace_presets_body_ref__presets_table_header = memo(
-  function Node_workspace_presets_body_ref__presets_table_header() {
+const Node_workspace_presets_body_ref__presets_table__presets_table_header = memo(
+  function Node_workspace_presets_body_ref__presets_table__presets_table_header() {
     return (
       <Part_shadcn_table_header>
-        <Node_workspace_presets_body_ref__presets_table_head_row />
+        <Node_workspace_presets_body_ref__presets_table__presets_table_head_row />
       </Part_shadcn_table_header>
     )
   }
 )
 
 /**
- * Node "workspace-presets-body-ref__presets-table-c-name-text" · part shadcn:text ·
+ * Node "workspace-presets-body-ref__presets-table__presets-table-c-name-text" · part shadcn:text ·
  * pages/workspace-presets.json
  */
-const Node_workspace_presets_body_ref__presets_table_c_name_text = memo(
-  function Node_workspace_presets_body_ref__presets_table_c_name_text(nodeProps: {
+const Node_workspace_presets_body_ref__presets_table__presets_table_c_name_text = memo(
+  function Node_workspace_presets_body_ref__presets_table__presets_table_c_name_text(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -227,11 +227,11 @@ const Node_workspace_presets_body_ref__presets_table_c_name_text = memo(
 )
 
 /**
- * Node "workspace-presets-body-ref__presets-table-c-name" · part shadcn:table-cell ·
+ * Node "workspace-presets-body-ref__presets-table__presets-table-c-name" · part shadcn:table-cell ·
  * pages/workspace-presets.json
  */
-const Node_workspace_presets_body_ref__presets_table_c_name = memo(
-  function Node_workspace_presets_body_ref__presets_table_c_name(nodeProps: {
+const Node_workspace_presets_body_ref__presets_table__presets_table_c_name = memo(
+  function Node_workspace_presets_body_ref__presets_table__presets_table_c_name(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -240,7 +240,7 @@ const Node_workspace_presets_body_ref__presets_table_c_name = memo(
     void itemIndex
     return (
       <Part_shadcn_table_cell>
-        <Node_workspace_presets_body_ref__presets_table_c_name_text
+        <Node_workspace_presets_body_ref__presets_table__presets_table_c_name_text
           item={item}
           itemIndex={itemIndex}
         />
@@ -250,11 +250,11 @@ const Node_workspace_presets_body_ref__presets_table_c_name = memo(
 )
 
 /**
- * Node "workspace-presets-body-ref__presets-table-c-id" · part shadcn:table-cell ·
+ * Node "workspace-presets-body-ref__presets-table__presets-table-c-id" · part shadcn:table-cell ·
  * pages/workspace-presets.json
  */
-const Node_workspace_presets_body_ref__presets_table_c_id = memo(
-  function Node_workspace_presets_body_ref__presets_table_c_id(nodeProps: {
+const Node_workspace_presets_body_ref__presets_table__presets_table_c_id = memo(
+  function Node_workspace_presets_body_ref__presets_table__presets_table_c_id(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -266,11 +266,11 @@ const Node_workspace_presets_body_ref__presets_table_c_id = memo(
 )
 
 /**
- * Node "workspace-presets-body-ref__presets-table-c-version-text" · part shadcn:text ·
- * pages/workspace-presets.json
+ * Node "workspace-presets-body-ref__presets-table__presets-table-c-version-text" · part shadcn:text
+ * · pages/workspace-presets.json
  */
-const Node_workspace_presets_body_ref__presets_table_c_version_text = memo(
-  function Node_workspace_presets_body_ref__presets_table_c_version_text(nodeProps: {
+const Node_workspace_presets_body_ref__presets_table__presets_table_c_version_text = memo(
+  function Node_workspace_presets_body_ref__presets_table__presets_table_c_version_text(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -282,11 +282,11 @@ const Node_workspace_presets_body_ref__presets_table_c_version_text = memo(
 )
 
 /**
- * Node "workspace-presets-body-ref__presets-table-c-version" · part shadcn:table-cell ·
- * pages/workspace-presets.json
+ * Node "workspace-presets-body-ref__presets-table__presets-table-c-version" · part
+ * shadcn:table-cell · pages/workspace-presets.json
  */
-const Node_workspace_presets_body_ref__presets_table_c_version = memo(
-  function Node_workspace_presets_body_ref__presets_table_c_version(nodeProps: {
+const Node_workspace_presets_body_ref__presets_table__presets_table_c_version = memo(
+  function Node_workspace_presets_body_ref__presets_table__presets_table_c_version(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -297,7 +297,7 @@ const Node_workspace_presets_body_ref__presets_table_c_version = memo(
     if (!cond_0) return null
     return (
       <Part_shadcn_table_cell>
-        <Node_workspace_presets_body_ref__presets_table_c_version_text
+        <Node_workspace_presets_body_ref__presets_table__presets_table_c_version_text
           item={item}
           itemIndex={itemIndex}
         />
@@ -307,11 +307,11 @@ const Node_workspace_presets_body_ref__presets_table_c_version = memo(
 )
 
 /**
- * Node "workspace-presets-body-ref__presets-table-row" · part shadcn:table-row ·
+ * Node "workspace-presets-body-ref__presets-table__presets-table-row" · part shadcn:table-row ·
  * pages/workspace-presets.json
  */
-const Node_workspace_presets_body_ref__presets_table_row = memo(
-  function Node_workspace_presets_body_ref__presets_table_row(nodeProps: {
+const Node_workspace_presets_body_ref__presets_table__presets_table_row = memo(
+  function Node_workspace_presets_body_ref__presets_table__presets_table_row(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -320,9 +320,15 @@ const Node_workspace_presets_body_ref__presets_table_row = memo(
     void itemIndex
     return (
       <Part_shadcn_table_row>
-        <Node_workspace_presets_body_ref__presets_table_c_name item={item} itemIndex={itemIndex} />
-        <Node_workspace_presets_body_ref__presets_table_c_id item={item} itemIndex={itemIndex} />
-        <Node_workspace_presets_body_ref__presets_table_c_version
+        <Node_workspace_presets_body_ref__presets_table__presets_table_c_name
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_workspace_presets_body_ref__presets_table__presets_table_c_id
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_workspace_presets_body_ref__presets_table__presets_table_c_version
           item={item}
           itemIndex={itemIndex}
         />
@@ -332,16 +338,16 @@ const Node_workspace_presets_body_ref__presets_table_row = memo(
 )
 
 /**
- * Node "workspace-presets-body-ref__presets-table-body" · part shadcn:table-body ·
+ * Node "workspace-presets-body-ref__presets-table__presets-table-body" · part shadcn:table-body ·
  * pages/workspace-presets.json
  */
-const Node_workspace_presets_body_ref__presets_table_body = memo(
-  function Node_workspace_presets_body_ref__presets_table_body() {
+const Node_workspace_presets_body_ref__presets_table__presets_table_body = memo(
+  function Node_workspace_presets_body_ref__presets_table__presets_table_body() {
     const tplRows = (useDerive_presets_audit_view() as any)?.['presetRows']
     return (
       <Part_shadcn_table_body>
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_workspace_presets_body_ref__presets_table_row
+          <Node_workspace_presets_body_ref__presets_table__presets_table_row
             key={String((item as any)?.['id'] ?? itemIndex)}
             item={item}
             itemIndex={itemIndex}
@@ -362,8 +368,8 @@ const Node_workspace_presets_body_ref__presets_table = memo(
     if (!cond_0) return null
     return (
       <Part_shadcn_table className={'ts-table'}>
-        <Node_workspace_presets_body_ref__presets_table_header />
-        <Node_workspace_presets_body_ref__presets_table_body />
+        <Node_workspace_presets_body_ref__presets_table__presets_table_header />
+        <Node_workspace_presets_body_ref__presets_table__presets_table_body />
       </Part_shadcn_table>
     )
   }

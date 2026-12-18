@@ -1,0 +1,335 @@
+{
+  "id": "members-invite-dialog",
+  "title": {
+    "zh": "邀请成员",
+    "en": "Members invite dialog"
+  },
+  "root": {
+    "id": "members-invite-dialog",
+    "part": "shadcn:dialog",
+    "when": {
+      "store": "ui",
+      "select": "inviteMemberOpen"
+    },
+    "bind": {
+      "open": {
+        "store": "ui",
+        "select": "inviteMemberOpen"
+      }
+    },
+    "on": {
+      "openChange": {
+        "steps": [
+          {
+            "effect": "close-dialog",
+            "args": {
+              "dialog": "inviteMemberOpen"
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "id": "members-invite-dialog-content",
+        "part": "shadcn:dialog-content",
+        "className": "ts-dialog",
+        "children": [
+          {
+            "id": "members-invite-dialog-header",
+            "part": "shadcn:dialog-header",
+            "className": "ts-dialog-h",
+            "children": [
+              {
+                "id": "members-invite-dialog-title",
+                "part": "shadcn:dialog-title",
+                "props": {
+                  "text": {
+                    "$t": "console:members.inviteDialogTitle"
+                  }
+                }
+              },
+              {
+                "id": "members-invite-dialog-description",
+                "part": "shadcn:dialog-description",
+                "props": {
+                  "text": {
+                    "$t": "console:members.inviteDialogDesc"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "members-invite-dialog-body",
+            "part": "shadcn:stack",
+            "className": "ts-dialog-b",
+            "props": {
+              "gap": "0"
+            },
+            "children": [
+              {
+                "id": "members-invite-form",
+                "part": "console-form-box",
+                "className": "ts-form",
+                "on": {
+                  "submit": {
+                    "steps": [
+                      {
+                        "effect": "invite-member"
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "invite-email-field",
+                    "part": "console-auth-field",
+                    "props": {
+                      "fieldId": "invite-member-email",
+                      "type": "email",
+                      "label": {
+                        "$t": "console:members.emailLabel"
+                      },
+                      "placeholder": {
+                        "$t": "console:members.emailExample"
+                      },
+                      "required": true,
+                      "autoFocus": true
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "forms",
+                        "select": "inviteEmail"
+                      },
+                      "error": {
+                        "store": "ui",
+                        "select": "inviteEmailError"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "forms",
+                              "select": "inviteEmail"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          },
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "inviteEmailError"
+                            },
+                            "value": ""
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "invite-role-field",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "gap": "2"
+                    },
+                    "children": [
+                      {
+                        "id": "invite-role-label",
+                        "part": "shadcn:text",
+                        "className": "ts-field-label",
+                        "props": {
+                          "text": {
+                            "$t": "console:members.roleLabel"
+                          }
+                        }
+                      },
+                      {
+                        "id": "invite-role-picker",
+                        "part": "shadcn:radio-group",
+                        "className": "ts-choices ts-choices-compact",
+                        "props": {
+                          "orientation": "horizontal"
+                        },
+                        "aria": {
+                          "label": {
+                            "$t": "console:members.roleLabel"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "inviteRole"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "inviteRole"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "template": {
+                          "rows": {
+                            "derive": "invites-view",
+                            "select": "inviteRoleOptions"
+                          },
+                          "itemKey": "id"
+                        },
+                        "children": [
+                          {
+                            "id": "invite-role-picker-option",
+                            "part": "shadcn:radio-card",
+                            "className": "ts-choice",
+                            "props": {
+                              "value": {
+                                "$item": "id"
+                              },
+                              "disabled": {
+                                "$item": "disabled"
+                              }
+                            },
+                            "children": [
+                              {
+                                "id": "invite-role-picker-option-text",
+                                "part": "shadcn:text",
+                                "props": {
+                                  "variant": "inherit"
+                                },
+                                "bind": {
+                                  "text": {
+                                    "$item": "label"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "invite-error",
+                    "part": "shadcn:stack",
+                    "className": "ts-alert",
+                    "when": {
+                      "store": "ui",
+                      "select": "dialogError"
+                    },
+                    "aria": {
+                      "role": "alert"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "gap": "3",
+                      "align": "start"
+                    },
+                    "children": [
+                      {
+                        "id": "invite-error-lead",
+                        "part": "shadcn:text",
+                        "className": "ts-alert-lead",
+                        "props": {
+                          "text": {
+                            "$t": "console:common.alertLead"
+                          }
+                        }
+                      },
+                      {
+                        "id": "invite-error-message",
+                        "part": "shadcn:text",
+                        "props": {
+                          "variant": "inherit"
+                        },
+                        "bind": {
+                          "text": {
+                            "store": "ui",
+                            "select": "dialogError"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "invite-actions",
+                    "part": "shadcn:stack",
+                    "className": "ts-dialog-f",
+                    "props": {
+                      "direction": "row",
+                      "gap": "2",
+                      "justify": "end"
+                    },
+                    "children": [
+                      {
+                        "id": "invite-cancel-btn",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:delivery.cancel"
+                          },
+                          "variant": "ghost",
+                          "type": "button"
+                        },
+                        "bind": {
+                          "disabled": {
+                            "store": "ui",
+                            "select": "dialogBusy"
+                          }
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "close-dialog",
+                                "args": {
+                                  "dialog": "inviteMemberOpen"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "invite-submit-btn",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:member.inviteBtn"
+                          },
+                          "variant": "primary",
+                          "type": "submit",
+                          "testId": "invite-submit-btn"
+                        },
+                        "bind": {
+                          "disabled": {
+                            "store": "ui",
+                            "select": "dialogBusy"
+                          },
+                          "ariaBusy": {
+                            "store": "ui",
+                            "select": "dialogBusy"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

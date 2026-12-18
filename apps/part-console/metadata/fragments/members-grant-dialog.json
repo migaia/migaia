@@ -1,0 +1,368 @@
+{
+  "id": "members-grant-dialog",
+  "title": {
+    "zh": "授权设置",
+    "en": "Members grant dialog"
+  },
+  "root": {
+    "id": "members-grant-dialog",
+    "part": "shadcn:dialog",
+    "when": {
+      "store": "ui",
+      "select": "editGrantOpen"
+    },
+    "bind": {
+      "open": {
+        "store": "ui",
+        "select": "editGrantOpen"
+      }
+    },
+    "on": {
+      "openChange": {
+        "steps": [
+          {
+            "effect": "close-dialog",
+            "args": {
+              "dialog": "editGrantOpen"
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "id": "members-grant-dialog-content",
+        "part": "shadcn:dialog-content",
+        "className": "ts-dialog",
+        "children": [
+          {
+            "id": "members-grant-dialog-header",
+            "part": "shadcn:dialog-header",
+            "className": "ts-dialog-h",
+            "children": [
+              {
+                "id": "members-grant-dialog-title",
+                "part": "shadcn:dialog-title",
+                "props": {
+                  "text": {
+                    "$t": "console:member.editGrantTitle"
+                  }
+                }
+              },
+              {
+                "id": "members-grant-dialog-description",
+                "part": "shadcn:dialog-description",
+                "props": {
+                  "text": {
+                    "$t": "console:member.editGrantDesc"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "members-grant-dialog-body",
+            "part": "shadcn:stack",
+            "className": "ts-dialog-b",
+            "props": {
+              "gap": "0"
+            },
+            "children": [
+              {
+                "id": "members-grant-form",
+                "part": "console-form-box",
+                "className": "ts-form",
+                "on": {
+                  "submit": {
+                    "steps": [
+                      {
+                        "effect": "grant-workspace"
+                      },
+                      {
+                        "effect": "close-dialog-if-ok",
+                        "args": {
+                          "dialog": "editGrantOpen"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "members-grant-target",
+                    "part": "shadcn:text",
+                    "bind": {
+                      "text": {
+                        "store": "ui",
+                        "select": "selectedMemberName"
+                      }
+                    }
+                  },
+                  {
+                    "id": "members-grant-ws-field",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "gap": "1"
+                    },
+                    "children": [
+                      {
+                        "id": "members-grant-ws-label",
+                        "part": "shadcn:label",
+                        "props": {
+                          "text": {
+                            "$t": "console:member.workspaceIdLabel"
+                          },
+                          "htmlFor": "member-grant-ws-select"
+                        }
+                      },
+                      {
+                        "id": "members-grant-ws-select",
+                        "part": "shadcn:select",
+                        "bind": {
+                          "value": {
+                            "store": "ui",
+                            "select": "grantWorkspaceId"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "grantWorkspaceId"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "children": [
+                          {
+                            "id": "members-grant-ws-trigger",
+                            "part": "shadcn:select-trigger",
+                            "props": {
+                              "placeholder": {
+                                "$t": "console:member.workspaceIdPlaceholder"
+                              },
+                              "testId": "member-grant-ws-select",
+                              "id": "member-grant-ws-select"
+                            }
+                          },
+                          {
+                            "id": "members-grant-ws-options",
+                            "part": "shadcn:select-content",
+                            "template": {
+                              "rows": {
+                                "derive": "members-outbox-view",
+                                "select": "grantWorkspaceOptions"
+                              },
+                              "itemKey": "id"
+                            },
+                            "children": [
+                              {
+                                "id": "members-grant-ws-option",
+                                "part": "shadcn:select-item",
+                                "bind": {
+                                  "value": {
+                                    "$item": "id"
+                                  },
+                                  "text": {
+                                    "$item": "label"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "members-grant-access-picker-label",
+                    "part": "shadcn:text",
+                    "className": "ts-field-label",
+                    "props": {
+                      "text": {
+                        "$t": "console:member.accessLabel"
+                      }
+                    }
+                  },
+                  {
+                    "id": "members-grant-access-picker",
+                    "part": "shadcn:radio-group",
+                    "className": "ts-choices ts-choices-compact",
+                    "props": {
+                      "orientation": "horizontal"
+                    },
+                    "aria": {
+                      "label": {
+                        "$t": "console:member.accessLabel"
+                      }
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "ui",
+                        "select": "grantAccess"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "grantAccess"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "template": {
+                      "rows": {
+                        "derive": "members-outbox-view",
+                        "select": "grantAccessOptions"
+                      },
+                      "itemKey": "id"
+                    },
+                    "children": [
+                      {
+                        "id": "members-grant-access-picker-option",
+                        "part": "shadcn:radio-card",
+                        "className": "ts-choice",
+                        "props": {
+                          "value": {
+                            "$item": "id"
+                          },
+                          "disabled": {
+                            "$item": "disabled"
+                          }
+                        },
+                        "children": [
+                          {
+                            "id": "members-grant-access-picker-option-text",
+                            "part": "shadcn:text",
+                            "props": {
+                              "variant": "inherit"
+                            },
+                            "bind": {
+                              "text": {
+                                "$item": "label"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "members-grant-form-error",
+                    "part": "shadcn:stack",
+                    "className": "ts-alert",
+                    "when": {
+                      "store": "ui",
+                      "select": "dialogError"
+                    },
+                    "aria": {
+                      "role": "alert"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "gap": "3",
+                      "align": "start"
+                    },
+                    "children": [
+                      {
+                        "id": "members-grant-form-error-lead",
+                        "part": "shadcn:text",
+                        "className": "ts-alert-lead",
+                        "props": {
+                          "text": {
+                            "$t": "console:common.alertLead"
+                          }
+                        }
+                      },
+                      {
+                        "id": "members-grant-form-error-message",
+                        "part": "shadcn:text",
+                        "props": {
+                          "variant": "inherit"
+                        },
+                        "bind": {
+                          "text": {
+                            "store": "ui",
+                            "select": "dialogError"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "members-grant-actions",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "direction": "row",
+                      "gap": "2"
+                    },
+                    "children": [
+                      {
+                        "id": "members-grant-submit",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:member.grantBtn"
+                          },
+                          "variant": "primary",
+                          "type": "submit",
+                          "testId": "member-grant-submit-btn"
+                        },
+                        "bind": {
+                          "disabled": {
+                            "store": "ui",
+                            "select": "dialogBusy"
+                          },
+                          "ariaBusy": {
+                            "store": "ui",
+                            "select": "dialogBusy"
+                          }
+                        }
+                      },
+                      {
+                        "id": "members-revoke-btn",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:member.revokeBtn"
+                          },
+                          "variant": "ghost",
+                          "testId": "member-revoke-btn"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "confirm-open",
+                                "args": {
+                                  "kind": "revokeGrant"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

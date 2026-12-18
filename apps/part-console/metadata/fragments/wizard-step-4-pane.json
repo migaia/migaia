@@ -1,0 +1,330 @@
+{
+  "id": "wizard-step-4-pane",
+  "title": {
+    "zh": "新建项目：仓库",
+    "en": "Wizard step 4 pane"
+  },
+  "root": {
+    "id": "wizard-step-4-pane",
+    "part": "shadcn:stepper-panel",
+    "props": {
+      "testId": "wizard-step-4-pane"
+    },
+    "children": [
+      {
+        "id": "create-proj-theme-mode-group",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "column",
+          "gap": "3",
+          "align": "stretch"
+        },
+        "children": [
+          {
+            "id": "create-proj-theme-mode-heading",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "row",
+              "gap": "1",
+              "align": "center"
+            },
+            "children": [
+              {
+                "id": "create-proj-theme-mode-label",
+                "part": "shadcn:text",
+                "className": "ts-field-label",
+                "props": {
+                  "text": {
+                    "$t": "console:project.themeModeLabel"
+                  }
+                }
+              },
+              {
+                "id": "create-proj-theme-mode-hint",
+                "part": "shadcn:tooltip",
+                "props": {
+                  "delayDuration": 150
+                },
+                "children": [
+                  {
+                    "id": "create-proj-theme-mode-hint-trigger",
+                    "part": "shadcn:tooltip-trigger",
+                    "props": {},
+                    "children": [
+                      {
+                        "id": "create-proj-theme-mode-hint-btn",
+                        "part": "shadcn:button",
+                        "props": {
+                          "variant": "ghost",
+                          "size": "icon",
+                          "icon": "info",
+                          "testId": "create-proj-theme-mode-hint-btn"
+                        },
+                        "aria": {
+                          "label": {
+                            "$t": "console:wizard.themeModeHint"
+                          }
+                        },
+                        "className": "size-6 text-[var(--text-3)] [&_svg]:size-3.5"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "create-proj-theme-mode-hint-content",
+                    "part": "shadcn:tooltip-content",
+                    "props": {
+                      "side": "top",
+                      "text": {
+                        "$t": "console:project.themeModeDesc"
+                      }
+                    },
+                    "className": "max-w-xs leading-relaxed"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "create-proj-theme-mode",
+            "part": "shadcn:radio-group",
+            "className": "ts-choices",
+            "props": {
+              "orientation": "horizontal"
+            },
+            "aria": {
+              "label": {
+                "$t": "console:project.themeModeLabel"
+              }
+            },
+            "template": {
+              "rows": {
+                "derive": "workspace-wizard-view",
+                "select": "themeModeOptions"
+              },
+              "itemKey": "id"
+            },
+            "children": [
+              {
+                "id": "create-proj-theme-mode-option",
+                "part": "shadcn:radio-card",
+                "className": "ts-choice",
+                "props": {
+                  "value": {
+                    "$item": "id"
+                  },
+                  "testId": {
+                    "$item": "testId"
+                  }
+                },
+                "children": [
+                  {
+                    "id": "create-proj-theme-mode-option-title",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "label"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "field": "newProjectThemeMode"
+          },
+          {
+            "id": "create-proj-theme-example",
+            "part": "shadcn:text",
+            "className": "block whitespace-pre-wrap break-words font-mono text-xs leading-[1.6] p-4 rounded-[var(--r-ctl)] bg-[var(--bg)] text-[var(--text-2)]",
+            "data": {
+              "testid": "create-proj-theme-example"
+            },
+            "bind": {
+              "text": {
+                "derive": "new-project-draft",
+                "select": "themeExample",
+                "params": {
+                  "themeMode": {
+                    "$field": "newProjectThemeMode"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "wizard-advanced-toggle",
+        "part": "console-action-btn",
+        "props": {
+          "label": {
+            "$t": "console:wizard.advancedToggle"
+          },
+          "variant": "disclosure",
+          "testId": "wizard-advanced-toggle"
+        },
+        "on": {
+          "press": {
+            "steps": [
+              {
+                "effect": "toggle-advanced",
+                "args": {
+                  "field": "wizardAdvancedOpen"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "wizard-advanced-pane",
+        "part": "shadcn:stack",
+        "when": {
+          "derive": "workspace-wizard-view",
+          "select": "wizardAdvancedOpen"
+        },
+        "props": {
+          "direction": "column",
+          "gap": "5"
+        },
+        "children": [
+          {
+            "id": "create-proj-manifest-group",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "column",
+              "gap": "2",
+              "align": "stretch"
+            },
+            "children": [
+              {
+                "id": "create-proj-manifest-label",
+                "part": "shadcn:text",
+                "className": "ts-field-label",
+                "props": {
+                  "text": {
+                    "$t": "console:project.manifestPreviewLabel"
+                  }
+                }
+              },
+              {
+                "id": "create-proj-manifest-preview",
+                "part": "shadcn:text",
+                "className": "block whitespace-pre-wrap max-h-[200px] overflow-y-auto font-mono text-xs p-3 rounded border border-[var(--line-soft)] bg-[var(--bg)]",
+                "data": {
+                  "testid": "derived-manifest-preview"
+                },
+                "bind": {
+                  "text": {
+                    "derive": "new-project-draft",
+                    "select": "derivedManifestPreview",
+                    "params": {
+                      "title": {
+                        "$field": "newProjectTitle"
+                      },
+                      "id": {
+                        "$field": "newProjectId"
+                      },
+                      "preset": {
+                        "$field": "newProjectPreset"
+                      },
+                      "scope": {
+                        "$field": "newProjectScope"
+                      },
+                      "themeMode": {
+                        "$field": "newProjectThemeMode"
+                      },
+                      "entryCss": {
+                        "$field": "newProjectEntryCss"
+                      },
+                      "repo": {
+                        "$field": "newProjectRepoUrl"
+                      },
+                      "script": {
+                        "$field": "newProjectCustomScript"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "create-proj-entry-css-group",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "column",
+              "gap": "2",
+              "align": "stretch"
+            },
+            "children": [
+              {
+                "id": "create-proj-entry-css-label",
+                "part": "shadcn:text",
+                "className": "ts-field-label",
+                "props": {
+                  "text": {
+                    "$t": "console:project.entryCssLabel"
+                  }
+                }
+              },
+              {
+                "id": "create-proj-entry-css",
+                "part": "shadcn:select",
+                "field": "newProjectEntryCss",
+                "children": [
+                  {
+                    "id": "create-proj-entry-css-trigger",
+                    "part": "shadcn:select-trigger",
+                    "props": {
+                      "id": "create-proj-entry-css-trigger",
+                      "testId": "create-proj-entry-css-select"
+                    },
+                    "aria": {
+                      "label": {
+                        "$t": "console:project.entryCssLabel"
+                      }
+                    },
+                    "className": "w-full"
+                  },
+                  {
+                    "id": "create-proj-entry-css-options",
+                    "part": "shadcn:select-content",
+                    "template": {
+                      "rows": {
+                        "derive": "workspace-wizard-view",
+                        "select": "entryCssOptions"
+                      },
+                      "itemKey": "id"
+                    },
+                    "children": [
+                      {
+                        "id": "create-proj-entry-css-option",
+                        "part": "shadcn:select-item",
+                        "bind": {
+                          "value": {
+                            "$item": "id"
+                          },
+                          "text": {
+                            "$item": "label"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "className": "grid gap-4",
+    "bind": {
+      "step": {
+        "derive": "workspace-wizard-view",
+        "select": "styleStep"
+      }
+    }
+  }
+}

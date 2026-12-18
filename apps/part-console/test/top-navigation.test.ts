@@ -2,10 +2,10 @@
  * Navigation of the console shell: the pages of the open scope sit in the top bar, and the left
  * sidebar only carries a second level, so a page without one has no sidebar.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeShellNavView } from '../metadata/derives/shell-nav-view.ts'
 import { buildShellCrumbs } from '../metadata/helpers/shell-crumbs.ts'
+import { readComposed } from './composed-metadata.ts'
 
 /** Metadata node read by this test. */
 type INode = {
@@ -20,7 +20,7 @@ type INode = {
 /** Root node of the console shell. */
 const SHELL = (
   JSON.parse(
-    readFileSync(new URL('../metadata/fragments/console-shell.json', import.meta.url), 'utf8')
+    readComposed(new URL('../metadata/fragments/console-shell.json', import.meta.url))
   ) as { readonly root: INode }
 ).root
 

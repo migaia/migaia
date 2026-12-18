@@ -172,273 +172,311 @@ const Node_history_empty = memo(function Node_history_empty() {
   )
 })
 
-/** Node "history-table-h-kind" · part shadcn:table-head · pages/history.json */
-const Node_history_table_h_kind = memo(function Node_history_table_h_kind() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:history.colKind')} />
-})
+/** Node "history-table__history-table-h-kind" · part shadcn:table-head · pages/history.json */
+const Node_history_table__history_table_h_kind = memo(
+  function Node_history_table__history_table_h_kind() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:history.colKind')} />
+  }
+)
 
-/** Node "history-table-h-name" · part shadcn:table-head · pages/history.json */
-const Node_history_table_h_name = memo(function Node_history_table_h_name() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:history.colName')} />
-})
+/** Node "history-table__history-table-h-name" · part shadcn:table-head · pages/history.json */
+const Node_history_table__history_table_h_name = memo(
+  function Node_history_table__history_table_h_name() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:history.colName')} />
+  }
+)
 
-/** Node "history-table-h-note" · part shadcn:table-head · pages/history.json */
-const Node_history_table_h_note = memo(function Node_history_table_h_note() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:history.colNote')} />
-})
+/** Node "history-table__history-table-h-note" · part shadcn:table-head · pages/history.json */
+const Node_history_table__history_table_h_note = memo(
+  function Node_history_table__history_table_h_note() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:history.colNote')} />
+  }
+)
 
-/** Node "history-table-h-time" · part shadcn:table-head · pages/history.json */
-const Node_history_table_h_time = memo(function Node_history_table_h_time() {
-  const t = useT(i18n)
-  return <Part_shadcn_table_head text={t('console:history.colTime')} />
-})
+/** Node "history-table__history-table-h-time" · part shadcn:table-head · pages/history.json */
+const Node_history_table__history_table_h_time = memo(
+  function Node_history_table__history_table_h_time() {
+    const t = useT(i18n)
+    return <Part_shadcn_table_head text={t('console:history.colTime')} />
+  }
+)
 
-/** Node "history-table-h-actions" · part shadcn:table-head · pages/history.json */
-const Node_history_table_h_actions = memo(function Node_history_table_h_actions() {
-  const t = useT(i18n)
-  return (
-    <Part_shadcn_table_head
-      text={t('console:history.colActions')}
-      align={'right'}
-      className={'ts-actions'}
-    />
-  )
-})
+/** Node "history-table__history-table-h-actions" · part shadcn:table-head · pages/history.json */
+const Node_history_table__history_table_h_actions = memo(
+  function Node_history_table__history_table_h_actions() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_table_head
+        text={t('console:history.colActions')}
+        align={'right'}
+        className={'ts-actions'}
+      />
+    )
+  }
+)
 
-/** Node "history-table-head-row" · part shadcn:table-row · pages/history.json */
-const Node_history_table_head_row = memo(function Node_history_table_head_row() {
-  return (
-    <Part_shadcn_table_row>
-      <Node_history_table_h_kind />
-      <Node_history_table_h_name />
-      <Node_history_table_h_note />
-      <Node_history_table_h_time />
-      <Node_history_table_h_actions />
-    </Part_shadcn_table_row>
-  )
-})
+/** Node "history-table__history-table-head-row" · part shadcn:table-row · pages/history.json */
+const Node_history_table__history_table_head_row = memo(
+  function Node_history_table__history_table_head_row() {
+    return (
+      <Part_shadcn_table_row>
+        <Node_history_table__history_table_h_kind />
+        <Node_history_table__history_table_h_name />
+        <Node_history_table__history_table_h_note />
+        <Node_history_table__history_table_h_time />
+        <Node_history_table__history_table_h_actions />
+      </Part_shadcn_table_row>
+    )
+  }
+)
 
-/** Node "history-table-header" · part shadcn:table-header · pages/history.json */
-const Node_history_table_header = memo(function Node_history_table_header() {
-  return (
-    <Part_shadcn_table_header>
-      <Node_history_table_head_row />
-    </Part_shadcn_table_header>
-  )
-})
+/** Node "history-table__history-table-header" · part shadcn:table-header · pages/history.json */
+const Node_history_table__history_table_header = memo(
+  function Node_history_table__history_table_header() {
+    return (
+      <Part_shadcn_table_header>
+        <Node_history_table__history_table_head_row />
+      </Part_shadcn_table_header>
+    )
+  }
+)
 
-/** Node "history-table-c-kind-text" · part shadcn:text · pages/history.json */
-const Node_history_table_c_kind_text = memo(function Node_history_table_c_kind_text(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_text
-      variant={'inherit'}
-      text={(item as any)?.['kind'] as any}
-      className={'ts-tag'}
-    />
-  )
-})
+/** Node "history-table__history-table-c-kind-text" · part shadcn:text · pages/history.json */
+const Node_history_table__history_table_c_kind_text = memo(
+  function Node_history_table__history_table_c_kind_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['kind'] as any}
+        className={'ts-tag'}
+      />
+    )
+  }
+)
 
-/** Node "history-table-c-kind" · part shadcn:table-cell · pages/history.json */
-const Node_history_table_c_kind = memo(function Node_history_table_c_kind(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell>
-      <Node_history_table_c_kind_text item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_cell>
-  )
-})
+/** Node "history-table__history-table-c-kind" · part shadcn:table-cell · pages/history.json */
+const Node_history_table__history_table_c_kind = memo(
+  function Node_history_table__history_table_c_kind(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell>
+        <Node_history_table__history_table_c_kind_text item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
 
-/** Node "history-table-c-name-text" · part shadcn:text · pages/history.json */
-const Node_history_table_c_name_text = memo(function Node_history_table_c_name_text(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_text
-      variant={'inherit'}
-      text={(item as any)?.['name'] as any}
-      className={'font-bold'}
-    />
-  )
-})
+/** Node "history-table__history-table-c-name-text" · part shadcn:text · pages/history.json */
+const Node_history_table__history_table_c_name_text = memo(
+  function Node_history_table__history_table_c_name_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['name'] as any}
+        className={'font-bold'}
+      />
+    )
+  }
+)
 
-/** Node "history-table-c-name" · part shadcn:table-cell · pages/history.json */
-const Node_history_table_c_name = memo(function Node_history_table_c_name(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell>
-      <Node_history_table_c_name_text item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_cell>
-  )
-})
+/** Node "history-table__history-table-c-name" · part shadcn:table-cell · pages/history.json */
+const Node_history_table__history_table_c_name = memo(
+  function Node_history_table__history_table_c_name(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell>
+        <Node_history_table__history_table_c_name_text item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
 
-/** Node "history-table-c-note-text" · part shadcn:text · pages/history.json */
-const Node_history_table_c_note_text = memo(function Node_history_table_c_note_text(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['title'] as any} />
-})
+/** Node "history-table__history-table-c-note-text" · part shadcn:text · pages/history.json */
+const Node_history_table__history_table_c_note_text = memo(
+  function Node_history_table__history_table_c_note_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['title'] as any} />
+  }
+)
 
-/** Node "history-table-c-note" · part shadcn:table-cell · pages/history.json */
-const Node_history_table_c_note = memo(function Node_history_table_c_note(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell>
-      <Node_history_table_c_note_text item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_cell>
-  )
-})
+/** Node "history-table__history-table-c-note" · part shadcn:table-cell · pages/history.json */
+const Node_history_table__history_table_c_note = memo(
+  function Node_history_table__history_table_c_note(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell>
+        <Node_history_table__history_table_c_note_text item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
 
-/** Node "history-table-c-time-text" · part shadcn:text · pages/history.json */
-const Node_history_table_c_time_text = memo(function Node_history_table_c_time_text(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['createdAt'] as any} />
-})
+/** Node "history-table__history-table-c-time-text" · part shadcn:text · pages/history.json */
+const Node_history_table__history_table_c_time_text = memo(
+  function Node_history_table__history_table_c_time_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['createdAt'] as any} />
+  }
+)
 
-/** Node "history-table-c-time" · part shadcn:table-cell · pages/history.json */
-const Node_history_table_c_time = memo(function Node_history_table_c_time(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell>
-      <Node_history_table_c_time_text item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_cell>
-  )
-})
+/** Node "history-table__history-table-c-time" · part shadcn:table-cell · pages/history.json */
+const Node_history_table__history_table_c_time = memo(
+  function Node_history_table__history_table_c_time(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell>
+        <Node_history_table__history_table_c_time_text item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
 
-/** Node "history-restore-btn" · part console-action-btn · pages/history.json */
-const Node_history_restore_btn = memo(function Node_history_restore_btn(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  const cond_0 = (useDerive_project_view() as any)?.['canWrite']
-  const genRef_press = useRef(0)
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_history_open_restore({
-          value: (item as any)?.['ref'],
-          name: (item as any)?.['name']
-        })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
+/** Node "history-table__history-restore-btn" · part console-action-btn · pages/history.json */
+const Node_history_table__history_restore_btn = memo(
+  function Node_history_table__history_restore_btn(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
       }
-    },
-    [item, itemIndex]
-  )
-  if (!cond_0) return null
-  return (
-    <Part_console_action_btn
-      label={t('console:history.restoreBtn')}
-      variant={'ghost'}
-      onPress={onPress}
-    />
-  )
-})
+    }, [])
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const cond_0 = (useDerive_project_view() as any)?.['canWrite']
+    const genRef_press = useRef(0)
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_history_open_restore({
+            value: (item as any)?.['ref'],
+            name: (item as any)?.['name']
+          })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
+    if (!cond_0) return null
+    return (
+      <Part_console_action_btn
+        label={t('console:history.restoreBtn')}
+        variant={'ghost'}
+        onPress={onPress}
+      />
+    )
+  }
+)
 
-/** Node "history-table-c-actions" · part shadcn:table-cell · pages/history.json */
-const Node_history_table_c_actions = memo(function Node_history_table_c_actions(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_cell align={'right'} className={'ts-actions'}>
-      <Node_history_restore_btn item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_cell>
-  )
-})
+/** Node "history-table__history-table-c-actions" · part shadcn:table-cell · pages/history.json */
+const Node_history_table__history_table_c_actions = memo(
+  function Node_history_table__history_table_c_actions(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_cell align={'right'} className={'ts-actions'}>
+        <Node_history_table__history_restore_btn item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_cell>
+    )
+  }
+)
 
-/** Node "history-table-row" · part shadcn:table-row · pages/history.json */
-const Node_history_table_row = memo(function Node_history_table_row(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  return (
-    <Part_shadcn_table_row>
-      <Node_history_table_c_kind item={item} itemIndex={itemIndex} />
-      <Node_history_table_c_name item={item} itemIndex={itemIndex} />
-      <Node_history_table_c_note item={item} itemIndex={itemIndex} />
-      <Node_history_table_c_time item={item} itemIndex={itemIndex} />
-      <Node_history_table_c_actions item={item} itemIndex={itemIndex} />
-    </Part_shadcn_table_row>
-  )
-})
+/** Node "history-table__history-table-row" · part shadcn:table-row · pages/history.json */
+const Node_history_table__history_table_row = memo(
+  function Node_history_table__history_table_row(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_table_row>
+        <Node_history_table__history_table_c_kind item={item} itemIndex={itemIndex} />
+        <Node_history_table__history_table_c_name item={item} itemIndex={itemIndex} />
+        <Node_history_table__history_table_c_note item={item} itemIndex={itemIndex} />
+        <Node_history_table__history_table_c_time item={item} itemIndex={itemIndex} />
+        <Node_history_table__history_table_c_actions item={item} itemIndex={itemIndex} />
+      </Part_shadcn_table_row>
+    )
+  }
+)
 
-/** Node "history-table-body" · part shadcn:table-body · pages/history.json */
-const Node_history_table_body = memo(function Node_history_table_body() {
-  const tplRows = (useDerive_history_view() as any)?.['rows']
-  return (
-    <Part_shadcn_table_body>
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_history_table_row
-          key={String((item as any)?.['ref'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_table_body>
-  )
-})
+/** Node "history-table__history-table-body" · part shadcn:table-body · pages/history.json */
+const Node_history_table__history_table_body = memo(
+  function Node_history_table__history_table_body() {
+    const tplRows = (useDerive_history_view() as any)?.['rows']
+    return (
+      <Part_shadcn_table_body>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_history_table__history_table_row
+            key={String((item as any)?.['ref'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_table_body>
+    )
+  }
+)
 
 const ATTRS_history_table = { 'data-testid': 'history-table' } as const
 /** Node "history-table" · part shadcn:table · pages/history.json */
@@ -447,232 +485,277 @@ const Node_history_table = memo(function Node_history_table() {
   if (!cond_0) return null
   return (
     <Part_shadcn_table attrs={ATTRS_history_table} className={'ts-table'}>
-      <Node_history_table_header />
-      <Node_history_table_body />
+      <Node_history_table__history_table_header />
+      <Node_history_table__history_table_body />
     </Part_shadcn_table>
   )
 })
 
-/** Node "history-save-dialog-title" · part shadcn:dialog-title · pages/history.json */
-const Node_history_save_dialog_title = memo(function Node_history_save_dialog_title() {
-  const t = useT(i18n)
-  return <Part_shadcn_dialog_title text={t('console:history.saveDialogTitle')} />
-})
+/**
+ * Node "history-save-dialog__history-save-dialog-title" · part shadcn:dialog-title ·
+ * pages/history.json
+ */
+const Node_history_save_dialog__history_save_dialog_title = memo(
+  function Node_history_save_dialog__history_save_dialog_title() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_title text={t('console:history.saveDialogTitle')} />
+  }
+)
 
-/** Node "history-save-dialog-description" · part shadcn:dialog-description · pages/history.json */
-const Node_history_save_dialog_description = memo(function Node_history_save_dialog_description() {
-  const t = useT(i18n)
-  return <Part_shadcn_dialog_description text={t('console:history.saveDialogDesc')} />
-})
+/**
+ * Node "history-save-dialog__history-save-dialog-description" · part shadcn:dialog-description ·
+ * pages/history.json
+ */
+const Node_history_save_dialog__history_save_dialog_description = memo(
+  function Node_history_save_dialog__history_save_dialog_description() {
+    const t = useT(i18n)
+    return <Part_shadcn_dialog_description text={t('console:history.saveDialogDesc')} />
+  }
+)
 
-/** Node "history-save-dialog-header" · part shadcn:dialog-header · pages/history.json */
-const Node_history_save_dialog_header = memo(function Node_history_save_dialog_header() {
-  return (
-    <Part_shadcn_dialog_header className={'ts-dialog-h'}>
-      <Node_history_save_dialog_title />
-      <Node_history_save_dialog_description />
-    </Part_shadcn_dialog_header>
-  )
-})
+/**
+ * Node "history-save-dialog__history-save-dialog-header" · part shadcn:dialog-header ·
+ * pages/history.json
+ */
+const Node_history_save_dialog__history_save_dialog_header = memo(
+  function Node_history_save_dialog__history_save_dialog_header() {
+    return (
+      <Part_shadcn_dialog_header className={'ts-dialog-h'}>
+        <Node_history_save_dialog__history_save_dialog_title />
+        <Node_history_save_dialog__history_save_dialog_description />
+      </Part_shadcn_dialog_header>
+    )
+  }
+)
 
-/** Node "history-version-field" · part console-auth-field · pages/history.json */
-const Node_history_version_field = memo(function Node_history_version_field() {
-  const t = useT(i18n)
-  const bind_value = useSelect(store_ui, sel_ui_versionNameDraft)
-  const bind_error = useSelect(store_ui, sel_ui_versionNameError)
-  const bind_disabled = useSelect(store_ui, sel_ui_historySaving)
-  const onChange = useCallback(async (detail?: unknown) => {
-    try {
-      store_ui.setField('versionNameDraft', detail)
-      store_ui.setField('versionNameError', '')
-    } catch (__unhandled) {
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_console_auth_field
-      fieldId={'history-version-name'}
-      label={t('console:history.versionNameLabel')}
-      help={t('console:history.nameHelp')}
-      placeholder={t('console:history.versionNameExample')}
-      required={true}
-      autoFocus={true}
-      value={bind_value}
-      error={bind_error}
-      disabled={bind_disabled}
-      onChange={onChange}
-    />
-  )
-})
+/** Node "history-save-dialog__history-version-field" · part console-auth-field · pages/history.json */
+const Node_history_save_dialog__history_version_field = memo(
+  function Node_history_save_dialog__history_version_field() {
+    const t = useT(i18n)
+    const bind_value = useSelect(store_ui, sel_ui_versionNameDraft)
+    const bind_error = useSelect(store_ui, sel_ui_versionNameError)
+    const bind_disabled = useSelect(store_ui, sel_ui_historySaving)
+    const onChange = useCallback(async (detail?: unknown) => {
+      try {
+        store_ui.setField('versionNameDraft', detail)
+        store_ui.setField('versionNameError', '')
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_auth_field
+        fieldId={'history-version-name'}
+        label={t('console:history.versionNameLabel')}
+        help={t('console:history.nameHelp')}
+        placeholder={t('console:history.versionNameExample')}
+        required={true}
+        autoFocus={true}
+        value={bind_value}
+        error={bind_error}
+        disabled={bind_disabled}
+        onChange={onChange}
+      />
+    )
+  }
+)
 
-/** Node "history-note-field" · part console-auth-field · pages/history.json */
-const Node_history_note_field = memo(function Node_history_note_field() {
-  const t = useT(i18n)
-  const bind_value = useSelect(store_ui, sel_ui_versionNoteDraft)
-  const bind_disabled = useSelect(store_ui, sel_ui_historySaving)
-  const onChange = useCallback(async (detail?: unknown) => {
-    try {
-      store_ui.setField('versionNoteDraft', detail)
-    } catch (__unhandled) {
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_console_auth_field
-      fieldId={'history-version-note'}
-      label={t('console:history.noteLabel')}
-      placeholder={t('console:history.notePlaceholder')}
-      value={bind_value}
-      disabled={bind_disabled}
-      onChange={onChange}
-    />
-  )
-})
+/** Node "history-save-dialog__history-note-field" · part console-auth-field · pages/history.json */
+const Node_history_save_dialog__history_note_field = memo(
+  function Node_history_save_dialog__history_note_field() {
+    const t = useT(i18n)
+    const bind_value = useSelect(store_ui, sel_ui_versionNoteDraft)
+    const bind_disabled = useSelect(store_ui, sel_ui_historySaving)
+    const onChange = useCallback(async (detail?: unknown) => {
+      try {
+        store_ui.setField('versionNoteDraft', detail)
+      } catch (__unhandled) {
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_auth_field
+        fieldId={'history-version-note'}
+        label={t('console:history.noteLabel')}
+        placeholder={t('console:history.notePlaceholder')}
+        value={bind_value}
+        disabled={bind_disabled}
+        onChange={onChange}
+      />
+    )
+  }
+)
 
-/** Node "history-save-error-lead" · part shadcn:text · pages/history.json */
-const Node_history_save_error_lead = memo(function Node_history_save_error_lead() {
-  const t = useT(i18n)
-  return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
-})
+/** Node "history-save-dialog__history-save-error-lead" · part shadcn:text · pages/history.json */
+const Node_history_save_dialog__history_save_error_lead = memo(
+  function Node_history_save_dialog__history_save_error_lead() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:common.alertLead')} className={'ts-alert-lead'} />
+  }
+)
 
-/** Node "history-save-error-message" · part shadcn:text · pages/history.json */
-const Node_history_save_error_message = memo(function Node_history_save_error_message() {
-  const bind_text = useSelect(store_ui, sel_ui_historyDialogError)
-  return <Part_shadcn_text variant={'inherit'} text={bind_text} />
-})
+/** Node "history-save-dialog__history-save-error-message" · part shadcn:text · pages/history.json */
+const Node_history_save_dialog__history_save_error_message = memo(
+  function Node_history_save_dialog__history_save_error_message() {
+    const bind_text = useSelect(store_ui, sel_ui_historyDialogError)
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+  }
+)
 
-const ATTRS_history_save_error = { role: 'alert' } as const
-/** Node "history-save-error" · part shadcn:stack · pages/history.json */
-const Node_history_save_error = memo(function Node_history_save_error() {
-  const cond_0 = useSelect(store_ui, sel_ui_historyDialogError)
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_stack
-      direction={'row'}
-      gap={'3'}
-      align={'start'}
-      attrs={ATTRS_history_save_error}
-      className={'ts-alert'}
-    >
-      <Node_history_save_error_lead />
-      <Node_history_save_error_message />
-    </Part_shadcn_stack>
-  )
-})
+const ATTRS_history_save_dialog__history_save_error = { role: 'alert' } as const
+/** Node "history-save-dialog__history-save-error" · part shadcn:stack · pages/history.json */
+const Node_history_save_dialog__history_save_error = memo(
+  function Node_history_save_dialog__history_save_error() {
+    const cond_0 = useSelect(store_ui, sel_ui_historyDialogError)
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_stack
+        direction={'row'}
+        gap={'3'}
+        align={'start'}
+        attrs={ATTRS_history_save_dialog__history_save_error}
+        className={'ts-alert'}
+      >
+        <Node_history_save_dialog__history_save_error_lead />
+        <Node_history_save_dialog__history_save_error_message />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "history-save-cancel" · part console-action-btn · pages/history.json */
-const Node_history_save_cancel = memo(function Node_history_save_cancel() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const genRef_press = useRef(0)
-  const onPress = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_press.current
-    try {
-      await run_close_dialog({ dialog: 'saveVersionOpen' })
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_console_action_btn
-      label={t('console:history.cancel')}
-      variant={'ghost'}
-      type={'button'}
-      onPress={onPress}
-    />
-  )
-})
+/** Node "history-save-dialog__history-save-cancel" · part console-action-btn · pages/history.json */
+const Node_history_save_dialog__history_save_cancel = memo(
+  function Node_history_save_dialog__history_save_cancel() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const genRef_press = useRef(0)
+    const onPress = useCallback(async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_close_dialog({ dialog: 'saveVersionOpen' })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_action_btn
+        label={t('console:history.cancel')}
+        variant={'ghost'}
+        type={'button'}
+        onPress={onPress}
+      />
+    )
+  }
+)
 
-/** Node "history-save-submit" · part console-action-btn · pages/history.json */
-const Node_history_save_submit = memo(function Node_history_save_submit() {
-  const t = useT(i18n)
-  const bind_disabled = useSelect(store_ui, sel_ui_historySaving)
-  const bind_ariaBusy = useSelect(store_ui, sel_ui_historySaving)
-  return (
-    <Part_console_action_btn
-      label={t('console:history.saveSubmit')}
-      variant={'primary'}
-      type={'submit'}
-      testId={'history-save-submit'}
-      disabled={bind_disabled}
-      ariaBusy={bind_ariaBusy}
-    />
-  )
-})
+/** Node "history-save-dialog__history-save-submit" · part console-action-btn · pages/history.json */
+const Node_history_save_dialog__history_save_submit = memo(
+  function Node_history_save_dialog__history_save_submit() {
+    const t = useT(i18n)
+    const bind_disabled = useSelect(store_ui, sel_ui_historySaving)
+    const bind_ariaBusy = useSelect(store_ui, sel_ui_historySaving)
+    return (
+      <Part_console_action_btn
+        label={t('console:history.saveSubmit')}
+        variant={'primary'}
+        type={'submit'}
+        testId={'history-save-submit'}
+        disabled={bind_disabled}
+        ariaBusy={bind_ariaBusy}
+      />
+    )
+  }
+)
 
-/** Node "history-save-dialog-actions" · part shadcn:stack · pages/history.json */
-const Node_history_save_dialog_actions = memo(function Node_history_save_dialog_actions() {
-  return (
-    <Part_shadcn_stack direction={'row'} gap={'2'} justify={'end'} className={'ts-dialog-f'}>
-      <Node_history_save_cancel />
-      <Node_history_save_submit />
-    </Part_shadcn_stack>
-  )
-})
+/** Node "history-save-dialog__history-save-dialog-actions" · part shadcn:stack · pages/history.json */
+const Node_history_save_dialog__history_save_dialog_actions = memo(
+  function Node_history_save_dialog__history_save_dialog_actions() {
+    return (
+      <Part_shadcn_stack direction={'row'} gap={'2'} justify={'end'} className={'ts-dialog-f'}>
+        <Node_history_save_dialog__history_save_cancel />
+        <Node_history_save_dialog__history_save_submit />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-/** Node "history-save-form" · part console-form-box · pages/history.json */
-const Node_history_save_form = memo(function Node_history_save_form() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const attr_aria_label = t('console:history.saveDialogTitle')
-  const attrs = useMemo(() => ({ role: 'form', 'aria-label': attr_aria_label }), [attr_aria_label])
-  const genRef_submit = useRef(0)
-  const onSubmit = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_submit.current
-    try {
-      await run_history_save(detail)
-      if (!mountedRef.current || genRef_submit.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_submit.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_console_form_box attrs={attrs} className={'ts-form'} onSubmit={onSubmit}>
-      <Node_history_version_field />
-      <Node_history_note_field />
-      <Node_history_save_error />
-      <Node_history_save_dialog_actions />
-    </Part_console_form_box>
-  )
-})
+/** Node "history-save-dialog__history-save-form" · part console-form-box · pages/history.json */
+const Node_history_save_dialog__history_save_form = memo(
+  function Node_history_save_dialog__history_save_form() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const attr_aria_label = t('console:history.saveDialogTitle')
+    const attrs = useMemo(
+      () => ({ role: 'form', 'aria-label': attr_aria_label }),
+      [attr_aria_label]
+    )
+    const genRef_submit = useRef(0)
+    const onSubmit = useCallback(async (detail?: unknown) => {
+      const __gen = ++genRef_submit.current
+      try {
+        await run_history_save(detail)
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_submit.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    }, [])
+    return (
+      <Part_console_form_box attrs={attrs} className={'ts-form'} onSubmit={onSubmit}>
+        <Node_history_save_dialog__history_version_field />
+        <Node_history_save_dialog__history_note_field />
+        <Node_history_save_dialog__history_save_error />
+        <Node_history_save_dialog__history_save_dialog_actions />
+      </Part_console_form_box>
+    )
+  }
+)
 
-/** Node "history-save-dialog-body" · part shadcn:stack · pages/history.json */
-const Node_history_save_dialog_body = memo(function Node_history_save_dialog_body() {
-  return (
-    <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
-      <Node_history_save_form />
-    </Part_shadcn_stack>
-  )
-})
+/** Node "history-save-dialog__history-save-dialog-body" · part shadcn:stack · pages/history.json */
+const Node_history_save_dialog__history_save_dialog_body = memo(
+  function Node_history_save_dialog__history_save_dialog_body() {
+    return (
+      <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+        <Node_history_save_dialog__history_save_form />
+      </Part_shadcn_stack>
+    )
+  }
+)
 
-const ATTRS_history_save_dialog_content = { 'data-testid': 'history-save-dialog' } as const
-/** Node "history-save-dialog-content" · part shadcn:dialog-content · pages/history.json */
-const Node_history_save_dialog_content = memo(function Node_history_save_dialog_content() {
-  return (
-    <Part_shadcn_dialog_content
-      attrs={ATTRS_history_save_dialog_content}
-      className={'ts-dialog ts-dialog-sm'}
-    >
-      <Node_history_save_dialog_header />
-      <Node_history_save_dialog_body />
-    </Part_shadcn_dialog_content>
-  )
-})
+const ATTRS_history_save_dialog__history_save_dialog_content = {
+  'data-testid': 'history-save-dialog'
+} as const
+/**
+ * Node "history-save-dialog__history-save-dialog-content" · part shadcn:dialog-content ·
+ * pages/history.json
+ */
+const Node_history_save_dialog__history_save_dialog_content = memo(
+  function Node_history_save_dialog__history_save_dialog_content() {
+    return (
+      <Part_shadcn_dialog_content
+        attrs={ATTRS_history_save_dialog__history_save_dialog_content}
+        className={'ts-dialog ts-dialog-sm'}
+      >
+        <Node_history_save_dialog__history_save_dialog_header />
+        <Node_history_save_dialog__history_save_dialog_body />
+      </Part_shadcn_dialog_content>
+    )
+  }
+)
 
 /** Node "history-save-dialog" · part shadcn:dialog · pages/history.json */
 const Node_history_save_dialog = memo(function Node_history_save_dialog() {
@@ -699,7 +782,7 @@ const Node_history_save_dialog = memo(function Node_history_save_dialog() {
   if (!cond_0) return null
   return (
     <Part_shadcn_dialog open={bind_open} onOpenChange={onOpenChange}>
-      <Node_history_save_dialog_content />
+      <Node_history_save_dialog__history_save_dialog_content />
     </Part_shadcn_dialog>
   )
 })

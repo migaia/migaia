@@ -8,10 +8,10 @@
  * - The source block keeps its line breaks in a monospace block;
  * - The theme strategy control on wizard step 3 has a visible label.
  */
-import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { runGovOpenPreview } from '../metadata/effects/gov-open-preview.ts'
+import { readComposed } from './composed-metadata.ts'
 
 /** Directory of the console's page metadata. */
 const PAGES = join(import.meta.dirname, '..', 'metadata', 'pages')
@@ -39,7 +39,7 @@ function findNode(node: INode, id: string): INode | undefined {
 /** Root node of one fragment file. */
 function readFragment(name: string): INode {
   return (
-    JSON.parse(readFileSync(join(PAGES, '..', 'fragments', `${name}.json`), 'utf8')) as {
+    JSON.parse(readComposed(join(PAGES, '..', 'fragments', `${name}.json`))) as {
       readonly root: INode
     }
   ).root
@@ -47,8 +47,7 @@ function readFragment(name: string): INode {
 
 /** Root node of one page file. */
 function readPage(name: string): INode {
-  return (JSON.parse(readFileSync(join(PAGES, `${name}.json`), 'utf8')) as { readonly root: INode })
-    .root
+  return (JSON.parse(readComposed(join(PAGES, `${name}.json`))) as { readonly root: INode }).root
 }
 
 /** In-memory store with the `get`/`setField` surface the effect uses. */

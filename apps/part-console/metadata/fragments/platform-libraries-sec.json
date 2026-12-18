@@ -1,0 +1,219 @@
+{
+  "id": "platform-libraries-sec",
+  "title": {
+    "zh": "平台部件库",
+    "en": "Platform libraries sec"
+  },
+  "root": {
+    "id": "platform-libraries-sec",
+    "part": "shadcn:stack",
+    "className": "ts-set-sec",
+    "props": {
+      "gap": "0"
+    },
+    "children": [
+      {
+        "id": "platform-libraries-sec-intro",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "0"
+        },
+        "children": [
+          {
+            "id": "platform-libraries-sec-title",
+            "part": "shadcn:heading",
+            "props": {
+              "level": "3",
+              "text": {
+                "$t": "console:platform.librariesTitle"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "platform-libraries-sec-body",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "0"
+        },
+        "children": [
+          {
+            "id": "platform-libraries-table",
+            "part": "shadcn:table",
+            "className": "ts-table",
+            "children": [
+              {
+                "id": "platform-libraries-table-header",
+                "part": "shadcn:table-header",
+                "children": [
+                  {
+                    "id": "platform-libraries-table-head-row",
+                    "part": "shadcn:table-row",
+                    "children": [
+                      {
+                        "id": "platform-libraries-table-h-name",
+                        "part": "shadcn:table-head",
+                        "props": {
+                          "text": {
+                            "$t": "console:common.name"
+                          }
+                        }
+                      },
+                      {
+                        "id": "platform-libraries-table-h-id",
+                        "part": "shadcn:table-head",
+                        "props": {
+                          "text": {
+                            "$t": "console:common.id"
+                          }
+                        }
+                      },
+                      {
+                        "id": "platform-libraries-table-h-version",
+                        "part": "shadcn:table-head",
+                        "when": {
+                          "derive": "platform-catalog-view",
+                          "select": "hasLibraryVersion"
+                        },
+                        "className": "ts-actions",
+                        "props": {
+                          "text": {
+                            "$t": "console:materials.colVersion"
+                          },
+                          "align": "right"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "platform-libraries-table-body",
+                "part": "shadcn:table-body",
+                "template": {
+                  "rows": {
+                    "derive": "platform-catalog-view",
+                    "select": "libraryRows"
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "platform-libraries-table-row",
+                    "part": "shadcn:table-row",
+                    "children": [
+                      {
+                        "id": "platform-libraries-table-c-name",
+                        "part": "shadcn:table-cell",
+                        "props": {},
+                        "children": [
+                          {
+                            "id": "platform-libraries-table-c-name-mono",
+                            "part": "shadcn:text",
+                            "className": "ts-mono font-mono",
+                            "when": {
+                              "$item": "nameMono"
+                            },
+                            "props": {
+                              "text": {
+                                "$item": "name"
+                              }
+                            }
+                          },
+                          {
+                            "id": "platform-libraries-table-c-name-text",
+                            "part": "shadcn:text",
+                            "className": "font-bold",
+                            "when": {
+                              "$not": {
+                                "$item": "nameMono"
+                              }
+                            },
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$item": "name"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "platform-libraries-table-c-id",
+                        "part": "shadcn:table-cell",
+                        "props": {
+                          "text": {
+                            "$item": "id"
+                          },
+                          "placeholder": "—"
+                        }
+                      },
+                      {
+                        "id": "platform-libraries-table-c-version",
+                        "part": "shadcn:table-cell",
+                        "when": {
+                          "derive": "platform-catalog-view",
+                          "select": "hasLibraryVersion"
+                        },
+                        "className": "ts-actions",
+                        "props": {
+                          "text": {
+                            "$item": "version"
+                          },
+                          "align": "right",
+                          "placeholder": "—"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "when": {
+              "derive": "platform-catalog-view",
+              "select": "hasLibraryRows"
+            }
+          },
+          {
+            "id": "platform-libraries-empty",
+            "part": "shadcn:stack",
+            "className": "ts-empty",
+            "props": {
+              "gap": "3",
+              "align": "center"
+            },
+            "children": [
+              {
+                "id": "platform-libraries-empty-title",
+                "part": "shadcn:heading",
+                "props": {
+                  "level": "3",
+                  "text": {
+                    "$t": "console:platform.librariesTitle"
+                  }
+                }
+              },
+              {
+                "id": "platform-libraries-empty-description",
+                "part": "shadcn:text",
+                "className": "ts-empty-desc",
+                "props": {
+                  "text": {
+                    "$t": "console:platform.librariesEmpty"
+                  }
+                }
+              }
+            ],
+            "when": {
+              "$not": {
+                "derive": "platform-catalog-view",
+                "select": "hasLibraryRows"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

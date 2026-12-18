@@ -1,0 +1,176 @@
+{
+  "id": "profile-default-tenant-section",
+  "title": {
+    "zh": "默认组织",
+    "en": "Profile default tenant section"
+  },
+  "root": {
+    "id": "profile-default-tenant-section",
+    "part": "shadcn:stack",
+    "className": "ts-set-sec",
+    "props": {
+      "gap": "0"
+    },
+    "children": [
+      {
+        "id": "profile-default-tenant-section-intro",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "0"
+        },
+        "children": [
+          {
+            "id": "profile-default-tenant-section-title",
+            "part": "shadcn:heading",
+            "props": {
+              "level": "3",
+              "text": {
+                "$t": "console:account.defaultTenantTitle"
+              }
+            }
+          },
+          {
+            "id": "profile-default-tenant-section-description",
+            "part": "shadcn:text",
+            "className": "ts-set-desc",
+            "props": {
+              "text": {
+                "$t": "console:account.defaultTenantDesc"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "profile-default-tenant-section-body",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "0"
+        },
+        "children": [
+          {
+            "id": "profile-default-tenant-label",
+            "part": "shadcn:label",
+            "props": {
+              "text": {
+                "$t": "console:account.defaultTenantLabel"
+              },
+              "htmlFor": "profile-default-tenant-trigger"
+            }
+          },
+          {
+            "id": "profile-default-tenant-select",
+            "part": "shadcn:select",
+            "bind": {
+              "value": {
+                "derive": "account-view",
+                "select": "defaultTenant"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "set": {
+                      "store": "forms",
+                      "select": "defaultTenant"
+                    },
+                    "value": {
+                      "$event": true
+                    }
+                  },
+                  {
+                    "effect": "account-submit",
+                    "args": {
+                      "action": "setDefaultTenant"
+                    }
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "profile-default-tenant-trigger",
+                "part": "shadcn:select-trigger",
+                "props": {
+                  "placeholder": {
+                    "$t": "console:account.defaultTenantNone"
+                  },
+                  "id": "profile-default-tenant-trigger",
+                  "testId": "profile-default-tenant-select"
+                }
+              },
+              {
+                "id": "profile-default-tenant-options",
+                "part": "shadcn:select-content",
+                "template": {
+                  "rows": {
+                    "derive": "account-view",
+                    "select": "tenantOptions"
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "profile-default-tenant-option",
+                    "part": "shadcn:select-item",
+                    "bind": {
+                      "value": {
+                        "$item": "id"
+                      },
+                      "text": {
+                        "$item": "label"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "profile-default-tenant-error",
+            "part": "shadcn:stack",
+            "className": "ts-alert",
+            "when": {
+              "derive": "account-view",
+              "select": "errorSetDefaultTenant"
+            },
+            "aria": {
+              "role": "alert"
+            },
+            "props": {
+              "direction": "row",
+              "gap": "3",
+              "align": "start"
+            },
+            "children": [
+              {
+                "id": "profile-default-tenant-error-lead",
+                "part": "shadcn:text",
+                "className": "ts-alert-lead",
+                "props": {
+                  "text": {
+                    "$t": "console:common.alertLead"
+                  }
+                }
+              },
+              {
+                "id": "profile-default-tenant-error-message",
+                "part": "shadcn:text",
+                "props": {
+                  "variant": "inherit"
+                },
+                "bind": {
+                  "text": {
+                    "derive": "account-view",
+                    "select": "errorSetDefaultTenant"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

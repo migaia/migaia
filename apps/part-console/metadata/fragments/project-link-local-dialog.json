@@ -1,0 +1,359 @@
+{
+  "id": "project-link-local-dialog",
+  "title": {
+    "zh": "关联本地文件夹",
+    "en": "Project link local dialog"
+  },
+  "root": {
+    "id": "project-link-local-dialog",
+    "part": "shadcn:dialog",
+    "bind": {
+      "open": {
+        "store": "ui",
+        "select": "linkLocalOpen"
+      }
+    },
+    "on": {
+      "openChange": {
+        "steps": [
+          {
+            "effect": "close-dialog",
+            "args": {
+              "dialog": "linkLocalOpen"
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "id": "project-link-local-dialog-content",
+        "part": "shadcn:dialog-content",
+        "className": "ts-dialog",
+        "children": [
+          {
+            "id": "project-link-local-dialog-header",
+            "part": "shadcn:dialog-header",
+            "className": "ts-dialog-h",
+            "children": [
+              {
+                "id": "project-link-local-dialog-title",
+                "part": "shadcn:dialog-title",
+                "props": {
+                  "text": {
+                    "$t": "console:project.linkLocalTitle"
+                  }
+                }
+              },
+              {
+                "id": "project-link-local-dialog-description",
+                "part": "shadcn:dialog-description",
+                "props": {
+                  "text": {
+                    "$t": "console:project.linkLocalDesc"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "project-link-local-dialog-body",
+            "part": "shadcn:stack",
+            "className": "ts-dialog-b",
+            "props": {
+              "gap": "4"
+            },
+            "children": [
+              {
+                "id": "project-link-dir-field",
+                "part": "console-auth-field",
+                "props": {
+                  "fieldId": "project-link-dir",
+                  "label": {
+                    "$t": "console:project.linkDirLabel"
+                  },
+                  "placeholder": {
+                    "$t": "console:project.linkDirPlaceholder"
+                  }
+                },
+                "bind": {
+                  "value": {
+                    "store": "ui",
+                    "select": "linkLocalDir"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "linkLocalDir"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "project-link-meta-field",
+                "part": "console-auth-field",
+                "props": {
+                  "fieldId": "project-link-meta",
+                  "label": {
+                    "$t": "console:project.linkMetaLabel"
+                  },
+                  "placeholder": {
+                    "$t": "console:project.linkMetaPlaceholder"
+                  }
+                },
+                "bind": {
+                  "value": {
+                    "store": "ui",
+                    "select": "linkLocalMetaDir"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "linkLocalMetaDir"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "project-link-format-picker-label",
+                "part": "shadcn:text",
+                "className": "ts-field-label",
+                "props": {
+                  "text": {
+                    "$t": "console:project.linkConfigLabel"
+                  }
+                }
+              },
+              {
+                "id": "project-link-format-picker",
+                "part": "shadcn:radio-group",
+                "className": "ts-choices ts-choices-compact",
+                "props": {
+                  "orientation": "horizontal"
+                },
+                "aria": {
+                  "label": {
+                    "$t": "console:project.linkConfigLabel"
+                  }
+                },
+                "bind": {
+                  "value": {
+                    "store": "ui",
+                    "select": "linkLocalFormat"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "linkLocalFormat"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      }
+                    ]
+                  }
+                },
+                "template": {
+                  "rows": {
+                    "derive": "project-dialogs-view",
+                    "select": "linkFormatOptions"
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "project-link-format-picker-option",
+                    "part": "shadcn:radio-card",
+                    "className": "ts-choice",
+                    "props": {
+                      "value": {
+                        "$item": "id"
+                      },
+                      "disabled": {
+                        "$item": "disabled"
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "project-link-format-picker-option-text",
+                        "part": "shadcn:text",
+                        "props": {
+                          "variant": "inherit"
+                        },
+                        "bind": {
+                          "text": {
+                            "$item": "label"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "project-link-cmd-label",
+                "part": "shadcn:text",
+                "className": "console-section-title",
+                "props": {
+                  "text": {
+                    "$t": "console:project.linkCmdLabel"
+                  }
+                }
+              },
+              {
+                "id": "project-link-code-error",
+                "part": "shadcn:text",
+                "when": {
+                  "store": "ui",
+                  "select": "linkCodeError"
+                },
+                "className": "text-sm text-destructive",
+                "aria": {
+                  "role": "alert"
+                },
+                "bind": {
+                  "text": {
+                    "store": "ui",
+                    "select": "linkCodeError"
+                  }
+                }
+              },
+              {
+                "id": "project-link-cmd-preview",
+                "part": "shadcn:text",
+                "className": "block whitespace-pre-wrap break-all font-mono text-xs leading-[1.6] p-3 rounded-[var(--r-ctl)] border border-[var(--line-soft)] bg-[var(--bg)]",
+                "data": {
+                  "testid": "project-link-cmd-preview"
+                },
+                "bind": {
+                  "text": {
+                    "derive": "project-dialogs-view",
+                    "select": "linkCommandText"
+                  }
+                }
+              },
+              {
+                "id": "project-link-config-label",
+                "part": "shadcn:text",
+                "className": "console-section-title",
+                "props": {
+                  "text": {
+                    "$t": "console:project.linkConfigLabel"
+                  }
+                }
+              },
+              {
+                "id": "project-link-config-preview",
+                "part": "shadcn:text",
+                "className": "block whitespace-pre-wrap max-h-[220px] overflow-y-auto font-mono text-xs leading-[1.6] p-3 rounded-[var(--r-ctl)] border border-[var(--line-soft)] bg-[var(--bg)]",
+                "data": {
+                  "testid": "project-link-config-preview"
+                },
+                "bind": {
+                  "text": {
+                    "derive": "project-dialogs-view",
+                    "select": "linkConfigPreview"
+                  }
+                }
+              },
+              {
+                "id": "project-link-actions",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "row",
+                  "gap": "2"
+                },
+                "children": [
+                  {
+                    "id": "project-link-copy-btn",
+                    "part": "console-action-btn",
+                    "props": {
+                      "label": {
+                        "$t": "console:project.linkCopyBtn"
+                      },
+                      "variant": "primary",
+                      "testId": "project-link-copy-btn"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "copy-text",
+                            "args": {
+                              "value": {
+                                "derive": "project-dialogs-view",
+                                "select": "linkCommandText"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "project-link-gov-btn",
+                    "part": "console-action-btn",
+                    "props": {
+                      "label": {
+                        "$t": "console:project.linkOpenGovBtn"
+                      },
+                      "variant": "ghost",
+                      "testId": "project-link-gov-btn"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "close-dialog",
+                            "args": {
+                              "dialog": "linkLocalOpen"
+                            }
+                          },
+                          {
+                            "effect": "open-governance-domain",
+                            "args": {
+                              "value": "ui-layout"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "data": {
+          "testid": "project-link-local-dialog"
+        }
+      }
+    ],
+    "when": {
+      "store": "ui",
+      "select": "linkLocalOpen"
+    }
+  }
+}
