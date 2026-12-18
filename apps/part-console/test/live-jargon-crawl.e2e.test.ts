@@ -281,7 +281,7 @@ describe('Live Console jargon & localized title crawl (zh + en)', () => {
     /** Assert Item 1: left-rail first nav button sits directly under scope switcher (`top < 220`). */
     await page.goto(`${consoleUrl}/t/${demoTenantId}`, { waitUntil: 'networkidle' })
     const firstRailBtnTop = await page
-      .locator('[data-testid="rail-scoped-primary"] button')
+      .locator('[data-testid="rail-scoped-primary"] [data-slot="nav-item"]')
       .first()
       .evaluate((el) => el.getBoundingClientRect().top)
     expect(firstRailBtnTop).toBeGreaterThan(80)

@@ -185,10 +185,38 @@ describe('Console layout regression (1440x900 & 390x844, dark & light)', () => {
         return hit !== null && el.contains(hit)
       })
     ).toBe(true)
-    /** The organizations at the end of the menu have their own heading. */
-    expect(await switcherMenu.innerText()).toContain('切换组织')
+    /**
+     * The switcher switches workspaces only: organizations are switched from the user menu, and the
+     * org pages already sit in the rail, so the menu repeats neither.
+     */
+    expect(await switcherMenu.innerText()).not.toContain('切换组织')
+    expect(await switcherMenu.innerText()).not.toContain('组织设置')
     await page.keyboard.press('Escape')
     await switcherMenu.waitFor({ state: 'hidden' })
+
+    /**
+     * 2c. The org overview does not repeat the org name or the viewer's role: the breadcrumb and
+     * the switcher already show both. Its heading names the page, and creating a workspace sits on
+     * the workspace section it adds to.
+     */
+    const overviewHeading = page.locator('main h1')
+    expect((await overviewHeading.innerText()).trim()).toBe('概览')
+    expect(
+      await page
+        .locator('[data-testid="tenant-ws-section"] [data-testid="tenant-create-ws"]')
+        .count()
+    ).toBe(1)
+
+    /** 2d. The user menu lists the organizations, marks the current one and switches on click. */
+    await page.locator('[data-testid="user-menu-trigger"]').click()
+    const orgList = page.locator('[data-testid="user-menu-orgs"]')
+    await orgList.waitFor({ state: 'visible' })
+    const orgRows = orgList.locator('[data-slot="nav-item"]')
+    expect(await orgRows.count()).toBe(2)
+    expect(await orgList.locator('[aria-current="page"]').innerText()).toContain('Layout Org')
+    await orgRows.filter({ hasText: 'Demo' }).click()
+    await page.waitForURL((u) => u.pathname === `/t/${demoTenantId}`)
+    await orgList.waitFor({ state: 'hidden' })
 
     /**
      * 3. Authenticated Org Overview, Material Center, & Project Map in dark & light via REAL UI
@@ -205,13 +233,13 @@ describe('Console layout regression (1440x900 & 390x844, dark & light)', () => {
       expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe(theme)
 
       await page
-        .locator('[data-testid="rail-scoped-primary"] button')
+        .locator('[data-testid="rail-scoped-primary"] [data-slot="nav-item"]')
         .first()
         .waitFor({ state: 'visible' })
 
       /** Rail nav items MUST stack vertically (not on one horizontal line), first item < 220px. */
       const railTops = await page
-        .locator('[data-testid="rail-scoped-primary"] button')
+        .locator('[data-testid="rail-scoped-primary"] [data-slot="nav-item"]')
         .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)))
       expect(railTops.length).toBeGreaterThanOrEqual(2)
       expect(railTops[0]!).toBeLessThan(220)
