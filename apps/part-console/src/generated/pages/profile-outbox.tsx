@@ -75,8 +75,8 @@ import { ShadcnBreadcrumbPage as Part_shadcn_breadcrumb_page } from '@migaia/par
 import { ShadcnBreadcrumb as Part_shadcn_breadcrumb } from '@migaia/part-plugin-shadcn/parts/breadcrumb'
 import { ShadcnKbd as Part_shadcn_kbd } from '@migaia/part-plugin-shadcn/parts/kbd'
 import { ShadcnSeparator as Part_shadcn_separator } from '@migaia/part-plugin-shadcn/parts/separator'
-import { ShadcnSegment as Part_shadcn_segment } from '@migaia/part-plugin-shadcn/parts/segment'
-import { ShadcnSegmented as Part_shadcn_segmented } from '@migaia/part-plugin-shadcn/parts/segmented'
+import { ShadcnRadioCard as Part_shadcn_radio_card } from '@migaia/part-plugin-shadcn/parts/radio-card'
+import { ShadcnRadioGroup as Part_shadcn_radio_group } from '@migaia/part-plugin-shadcn/parts/radio-group'
 import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn/parts/heading'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
@@ -103,8 +103,6 @@ import { ShadcnStepperStep as Part_shadcn_stepper_step } from '@migaia/part-plug
 import { ShadcnStepperList as Part_shadcn_stepper_list } from '@migaia/part-plugin-shadcn/parts/stepper-list'
 import { ShadcnSwitch as Part_shadcn_switch } from '@migaia/part-plugin-shadcn/parts/switch'
 import { ShadcnStepperPanel as Part_shadcn_stepper_panel } from '@migaia/part-plugin-shadcn/parts/stepper-panel'
-import { ShadcnRadioCard as Part_shadcn_radio_card } from '@migaia/part-plugin-shadcn/parts/radio-card'
-import { ShadcnRadioGroup as Part_shadcn_radio_group } from '@migaia/part-plugin-shadcn/parts/radio-group'
 import {
   useRhfFieldHandle,
   validateRhfFields,
@@ -1306,25 +1304,50 @@ const Node_profile_shell__shell_avatar_theme_label = memo(
 )
 
 /**
- * Node "profile-shell__shell-avatar-theme-seg-segment" · part shadcn:segment ·
+ * Node "profile-shell__shell-avatar-theme-seg-option-text" · part shadcn:text ·
  * pages/profile-outbox.json
  */
-const Node_profile_shell__shell_avatar_theme_seg_segment = memo(
-  function Node_profile_shell__shell_avatar_theme_seg_segment(nodeProps: {
+const Node_profile_shell__shell_avatar_theme_seg_option_text = memo(
+  function Node_profile_shell__shell_avatar_theme_seg_option_text(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const bind_value = (item as any)?.['id']
     const bind_text = (item as any)?.['label']
-    const bind_disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
   }
 )
 
-/** Node "profile-shell__shell-avatar-theme-seg" · part shadcn:segmented · pages/profile-outbox.json */
+/**
+ * Node "profile-shell__shell-avatar-theme-seg-option" · part shadcn:radio-card ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_shell__shell_avatar_theme_seg_option = memo(
+  function Node_profile_shell__shell_avatar_theme_seg_option(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_radio_card
+        value={(item as any)?.['id'] as any}
+        disabled={(item as any)?.['disabled'] as any}
+        className={'ts-choice'}
+      >
+        <Node_profile_shell__shell_avatar_theme_seg_option_text item={item} itemIndex={itemIndex} />
+      </Part_shadcn_radio_card>
+    )
+  }
+)
+
+/**
+ * Node "profile-shell__shell-avatar-theme-seg" · part shadcn:radio-group ·
+ * pages/profile-outbox.json
+ */
 const Node_profile_shell__shell_avatar_theme_seg = memo(
   function Node_profile_shell__shell_avatar_theme_seg() {
     const t = useT(i18n)
@@ -1336,6 +1359,8 @@ const Node_profile_shell__shell_avatar_theme_seg = memo(
       }
     }, [])
     const bind_value = useSelect(store_session, sel_session_theme)
+    const attr_aria_label = t('console:user.theme')
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
     const genRef_change = useRef(0)
     const onChange = useCallback(async (detail?: unknown) => {
       const __gen = ++genRef_change.current
@@ -1349,19 +1374,21 @@ const Node_profile_shell__shell_avatar_theme_seg = memo(
     }, [])
     const tplRows = (useDerive_shell_view() as any)?.['themeOptions']
     return (
-      <Part_shadcn_segmented
-        ariaLabel={t('console:user.theme')}
+      <Part_shadcn_radio_group
+        orientation={'horizontal'}
         value={bind_value}
+        attrs={attrs}
+        className={'ts-choices ts-choices-compact'}
         onChange={onChange}
       >
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_profile_shell__shell_avatar_theme_seg_segment
+          <Node_profile_shell__shell_avatar_theme_seg_option
             key={String((item as any)?.['id'] ?? itemIndex)}
             item={item}
             itemIndex={itemIndex}
           />
         ))}
-      </Part_shadcn_segmented>
+      </Part_shadcn_radio_group>
     )
   }
 )
@@ -1393,25 +1420,53 @@ const Node_profile_shell__shell_avatar_locale_label = memo(
 )
 
 /**
- * Node "profile-shell__shell-avatar-locale-seg-segment" · part shadcn:segment ·
+ * Node "profile-shell__shell-avatar-locale-seg-option-text" · part shadcn:text ·
  * pages/profile-outbox.json
  */
-const Node_profile_shell__shell_avatar_locale_seg_segment = memo(
-  function Node_profile_shell__shell_avatar_locale_seg_segment(nodeProps: {
+const Node_profile_shell__shell_avatar_locale_seg_option_text = memo(
+  function Node_profile_shell__shell_avatar_locale_seg_option_text(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const bind_value = (item as any)?.['id']
     const bind_text = (item as any)?.['label']
-    const bind_disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
   }
 )
 
-/** Node "profile-shell__shell-avatar-locale-seg" · part shadcn:segmented · pages/profile-outbox.json */
+/**
+ * Node "profile-shell__shell-avatar-locale-seg-option" · part shadcn:radio-card ·
+ * pages/profile-outbox.json
+ */
+const Node_profile_shell__shell_avatar_locale_seg_option = memo(
+  function Node_profile_shell__shell_avatar_locale_seg_option(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_radio_card
+        value={(item as any)?.['id'] as any}
+        disabled={(item as any)?.['disabled'] as any}
+        className={'ts-choice'}
+      >
+        <Node_profile_shell__shell_avatar_locale_seg_option_text
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_radio_card>
+    )
+  }
+)
+
+/**
+ * Node "profile-shell__shell-avatar-locale-seg" · part shadcn:radio-group ·
+ * pages/profile-outbox.json
+ */
 const Node_profile_shell__shell_avatar_locale_seg = memo(
   function Node_profile_shell__shell_avatar_locale_seg() {
     const t = useT(i18n)
@@ -1423,6 +1478,8 @@ const Node_profile_shell__shell_avatar_locale_seg = memo(
       }
     }, [])
     const bind_value = useSelect(store_session, sel_session_locale)
+    const attr_aria_label = t('console:user.locale')
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
     const genRef_change = useRef(0)
     const onChange = useCallback(async (detail?: unknown) => {
       const __gen = ++genRef_change.current
@@ -1436,19 +1493,21 @@ const Node_profile_shell__shell_avatar_locale_seg = memo(
     }, [])
     const tplRows = (useDerive_shell_view() as any)?.['localeOptions']
     return (
-      <Part_shadcn_segmented
-        ariaLabel={t('console:user.locale')}
+      <Part_shadcn_radio_group
+        orientation={'horizontal'}
         value={bind_value}
+        attrs={attrs}
+        className={'ts-choices ts-choices-compact'}
         onChange={onChange}
       >
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_profile_shell__shell_avatar_locale_seg_segment
+          <Node_profile_shell__shell_avatar_locale_seg_option
             key={String((item as any)?.['id'] ?? itemIndex)}
             item={item}
             itemIndex={itemIndex}
           />
         ))}
-      </Part_shadcn_segmented>
+      </Part_shadcn_radio_group>
     )
   }
 )
@@ -2705,24 +2764,54 @@ const Node_profile_pat_name = memo(function Node_profile_pat_name() {
   )
 })
 
-/** Node "profile-pat-access-segment" · part shadcn:segment · pages/profile-outbox.json */
-const Node_profile_pat_access_segment = memo(function Node_profile_pat_access_segment(nodeProps: {
+/** Node "profile-pat-access-label" · part shadcn:text · pages/profile-outbox.json */
+const Node_profile_pat_access_label = memo(function Node_profile_pat_access_label() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text text={t('console:profile.tokenAccessLabel')} className={'ts-field-label'} />
+  )
+})
+
+/** Node "profile-pat-access-option-text" · part shadcn:text · pages/profile-outbox.json */
+const Node_profile_pat_access_option_text = memo(
+  function Node_profile_pat_access_option_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_text = (item as any)?.['label']
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+  }
+)
+
+/** Node "profile-pat-access-option" · part shadcn:radio-card · pages/profile-outbox.json */
+const Node_profile_pat_access_option = memo(function Node_profile_pat_access_option(nodeProps: {
   readonly item: any
   readonly itemIndex: number
 }) {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const bind_value = (item as any)?.['id']
-  const bind_text = (item as any)?.['label']
-  return <Part_shadcn_segment value={bind_value} text={bind_text} />
+  return (
+    <Part_shadcn_radio_card
+      value={(item as any)?.['id'] as any}
+      disabled={(item as any)?.['disabled'] as any}
+      className={'ts-choice'}
+    >
+      <Node_profile_pat_access_option_text item={item} itemIndex={itemIndex} />
+    </Part_shadcn_radio_card>
+  )
 })
 
-/** Node "profile-pat-access" · part shadcn:segmented · pages/profile-outbox.json */
+/** Node "profile-pat-access" · part shadcn:radio-group · pages/profile-outbox.json */
 const Node_profile_pat_access = memo(function Node_profile_pat_access() {
   const t = useT(i18n)
   const store_forms = useStore_forms()
   const bind_value = useSelect(store_forms, sel_forms_tokenAccess)
+  const attr_aria_label = t('console:profile.tokenAccessLabel')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
@@ -2736,19 +2825,21 @@ const Node_profile_pat_access = memo(function Node_profile_pat_access() {
   )
   const tplRows = (useDerive_members_outbox_view() as any)?.['tokenAccessOptions']
   return (
-    <Part_shadcn_segmented
-      ariaLabel={t('console:profile.tokenAccessLabel')}
+    <Part_shadcn_radio_group
+      orientation={'horizontal'}
       value={bind_value}
+      attrs={attrs}
+      className={'ts-choices ts-choices-compact'}
       onChange={onChange}
     >
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_profile_pat_access_segment
+        <Node_profile_pat_access_option
           key={String((item as any)?.['id'] ?? itemIndex)}
           item={item}
           itemIndex={itemIndex}
         />
       ))}
-    </Part_shadcn_segmented>
+    </Part_shadcn_radio_group>
   )
 })
 
@@ -2791,6 +2882,7 @@ const Node_profile_pat_form = memo(function Node_profile_pat_form() {
   return (
     <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
       <Node_profile_pat_name />
+      <Node_profile_pat_access_label />
       <Node_profile_pat_access />
       <Node_profile_pat_submit />
     </Part_console_form_box>
@@ -7273,32 +7365,70 @@ const Node_profile_shell__shell_create_project_dialog__create_proj_preset_grid =
 )
 
 /**
- * Node "profile-shell__shell-create-project-dialog__create-proj-pkg-kind-segment" · part
- * shadcn:segment · pages/profile-outbox.json
+ * Node "profile-shell__shell-create-project-dialog__create-proj-pkg-kind-label" · part shadcn:text
+ * · pages/profile-outbox.json
  */
-const Node_profile_shell__shell_create_project_dialog__create_proj_pkg_kind_segment = memo(
-  function Node_profile_shell__shell_create_project_dialog__create_proj_pkg_kind_segment(nodeProps: {
+const Node_profile_shell__shell_create_project_dialog__create_proj_pkg_kind_label = memo(
+  function Node_profile_shell__shell_create_project_dialog__create_proj_pkg_kind_label() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:project.kindLabel')} className={'ts-field-label'} />
+  }
+)
+
+/**
+ * Node "profile-shell__shell-create-project-dialog__create-proj-pkg-kind-option-text" · part
+ * shadcn:text · pages/profile-outbox.json
+ */
+const Node_profile_shell__shell_create_project_dialog__create_proj_pkg_kind_option_text = memo(
+  function Node_profile_shell__shell_create_project_dialog__create_proj_pkg_kind_option_text(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const bind_value = (item as any)?.['id']
     const bind_text = (item as any)?.['label']
-    const bind_disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
   }
 )
 
 /**
- * Node "profile-shell__shell-create-project-dialog__create-proj-pkg-kind" · part shadcn:segmented ·
- * pages/profile-outbox.json
+ * Node "profile-shell__shell-create-project-dialog__create-proj-pkg-kind-option" · part
+ * shadcn:radio-card · pages/profile-outbox.json
+ */
+const Node_profile_shell__shell_create_project_dialog__create_proj_pkg_kind_option = memo(
+  function Node_profile_shell__shell_create_project_dialog__create_proj_pkg_kind_option(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_radio_card
+        value={(item as any)?.['id'] as any}
+        disabled={(item as any)?.['disabled'] as any}
+        className={'ts-choice'}
+      >
+        <Node_profile_shell__shell_create_project_dialog__create_proj_pkg_kind_option_text
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_radio_card>
+    )
+  }
+)
+
+/**
+ * Node "profile-shell__shell-create-project-dialog__create-proj-pkg-kind" · part shadcn:radio-group
+ * · pages/profile-outbox.json
  */
 const Node_profile_shell__shell_create_project_dialog__create_proj_pkg_kind = memo(
   function Node_profile_shell__shell_create_project_dialog__create_proj_pkg_kind() {
     const t = useT(i18n)
     const bind_value = useSelect(store_ui, sel_ui_newProjectKind)
+    const attr_aria_label = t('console:project.kindLabel')
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
     const onChange = useCallback(async (detail?: unknown) => {
       try {
         store_ui.setField('newProjectKind', detail)
@@ -7308,19 +7438,21 @@ const Node_profile_shell__shell_create_project_dialog__create_proj_pkg_kind = me
     }, [])
     const tplRows = (useDerive_workspace_wizard_view() as any)?.['projectKindOptions']
     return (
-      <Part_shadcn_segmented
-        ariaLabel={t('console:project.kindLabel')}
+      <Part_shadcn_radio_group
+        orientation={'horizontal'}
         value={bind_value}
+        attrs={attrs}
+        className={'ts-choices ts-choices-compact'}
         onChange={onChange}
       >
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_profile_shell__shell_create_project_dialog__create_proj_pkg_kind_segment
+          <Node_profile_shell__shell_create_project_dialog__create_proj_pkg_kind_option
             key={String((item as any)?.['id'] ?? itemIndex)}
             item={item}
             itemIndex={itemIndex}
           />
         ))}
-      </Part_shadcn_segmented>
+      </Part_shadcn_radio_group>
     )
   }
 )
@@ -7334,6 +7466,7 @@ const Node_profile_shell__shell_create_project_dialog__wizard_step_2_pane = memo
     return (
       <Part_shadcn_stepper_panel step={2} testId={'wizard-step-2-pane'} className={'grid gap-4'}>
         <Node_profile_shell__shell_create_project_dialog__create_proj_preset_grid />
+        <Node_profile_shell__shell_create_project_dialog__create_proj_pkg_kind_label />
         <Node_profile_shell__shell_create_project_dialog__create_proj_pkg_kind />
       </Part_shadcn_stepper_panel>
     )

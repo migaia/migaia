@@ -228,10 +228,13 @@ describe('Console layout regression (1440x900 & 390x844, dark & light)', () => {
     for (const theme of ['dark', 'light'] as const) {
       await page.setViewportSize({ width: 1440, height: 900 })
       await page.goto(`${consoleUrl}/t/${demoTenantId}`, { waitUntil: 'networkidle' })
-      /** Switch theme through the real user-menu theme segmented control. */
+      /** Switch theme through the real user-menu theme radio choices. */
       await page.locator('[data-testid="user-menu-trigger"]').click()
       const themeBtnText = theme === 'dark' ? '深色' : '浅色'
-      await page.locator('[aria-label="外观主题"] button', { hasText: themeBtnText }).click()
+      await page
+        .locator('[aria-label="外观主题"]')
+        .getByRole('radio', { name: themeBtnText })
+        .click()
       await page.keyboard.press('Escape')
       expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe(theme)
 

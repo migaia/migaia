@@ -5,9 +5,9 @@ import {
   i18n,
   useDerive_project_view,
   run_open_library_wizard,
+  useDerive_data_materials_view,
   store_ui,
   type IState_ui,
-  useDerive_data_materials_view,
   run_copy_token_name,
   useDerive_materials_tokens_view,
   useDerive_materials_integrations_view
@@ -16,8 +16,10 @@ import { memo, useRef, useCallback, useEffect, useMemo } from 'react'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
-import { ShadcnSegment as Part_shadcn_segment } from '@migaia/part-plugin-shadcn/parts/segment'
-import { ShadcnSegmented as Part_shadcn_segmented } from '@migaia/part-plugin-shadcn/parts/segmented'
+import { ShadcnSelectTrigger as Part_shadcn_select_trigger } from '@migaia/part-plugin-shadcn/parts/select-trigger'
+import { ShadcnSelectItem as Part_shadcn_select_item } from '@migaia/part-plugin-shadcn/parts/select-item'
+import { ShadcnSelectContent as Part_shadcn_select_content } from '@migaia/part-plugin-shadcn/parts/select-content'
+import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
 import { ShadcnTableHead as Part_shadcn_table_head } from '@migaia/part-plugin-shadcn/parts/table-head'
 import { ShadcnTableRow as Part_shadcn_table_row } from '@migaia/part-plugin-shadcn/parts/table-row'
 import { ShadcnTableHeader as Part_shadcn_table_header } from '@migaia/part-plugin-shadcn/parts/table-header'
@@ -101,9 +103,20 @@ const Node_materials_head = memo(function Node_materials_head() {
   )
 })
 
-/** Node "materials-scope-filter-segment" · part shadcn:segment · pages/materials-delivery.json */
-const Node_materials_scope_filter_segment = memo(
-  function Node_materials_scope_filter_segment(nodeProps: {
+/**
+ * Node "materials-scope-filter-trigger" · part shadcn:select-trigger ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_scope_filter_trigger = memo(function Node_materials_scope_filter_trigger() {
+  const t = useT(i18n)
+  const attr_aria_label = t('console:materials.colScope')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return <Part_shadcn_select_trigger attrs={attrs} className={'min-w-40 gov-seg-compact'} />
+})
+
+/** Node "materials-scope-filter-option" · part shadcn:select-item · pages/materials-delivery.json */
+const Node_materials_scope_filter_option = memo(
+  function Node_materials_scope_filter_option(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -113,13 +126,31 @@ const Node_materials_scope_filter_segment = memo(
     const bind_value = (item as any)?.['id']
     const bind_text = (item as any)?.['label']
     const bind_disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
+    return <Part_shadcn_select_item value={bind_value} text={bind_text} disabled={bind_disabled} />
   }
 )
 
-/** Node "materials-scope-filter" · part shadcn:segmented · pages/materials-delivery.json */
+/**
+ * Node "materials-scope-filter-options" · part shadcn:select-content ·
+ * pages/materials-delivery.json
+ */
+const Node_materials_scope_filter_options = memo(function Node_materials_scope_filter_options() {
+  const tplRows = (useDerive_data_materials_view() as any)?.['scopeOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_materials_scope_filter_option
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "materials-scope-filter" · part shadcn:select · pages/materials-delivery.json */
 const Node_materials_scope_filter = memo(function Node_materials_scope_filter() {
-  const t = useT(i18n)
   const bind_value = useSelect(store_ui, sel_ui_scopeFilter)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
@@ -128,22 +159,11 @@ const Node_materials_scope_filter = memo(function Node_materials_scope_filter() 
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  const tplRows = (useDerive_data_materials_view() as any)?.['scopeOptions']
   return (
-    <Part_shadcn_segmented
-      ariaLabel={t('console:materials.colScope')}
-      value={bind_value}
-      className={'gov-seg-compact'}
-      onChange={onChange}
-    >
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_materials_scope_filter_segment
-          key={String((item as any)?.['id'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_segmented>
+    <Part_shadcn_select value={bind_value} onChange={onChange}>
+      <Node_materials_scope_filter_trigger />
+      <Node_materials_scope_filter_options />
+    </Part_shadcn_select>
   )
 })
 

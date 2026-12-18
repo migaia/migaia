@@ -2,9 +2,11 @@
 import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn/parts/heading'
 import { useT } from '@migaia/part-plugin-react/runtime'
 import { i18n, useDerive_data_view, run_set_data_tab } from '../wiring.ts'
-import { memo, useRef, useCallback, useEffect } from 'react'
+import { memo, useMemo, useRef, useCallback, useEffect } from 'react'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
-import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
+import { ShadcnTabsTrigger as Part_shadcn_tabs_trigger } from '@migaia/part-plugin-shadcn/parts/tabs-trigger'
+import { ShadcnTabsList as Part_shadcn_tabs_list } from '@migaia/part-plugin-shadcn/parts/tabs-list'
+import { ShadcnTabs as Part_shadcn_tabs } from '@migaia/part-plugin-shadcn/parts/tabs'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ShadcnTableHead as Part_shadcn_table_head } from '@migaia/part-plugin-shadcn/parts/table-head'
 import { ShadcnTableRow as Part_shadcn_table_row } from '@migaia/part-plugin-shadcn/parts/table-row'
@@ -39,43 +41,40 @@ const Node_data_head = memo(function Node_data_head() {
   )
 })
 
-/** Node "data-tab-resources-btn" · part console-action-btn · pages/data.json */
-const Node_data_tab_resources_btn = memo(function Node_data_tab_resources_btn() {
+/** Node "data-tabs-tab" · part shadcn:tabs-trigger · pages/data.json */
+const Node_data_tabs_tab = memo(function Node_data_tabs_tab(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const bind_value = (item as any)?.['id']
+  const bind_text = (item as any)?.['label']
+  return <Part_shadcn_tabs_trigger value={bind_value} text={bind_text} />
+})
+
+/** Node "data-tabs-list" · part shadcn:tabs-list · pages/data.json */
+const Node_data_tabs_list = memo(function Node_data_tabs_list() {
   const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const bind_ariaPressed = (useDerive_data_view() as any)?.['isResourcesTab']
-  const bind_variant = (useDerive_data_view() as any)?.['resourcesTabVariant']
-  const genRef_press = useRef(0)
-  const onPress = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_press.current
-    try {
-      await run_set_data_tab({ value: 'resources' })
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
+  const attr_aria_label = t('console:nav.data')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const tplRows = (useDerive_data_view() as any)?.['dataTabs']
   return (
-    <Part_console_action_btn
-      label={t('console:data.tabResources')}
-      size={'sm'}
-      ariaPressed={bind_ariaPressed}
-      variant={bind_variant}
-      onPress={onPress}
-    />
+    <Part_shadcn_tabs_list variant={'line'} attrs={attrs}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_data_tabs_tab
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_tabs_list>
   )
 })
 
-/** Node "data-tab-models-btn" · part console-action-btn · pages/data.json */
-const Node_data_tab_models_btn = memo(function Node_data_tab_models_btn() {
-  const t = useT(i18n)
+/** Node "data-tabs" · part shadcn:tabs · pages/data.json */
+const Node_data_tabs = memo(function Node_data_tabs() {
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -83,27 +82,22 @@ const Node_data_tab_models_btn = memo(function Node_data_tab_models_btn() {
       mountedRef.current = false
     }
   }, [])
-  const bind_ariaPressed = (useDerive_data_view() as any)?.['isModelsTab']
-  const bind_variant = (useDerive_data_view() as any)?.['modelsTabVariant']
-  const genRef_press = useRef(0)
-  const onPress = useCallback(async (_detail?: unknown) => {
-    const __gen = ++genRef_press.current
+  const bind_value = (useDerive_data_view() as any)?.['dataTab']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_change.current
     try {
-      await run_set_data_tab({ value: 'models' })
-      if (!mountedRef.current || genRef_press.current !== __gen) return
+      await run_set_data_tab({ value: detail })
+      if (!mountedRef.current || genRef_change.current !== __gen) return
     } catch (__unhandled) {
-      if (!mountedRef.current || genRef_press.current !== __gen) return
+      if (!mountedRef.current || genRef_change.current !== __gen) return
       reportAppError(__unhandled, i18n)
     }
   }, [])
   return (
-    <Part_console_action_btn
-      label={t('console:data.tabModels')}
-      size={'sm'}
-      ariaPressed={bind_ariaPressed}
-      variant={bind_variant}
-      onPress={onPress}
-    />
+    <Part_shadcn_tabs value={bind_value} onChange={onChange}>
+      <Node_data_tabs_list />
+    </Part_shadcn_tabs>
   )
 })
 
@@ -111,8 +105,7 @@ const Node_data_tab_models_btn = memo(function Node_data_tab_models_btn() {
 const Node_data_sub_tabs = memo(function Node_data_sub_tabs() {
   return (
     <Part_shadcn_stack className={'flex flex-row gap-2'}>
-      <Node_data_tab_resources_btn />
-      <Node_data_tab_models_btn />
+      <Node_data_tabs />
     </Part_shadcn_stack>
   )
 })

@@ -112,13 +112,13 @@ describe('A46 console visual review', () => {
 
   it('shows the selected data tab and lists only that tab’s kind', async () => {
     await visit(`${project}/data`)
-    const tab = page.locator('[data-node="data-tab-resources-btn"] button').first()
-    expect(await tab.getAttribute('aria-pressed')).toBe('true')
+    const tab = page.locator('[data-node="data-tabs"] [role="tab"]').first()
+    expect(await tab.getAttribute('aria-selected')).toBe('true')
     expect(
       await page
-        .locator('[data-node="data-tab-models-btn"] button')
-        .first()
-        .getAttribute('aria-pressed')
+        .locator('[data-node="data-tabs"] [role="tab"]')
+        .nth(1)
+        .getAttribute('aria-selected')
     ).toBe('false')
     // The tab lists data sources, stores and their logic, so its label names state too.
     expect((await tab.innerText()).trim()).toBe('资源与状态')

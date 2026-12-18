@@ -432,7 +432,14 @@
               },
               {
                 "id": "project-map-view-mode",
-                "part": "shadcn:segmented",
+                "part": "shadcn:tabs",
+                "props": {},
+                "bind": {
+                  "value": {
+                    "store": "ui",
+                    "select": "mapViewMode"
+                  }
+                },
                 "on": {
                   "change": {
                     "steps": [
@@ -448,39 +455,42 @@
                     ]
                   }
                 },
-                "props": {
-                  "ariaLabel": {
-                    "$t": "console:nav.projectMap"
-                  }
-                },
-                "bind": {
-                  "value": {
-                    "store": "ui",
-                    "select": "mapViewMode"
-                  }
-                },
-                "template": {
-                  "rows": {
-                    "derive": "project-map-view",
-                    "select": "viewModeOptions"
-                  },
-                  "itemKey": "id"
-                },
                 "children": [
                   {
-                    "id": "project-map-view-mode-segment",
-                    "part": "shadcn:segment",
-                    "bind": {
-                      "value": {
-                        "$item": "id"
-                      },
-                      "text": {
-                        "$item": "label"
-                      },
-                      "disabled": {
-                        "$item": "disabled"
+                    "id": "project-map-view-mode-list",
+                    "part": "shadcn:tabs-list",
+                    "props": {
+                      "variant": "line"
+                    },
+                    "aria": {
+                      "label": {
+                        "$t": "console:nav.projectMap"
                       }
-                    }
+                    },
+                    "template": {
+                      "rows": {
+                        "derive": "project-map-view",
+                        "select": "viewModeOptions"
+                      },
+                      "itemKey": "id"
+                    },
+                    "children": [
+                      {
+                        "id": "project-map-view-mode-tab",
+                        "part": "shadcn:tabs-trigger",
+                        "bind": {
+                          "value": {
+                            "$item": "id"
+                          },
+                          "text": {
+                            "$item": "label"
+                          },
+                          "disabled": {
+                            "$item": "disabled"
+                          }
+                        }
+                      }
+                    ]
                   }
                 ]
               },
@@ -496,7 +506,13 @@
               },
               {
                 "id": "project-map-depth-control",
-                "part": "shadcn:segmented",
+                "part": "shadcn:select",
+                "bind": {
+                  "value": {
+                    "derive": "project-map-view",
+                    "select": "inspectorDepth"
+                  }
+                },
                 "on": {
                   "change": {
                     "steps": [
@@ -511,39 +527,44 @@
                     ]
                   }
                 },
-                "props": {
-                  "ariaLabel": {
-                    "$t": "console:map.localGraphLabel"
-                  }
-                },
-                "bind": {
-                  "value": {
-                    "derive": "project-map-view",
-                    "select": "inspectorDepth"
-                  }
-                },
-                "template": {
-                  "rows": {
-                    "derive": "project-map-view",
-                    "select": "depthOptions"
-                  },
-                  "itemKey": "id"
-                },
                 "children": [
                   {
-                    "id": "project-map-depth-control-segment",
-                    "part": "shadcn:segment",
-                    "bind": {
-                      "value": {
-                        "$item": "id"
-                      },
-                      "text": {
-                        "$item": "label"
-                      },
-                      "disabled": {
-                        "$item": "disabled"
+                    "id": "project-map-depth-control-trigger",
+                    "part": "shadcn:select-trigger",
+                    "className": "min-w-40",
+                    "aria": {
+                      "label": {
+                        "$t": "console:map.localGraphLabel"
                       }
                     }
+                  },
+                  {
+                    "id": "project-map-depth-control-options",
+                    "part": "shadcn:select-content",
+                    "template": {
+                      "rows": {
+                        "derive": "project-map-view",
+                        "select": "depthOptions"
+                      },
+                      "itemKey": "id"
+                    },
+                    "children": [
+                      {
+                        "id": "project-map-depth-control-option",
+                        "part": "shadcn:select-item",
+                        "bind": {
+                          "value": {
+                            "$item": "id"
+                          },
+                          "text": {
+                            "$item": "label"
+                          },
+                          "disabled": {
+                            "$item": "disabled"
+                          }
+                        }
+                      }
+                    ]
                   }
                 ]
               }
@@ -994,18 +1015,12 @@
                           },
                           {
                             "id": "project-graph-inspector-depth",
-                            "part": "shadcn:segmented",
-                            "props": {
-                              "ariaLabel": {
-                                "$t": "console:map.localGraphLabel"
-                              }
-                            },
-                            "template": {
-                              "rows": {
+                            "part": "shadcn:select",
+                            "bind": {
+                              "value": {
                                 "derive": "project-map-view",
-                                "select": "inspectorDepthOptions"
-                              },
-                              "itemKey": "id"
+                                "select": "inspectorDepth"
+                              }
                             },
                             "on": {
                               "change": {
@@ -1023,24 +1038,44 @@
                             },
                             "children": [
                               {
-                                "id": "project-graph-inspector-depth-segment",
-                                "part": "shadcn:segment",
-                                "bind": {
-                                  "value": {
-                                    "$item": "id"
-                                  },
-                                  "text": {
-                                    "$item": "label"
+                                "id": "project-graph-inspector-depth-trigger",
+                                "part": "shadcn:select-trigger",
+                                "className": "min-w-40",
+                                "aria": {
+                                  "label": {
+                                    "$t": "console:map.localGraphLabel"
                                   }
                                 }
+                              },
+                              {
+                                "id": "project-graph-inspector-depth-options",
+                                "part": "shadcn:select-content",
+                                "template": {
+                                  "rows": {
+                                    "derive": "project-map-view",
+                                    "select": "inspectorDepthOptions"
+                                  },
+                                  "itemKey": "id"
+                                },
+                                "children": [
+                                  {
+                                    "id": "project-graph-inspector-depth-option",
+                                    "part": "shadcn:select-item",
+                                    "bind": {
+                                      "value": {
+                                        "$item": "id"
+                                      },
+                                      "text": {
+                                        "$item": "label"
+                                      },
+                                      "disabled": {
+                                        "$item": "disabled"
+                                      }
+                                    }
+                                  }
+                                ]
                               }
-                            ],
-                            "bind": {
-                              "value": {
-                                "derive": "project-map-view",
-                                "select": "inspectorDepth"
-                              }
-                            }
+                            ]
                           }
                         ]
                       },
@@ -1517,9 +1552,15 @@
                       },
                       {
                         "id": "copy-proj-org-picker",
-                        "part": "shadcn:segmented",
                         "data": {
                           "testid": "copy-target-org-picker"
+                        },
+                        "part": "shadcn:select",
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "copyTargetTenant"
+                          }
                         },
                         "on": {
                           "change": {
@@ -1544,39 +1585,44 @@
                             ]
                           }
                         },
-                        "props": {
-                          "ariaLabel": {
-                            "$t": "console:project.copyTargetOrgLabel"
-                          }
-                        },
-                        "bind": {
-                          "value": {
-                            "store": "forms",
-                            "select": "copyTargetTenant"
-                          }
-                        },
-                        "template": {
-                          "rows": {
-                            "derive": "project-dialogs-view",
-                            "select": "copyTenantOptions"
-                          },
-                          "itemKey": "id"
-                        },
                         "children": [
                           {
-                            "id": "copy-proj-org-picker-segment",
-                            "part": "shadcn:segment",
-                            "bind": {
-                              "value": {
-                                "$item": "id"
-                              },
-                              "text": {
-                                "$item": "label"
-                              },
-                              "disabled": {
-                                "$item": "disabled"
+                            "id": "copy-proj-org-picker-trigger",
+                            "part": "shadcn:select-trigger",
+                            "className": "min-w-40",
+                            "aria": {
+                              "label": {
+                                "$t": "console:project.copyTargetOrgLabel"
                               }
                             }
+                          },
+                          {
+                            "id": "copy-proj-org-picker-options",
+                            "part": "shadcn:select-content",
+                            "template": {
+                              "rows": {
+                                "derive": "project-dialogs-view",
+                                "select": "copyTenantOptions"
+                              },
+                              "itemKey": "id"
+                            },
+                            "children": [
+                              {
+                                "id": "copy-proj-org-picker-option",
+                                "part": "shadcn:select-item",
+                                "bind": {
+                                  "value": {
+                                    "$item": "id"
+                                  },
+                                  "text": {
+                                    "$item": "label"
+                                  },
+                                  "disabled": {
+                                    "$item": "disabled"
+                                  }
+                                }
+                              }
+                            ]
                           }
                         ]
                       },
@@ -1592,7 +1638,19 @@
                       },
                       {
                         "id": "copy-proj-ws-picker",
-                        "part": "shadcn:segmented",
+                        "when": {
+                          "$not": {
+                            "derive": "project-dialogs-view",
+                            "select": "copyWorkspaceEmpty"
+                          }
+                        },
+                        "part": "shadcn:select",
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "copyTargetWorkspace"
+                          }
+                        },
                         "on": {
                           "change": {
                             "steps": [
@@ -1615,47 +1673,46 @@
                             ]
                           }
                         },
-                        "props": {
-                          "ariaLabel": {
-                            "$t": "console:project.copyTargetWsLabel"
-                          }
-                        },
-                        "bind": {
-                          "value": {
-                            "store": "forms",
-                            "select": "copyTargetWorkspace"
-                          }
-                        },
-                        "template": {
-                          "rows": {
-                            "derive": "project-dialogs-view",
-                            "select": "copyWorkspaceOptions"
-                          },
-                          "itemKey": "id"
-                        },
                         "children": [
                           {
-                            "id": "copy-proj-ws-picker-segment",
-                            "part": "shadcn:segment",
-                            "bind": {
-                              "value": {
-                                "$item": "id"
-                              },
-                              "text": {
-                                "$item": "label"
-                              },
-                              "disabled": {
-                                "$item": "disabled"
+                            "id": "copy-proj-ws-picker-trigger",
+                            "part": "shadcn:select-trigger",
+                            "className": "min-w-40",
+                            "aria": {
+                              "label": {
+                                "$t": "console:project.copyTargetWsLabel"
                               }
                             }
+                          },
+                          {
+                            "id": "copy-proj-ws-picker-options",
+                            "part": "shadcn:select-content",
+                            "template": {
+                              "rows": {
+                                "derive": "project-dialogs-view",
+                                "select": "copyWorkspaceOptions"
+                              },
+                              "itemKey": "id"
+                            },
+                            "children": [
+                              {
+                                "id": "copy-proj-ws-picker-option",
+                                "part": "shadcn:select-item",
+                                "bind": {
+                                  "value": {
+                                    "$item": "id"
+                                  },
+                                  "text": {
+                                    "$item": "label"
+                                  },
+                                  "disabled": {
+                                    "$item": "disabled"
+                                  }
+                                }
+                              }
+                            ]
                           }
-                        ],
-                        "when": {
-                          "$not": {
-                            "derive": "project-dialogs-view",
-                            "select": "copyWorkspaceEmpty"
-                          }
-                        }
+                        ]
                       },
                       {
                         "id": "copy-proj-ws-empty",
@@ -1979,8 +2036,33 @@
                     }
                   },
                   {
+                    "id": "project-link-format-picker-label",
+                    "part": "shadcn:text",
+                    "className": "ts-field-label",
+                    "props": {
+                      "text": {
+                        "$t": "console:project.linkConfigLabel"
+                      }
+                    }
+                  },
+                  {
                     "id": "project-link-format-picker",
-                    "part": "shadcn:segmented",
+                    "part": "shadcn:radio-group",
+                    "className": "ts-choices ts-choices-compact",
+                    "props": {
+                      "orientation": "horizontal"
+                    },
+                    "aria": {
+                      "label": {
+                        "$t": "console:project.linkConfigLabel"
+                      }
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "ui",
+                        "select": "linkLocalFormat"
+                      }
+                    },
                     "on": {
                       "change": {
                         "steps": [
@@ -1996,17 +2078,6 @@
                         ]
                       }
                     },
-                    "props": {
-                      "ariaLabel": {
-                        "$t": "console:project.linkConfigLabel"
-                      }
-                    },
-                    "bind": {
-                      "value": {
-                        "store": "ui",
-                        "select": "linkLocalFormat"
-                      }
-                    },
                     "template": {
                       "rows": {
                         "derive": "project-dialogs-view",
@@ -2016,19 +2087,31 @@
                     },
                     "children": [
                       {
-                        "id": "project-link-format-picker-segment",
-                        "part": "shadcn:segment",
-                        "bind": {
+                        "id": "project-link-format-picker-option",
+                        "part": "shadcn:radio-card",
+                        "className": "ts-choice",
+                        "props": {
                           "value": {
                             "$item": "id"
-                          },
-                          "text": {
-                            "$item": "label"
                           },
                           "disabled": {
                             "$item": "disabled"
                           }
-                        }
+                        },
+                        "children": [
+                          {
+                            "id": "project-link-format-picker-option-text",
+                            "part": "shadcn:text",
+                            "props": {
+                              "variant": "inherit"
+                            },
+                            "bind": {
+                              "text": {
+                                "$item": "label"
+                              }
+                            }
+                          }
+                        ]
                       }
                     ]
                   },

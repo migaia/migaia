@@ -15,9 +15,9 @@ import {
   run_set_local_depth,
   run_select_map_node,
   run_copy_address,
+  useDerive_project_dialogs_view,
   type IState_forms,
   run_load_copy_workspaces,
-  useDerive_project_dialogs_view,
   run_copy_title_change,
   run_validate_copy,
   run_copy_project,
@@ -38,8 +38,13 @@ import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/p
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { useT, useSelect, useStoreInstance } from '@migaia/part-plugin-react/runtime'
 import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
-import { ShadcnSegment as Part_shadcn_segment } from '@migaia/part-plugin-shadcn/parts/segment'
-import { ShadcnSegmented as Part_shadcn_segmented } from '@migaia/part-plugin-shadcn/parts/segmented'
+import { ShadcnTabsTrigger as Part_shadcn_tabs_trigger } from '@migaia/part-plugin-shadcn/parts/tabs-trigger'
+import { ShadcnTabsList as Part_shadcn_tabs_list } from '@migaia/part-plugin-shadcn/parts/tabs-list'
+import { ShadcnTabs as Part_shadcn_tabs } from '@migaia/part-plugin-shadcn/parts/tabs'
+import { ShadcnSelectTrigger as Part_shadcn_select_trigger } from '@migaia/part-plugin-shadcn/parts/select-trigger'
+import { ShadcnSelectItem as Part_shadcn_select_item } from '@migaia/part-plugin-shadcn/parts/select-item'
+import { ShadcnSelectContent as Part_shadcn_select_content } from '@migaia/part-plugin-shadcn/parts/select-content'
+import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
 import { GraphicsGraphControl as Part_graphics_graph_control } from '@migaia/part-plugin-graphics/parts/graph-control'
 import { GraphicsGraphMap3d as Part_graphics_graph_map_3d } from '@migaia/part-plugin-graphics/parts/graph-map-3d'
 import { ShadcnIcon as Part_shadcn_icon } from '@migaia/part-plugin-shadcn/parts/icon'
@@ -51,6 +56,8 @@ import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/p
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
 import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
 import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
+import { ShadcnRadioCard as Part_shadcn_radio_card } from '@migaia/part-plugin-shadcn/parts/radio-card'
+import { ShadcnRadioGroup as Part_shadcn_radio_group } from '@migaia/part-plugin-shadcn/parts/radio-group'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_mapSearch = (s: IState_ui) => s.mapSearch
@@ -471,25 +478,41 @@ const Node_project_map_unused_toggle = memo(function Node_project_map_unused_tog
   )
 })
 
-/** Node "project-map-view-mode-segment" · part shadcn:segment · pages/workspaces-projects.json */
-const Node_project_map_view_mode_segment = memo(
-  function Node_project_map_view_mode_segment(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_value = (item as any)?.['id']
-    const bind_text = (item as any)?.['label']
-    const bind_disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
-  }
-)
+/** Node "project-map-view-mode-tab" · part shadcn:tabs-trigger · pages/workspaces-projects.json */
+const Node_project_map_view_mode_tab = memo(function Node_project_map_view_mode_tab(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const bind_value = (item as any)?.['id']
+  const bind_text = (item as any)?.['label']
+  const bind_disabled = (item as any)?.['disabled']
+  return <Part_shadcn_tabs_trigger value={bind_value} text={bind_text} disabled={bind_disabled} />
+})
 
-/** Node "project-map-view-mode" · part shadcn:segmented · pages/workspaces-projects.json */
-const Node_project_map_view_mode = memo(function Node_project_map_view_mode() {
+/** Node "project-map-view-mode-list" · part shadcn:tabs-list · pages/workspaces-projects.json */
+const Node_project_map_view_mode_list = memo(function Node_project_map_view_mode_list() {
   const t = useT(i18n)
+  const attr_aria_label = t('console:nav.projectMap')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const tplRows = (useDerive_project_map_view() as any)?.['viewModeOptions']
+  return (
+    <Part_shadcn_tabs_list variant={'line'} attrs={attrs}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_project_map_view_mode_tab
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_tabs_list>
+  )
+})
+
+/** Node "project-map-view-mode" · part shadcn:tabs · pages/workspaces-projects.json */
+const Node_project_map_view_mode = memo(function Node_project_map_view_mode() {
   const bind_value = useSelect(store_ui, sel_ui_mapViewMode)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
@@ -498,21 +521,10 @@ const Node_project_map_view_mode = memo(function Node_project_map_view_mode() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  const tplRows = (useDerive_project_map_view() as any)?.['viewModeOptions']
   return (
-    <Part_shadcn_segmented
-      ariaLabel={t('console:nav.projectMap')}
-      value={bind_value}
-      onChange={onChange}
-    >
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_project_map_view_mode_segment
-          key={String((item as any)?.['id'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_segmented>
+    <Part_shadcn_tabs value={bind_value} onChange={onChange}>
+      <Node_project_map_view_mode_list />
+    </Part_shadcn_tabs>
   )
 })
 
@@ -522,9 +534,25 @@ const Node_project_map_depth_label = memo(function Node_project_map_depth_label(
   return <Part_shadcn_text text={t('console:map.localGraphLabel')} className={'v2-rail-sec'} />
 })
 
-/** Node "project-map-depth-control-segment" · part shadcn:segment · pages/workspaces-projects.json */
-const Node_project_map_depth_control_segment = memo(
-  function Node_project_map_depth_control_segment(nodeProps: {
+/**
+ * Node "project-map-depth-control-trigger" · part shadcn:select-trigger ·
+ * pages/workspaces-projects.json
+ */
+const Node_project_map_depth_control_trigger = memo(
+  function Node_project_map_depth_control_trigger() {
+    const t = useT(i18n)
+    const attr_aria_label = t('console:map.localGraphLabel')
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    return <Part_shadcn_select_trigger attrs={attrs} className={'min-w-40'} />
+  }
+)
+
+/**
+ * Node "project-map-depth-control-option" · part shadcn:select-item ·
+ * pages/workspaces-projects.json
+ */
+const Node_project_map_depth_control_option = memo(
+  function Node_project_map_depth_control_option(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -534,13 +562,33 @@ const Node_project_map_depth_control_segment = memo(
     const bind_value = (item as any)?.['id']
     const bind_text = (item as any)?.['label']
     const bind_disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
+    return <Part_shadcn_select_item value={bind_value} text={bind_text} disabled={bind_disabled} />
   }
 )
 
-/** Node "project-map-depth-control" · part shadcn:segmented · pages/workspaces-projects.json */
+/**
+ * Node "project-map-depth-control-options" · part shadcn:select-content ·
+ * pages/workspaces-projects.json
+ */
+const Node_project_map_depth_control_options = memo(
+  function Node_project_map_depth_control_options() {
+    const tplRows = (useDerive_project_map_view() as any)?.['depthOptions']
+    return (
+      <Part_shadcn_select_content>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_project_map_depth_control_option
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_select_content>
+    )
+  }
+)
+
+/** Node "project-map-depth-control" · part shadcn:select · pages/workspaces-projects.json */
 const Node_project_map_depth_control = memo(function Node_project_map_depth_control() {
-  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -560,21 +608,11 @@ const Node_project_map_depth_control = memo(function Node_project_map_depth_cont
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  const tplRows = (useDerive_project_map_view() as any)?.['depthOptions']
   return (
-    <Part_shadcn_segmented
-      ariaLabel={t('console:map.localGraphLabel')}
-      value={bind_value}
-      onChange={onChange}
-    >
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_project_map_depth_control_segment
-          key={String((item as any)?.['id'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_segmented>
+    <Part_shadcn_select value={bind_value} onChange={onChange}>
+      <Node_project_map_depth_control_trigger />
+      <Node_project_map_depth_control_options />
+    </Part_shadcn_select>
   )
 })
 
@@ -1018,11 +1056,24 @@ const Node_project_graph_inspector_depth_label = memo(
 )
 
 /**
- * Node "project-graph-inspector-depth-segment" · part shadcn:segment ·
+ * Node "project-graph-inspector-depth-trigger" · part shadcn:select-trigger ·
  * pages/workspaces-projects.json
  */
-const Node_project_graph_inspector_depth_segment = memo(
-  function Node_project_graph_inspector_depth_segment(nodeProps: {
+const Node_project_graph_inspector_depth_trigger = memo(
+  function Node_project_graph_inspector_depth_trigger() {
+    const t = useT(i18n)
+    const attr_aria_label = t('console:map.localGraphLabel')
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    return <Part_shadcn_select_trigger attrs={attrs} className={'min-w-40'} />
+  }
+)
+
+/**
+ * Node "project-graph-inspector-depth-option" · part shadcn:select-item ·
+ * pages/workspaces-projects.json
+ */
+const Node_project_graph_inspector_depth_option = memo(
+  function Node_project_graph_inspector_depth_option(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -1031,13 +1082,34 @@ const Node_project_graph_inspector_depth_segment = memo(
     void itemIndex
     const bind_value = (item as any)?.['id']
     const bind_text = (item as any)?.['label']
-    return <Part_shadcn_segment value={bind_value} text={bind_text} />
+    const bind_disabled = (item as any)?.['disabled']
+    return <Part_shadcn_select_item value={bind_value} text={bind_text} disabled={bind_disabled} />
   }
 )
 
-/** Node "project-graph-inspector-depth" · part shadcn:segmented · pages/workspaces-projects.json */
+/**
+ * Node "project-graph-inspector-depth-options" · part shadcn:select-content ·
+ * pages/workspaces-projects.json
+ */
+const Node_project_graph_inspector_depth_options = memo(
+  function Node_project_graph_inspector_depth_options() {
+    const tplRows = (useDerive_project_map_view() as any)?.['inspectorDepthOptions']
+    return (
+      <Part_shadcn_select_content>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_project_graph_inspector_depth_option
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_select_content>
+    )
+  }
+)
+
+/** Node "project-graph-inspector-depth" · part shadcn:select · pages/workspaces-projects.json */
 const Node_project_graph_inspector_depth = memo(function Node_project_graph_inspector_depth() {
-  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -1057,21 +1129,11 @@ const Node_project_graph_inspector_depth = memo(function Node_project_graph_insp
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  const tplRows = (useDerive_project_map_view() as any)?.['inspectorDepthOptions']
   return (
-    <Part_shadcn_segmented
-      ariaLabel={t('console:map.localGraphLabel')}
-      value={bind_value}
-      onChange={onChange}
-    >
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_project_graph_inspector_depth_segment
-          key={String((item as any)?.['id'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_segmented>
+    <Part_shadcn_select value={bind_value} onChange={onChange}>
+      <Node_project_graph_inspector_depth_trigger />
+      <Node_project_graph_inspector_depth_options />
+    </Part_shadcn_select>
   )
 })
 
@@ -1747,26 +1809,47 @@ const Node_copy_proj_org_label = memo(function Node_copy_proj_org_label() {
   )
 })
 
-/** Node "copy-proj-org-picker-segment" · part shadcn:segment · pages/workspaces-projects.json */
-const Node_copy_proj_org_picker_segment = memo(
-  function Node_copy_proj_org_picker_segment(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_value = (item as any)?.['id']
-    const bind_text = (item as any)?.['label']
-    const bind_disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
-  }
-)
+/** Node "copy-proj-org-picker-trigger" · part shadcn:select-trigger · pages/workspaces-projects.json */
+const Node_copy_proj_org_picker_trigger = memo(function Node_copy_proj_org_picker_trigger() {
+  const t = useT(i18n)
+  const attr_aria_label = t('console:project.copyTargetOrgLabel')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return <Part_shadcn_select_trigger attrs={attrs} className={'min-w-40'} />
+})
+
+/** Node "copy-proj-org-picker-option" · part shadcn:select-item · pages/workspaces-projects.json */
+const Node_copy_proj_org_picker_option = memo(function Node_copy_proj_org_picker_option(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const bind_value = (item as any)?.['id']
+  const bind_text = (item as any)?.['label']
+  const bind_disabled = (item as any)?.['disabled']
+  return <Part_shadcn_select_item value={bind_value} text={bind_text} disabled={bind_disabled} />
+})
+
+/** Node "copy-proj-org-picker-options" · part shadcn:select-content · pages/workspaces-projects.json */
+const Node_copy_proj_org_picker_options = memo(function Node_copy_proj_org_picker_options() {
+  const tplRows = (useDerive_project_dialogs_view() as any)?.['copyTenantOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_copy_proj_org_picker_option
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
 
 const ATTRS_copy_proj_org_picker = { 'data-testid': 'copy-target-org-picker' } as const
-/** Node "copy-proj-org-picker" · part shadcn:segmented · pages/workspaces-projects.json */
+/** Node "copy-proj-org-picker" · part shadcn:select · pages/workspaces-projects.json */
 const Node_copy_proj_org_picker = memo(function Node_copy_proj_org_picker() {
-  const t = useT(i18n)
   const mountedRef = useRef(true)
   useEffect(() => {
     mountedRef.current = true
@@ -1791,22 +1874,11 @@ const Node_copy_proj_org_picker = memo(function Node_copy_proj_org_picker() {
     },
     [store_forms]
   )
-  const tplRows = (useDerive_project_dialogs_view() as any)?.['copyTenantOptions']
   return (
-    <Part_shadcn_segmented
-      ariaLabel={t('console:project.copyTargetOrgLabel')}
-      value={bind_value}
-      attrs={ATTRS_copy_proj_org_picker}
-      onChange={onChange}
-    >
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_copy_proj_org_picker_segment
-          key={String((item as any)?.['id'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_segmented>
+    <Part_shadcn_select value={bind_value} attrs={ATTRS_copy_proj_org_picker} onChange={onChange}>
+      <Node_copy_proj_org_picker_trigger />
+      <Node_copy_proj_org_picker_options />
+    </Part_shadcn_select>
   )
 })
 
@@ -1821,8 +1893,16 @@ const Node_copy_proj_ws_label = memo(function Node_copy_proj_ws_label() {
   )
 })
 
-/** Node "copy-proj-ws-picker-segment" · part shadcn:segment · pages/workspaces-projects.json */
-const Node_copy_proj_ws_picker_segment = memo(function Node_copy_proj_ws_picker_segment(nodeProps: {
+/** Node "copy-proj-ws-picker-trigger" · part shadcn:select-trigger · pages/workspaces-projects.json */
+const Node_copy_proj_ws_picker_trigger = memo(function Node_copy_proj_ws_picker_trigger() {
+  const t = useT(i18n)
+  const attr_aria_label = t('console:project.copyTargetWsLabel')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return <Part_shadcn_select_trigger attrs={attrs} className={'min-w-40'} />
+})
+
+/** Node "copy-proj-ws-picker-option" · part shadcn:select-item · pages/workspaces-projects.json */
+const Node_copy_proj_ws_picker_option = memo(function Node_copy_proj_ws_picker_option(nodeProps: {
   readonly item: any
   readonly itemIndex: number
 }) {
@@ -1832,12 +1912,27 @@ const Node_copy_proj_ws_picker_segment = memo(function Node_copy_proj_ws_picker_
   const bind_value = (item as any)?.['id']
   const bind_text = (item as any)?.['label']
   const bind_disabled = (item as any)?.['disabled']
-  return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
+  return <Part_shadcn_select_item value={bind_value} text={bind_text} disabled={bind_disabled} />
 })
 
-/** Node "copy-proj-ws-picker" · part shadcn:segmented · pages/workspaces-projects.json */
+/** Node "copy-proj-ws-picker-options" · part shadcn:select-content · pages/workspaces-projects.json */
+const Node_copy_proj_ws_picker_options = memo(function Node_copy_proj_ws_picker_options() {
+  const tplRows = (useDerive_project_dialogs_view() as any)?.['copyWorkspaceOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_copy_proj_ws_picker_option
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "copy-proj-ws-picker" · part shadcn:select · pages/workspaces-projects.json */
 const Node_copy_proj_ws_picker = memo(function Node_copy_proj_ws_picker() {
-  const t = useT(i18n)
   const cond_0 = (useDerive_project_dialogs_view() as any)?.['copyWorkspaceEmpty']
   const store_forms = useStore_forms()
   const bind_value = useSelect(store_forms, sel_forms_copyTargetWorkspace)
@@ -1852,22 +1947,12 @@ const Node_copy_proj_ws_picker = memo(function Node_copy_proj_ws_picker() {
     },
     [store_forms]
   )
-  const tplRows = (useDerive_project_dialogs_view() as any)?.['copyWorkspaceOptions']
   if (cond_0) return null
   return (
-    <Part_shadcn_segmented
-      ariaLabel={t('console:project.copyTargetWsLabel')}
-      value={bind_value}
-      onChange={onChange}
-    >
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_copy_proj_ws_picker_segment
-          key={String((item as any)?.['id'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_segmented>
+    <Part_shadcn_select value={bind_value} onChange={onChange}>
+      <Node_copy_proj_ws_picker_trigger />
+      <Node_copy_proj_ws_picker_options />
+    </Part_shadcn_select>
   )
 })
 
@@ -2176,26 +2261,60 @@ const Node_project_link_meta_field = memo(function Node_project_link_meta_field(
   )
 })
 
-/** Node "project-link-format-picker-segment" · part shadcn:segment · pages/workspaces-projects.json */
-const Node_project_link_format_picker_segment = memo(
-  function Node_project_link_format_picker_segment(nodeProps: {
+/** Node "project-link-format-picker-label" · part shadcn:text · pages/workspaces-projects.json */
+const Node_project_link_format_picker_label = memo(
+  function Node_project_link_format_picker_label() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text text={t('console:project.linkConfigLabel')} className={'ts-field-label'} />
+    )
+  }
+)
+
+/** Node "project-link-format-picker-option-text" · part shadcn:text · pages/workspaces-projects.json */
+const Node_project_link_format_picker_option_text = memo(
+  function Node_project_link_format_picker_option_text(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const bind_value = (item as any)?.['id']
     const bind_text = (item as any)?.['label']
-    const bind_disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
   }
 )
 
-/** Node "project-link-format-picker" · part shadcn:segmented · pages/workspaces-projects.json */
+/**
+ * Node "project-link-format-picker-option" · part shadcn:radio-card ·
+ * pages/workspaces-projects.json
+ */
+const Node_project_link_format_picker_option = memo(
+  function Node_project_link_format_picker_option(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_radio_card
+        value={(item as any)?.['id'] as any}
+        disabled={(item as any)?.['disabled'] as any}
+        className={'ts-choice'}
+      >
+        <Node_project_link_format_picker_option_text item={item} itemIndex={itemIndex} />
+      </Part_shadcn_radio_card>
+    )
+  }
+)
+
+/** Node "project-link-format-picker" · part shadcn:radio-group · pages/workspaces-projects.json */
 const Node_project_link_format_picker = memo(function Node_project_link_format_picker() {
   const t = useT(i18n)
   const bind_value = useSelect(store_ui, sel_ui_linkLocalFormat)
+  const attr_aria_label = t('console:project.linkConfigLabel')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('linkLocalFormat', detail)
@@ -2205,19 +2324,21 @@ const Node_project_link_format_picker = memo(function Node_project_link_format_p
   }, [])
   const tplRows = (useDerive_project_dialogs_view() as any)?.['linkFormatOptions']
   return (
-    <Part_shadcn_segmented
-      ariaLabel={t('console:project.linkConfigLabel')}
+    <Part_shadcn_radio_group
+      orientation={'horizontal'}
       value={bind_value}
+      attrs={attrs}
+      className={'ts-choices ts-choices-compact'}
       onChange={onChange}
     >
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_project_link_format_picker_segment
+        <Node_project_link_format_picker_option
           key={String((item as any)?.['id'] ?? itemIndex)}
           item={item}
           itemIndex={itemIndex}
         />
       ))}
-    </Part_shadcn_segmented>
+    </Part_shadcn_radio_group>
   )
 })
 
@@ -2372,6 +2493,7 @@ const Node_project_link_local_dialog_body = memo(function Node_project_link_loca
     <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
       <Node_project_link_dir_field />
       <Node_project_link_meta_field />
+      <Node_project_link_format_picker_label />
       <Node_project_link_format_picker />
       <Node_project_link_cmd_label />
       <Node_project_link_code_error />

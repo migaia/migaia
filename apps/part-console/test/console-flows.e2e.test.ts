@@ -243,8 +243,8 @@ async function openPolicies(page: Page, user: IUser): Promise<void> {
     .first()
     .click()
   await page
-    .getByRole('button', { name: en('gov.kind.policy'), exact: true })
-    .first()
+    .locator('[data-console-region="rail"]')
+    .getByRole('link', { name: en('gov.kind.policy'), exact: true })
     .click()
   await page.waitForURL((u) => u.pathname.endsWith('/governance'))
 }

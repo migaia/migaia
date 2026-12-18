@@ -138,8 +138,13 @@
       },
       {
         "id": "governance-kind-picker",
-        "part": "shadcn:segmented",
-        "className": "gov-kind-strip",
+        "part": "shadcn:select",
+        "bind": {
+          "value": {
+            "store": "ui",
+            "select": "assetKindFilter"
+          }
+        },
         "on": {
           "change": {
             "steps": [
@@ -155,39 +160,44 @@
             ]
           }
         },
-        "props": {
-          "ariaLabel": {
-            "$t": "console:common.kind"
-          }
-        },
-        "bind": {
-          "value": {
-            "store": "ui",
-            "select": "assetKindFilter"
-          }
-        },
-        "template": {
-          "rows": {
-            "derive": "governance-view",
-            "select": "kindOptions"
-          },
-          "itemKey": "id"
-        },
         "children": [
           {
-            "id": "governance-kind-picker-segment",
-            "part": "shadcn:segment",
-            "bind": {
-              "value": {
-                "$item": "id"
-              },
-              "text": {
-                "$item": "label"
-              },
-              "disabled": {
-                "$item": "disabled"
+            "id": "governance-kind-picker-trigger",
+            "part": "shadcn:select-trigger",
+            "className": "min-w-40 gov-kind-strip",
+            "aria": {
+              "label": {
+                "$t": "console:common.kind"
               }
             }
+          },
+          {
+            "id": "governance-kind-picker-options",
+            "part": "shadcn:select-content",
+            "template": {
+              "rows": {
+                "derive": "governance-view",
+                "select": "kindOptions"
+              },
+              "itemKey": "id"
+            },
+            "children": [
+              {
+                "id": "governance-kind-picker-option",
+                "part": "shadcn:select-item",
+                "bind": {
+                  "value": {
+                    "$item": "id"
+                  },
+                  "text": {
+                    "$item": "label"
+                  },
+                  "disabled": {
+                    "$item": "disabled"
+                  }
+                }
+              }
+            ]
           }
         ]
       },
@@ -581,7 +591,14 @@
                 "children": [
                   {
                     "id": "gov-detail-tab-picker",
-                    "part": "shadcn:segmented",
+                    "part": "shadcn:tabs",
+                    "props": {},
+                    "bind": {
+                      "value": {
+                        "store": "ui",
+                        "select": "govDetailTab"
+                      }
+                    },
                     "on": {
                       "change": {
                         "steps": [
@@ -600,39 +617,42 @@
                         ]
                       }
                     },
-                    "props": {
-                      "ariaLabel": {
-                        "$t": "console:gov.tabStructured"
-                      }
-                    },
-                    "bind": {
-                      "value": {
-                        "store": "ui",
-                        "select": "govDetailTab"
-                      }
-                    },
-                    "template": {
-                      "rows": {
-                        "derive": "governance-editor-view",
-                        "select": "detailTabOptions"
-                      },
-                      "itemKey": "id"
-                    },
                     "children": [
                       {
-                        "id": "gov-detail-tab-picker-segment",
-                        "part": "shadcn:segment",
-                        "bind": {
-                          "value": {
-                            "$item": "id"
-                          },
-                          "text": {
-                            "$item": "label"
-                          },
-                          "disabled": {
-                            "$item": "disabled"
+                        "id": "gov-detail-tab-picker-list",
+                        "part": "shadcn:tabs-list",
+                        "props": {
+                          "variant": "line"
+                        },
+                        "aria": {
+                          "label": {
+                            "$t": "console:gov.tabStructured"
                           }
-                        }
+                        },
+                        "template": {
+                          "rows": {
+                            "derive": "governance-editor-view",
+                            "select": "detailTabOptions"
+                          },
+                          "itemKey": "id"
+                        },
+                        "children": [
+                          {
+                            "id": "gov-detail-tab-picker-tab",
+                            "part": "shadcn:tabs-trigger",
+                            "bind": {
+                              "value": {
+                                "$item": "id"
+                              },
+                              "text": {
+                                "$item": "label"
+                              },
+                              "disabled": {
+                                "$item": "disabled"
+                              }
+                            }
+                          }
+                        ]
                       }
                     ]
                   },
@@ -1704,8 +1724,33 @@
                         }
                       },
                       {
+                        "id": "gov-ship-bump-picker-label",
+                        "part": "shadcn:text",
+                        "className": "ts-field-label",
+                        "props": {
+                          "text": {
+                            "$t": "console:gov.shipBumpLabel"
+                          }
+                        }
+                      },
+                      {
                         "id": "gov-ship-bump-picker",
-                        "part": "shadcn:segmented",
+                        "part": "shadcn:radio-group",
+                        "className": "ts-choices ts-choices-compact",
+                        "props": {
+                          "orientation": "horizontal"
+                        },
+                        "aria": {
+                          "label": {
+                            "$t": "console:gov.shipBumpLabel"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "ui",
+                            "select": "govShipBump"
+                          }
+                        },
                         "on": {
                           "change": {
                             "steps": [
@@ -1724,17 +1769,6 @@
                             ]
                           }
                         },
-                        "props": {
-                          "ariaLabel": {
-                            "$t": "console:gov.shipBumpLabel"
-                          }
-                        },
-                        "bind": {
-                          "value": {
-                            "store": "ui",
-                            "select": "govShipBump"
-                          }
-                        },
                         "template": {
                           "rows": {
                             "derive": "governance-editor-view",
@@ -1744,25 +1778,62 @@
                         },
                         "children": [
                           {
-                            "id": "gov-ship-bump-picker-segment",
-                            "part": "shadcn:segment",
-                            "bind": {
+                            "id": "gov-ship-bump-picker-option",
+                            "part": "shadcn:radio-card",
+                            "className": "ts-choice",
+                            "props": {
                               "value": {
                                 "$item": "id"
-                              },
-                              "text": {
-                                "$item": "label"
                               },
                               "disabled": {
                                 "$item": "disabled"
                               }
-                            }
+                            },
+                            "children": [
+                              {
+                                "id": "gov-ship-bump-picker-option-text",
+                                "part": "shadcn:text",
+                                "props": {
+                                  "variant": "inherit"
+                                },
+                                "bind": {
+                                  "text": {
+                                    "$item": "label"
+                                  }
+                                }
+                              }
+                            ]
                           }
                         ]
                       },
                       {
+                        "id": "gov-ship-channel-picker-label",
+                        "part": "shadcn:text",
+                        "className": "ts-field-label",
+                        "props": {
+                          "text": {
+                            "$t": "console:gov.shipChannelLabel"
+                          }
+                        }
+                      },
+                      {
                         "id": "gov-ship-channel-picker",
-                        "part": "shadcn:segmented",
+                        "part": "shadcn:radio-group",
+                        "className": "ts-choices ts-choices-compact",
+                        "props": {
+                          "orientation": "horizontal"
+                        },
+                        "aria": {
+                          "label": {
+                            "$t": "console:gov.shipChannelLabel"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "ui",
+                            "select": "govShipChannel"
+                          }
+                        },
                         "on": {
                           "change": {
                             "steps": [
@@ -1781,17 +1852,6 @@
                             ]
                           }
                         },
-                        "props": {
-                          "ariaLabel": {
-                            "$t": "console:gov.shipChannelLabel"
-                          }
-                        },
-                        "bind": {
-                          "value": {
-                            "store": "ui",
-                            "select": "govShipChannel"
-                          }
-                        },
                         "template": {
                           "rows": {
                             "derive": "governance-editor-view",
@@ -1801,19 +1861,31 @@
                         },
                         "children": [
                           {
-                            "id": "gov-ship-channel-picker-segment",
-                            "part": "shadcn:segment",
-                            "bind": {
+                            "id": "gov-ship-channel-picker-option",
+                            "part": "shadcn:radio-card",
+                            "className": "ts-choice",
+                            "props": {
                               "value": {
                                 "$item": "id"
-                              },
-                              "text": {
-                                "$item": "label"
                               },
                               "disabled": {
                                 "$item": "disabled"
                               }
-                            }
+                            },
+                            "children": [
+                              {
+                                "id": "gov-ship-channel-picker-option-text",
+                                "part": "shadcn:text",
+                                "props": {
+                                  "variant": "inherit"
+                                },
+                                "bind": {
+                                  "text": {
+                                    "$item": "label"
+                                  }
+                                }
+                              }
+                            ]
                           }
                         ]
                       },

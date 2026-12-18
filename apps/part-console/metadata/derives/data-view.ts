@@ -39,10 +39,6 @@ export function computeDataView(stores: {
   return {
     dataTab,
     dataTabs,
-    isResourcesTab: dataTab === 'resources',
-    isModelsTab: dataTab === 'models',
-    resourcesTabVariant: dataTab === 'resources' ? 'primary' : 'default',
-    modelsTabVariant: dataTab === 'models' ? 'primary' : 'default',
     resourceRows,
     modelRows,
     hasResources: resourceRows.length > 0,

@@ -1076,7 +1076,22 @@
                               },
                               {
                                 "id": "shell-avatar-theme-seg",
-                                "part": "shadcn:segmented",
+                                "part": "shadcn:radio-group",
+                                "className": "ts-choices ts-choices-compact",
+                                "props": {
+                                  "orientation": "horizontal"
+                                },
+                                "aria": {
+                                  "label": {
+                                    "$t": "console:user.theme"
+                                  }
+                                },
+                                "bind": {
+                                  "value": {
+                                    "store": "session",
+                                    "select": "theme"
+                                  }
+                                },
                                 "on": {
                                   "change": {
                                     "steps": [
@@ -1091,17 +1106,6 @@
                                     ]
                                   }
                                 },
-                                "props": {
-                                  "ariaLabel": {
-                                    "$t": "console:user.theme"
-                                  }
-                                },
-                                "bind": {
-                                  "value": {
-                                    "store": "session",
-                                    "select": "theme"
-                                  }
-                                },
                                 "template": {
                                   "rows": {
                                     "derive": "shell-view",
@@ -1111,19 +1115,31 @@
                                 },
                                 "children": [
                                   {
-                                    "id": "shell-avatar-theme-seg-segment",
-                                    "part": "shadcn:segment",
-                                    "bind": {
+                                    "id": "shell-avatar-theme-seg-option",
+                                    "part": "shadcn:radio-card",
+                                    "className": "ts-choice",
+                                    "props": {
                                       "value": {
                                         "$item": "id"
-                                      },
-                                      "text": {
-                                        "$item": "label"
                                       },
                                       "disabled": {
                                         "$item": "disabled"
                                       }
-                                    }
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "shell-avatar-theme-seg-option-text",
+                                        "part": "shadcn:text",
+                                        "props": {
+                                          "variant": "inherit"
+                                        },
+                                        "bind": {
+                                          "text": {
+                                            "$item": "label"
+                                          }
+                                        }
+                                      }
+                                    ]
                                   }
                                 ]
                               }
@@ -1151,7 +1167,22 @@
                               },
                               {
                                 "id": "shell-avatar-locale-seg",
-                                "part": "shadcn:segmented",
+                                "part": "shadcn:radio-group",
+                                "className": "ts-choices ts-choices-compact",
+                                "props": {
+                                  "orientation": "horizontal"
+                                },
+                                "aria": {
+                                  "label": {
+                                    "$t": "console:user.locale"
+                                  }
+                                },
+                                "bind": {
+                                  "value": {
+                                    "store": "session",
+                                    "select": "locale"
+                                  }
+                                },
                                 "on": {
                                   "change": {
                                     "steps": [
@@ -1166,17 +1197,6 @@
                                     ]
                                   }
                                 },
-                                "props": {
-                                  "ariaLabel": {
-                                    "$t": "console:user.locale"
-                                  }
-                                },
-                                "bind": {
-                                  "value": {
-                                    "store": "session",
-                                    "select": "locale"
-                                  }
-                                },
                                 "template": {
                                   "rows": {
                                     "derive": "shell-view",
@@ -1186,19 +1206,31 @@
                                 },
                                 "children": [
                                   {
-                                    "id": "shell-avatar-locale-seg-segment",
-                                    "part": "shadcn:segment",
-                                    "bind": {
+                                    "id": "shell-avatar-locale-seg-option",
+                                    "part": "shadcn:radio-card",
+                                    "className": "ts-choice",
+                                    "props": {
                                       "value": {
                                         "$item": "id"
-                                      },
-                                      "text": {
-                                        "$item": "label"
                                       },
                                       "disabled": {
                                         "$item": "disabled"
                                       }
-                                    }
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "shell-avatar-locale-seg-option-text",
+                                        "part": "shadcn:text",
+                                        "props": {
+                                          "variant": "inherit"
+                                        },
+                                        "bind": {
+                                          "text": {
+                                            "$item": "label"
+                                          }
+                                        }
+                                      }
+                                    ]
                                   }
                                 ]
                               }

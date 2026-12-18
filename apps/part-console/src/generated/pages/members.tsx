@@ -28,20 +28,20 @@ import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/par
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
-import { ShadcnSegment as Part_shadcn_segment } from '@migaia/part-plugin-shadcn/parts/segment'
-import { ShadcnSegmented as Part_shadcn_segmented } from '@migaia/part-plugin-shadcn/parts/segmented'
-import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
-import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plugin-shadcn/parts/dialog-title'
-import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
-import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-plugin-shadcn/parts/dialog-header'
-import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
-import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
-import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
-import { ShadcnLabel as Part_shadcn_label } from '@migaia/part-plugin-shadcn/parts/label'
 import { ShadcnSelectTrigger as Part_shadcn_select_trigger } from '@migaia/part-plugin-shadcn/parts/select-trigger'
 import { ShadcnSelectItem as Part_shadcn_select_item } from '@migaia/part-plugin-shadcn/parts/select-item'
 import { ShadcnSelectContent as Part_shadcn_select_content } from '@migaia/part-plugin-shadcn/parts/select-content'
 import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
+import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
+import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plugin-shadcn/parts/dialog-title'
+import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
+import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-plugin-shadcn/parts/dialog-header'
+import { ShadcnRadioCard as Part_shadcn_radio_card } from '@migaia/part-plugin-shadcn/parts/radio-card'
+import { ShadcnRadioGroup as Part_shadcn_radio_group } from '@migaia/part-plugin-shadcn/parts/radio-group'
+import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
+import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
+import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
+import { ShadcnLabel as Part_shadcn_label } from '@migaia/part-plugin-shadcn/parts/label'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_searchQuery = (s: IState_ui) => s.searchQuery
@@ -157,8 +157,16 @@ const Node_members_search = memo(function Node_members_search() {
   )
 })
 
-/** Node "members-role-filter-segment" · part shadcn:segment · pages/members.json */
-const Node_members_role_filter_segment = memo(function Node_members_role_filter_segment(nodeProps: {
+/** Node "members-role-filter-trigger" · part shadcn:select-trigger · pages/members.json */
+const Node_members_role_filter_trigger = memo(function Node_members_role_filter_trigger() {
+  const t = useT(i18n)
+  const attr_aria_label = t('console:members.colRole')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return <Part_shadcn_select_trigger attrs={attrs} className={'min-w-40'} />
+})
+
+/** Node "members-role-filter-option" · part shadcn:select-item · pages/members.json */
+const Node_members_role_filter_option = memo(function Node_members_role_filter_option(nodeProps: {
   readonly item: any
   readonly itemIndex: number
 }) {
@@ -168,12 +176,27 @@ const Node_members_role_filter_segment = memo(function Node_members_role_filter_
   const bind_value = (item as any)?.['id']
   const bind_text = (item as any)?.['label']
   const bind_disabled = (item as any)?.['disabled']
-  return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
+  return <Part_shadcn_select_item value={bind_value} text={bind_text} disabled={bind_disabled} />
 })
 
-/** Node "members-role-filter" · part shadcn:segmented · pages/members.json */
+/** Node "members-role-filter-options" · part shadcn:select-content · pages/members.json */
+const Node_members_role_filter_options = memo(function Node_members_role_filter_options() {
+  const tplRows = (useDerive_members_outbox_view() as any)?.['roleFilterOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_members_role_filter_option
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "members-role-filter" · part shadcn:select · pages/members.json */
 const Node_members_role_filter = memo(function Node_members_role_filter() {
-  const t = useT(i18n)
   const bind_value = useSelect(store_ui, sel_ui_roleFilter)
   const onChange = useCallback(async (detail?: unknown) => {
     try {
@@ -182,21 +205,11 @@ const Node_members_role_filter = memo(function Node_members_role_filter() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
-  const tplRows = (useDerive_members_outbox_view() as any)?.['roleFilterOptions']
   return (
-    <Part_shadcn_segmented
-      ariaLabel={t('console:members.colRole')}
-      value={bind_value}
-      onChange={onChange}
-    >
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_members_role_filter_segment
-          key={String((item as any)?.['id'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_segmented>
+    <Part_shadcn_select value={bind_value} onChange={onChange}>
+      <Node_members_role_filter_trigger />
+      <Node_members_role_filter_options />
+    </Part_shadcn_select>
   )
 })
 
@@ -671,24 +684,51 @@ const Node_members_role_target = memo(function Node_members_role_target() {
   return <Part_shadcn_text text={bind_text} />
 })
 
-/** Node "members-role-picker-segment" · part shadcn:segment · pages/members.json */
-const Node_members_role_picker_segment = memo(function Node_members_role_picker_segment(nodeProps: {
+/** Node "members-role-picker-label" · part shadcn:text · pages/members.json */
+const Node_members_role_picker_label = memo(function Node_members_role_picker_label() {
+  const t = useT(i18n)
+  return <Part_shadcn_text text={t('console:members.colRole')} className={'ts-field-label'} />
+})
+
+/** Node "members-role-picker-option-text" · part shadcn:text · pages/members.json */
+const Node_members_role_picker_option_text = memo(
+  function Node_members_role_picker_option_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_text = (item as any)?.['label']
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+  }
+)
+
+/** Node "members-role-picker-option" · part shadcn:radio-card · pages/members.json */
+const Node_members_role_picker_option = memo(function Node_members_role_picker_option(nodeProps: {
   readonly item: any
   readonly itemIndex: number
 }) {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const bind_value = (item as any)?.['id']
-  const bind_text = (item as any)?.['label']
-  const bind_disabled = (item as any)?.['disabled']
-  return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
+  return (
+    <Part_shadcn_radio_card
+      value={(item as any)?.['id'] as any}
+      disabled={(item as any)?.['disabled'] as any}
+      className={'ts-choice'}
+    >
+      <Node_members_role_picker_option_text item={item} itemIndex={itemIndex} />
+    </Part_shadcn_radio_card>
+  )
 })
 
-/** Node "members-role-picker" · part shadcn:segmented · pages/members.json */
+/** Node "members-role-picker" · part shadcn:radio-group · pages/members.json */
 const Node_members_role_picker = memo(function Node_members_role_picker() {
   const t = useT(i18n)
   const bind_value = useSelect(store_ui, sel_ui_selectedMemberRole)
+  const attr_aria_label = t('console:members.colRole')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('selectedMemberRole', detail)
@@ -698,19 +738,21 @@ const Node_members_role_picker = memo(function Node_members_role_picker() {
   }, [])
   const tplRows = (useDerive_members_outbox_view() as any)?.['roleEditOptions']
   return (
-    <Part_shadcn_segmented
-      ariaLabel={t('console:members.colRole')}
+    <Part_shadcn_radio_group
+      orientation={'horizontal'}
       value={bind_value}
+      attrs={attrs}
+      className={'ts-choices ts-choices-compact'}
       onChange={onChange}
     >
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_members_role_picker_segment
+        <Node_members_role_picker_option
           key={String((item as any)?.['id'] ?? itemIndex)}
           item={item}
           itemIndex={itemIndex}
         />
       ))}
-    </Part_shadcn_segmented>
+    </Part_shadcn_radio_group>
   )
 })
 
@@ -787,6 +829,7 @@ const Node_members_role_form = memo(function Node_members_role_form() {
   return (
     <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
       <Node_members_role_target />
+      <Node_members_role_picker_label />
       <Node_members_role_picker />
       <Node_members_role_form_error />
       <Node_members_role_submit />
@@ -953,26 +996,55 @@ const Node_members_grant_ws_field = memo(function Node_members_grant_ws_field() 
   )
 })
 
-/** Node "members-grant-access-picker-segment" · part shadcn:segment · pages/members.json */
-const Node_members_grant_access_picker_segment = memo(
-  function Node_members_grant_access_picker_segment(nodeProps: {
+/** Node "members-grant-access-picker-label" · part shadcn:text · pages/members.json */
+const Node_members_grant_access_picker_label = memo(
+  function Node_members_grant_access_picker_label() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:member.accessLabel')} className={'ts-field-label'} />
+  }
+)
+
+/** Node "members-grant-access-picker-option-text" · part shadcn:text · pages/members.json */
+const Node_members_grant_access_picker_option_text = memo(
+  function Node_members_grant_access_picker_option_text(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const bind_value = (item as any)?.['id']
     const bind_text = (item as any)?.['label']
-    const bind_disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
   }
 )
 
-/** Node "members-grant-access-picker" · part shadcn:segmented · pages/members.json */
+/** Node "members-grant-access-picker-option" · part shadcn:radio-card · pages/members.json */
+const Node_members_grant_access_picker_option = memo(
+  function Node_members_grant_access_picker_option(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_radio_card
+        value={(item as any)?.['id'] as any}
+        disabled={(item as any)?.['disabled'] as any}
+        className={'ts-choice'}
+      >
+        <Node_members_grant_access_picker_option_text item={item} itemIndex={itemIndex} />
+      </Part_shadcn_radio_card>
+    )
+  }
+)
+
+/** Node "members-grant-access-picker" · part shadcn:radio-group · pages/members.json */
 const Node_members_grant_access_picker = memo(function Node_members_grant_access_picker() {
   const t = useT(i18n)
   const bind_value = useSelect(store_ui, sel_ui_grantAccess)
+  const attr_aria_label = t('console:member.accessLabel')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const onChange = useCallback(async (detail?: unknown) => {
     try {
       store_ui.setField('grantAccess', detail)
@@ -982,19 +1054,21 @@ const Node_members_grant_access_picker = memo(function Node_members_grant_access
   }, [])
   const tplRows = (useDerive_members_outbox_view() as any)?.['grantAccessOptions']
   return (
-    <Part_shadcn_segmented
-      ariaLabel={t('console:member.accessLabel')}
+    <Part_shadcn_radio_group
+      orientation={'horizontal'}
       value={bind_value}
+      attrs={attrs}
+      className={'ts-choices ts-choices-compact'}
       onChange={onChange}
     >
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_members_grant_access_picker_segment
+        <Node_members_grant_access_picker_option
           key={String((item as any)?.['id'] ?? itemIndex)}
           item={item}
           itemIndex={itemIndex}
         />
       ))}
-    </Part_shadcn_segmented>
+    </Part_shadcn_radio_group>
   )
 })
 
@@ -1115,6 +1189,7 @@ const Node_members_grant_form = memo(function Node_members_grant_form() {
     <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
       <Node_members_grant_target />
       <Node_members_grant_ws_field />
+      <Node_members_grant_access_picker_label />
       <Node_members_grant_access_picker />
       <Node_members_grant_form_error />
       <Node_members_grant_actions />
@@ -1233,24 +1308,46 @@ const Node_invite_role_label = memo(function Node_invite_role_label() {
   return <Part_shadcn_text text={t('console:members.roleLabel')} className={'ts-field-label'} />
 })
 
-/** Node "invite-role-picker-segment" · part shadcn:segment · pages/members.json */
-const Node_invite_role_picker_segment = memo(function Node_invite_role_picker_segment(nodeProps: {
+/** Node "invite-role-picker-option-text" · part shadcn:text · pages/members.json */
+const Node_invite_role_picker_option_text = memo(
+  function Node_invite_role_picker_option_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_text = (item as any)?.['label']
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
+  }
+)
+
+/** Node "invite-role-picker-option" · part shadcn:radio-card · pages/members.json */
+const Node_invite_role_picker_option = memo(function Node_invite_role_picker_option(nodeProps: {
   readonly item: any
   readonly itemIndex: number
 }) {
   const { item, itemIndex } = nodeProps
   void item
   void itemIndex
-  const bind_value = (item as any)?.['id']
-  const bind_text = (item as any)?.['label']
-  return <Part_shadcn_segment value={bind_value} text={bind_text} />
+  return (
+    <Part_shadcn_radio_card
+      value={(item as any)?.['id'] as any}
+      disabled={(item as any)?.['disabled'] as any}
+      className={'ts-choice'}
+    >
+      <Node_invite_role_picker_option_text item={item} itemIndex={itemIndex} />
+    </Part_shadcn_radio_card>
+  )
 })
 
-/** Node "invite-role-picker" · part shadcn:segmented · pages/members.json */
+/** Node "invite-role-picker" · part shadcn:radio-group · pages/members.json */
 const Node_invite_role_picker = memo(function Node_invite_role_picker() {
   const t = useT(i18n)
   const store_forms = useStore_forms()
   const bind_value = useSelect(store_forms, sel_forms_inviteRole)
+  const attr_aria_label = t('console:members.roleLabel')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
   const onChange = useCallback(
     async (detail?: unknown) => {
       try {
@@ -1263,19 +1360,21 @@ const Node_invite_role_picker = memo(function Node_invite_role_picker() {
   )
   const tplRows = (useDerive_invites_view() as any)?.['inviteRoleOptions']
   return (
-    <Part_shadcn_segmented
-      ariaLabel={t('console:members.roleLabel')}
+    <Part_shadcn_radio_group
+      orientation={'horizontal'}
       value={bind_value}
+      attrs={attrs}
+      className={'ts-choices ts-choices-compact'}
       onChange={onChange}
     >
       {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_invite_role_picker_segment
+        <Node_invite_role_picker_option
           key={String((item as any)?.['id'] ?? itemIndex)}
           item={item}
           itemIndex={itemIndex}
         />
       ))}
-    </Part_shadcn_segmented>
+    </Part_shadcn_radio_group>
   )
 })
 

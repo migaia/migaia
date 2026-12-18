@@ -218,7 +218,8 @@ describe('A06 editor depth (phase 1)', () => {
     await selectNode(page, stackId)
     const layout = page.locator('[data-testid="inspector-section-layout"]')
     await layout.locator('[data-testid="layout-direction-row"]').click()
-    await page.locator('[data-testid="seg-device-width"]').getByText('390', { exact: true }).click()
+    await page.locator('[data-testid="bar-device-width-select"]').click()
+    await page.getByRole('option', { name: /390/ }).click()
     expect(await page.locator('[data-testid="responsive-breakpoint"]').innerText()).toMatch(
       /\p{Script=Han}/u
     )
@@ -233,10 +234,8 @@ describe('A06 editor depth (phase 1)', () => {
       .toBe('column')
     expect(await nodeStyle(frame, buttonId, 'display')).toBe('none')
     await shot(page, 'a06-responsive-390')
-    await page
-      .locator('[data-testid="seg-device-width"]')
-      .getByText('1280', { exact: true })
-      .click()
+    await page.locator('[data-testid="bar-device-width-select"]').click()
+    await page.getByRole('option', { name: /1280/ }).click()
     await expect
       .poll(() => nodeStyle(frame, stackId, 'flex-direction'), { timeout: 10_000 })
       .toBe('row')

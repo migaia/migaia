@@ -157,7 +157,14 @@ describe('project map inspector', () => {
             undefined,
             [
               ['shadcn:text', 'ts-label', []],
-              ['shadcn:segmented', undefined, [['shadcn:segment', undefined, []]]]
+              [
+                'shadcn:select',
+                undefined,
+                [
+                  ['shadcn:select-trigger', 'min-w-40', []],
+                  ['shadcn:select-content', undefined, [['shadcn:select-item', undefined, []]]]
+                ]
+              ]
             ]
           ],
           ...['incoming', 'outgoing', 'used-by'].map(() => [
@@ -234,13 +241,13 @@ describe('project map inspector', () => {
     expect([
       contract?.when,
       contract?.children?.[1]?.template,
-      [depth?.props, depth?.bind, depth?.template, depth?.on],
-      depth?.children?.[0]?.bind
+      [depth?.children?.[0]?.aria, depth?.bind, depth?.children?.[1]?.template, depth?.on],
+      depth?.children?.[1]?.children?.[0]?.bind
     ]).toEqual([
       view('inspectorHasContract'),
       { rows: view('inspectorContractRows'), itemKey: 'id' },
       [
-        { ariaLabel: { $t: 'console:map.localGraphLabel' } },
+        { label: { $t: 'console:map.localGraphLabel' } },
         { value: view('inspectorDepth') },
         { rows: view('inspectorDepthOptions'), itemKey: 'id' },
         {
@@ -249,7 +256,7 @@ describe('project map inspector', () => {
           }
         }
       ],
-      { value: { $item: 'id' }, text: { $item: 'label' } }
+      { value: { $item: 'id' }, text: { $item: 'label' }, disabled: { $item: 'disabled' } }
     ])
   })
 

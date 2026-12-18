@@ -222,22 +222,19 @@ describe('console page heads, empty states and alerts', () => {
     }
   })
 
-  it('compose segmented controls from a template of segments', () => {
-    /** Segmented controls found in metadata. */
-    const controls = nodesOfPart('shadcn:segmented')
-    expect(controls.length).toBeGreaterThanOrEqual(18)
-    for (const control of controls) {
+  it('compose compact radio choices from a template of radio cards', () => {
+    /** Compact radio groups found in metadata, the value pickers that replaced segmented rows. */
+    const groups = nodesOfPart('shadcn:radio-group').filter((node) =>
+      String(node.className ?? '').includes('ts-choices-compact')
+    )
+    expect(groups.length).toBeGreaterThanOrEqual(10)
+    for (const group of groups) {
       expect([
-        control.id,
-        control.template?.itemKey,
-        control.template?.rows !== undefined,
-        control.children?.map((child) => [child.part, child.bind?.value, child.bind?.text])
-      ]).toEqual([
-        control.id,
-        'id',
-        true,
-        [['shadcn:segment', { $item: 'id' }, { $item: 'label' }]]
-      ])
+        group.id,
+        group.template?.itemKey,
+        group.template?.rows !== undefined,
+        group.children?.map((child) => [child.part, child.className, child.props?.value])
+      ]).toEqual([group.id, 'id', true, [['shadcn:radio-card', 'ts-choice', { $item: 'id' }]]])
     }
   })
 

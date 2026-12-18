@@ -153,7 +153,13 @@
           },
           {
             "id": "members-role-filter",
-            "part": "shadcn:segmented",
+            "part": "shadcn:select",
+            "bind": {
+              "value": {
+                "store": "ui",
+                "select": "roleFilter"
+              }
+            },
             "on": {
               "change": {
                 "steps": [
@@ -169,39 +175,44 @@
                 ]
               }
             },
-            "props": {
-              "ariaLabel": {
-                "$t": "console:members.colRole"
-              }
-            },
-            "bind": {
-              "value": {
-                "store": "ui",
-                "select": "roleFilter"
-              }
-            },
-            "template": {
-              "rows": {
-                "derive": "members-outbox-view",
-                "select": "roleFilterOptions"
-              },
-              "itemKey": "id"
-            },
             "children": [
               {
-                "id": "members-role-filter-segment",
-                "part": "shadcn:segment",
-                "bind": {
-                  "value": {
-                    "$item": "id"
-                  },
-                  "text": {
-                    "$item": "label"
-                  },
-                  "disabled": {
-                    "$item": "disabled"
+                "id": "members-role-filter-trigger",
+                "part": "shadcn:select-trigger",
+                "className": "min-w-40",
+                "aria": {
+                  "label": {
+                    "$t": "console:members.colRole"
                   }
                 }
+              },
+              {
+                "id": "members-role-filter-options",
+                "part": "shadcn:select-content",
+                "template": {
+                  "rows": {
+                    "derive": "members-outbox-view",
+                    "select": "roleFilterOptions"
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "members-role-filter-option",
+                    "part": "shadcn:select-item",
+                    "bind": {
+                      "value": {
+                        "$item": "id"
+                      },
+                      "text": {
+                        "$item": "label"
+                      },
+                      "disabled": {
+                        "$item": "disabled"
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -652,8 +663,33 @@
                         }
                       },
                       {
+                        "id": "members-role-picker-label",
+                        "part": "shadcn:text",
+                        "className": "ts-field-label",
+                        "props": {
+                          "text": {
+                            "$t": "console:members.colRole"
+                          }
+                        }
+                      },
+                      {
                         "id": "members-role-picker",
-                        "part": "shadcn:segmented",
+                        "part": "shadcn:radio-group",
+                        "className": "ts-choices ts-choices-compact",
+                        "props": {
+                          "orientation": "horizontal"
+                        },
+                        "aria": {
+                          "label": {
+                            "$t": "console:members.colRole"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "ui",
+                            "select": "selectedMemberRole"
+                          }
+                        },
                         "on": {
                           "change": {
                             "steps": [
@@ -669,17 +705,6 @@
                             ]
                           }
                         },
-                        "props": {
-                          "ariaLabel": {
-                            "$t": "console:members.colRole"
-                          }
-                        },
-                        "bind": {
-                          "value": {
-                            "store": "ui",
-                            "select": "selectedMemberRole"
-                          }
-                        },
                         "template": {
                           "rows": {
                             "derive": "members-outbox-view",
@@ -689,19 +714,31 @@
                         },
                         "children": [
                           {
-                            "id": "members-role-picker-segment",
-                            "part": "shadcn:segment",
-                            "bind": {
+                            "id": "members-role-picker-option",
+                            "part": "shadcn:radio-card",
+                            "className": "ts-choice",
+                            "props": {
                               "value": {
                                 "$item": "id"
-                              },
-                              "text": {
-                                "$item": "label"
                               },
                               "disabled": {
                                 "$item": "disabled"
                               }
-                            }
+                            },
+                            "children": [
+                              {
+                                "id": "members-role-picker-option-text",
+                                "part": "shadcn:text",
+                                "props": {
+                                  "variant": "inherit"
+                                },
+                                "bind": {
+                                  "text": {
+                                    "$item": "label"
+                                  }
+                                }
+                              }
+                            ]
                           }
                         ]
                       },
@@ -954,8 +991,33 @@
                         ]
                       },
                       {
+                        "id": "members-grant-access-picker-label",
+                        "part": "shadcn:text",
+                        "className": "ts-field-label",
+                        "props": {
+                          "text": {
+                            "$t": "console:member.accessLabel"
+                          }
+                        }
+                      },
+                      {
                         "id": "members-grant-access-picker",
-                        "part": "shadcn:segmented",
+                        "part": "shadcn:radio-group",
+                        "className": "ts-choices ts-choices-compact",
+                        "props": {
+                          "orientation": "horizontal"
+                        },
+                        "aria": {
+                          "label": {
+                            "$t": "console:member.accessLabel"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "ui",
+                            "select": "grantAccess"
+                          }
+                        },
                         "on": {
                           "change": {
                             "steps": [
@@ -971,17 +1033,6 @@
                             ]
                           }
                         },
-                        "props": {
-                          "ariaLabel": {
-                            "$t": "console:member.accessLabel"
-                          }
-                        },
-                        "bind": {
-                          "value": {
-                            "store": "ui",
-                            "select": "grantAccess"
-                          }
-                        },
                         "template": {
                           "rows": {
                             "derive": "members-outbox-view",
@@ -991,19 +1042,31 @@
                         },
                         "children": [
                           {
-                            "id": "members-grant-access-picker-segment",
-                            "part": "shadcn:segment",
-                            "bind": {
+                            "id": "members-grant-access-picker-option",
+                            "part": "shadcn:radio-card",
+                            "className": "ts-choice",
+                            "props": {
                               "value": {
                                 "$item": "id"
-                              },
-                              "text": {
-                                "$item": "label"
                               },
                               "disabled": {
                                 "$item": "disabled"
                               }
-                            }
+                            },
+                            "children": [
+                              {
+                                "id": "members-grant-access-picker-option-text",
+                                "part": "shadcn:text",
+                                "props": {
+                                  "variant": "inherit"
+                                },
+                                "bind": {
+                                  "text": {
+                                    "$item": "label"
+                                  }
+                                }
+                              }
+                            ]
                           }
                         ]
                       },
@@ -1257,9 +1320,13 @@
                           },
                           {
                             "id": "invite-role-picker",
-                            "part": "shadcn:segmented",
+                            "part": "shadcn:radio-group",
+                            "className": "ts-choices ts-choices-compact",
                             "props": {
-                              "ariaLabel": {
+                              "orientation": "horizontal"
+                            },
+                            "aria": {
+                              "label": {
                                 "$t": "console:members.roleLabel"
                               }
                             },
@@ -1293,16 +1360,31 @@
                             },
                             "children": [
                               {
-                                "id": "invite-role-picker-segment",
-                                "part": "shadcn:segment",
-                                "bind": {
+                                "id": "invite-role-picker-option",
+                                "part": "shadcn:radio-card",
+                                "className": "ts-choice",
+                                "props": {
                                   "value": {
                                     "$item": "id"
                                   },
-                                  "text": {
-                                    "$item": "label"
+                                  "disabled": {
+                                    "$item": "disabled"
                                   }
-                                }
+                                },
+                                "children": [
+                                  {
+                                    "id": "invite-role-picker-option-text",
+                                    "part": "shadcn:text",
+                                    "props": {
+                                      "variant": "inherit"
+                                    },
+                                    "bind": {
+                                      "text": {
+                                        "$item": "label"
+                                      }
+                                    }
+                                  }
+                                ]
                               }
                             ]
                           }

@@ -359,7 +359,7 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     /** 5. Theme & locale switch via TianshuAvatarMenu + English personal tenant check. */
     const darkBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
     await page.locator('[data-testid="user-menu-trigger"]').click()
-    await page.locator('[data-testid="user-menu"]').getByRole('button', { name: '浅色' }).click()
+    await page.locator('[data-testid="user-menu"]').getByRole('radio', { name: '浅色' }).click()
     await page.keyboard.press('Escape')
     await page.waitForTimeout(250)
     const lightBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
@@ -371,7 +371,7 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     await page.locator('[data-testid="user-menu-trigger"]').click()
     await page
       .locator('[data-testid="user-menu"]')
-      .getByRole('button', { name: /英文|English/ })
+      .getByRole('radio', { name: /英文|English/ })
       .click()
     await page.keyboard.press('Escape')
     await expect
@@ -384,7 +384,7 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     await maybeCapture(page, 'report-26-console-home-light-en.png')
 
     await page.locator('[data-testid="user-menu-trigger"]').click()
-    await page.locator('[data-testid="user-menu"]').getByRole('button', { name: 'Dark' }).click()
+    await page.locator('[data-testid="user-menu"]').getByRole('radio', { name: 'Dark' }).click()
     await page.keyboard.press('Escape')
     await page.waitForTimeout(250)
     await maybeCapture(page, 'report-26-console-home-dark-en.png')
@@ -400,7 +400,7 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
 
     /** Switch back to zh for remaining navigation checks. */
     await page.locator('[data-testid="user-menu-trigger"]').click()
-    await page.locator('[data-testid="user-menu"]').getByRole('button', { name: '中文' }).click()
+    await page.locator('[data-testid="user-menu"]').getByRole('radio', { name: '中文' }).click()
     await page.keyboard.press('Escape')
 
     /** 6. Click-only navigation across org screens via v2 scoped left rail. */
@@ -450,7 +450,7 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     await maybeCapture(page, 'report-26-console-map-dark.png')
 
     await page.locator('[data-testid="user-menu-trigger"]').click()
-    await page.locator('[data-testid="user-menu"]').getByRole('button', { name: '浅色' }).click()
+    await page.locator('[data-testid="user-menu"]').getByRole('radio', { name: '浅色' }).click()
     await page.keyboard.press('Escape')
     await page.waitForTimeout(250)
     await assertMechanicalDesignGates(page, 'light')
@@ -458,7 +458,7 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     await maybeCapture(page, 'report-26-console-map-light.png')
 
     await page.locator('[data-testid="user-menu-trigger"]').click()
-    await page.locator('[data-testid="user-menu"]').getByRole('button', { name: '深色' }).click()
+    await page.locator('[data-testid="user-menu"]').getByRole('radio', { name: '深色' }).click()
     await page.keyboard.press('Escape')
 
     /** Responsive width checks (1280 and 1920): zero horizontal overflow. */
@@ -488,7 +488,7 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
 
     await page.locator('[data-console-region="rail"]').getByRole('link', { name: /数据/ }).click()
     await page.locator('[data-testid="console-data-view"]').waitFor({ state: 'visible' })
-    await page.getByRole('button', { name: '模型' }).click()
+    await page.getByRole('tab', { name: '模型' }).click()
     expect(new URL(page.url()).searchParams.get('tab')).toBe('models')
 
     await page.locator('[data-console-region="rail"]').getByRole('link', { name: /素材/ }).click()

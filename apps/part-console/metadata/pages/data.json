@@ -47,68 +47,63 @@
         "part": "shadcn:stack",
         "children": [
           {
-            "id": "data-tab-resources-btn",
-            "part": "console-action-btn",
-            "props": {
-              "label": {
-                "$t": "console:data.tabResources"
-              },
-              "size": "sm"
+            "id": "data-tabs",
+            "part": "shadcn:tabs",
+            "bind": {
+              "value": {
+                "derive": "data-view",
+                "select": "dataTab"
+              }
             },
             "on": {
-              "press": {
+              "change": {
                 "steps": [
                   {
                     "effect": "set-data-tab",
                     "args": {
-                      "value": "resources"
+                      "value": {
+                        "$event": true
+                      }
                     }
                   }
                 ]
               }
             },
-            "bind": {
-              "ariaPressed": {
-                "derive": "data-view",
-                "select": "isResourcesTab"
-              },
-              "variant": {
-                "derive": "data-view",
-                "select": "resourcesTabVariant"
-              }
-            }
-          },
-          {
-            "id": "data-tab-models-btn",
-            "part": "console-action-btn",
-            "props": {
-              "label": {
-                "$t": "console:data.tabModels"
-              },
-              "size": "sm"
-            },
-            "on": {
-              "press": {
-                "steps": [
+            "children": [
+              {
+                "id": "data-tabs-list",
+                "part": "shadcn:tabs-list",
+                "props": {
+                  "variant": "line"
+                },
+                "aria": {
+                  "label": {
+                    "$t": "console:nav.data"
+                  }
+                },
+                "template": {
+                  "rows": {
+                    "derive": "data-view",
+                    "select": "dataTabs"
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
                   {
-                    "effect": "set-data-tab",
-                    "args": {
-                      "value": "models"
+                    "id": "data-tabs-tab",
+                    "part": "shadcn:tabs-trigger",
+                    "bind": {
+                      "value": {
+                        "$item": "id"
+                      },
+                      "text": {
+                        "$item": "label"
+                      }
                     }
                   }
                 ]
               }
-            },
-            "bind": {
-              "ariaPressed": {
-                "derive": "data-view",
-                "select": "isModelsTab"
-              },
-              "variant": {
-                "derive": "data-view",
-                "select": "modelsTabVariant"
-              }
-            }
+            ]
           }
         ],
         "props": {

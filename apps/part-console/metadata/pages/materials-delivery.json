@@ -81,8 +81,13 @@
       },
       {
         "id": "materials-scope-filter",
-        "part": "shadcn:segmented",
-        "className": "gov-seg-compact",
+        "part": "shadcn:select",
+        "bind": {
+          "value": {
+            "store": "ui",
+            "select": "scopeFilter"
+          }
+        },
         "on": {
           "change": {
             "steps": [
@@ -98,39 +103,44 @@
             ]
           }
         },
-        "props": {
-          "ariaLabel": {
-            "$t": "console:materials.colScope"
-          }
-        },
-        "bind": {
-          "value": {
-            "store": "ui",
-            "select": "scopeFilter"
-          }
-        },
-        "template": {
-          "rows": {
-            "derive": "data-materials-view",
-            "select": "scopeOptions"
-          },
-          "itemKey": "id"
-        },
         "children": [
           {
-            "id": "materials-scope-filter-segment",
-            "part": "shadcn:segment",
-            "bind": {
-              "value": {
-                "$item": "id"
-              },
-              "text": {
-                "$item": "label"
-              },
-              "disabled": {
-                "$item": "disabled"
+            "id": "materials-scope-filter-trigger",
+            "part": "shadcn:select-trigger",
+            "className": "min-w-40 gov-seg-compact",
+            "aria": {
+              "label": {
+                "$t": "console:materials.colScope"
               }
             }
+          },
+          {
+            "id": "materials-scope-filter-options",
+            "part": "shadcn:select-content",
+            "template": {
+              "rows": {
+                "derive": "data-materials-view",
+                "select": "scopeOptions"
+              },
+              "itemKey": "id"
+            },
+            "children": [
+              {
+                "id": "materials-scope-filter-option",
+                "part": "shadcn:select-item",
+                "bind": {
+                  "value": {
+                    "$item": "id"
+                  },
+                  "text": {
+                    "$item": "label"
+                  },
+                  "disabled": {
+                    "$item": "disabled"
+                  }
+                }
+              }
+            ]
           }
         ]
       },

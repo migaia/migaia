@@ -341,8 +341,33 @@
                             "field": "newProjectPreset"
                           },
                           {
+                            "id": "create-proj-pkg-kind-label",
+                            "part": "shadcn:text",
+                            "className": "ts-field-label",
+                            "props": {
+                              "text": {
+                                "$t": "console:project.kindLabel"
+                              }
+                            }
+                          },
+                          {
                             "id": "create-proj-pkg-kind",
-                            "part": "shadcn:segmented",
+                            "part": "shadcn:radio-group",
+                            "className": "ts-choices ts-choices-compact",
+                            "props": {
+                              "orientation": "horizontal"
+                            },
+                            "aria": {
+                              "label": {
+                                "$t": "console:project.kindLabel"
+                              }
+                            },
+                            "bind": {
+                              "value": {
+                                "store": "ui",
+                                "select": "newProjectKind"
+                              }
+                            },
                             "on": {
                               "change": {
                                 "steps": [
@@ -358,17 +383,6 @@
                                 ]
                               }
                             },
-                            "props": {
-                              "ariaLabel": {
-                                "$t": "console:project.kindLabel"
-                              }
-                            },
-                            "bind": {
-                              "value": {
-                                "store": "ui",
-                                "select": "newProjectKind"
-                              }
-                            },
                             "template": {
                               "rows": {
                                 "derive": "workspace-wizard-view",
@@ -378,19 +392,31 @@
                             },
                             "children": [
                               {
-                                "id": "create-proj-pkg-kind-segment",
-                                "part": "shadcn:segment",
-                                "bind": {
+                                "id": "create-proj-pkg-kind-option",
+                                "part": "shadcn:radio-card",
+                                "className": "ts-choice",
+                                "props": {
                                   "value": {
                                     "$item": "id"
-                                  },
-                                  "text": {
-                                    "$item": "label"
                                   },
                                   "disabled": {
                                     "$item": "disabled"
                                   }
-                                }
+                                },
+                                "children": [
+                                  {
+                                    "id": "create-proj-pkg-kind-option-text",
+                                    "part": "shadcn:text",
+                                    "props": {
+                                      "variant": "inherit"
+                                    },
+                                    "bind": {
+                                      "text": {
+                                        "$item": "label"
+                                      }
+                                    }
+                                  }
+                                ]
                               }
                             ]
                           }

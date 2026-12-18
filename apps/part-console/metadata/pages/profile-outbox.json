@@ -964,10 +964,24 @@
                         }
                       },
                       {
-                        "id": "profile-pat-access",
-                        "part": "shadcn:segmented",
+                        "id": "profile-pat-access-label",
+                        "part": "shadcn:text",
+                        "className": "ts-field-label",
                         "props": {
-                          "ariaLabel": {
+                          "text": {
+                            "$t": "console:profile.tokenAccessLabel"
+                          }
+                        }
+                      },
+                      {
+                        "id": "profile-pat-access",
+                        "part": "shadcn:radio-group",
+                        "className": "ts-choices ts-choices-compact",
+                        "props": {
+                          "orientation": "horizontal"
+                        },
+                        "aria": {
+                          "label": {
                             "$t": "console:profile.tokenAccessLabel"
                           }
                         },
@@ -1008,16 +1022,31 @@
                         },
                         "children": [
                           {
-                            "id": "profile-pat-access-segment",
-                            "part": "shadcn:segment",
-                            "bind": {
+                            "id": "profile-pat-access-option",
+                            "part": "shadcn:radio-card",
+                            "className": "ts-choice",
+                            "props": {
                               "value": {
                                 "$item": "id"
                               },
-                              "text": {
-                                "$item": "label"
+                              "disabled": {
+                                "$item": "disabled"
                               }
-                            }
+                            },
+                            "children": [
+                              {
+                                "id": "profile-pat-access-option-text",
+                                "part": "shadcn:text",
+                                "props": {
+                                  "variant": "inherit"
+                                },
+                                "bind": {
+                                  "text": {
+                                    "$item": "label"
+                                  }
+                                }
+                              }
+                            ]
                           }
                         ]
                       },

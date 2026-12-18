@@ -272,7 +272,8 @@ function rowCounts(tops: readonly number[]): number[] {
 
 /** Switches the canvas to device width `width` (`1280`, `768` or `390`). */
 async function deviceWidth(width: string): Promise<void> {
-  await byTestId('seg-device-width').getByText(width, { exact: true }).click()
+  await byTestId('bar-device-width-select').click()
+  await page.getByRole('option', { name: new RegExp(width) }).click()
   await page.waitForTimeout(1_000)
 }
 

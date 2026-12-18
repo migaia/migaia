@@ -25,11 +25,16 @@ import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/par
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { ConsoleAuthField as Part_console_auth_field } from '../../../metadata/parts/console-auth-field.tsx'
-import { ShadcnSegment as Part_shadcn_segment } from '@migaia/part-plugin-shadcn/parts/segment'
-import { ShadcnSegmented as Part_shadcn_segmented } from '@migaia/part-plugin-shadcn/parts/segmented'
+import { ShadcnSelectTrigger as Part_shadcn_select_trigger } from '@migaia/part-plugin-shadcn/parts/select-trigger'
+import { ShadcnSelectItem as Part_shadcn_select_item } from '@migaia/part-plugin-shadcn/parts/select-item'
+import { ShadcnSelectContent as Part_shadcn_select_content } from '@migaia/part-plugin-shadcn/parts/select-content'
+import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
 import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plugin-shadcn/parts/dialog-title'
 import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
 import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-plugin-shadcn/parts/dialog-header'
+import { ShadcnTabsTrigger as Part_shadcn_tabs_trigger } from '@migaia/part-plugin-shadcn/parts/tabs-trigger'
+import { ShadcnTabsList as Part_shadcn_tabs_list } from '@migaia/part-plugin-shadcn/parts/tabs-list'
+import { ShadcnTabs as Part_shadcn_tabs } from '@migaia/part-plugin-shadcn/parts/tabs'
 import { ShadcnTableHead as Part_shadcn_table_head } from '@migaia/part-plugin-shadcn/parts/table-head'
 import { ShadcnTableRow as Part_shadcn_table_row } from '@migaia/part-plugin-shadcn/parts/table-row'
 import { ShadcnTableHeader as Part_shadcn_table_header } from '@migaia/part-plugin-shadcn/parts/table-header'
@@ -43,6 +48,8 @@ import { ConsoleCodeEditor as Part_console_code_editor } from '../../../metadata
 import { ConsoleFormBox as Part_console_form_box } from '../../../metadata/parts/console-form-box.tsx'
 import { ShadcnDialogContent as Part_shadcn_dialog_content } from '@migaia/part-plugin-shadcn/parts/dialog-content'
 import { ShadcnDialog as Part_shadcn_dialog } from '@migaia/part-plugin-shadcn/parts/dialog'
+import { ShadcnRadioCard as Part_shadcn_radio_card } from '@migaia/part-plugin-shadcn/parts/radio-card'
+import { ShadcnRadioGroup as Part_shadcn_radio_group } from '@migaia/part-plugin-shadcn/parts/radio-group'
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_assetSearch = (s: IState_ui) => s.assetSearch
@@ -204,11 +211,24 @@ const Node_governance_body_ref__governance_scope_bar = memo(
 )
 
 /**
- * Node "governance-body-ref__governance-kind-picker-segment" · part shadcn:segment ·
+ * Node "governance-body-ref__governance-kind-picker-trigger" · part shadcn:select-trigger ·
  * pages/governance.json
  */
-const Node_governance_body_ref__governance_kind_picker_segment = memo(
-  function Node_governance_body_ref__governance_kind_picker_segment(nodeProps: {
+const Node_governance_body_ref__governance_kind_picker_trigger = memo(
+  function Node_governance_body_ref__governance_kind_picker_trigger() {
+    const t = useT(i18n)
+    const attr_aria_label = t('console:common.kind')
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    return <Part_shadcn_select_trigger attrs={attrs} className={'min-w-40 gov-kind-strip'} />
+  }
+)
+
+/**
+ * Node "governance-body-ref__governance-kind-picker-option" · part shadcn:select-item ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__governance_kind_picker_option = memo(
+  function Node_governance_body_ref__governance_kind_picker_option(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -218,17 +238,34 @@ const Node_governance_body_ref__governance_kind_picker_segment = memo(
     const bind_value = (item as any)?.['id']
     const bind_text = (item as any)?.['label']
     const bind_disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
+    return <Part_shadcn_select_item value={bind_value} text={bind_text} disabled={bind_disabled} />
   }
 )
 
 /**
- * Node "governance-body-ref__governance-kind-picker" · part shadcn:segmented ·
+ * Node "governance-body-ref__governance-kind-picker-options" · part shadcn:select-content ·
  * pages/governance.json
  */
+const Node_governance_body_ref__governance_kind_picker_options = memo(
+  function Node_governance_body_ref__governance_kind_picker_options() {
+    const tplRows = (useDerive_governance_view() as any)?.['kindOptions']
+    return (
+      <Part_shadcn_select_content>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_governance_body_ref__governance_kind_picker_option
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_select_content>
+    )
+  }
+)
+
+/** Node "governance-body-ref__governance-kind-picker" · part shadcn:select · pages/governance.json */
 const Node_governance_body_ref__governance_kind_picker = memo(
   function Node_governance_body_ref__governance_kind_picker() {
-    const t = useT(i18n)
     const bind_value = useSelect(store_ui, sel_ui_assetKindFilter)
     const onChange = useCallback(async (detail?: unknown) => {
       try {
@@ -237,22 +274,11 @@ const Node_governance_body_ref__governance_kind_picker = memo(
         reportAppError(__unhandled, i18n)
       }
     }, [])
-    const tplRows = (useDerive_governance_view() as any)?.['kindOptions']
     return (
-      <Part_shadcn_segmented
-        ariaLabel={t('console:common.kind')}
-        value={bind_value}
-        className={'gov-kind-strip'}
-        onChange={onChange}
-      >
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_governance_body_ref__governance_kind_picker_segment
-            key={String((item as any)?.['id'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_segmented>
+      <Part_shadcn_select value={bind_value} onChange={onChange}>
+        <Node_governance_body_ref__governance_kind_picker_trigger />
+        <Node_governance_body_ref__governance_kind_picker_options />
+      </Part_shadcn_select>
     )
   }
 )
@@ -743,11 +769,11 @@ const Node_governance_body_ref__governance_editor_dialog_header = memo(
 )
 
 /**
- * Node "governance-body-ref__gov-detail-tab-picker-segment" · part shadcn:segment ·
+ * Node "governance-body-ref__gov-detail-tab-picker-tab" · part shadcn:tabs-trigger ·
  * pages/governance.json
  */
-const Node_governance_body_ref__gov_detail_tab_picker_segment = memo(
-  function Node_governance_body_ref__gov_detail_tab_picker_segment(nodeProps: {
+const Node_governance_body_ref__gov_detail_tab_picker_tab = memo(
+  function Node_governance_body_ref__gov_detail_tab_picker_tab(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
@@ -757,14 +783,37 @@ const Node_governance_body_ref__gov_detail_tab_picker_segment = memo(
     const bind_value = (item as any)?.['id']
     const bind_text = (item as any)?.['label']
     const bind_disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
+    return <Part_shadcn_tabs_trigger value={bind_value} text={bind_text} disabled={bind_disabled} />
   }
 )
 
-/** Node "governance-body-ref__gov-detail-tab-picker" · part shadcn:segmented · pages/governance.json */
+/**
+ * Node "governance-body-ref__gov-detail-tab-picker-list" · part shadcn:tabs-list ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__gov_detail_tab_picker_list = memo(
+  function Node_governance_body_ref__gov_detail_tab_picker_list() {
+    const t = useT(i18n)
+    const attr_aria_label = t('console:gov.tabStructured')
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+    const tplRows = (useDerive_governance_editor_view() as any)?.['detailTabOptions']
+    return (
+      <Part_shadcn_tabs_list variant={'line'} attrs={attrs}>
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_governance_body_ref__gov_detail_tab_picker_tab
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_tabs_list>
+    )
+  }
+)
+
+/** Node "governance-body-ref__gov-detail-tab-picker" · part shadcn:tabs · pages/governance.json */
 const Node_governance_body_ref__gov_detail_tab_picker = memo(
   function Node_governance_body_ref__gov_detail_tab_picker() {
-    const t = useT(i18n)
     const mountedRef = useRef(true)
     useEffect(() => {
       mountedRef.current = true
@@ -785,21 +834,10 @@ const Node_governance_body_ref__gov_detail_tab_picker = memo(
         reportAppError(__unhandled, i18n)
       }
     }, [])
-    const tplRows = (useDerive_governance_editor_view() as any)?.['detailTabOptions']
     return (
-      <Part_shadcn_segmented
-        ariaLabel={t('console:gov.tabStructured')}
-        value={bind_value}
-        onChange={onChange}
-      >
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_governance_body_ref__gov_detail_tab_picker_segment
-            key={String((item as any)?.['id'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_segmented>
+      <Part_shadcn_tabs value={bind_value} onChange={onChange}>
+        <Node_governance_body_ref__gov_detail_tab_picker_list />
+      </Part_shadcn_tabs>
     )
   }
 )
@@ -2406,26 +2444,62 @@ const Node_governance_body_ref__gov_ship_target = memo(
   }
 )
 
+/** Node "governance-body-ref__gov-ship-bump-picker-label" · part shadcn:text · pages/governance.json */
+const Node_governance_body_ref__gov_ship_bump_picker_label = memo(
+  function Node_governance_body_ref__gov_ship_bump_picker_label() {
+    const t = useT(i18n)
+    return <Part_shadcn_text text={t('console:gov.shipBumpLabel')} className={'ts-field-label'} />
+  }
+)
+
 /**
- * Node "governance-body-ref__gov-ship-bump-picker-segment" · part shadcn:segment ·
+ * Node "governance-body-ref__gov-ship-bump-picker-option-text" · part shadcn:text ·
  * pages/governance.json
  */
-const Node_governance_body_ref__gov_ship_bump_picker_segment = memo(
-  function Node_governance_body_ref__gov_ship_bump_picker_segment(nodeProps: {
+const Node_governance_body_ref__gov_ship_bump_picker_option_text = memo(
+  function Node_governance_body_ref__gov_ship_bump_picker_option_text(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const bind_value = (item as any)?.['id']
     const bind_text = (item as any)?.['label']
-    const bind_disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
   }
 )
 
-/** Node "governance-body-ref__gov-ship-bump-picker" · part shadcn:segmented · pages/governance.json */
+/**
+ * Node "governance-body-ref__gov-ship-bump-picker-option" · part shadcn:radio-card ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__gov_ship_bump_picker_option = memo(
+  function Node_governance_body_ref__gov_ship_bump_picker_option(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_radio_card
+        value={(item as any)?.['id'] as any}
+        disabled={(item as any)?.['disabled'] as any}
+        className={'ts-choice'}
+      >
+        <Node_governance_body_ref__gov_ship_bump_picker_option_text
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_radio_card>
+    )
+  }
+)
+
+/**
+ * Node "governance-body-ref__gov-ship-bump-picker" · part shadcn:radio-group ·
+ * pages/governance.json
+ */
 const Node_governance_body_ref__gov_ship_bump_picker = memo(
   function Node_governance_body_ref__gov_ship_bump_picker() {
     const t = useT(i18n)
@@ -2437,6 +2511,8 @@ const Node_governance_body_ref__gov_ship_bump_picker = memo(
       }
     }, [])
     const bind_value = useSelect(store_ui, sel_ui_govShipBump)
+    const attr_aria_label = t('console:gov.shipBumpLabel')
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
     const genRef_change = useRef(0)
     const onChange = useCallback(async (detail?: unknown) => {
       const __gen = ++genRef_change.current
@@ -2451,44 +2527,84 @@ const Node_governance_body_ref__gov_ship_bump_picker = memo(
     }, [])
     const tplRows = (useDerive_governance_editor_view() as any)?.['bumpOptions']
     return (
-      <Part_shadcn_segmented
-        ariaLabel={t('console:gov.shipBumpLabel')}
+      <Part_shadcn_radio_group
+        orientation={'horizontal'}
         value={bind_value}
+        attrs={attrs}
+        className={'ts-choices ts-choices-compact'}
         onChange={onChange}
       >
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_governance_body_ref__gov_ship_bump_picker_segment
+          <Node_governance_body_ref__gov_ship_bump_picker_option
             key={String((item as any)?.['id'] ?? itemIndex)}
             item={item}
             itemIndex={itemIndex}
           />
         ))}
-      </Part_shadcn_segmented>
+      </Part_shadcn_radio_group>
     )
   }
 )
 
 /**
- * Node "governance-body-ref__gov-ship-channel-picker-segment" · part shadcn:segment ·
+ * Node "governance-body-ref__gov-ship-channel-picker-label" · part shadcn:text ·
  * pages/governance.json
  */
-const Node_governance_body_ref__gov_ship_channel_picker_segment = memo(
-  function Node_governance_body_ref__gov_ship_channel_picker_segment(nodeProps: {
+const Node_governance_body_ref__gov_ship_channel_picker_label = memo(
+  function Node_governance_body_ref__gov_ship_channel_picker_label() {
+    const t = useT(i18n)
+    return (
+      <Part_shadcn_text text={t('console:gov.shipChannelLabel')} className={'ts-field-label'} />
+    )
+  }
+)
+
+/**
+ * Node "governance-body-ref__gov-ship-channel-picker-option-text" · part shadcn:text ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__gov_ship_channel_picker_option_text = memo(
+  function Node_governance_body_ref__gov_ship_channel_picker_option_text(nodeProps: {
     readonly item: any
     readonly itemIndex: number
   }) {
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const bind_value = (item as any)?.['id']
     const bind_text = (item as any)?.['label']
-    const bind_disabled = (item as any)?.['disabled']
-    return <Part_shadcn_segment value={bind_value} text={bind_text} disabled={bind_disabled} />
+    return <Part_shadcn_text variant={'inherit'} text={bind_text} />
   }
 )
 
 /**
- * Node "governance-body-ref__gov-ship-channel-picker" · part shadcn:segmented ·
+ * Node "governance-body-ref__gov-ship-channel-picker-option" · part shadcn:radio-card ·
+ * pages/governance.json
+ */
+const Node_governance_body_ref__gov_ship_channel_picker_option = memo(
+  function Node_governance_body_ref__gov_ship_channel_picker_option(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_radio_card
+        value={(item as any)?.['id'] as any}
+        disabled={(item as any)?.['disabled'] as any}
+        className={'ts-choice'}
+      >
+        <Node_governance_body_ref__gov_ship_channel_picker_option_text
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_radio_card>
+    )
+  }
+)
+
+/**
+ * Node "governance-body-ref__gov-ship-channel-picker" · part shadcn:radio-group ·
  * pages/governance.json
  */
 const Node_governance_body_ref__gov_ship_channel_picker = memo(
@@ -2502,6 +2618,8 @@ const Node_governance_body_ref__gov_ship_channel_picker = memo(
       }
     }, [])
     const bind_value = useSelect(store_ui, sel_ui_govShipChannel)
+    const attr_aria_label = t('console:gov.shipChannelLabel')
+    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
     const genRef_change = useRef(0)
     const onChange = useCallback(async (detail?: unknown) => {
       const __gen = ++genRef_change.current
@@ -2516,19 +2634,21 @@ const Node_governance_body_ref__gov_ship_channel_picker = memo(
     }, [])
     const tplRows = (useDerive_governance_editor_view() as any)?.['channelOptions']
     return (
-      <Part_shadcn_segmented
-        ariaLabel={t('console:gov.shipChannelLabel')}
+      <Part_shadcn_radio_group
+        orientation={'horizontal'}
         value={bind_value}
+        attrs={attrs}
+        className={'ts-choices ts-choices-compact'}
         onChange={onChange}
       >
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_governance_body_ref__gov_ship_channel_picker_segment
+          <Node_governance_body_ref__gov_ship_channel_picker_option
             key={String((item as any)?.['id'] ?? itemIndex)}
             item={item}
             itemIndex={itemIndex}
           />
         ))}
-      </Part_shadcn_segmented>
+      </Part_shadcn_radio_group>
     )
   }
 )
@@ -2697,7 +2817,9 @@ const Node_governance_body_ref__gov_ship_form = memo(
     return (
       <Part_console_form_box className={'ts-form'} onSubmit={onSubmit}>
         <Node_governance_body_ref__gov_ship_target />
+        <Node_governance_body_ref__gov_ship_bump_picker_label />
         <Node_governance_body_ref__gov_ship_bump_picker />
+        <Node_governance_body_ref__gov_ship_channel_picker_label />
         <Node_governance_body_ref__gov_ship_channel_picker />
         <Node_governance_body_ref__gov_ship_changelog_field />
         <Node_governance_body_ref__gov_ship_diff_title />
