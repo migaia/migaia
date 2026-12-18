@@ -17,6 +17,7 @@ import { addFlowEdges, flowNodeFields } from './part-flow.ts'
 import { toRepoRelativePath, type ILocation } from './loc.ts'
 import {
   collectSlotContexts,
+  fragmentTreePage,
   LAYOUT_PAGE_PREFIX,
   layoutPrimarySlot,
   layoutTreePage
@@ -911,21 +912,18 @@ export function buildGraph(project: IProject): IGraph {
       })
       edges.push({ from: fragKey, to: slotKey, type: 'contains', label: slotName })
     }
-    if (frag.definition.root !== undefined) {
-      const fragRoot = frag.definition.root as unknown as IPageNode
-      const fragPageId = `fragment:${frag.id}`
-      const syntheticPage: IPage = {
-        id: fragPageId,
-        path: frag.path,
-        repoPath: frag.path,
-        root: fragRoot,
-        ...(frag.pointerLocs === undefined ? {} : { pointerLocs: frag.pointerLocs })
-      }
-      edges.push({ from: fragKey, to: nodeKey(fragPageId, fragRoot.id), type: 'contains' })
+    /** The fragment tree as a page addressed `fragment:<id>`. */
+    const syntheticPage = fragmentTreePage(frag)
+    if (syntheticPage !== undefined) {
+      edges.push({
+        from: fragKey,
+        to: nodeKey(syntheticPage.id, syntheticPage.root.id),
+        type: 'contains'
+      })
       walkNode(
         project,
         syntheticPage,
-        fragRoot,
+        syntheticPage.root,
         '/root',
         emptyScope,
         frag.definition.maxDepth !== undefined,

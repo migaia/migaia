@@ -67,6 +67,7 @@ export function queryOverview(graph: IGraph) {
       description?: ILocalizedText
       path: string
       material?: string
+      origin?: string
     }[]
   > = {}
   /** Page ids in declaration order. */
@@ -88,7 +89,8 @@ export function queryOverview(graph: IGraph) {
       ...(n.title === undefined ? {} : { title: n.title }),
       ...(n.description === undefined ? {} : { description: n.description }),
       path: n.path,
-      ...(n.material ? { material: n.material } : {})
+      ...(n.material ? { material: n.material } : {}),
+      ...(n.origin ? { origin: n.origin } : {})
     })
   }
   /** Edge counts keyed by edge type. */

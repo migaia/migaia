@@ -6,6 +6,7 @@
  * - `store:orders-view`, `effect:order-actions`, `page:orders`, `theme:tianshu`
  * - `node:orders/orders-table`, `node:orders/orders-table#on.click`,
  *   `node:orders/orders-table#bind.rows`
+ * - `slot:shadcn:multi-select#selectedTags`, `slot:layout:admin#main`
  * - `part:shadcn:button#prop.variant`, `errors:admin#ORDER_LOCKED`, `messages:admin#orders.title`
  */
 import type { ICodedError } from '@migaia/part-runtime'
@@ -30,7 +31,8 @@ export const ADDRESS_KINDS = {
   part: 'part',
   fragment: 'fragment',
   page: 'page',
-  node: 'node'
+  node: 'node',
+  slot: 'slot'
 } as const
 
 /** Union of all valid canonical address kind strings. */
@@ -96,6 +98,12 @@ export function parseAddress(raw: string): IParsedAddress {
     throw createHostError(
       HostErrorCode.INVALID_ADDRESS,
       hostErrorText.invalidAddress(raw, 'empty "#" fragment')
+    )
+  }
+  if (kind === 'slot' && fragment === undefined) {
+    throw createHostError(
+      HostErrorCode.INVALID_ADDRESS,
+      hostErrorText.invalidAddress(raw, 'slot address must be "slot:<owner>#<slot>"')
     )
   }
   if (kind === 'node') {

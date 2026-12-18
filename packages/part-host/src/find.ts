@@ -23,7 +23,8 @@ import {
 import type { IGraph } from './graph-types.ts'
 import { toRepoRelativePath, type ILocation } from './loc.ts'
 import { extractUnitMessageCatalogs } from './messages.ts'
-import { layoutTreePage } from './node-layout.ts'
+import { fragmentTreePage, layoutTreePage } from './node-layout.ts'
+import type { IFragmentUnit } from './scan-types.ts'
 import {
   columnsOf,
   unitKey,
@@ -222,6 +223,45 @@ function indexPageNodes(page: IPage, node: IPageNode, pointer: string, out: ISea
   }
 }
 
+/** Appends a fragment, its declared slots and the nodes of its tree to `out` in O(nodes). */
+function indexFragment(project: IProject, fragment: IFragmentUnit, out: ISearchEntry[]): void {
+  const address = `fragment:${fragment.id}`
+  const loc: ILocation = { file: toRepoRelativePath(fragment.file, project.root), line: 1 }
+  const props = Object.keys(fragment.definition.props ?? {}).join(' ')
+  out.push({
+    address,
+    kind: 'fragment',
+    id: fragment.id,
+    label: fragment.id,
+    haystack: `${address} ${fragment.path} ${props}`.toLowerCase(),
+    loc
+  })
+  for (const [name, spec] of Object.entries(fragment.definition.slots ?? {})) {
+    const slot = `slot:${fragment.id}#${name}`
+    out.push({
+      address: slot,
+      kind: 'slot',
+      id: `${fragment.id}#${name}`,
+      label: spec.description ? `${name} — ${spec.description}` : name,
+      haystack: `${slot} ${spec.description ?? ''}`.toLowerCase(),
+      loc
+    })
+  }
+  const page = fragmentTreePage(fragment)
+  if (page !== undefined) indexPageNodes(page, page.root, '/root', out)
+}
+
+/**
+ * How closely `entry` matches `query`: 0 when its id is the query, 1 when its id starts with it, 2
+ * otherwise. The id counts without its library, page or owner prefix.
+ */
+function matchRank(entry: ISearchEntry, query: string): 0 | 1 | 2 {
+  const id = entry.id.toLowerCase()
+  const name = id.slice(Math.max(id.lastIndexOf(':'), id.lastIndexOf('/')) + 1)
+  if (id === query || name === query) return 0
+  return name.startsWith(query) ? 1 : 2
+}
+
 /** Builds an O(n) search index across all units, pages, nodes, columns, error codes, and messages. */
 export function buildSearchIndex(project: IProject): readonly ISearchEntry[] {
   /** Collected search entries in deterministic scan order. */
@@ -287,6 +327,7 @@ export function buildSearchIndex(project: IProject): readonly ISearchEntry[] {
       }
     }
   }
+  for (const fragment of project.fragments.values()) indexFragment(project, fragment, out)
   for (const page of project.pages) {
     const pageAddr = `page:${page.id}`
     const route = page.route ?? `/${page.id}`
@@ -311,8 +352,8 @@ export function findInProject(
   const index = buildSearchIndex(project)
   const rawQuery = (options.query ?? '').trim().toLowerCase()
   const tokens = rawQuery.length === 0 ? [] : rawQuery.split(/\s+/).filter(Boolean)
-  /** Filtered entries matching both optional `kind` and all whitespace-delimited query tokens. */
-  const matched: Omit<ISearchEntry, 'haystack'>[] = []
+  /** Entries matching the optional `kind` and every query token, grouped by `matchRank`. */
+  const matched: Omit<ISearchEntry, 'haystack'>[][] = [[], [], []]
   for (const entry of index) {
     if (options.kind !== undefined && options.kind.length > 0 && entry.kind !== options.kind) {
       continue
@@ -325,7 +366,7 @@ export function findInProject(
       }
     }
     if (!allMatch) continue
-    matched.push({
+    matched[matchRank(entry, rawQuery)].push({
       address: entry.address,
       kind: entry.kind,
       id: entry.id,
@@ -335,7 +376,7 @@ export function findInProject(
       loc: entry.loc
     })
   }
-  return paginateItems(matched, options.limit, options.cursor)
+  return paginateItems(matched.flat(), options.limit, options.cursor)
 }
 
 /** Returns a paginated catalog of all parts available to the project with typed props/events/slots. */
@@ -418,9 +459,9 @@ function candidatesOfKind(project: IProject, graph: IGraph, kind: IAddressKind):
     for (const f of project.fragments.values()) out.push(`fragment:${f.id}`)
     return out
   }
-  if (kind === 'node') {
+  if (kind === 'node' || kind === 'slot') {
     for (const n of graph.nodes) {
-      if (n.kind === 'node') out.push(n.key)
+      if (n.kind === kind) out.push(n.key)
     }
     return out
   }
@@ -440,7 +481,10 @@ export function resolveAddressOrThrow(
   rawAddress: string
 ): { readonly parsed: IParsedAddress; readonly canonical: string; readonly loc: ILocation } {
   const parsed = parseAddress(rawAddress)
-  const baseKey = formatAddress({ ...parsed, fragment: undefined })
+  /** Graph key: the whole address of a slot, the address before `#` of anything else. */
+  const baseKey = formatAddress(
+    parsed.kind === 'slot' ? parsed : { ...parsed, fragment: undefined }
+  )
 
   if (parsed.kind === 'page') {
     const page = project.pages.find((p) => p.id === parsed.id)
@@ -460,7 +504,7 @@ export function resolveAddressOrThrow(
         loc: { file: toRepoRelativePath(frag.file, project.root), line: 1 }
       }
     }
-  } else if (parsed.kind === 'node') {
+  } else if (parsed.kind === 'node' || parsed.kind === 'slot') {
     const found = graph.nodes.find((n) => n.key === baseKey)
     if (found !== undefined) {
       return {

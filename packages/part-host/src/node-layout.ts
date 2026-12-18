@@ -7,6 +7,7 @@
 import type { ILayoutConfig } from './define.ts'
 import { childNodesOf } from './page-tree.ts'
 import type {
+  IFragmentUnit,
   INodeResponsiveLayoutSpec,
   INodeResponsiveSpec,
   IPage,
@@ -30,6 +31,18 @@ export function layoutTreePage(unit: IUnit): IPage | undefined {
     repoPath: unit.repoPath ?? unit.path,
     root: unit.config.root as unknown as IPageNode,
     ...(unit.treeLocs === undefined ? {} : { pointerLocs: unit.treeLocs })
+  }
+}
+
+/** A fragment's tree as a page whose id is `fragment:<id>`; undefined when it has no tree. */
+export function fragmentTreePage(fragment: IFragmentUnit): IPage | undefined {
+  if (fragment.definition.root === undefined) return undefined
+  return {
+    id: `fragment:${fragment.id}`,
+    path: fragment.path,
+    repoPath: fragment.path,
+    root: fragment.definition.root,
+    ...(fragment.pointerLocs === undefined ? {} : { pointerLocs: fragment.pointerLocs })
   }
 }
 
