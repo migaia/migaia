@@ -3,13 +3,13 @@
  * step goes next. The Data tab row form edits the steps: one row per step, its next steps as `to
  * when derive` text and its Features as comma-separated text. A flow has no type select.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeUnitFormView } from '../metadata/derives/unit-form-view.ts'
 import { unitFormEdit } from '../metadata/effects/unit-form-edit.ts'
 import { initial as uiInitial } from '../metadata/stores/ui.ts'
 import type { IUiState } from '../metadata/stores/ui.ts'
 import type { IState } from '../metadata/types.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Flow config of the refund approval example. */
 const CONFIG = {
@@ -99,7 +99,7 @@ describe('flow row form', () => {
 
   it('hides the type select on the page when the form has none', () => {
     /** Editor page text. */
-    const page = readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+    const page = readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
     /** Choice select node. */
     const node = JSON.stringify(findNode(JSON.parse(page), 'unit-form-row-choice'))
     expect(node).toContain('"select":"hasChoice"')

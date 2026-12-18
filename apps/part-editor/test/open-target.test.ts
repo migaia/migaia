@@ -2,7 +2,6 @@
  * Opening the editor at one item: the launch answer keeps the address the console passed, and
  * loading the project shows that page, node, fragment or unit instead of the first page.
  */
-import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { loadStudio } from '../metadata/effects/load-studio.ts'
 import { initial as DRAFT, type IDraftState } from '../metadata/stores/draft.ts'
@@ -10,6 +9,7 @@ import { initial as FRAGMENT, type IFragmentState } from '../metadata/stores/fra
 import { initial as UI, type IUiState } from '../metadata/stores/ui.ts'
 import { EditorServer } from '../src/server.ts'
 import { CatalogHeader } from '../src/text.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Cleanup callbacks of one test. */
 const cleanups: (() => Promise<void> | void)[] = []
@@ -106,7 +106,7 @@ describe('opening the editor at one item', () => {
   it('shows the unit settings first in the data tab, so an opened unit needs no scrolling', () => {
     /** Data tab of the editor page: its first section id. */
     const first = /"id":\s*"data-panel"[\s\S]*?"children":\s*\[\s*\{\s*"id":\s*"([^"]+)"/.exec(
-      readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+      readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
     )?.[1]
     expect(first).toBe('unit-config-section')
   })

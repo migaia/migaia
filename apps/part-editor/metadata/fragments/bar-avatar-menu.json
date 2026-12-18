@@ -1,0 +1,268 @@
+{
+  "id": "bar-avatar-menu",
+  "title": {
+    "zh": "账号菜单",
+    "en": "Bar avatar menu"
+  },
+  "root": {
+    "id": "bar-avatar-menu",
+    "part": "shadcn:popover-content",
+    "className": "flex w-60 flex-col gap-2 p-2 text-xs",
+    "props": {
+      "testId": "editor-avatar-popover",
+      "align": "end"
+    },
+    "children": [
+      {
+        "id": "bar-identity",
+        "part": "shadcn:stack",
+        "when": {
+          "derive": "editor-bar-view",
+          "select": "hasIdentity"
+        },
+        "props": {
+          "gap": "2"
+        },
+        "children": [
+          {
+            "id": "bar-identity-text",
+            "part": "shadcn:stack",
+            "className": "px-2.5 py-2",
+            "props": {
+              "gap": "0.5"
+            },
+            "children": [
+              {
+                "id": "bar-identity-name",
+                "part": "shadcn:text",
+                "className": "truncate font-semibold text-foreground",
+                "when": {
+                  "derive": "editor-bar-view",
+                  "select": "hasName"
+                },
+                "props": {
+                  "variant": "inherit",
+                  "testId": "editor-avatar-name"
+                },
+                "bind": {
+                  "text": {
+                    "store": "ui",
+                    "select": "userName"
+                  }
+                }
+              },
+              {
+                "id": "bar-identity-email",
+                "part": "shadcn:text",
+                "className": "truncate text-[11px] text-muted-foreground",
+                "when": {
+                  "derive": "editor-bar-view",
+                  "select": "hasEmail"
+                },
+                "props": {
+                  "variant": "inherit",
+                  "testId": "editor-avatar-email"
+                },
+                "bind": {
+                  "text": {
+                    "store": "ui",
+                    "select": "userEmail"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "bar-identity-rule",
+            "part": "shadcn:separator",
+            "className": "mx-2 w-auto"
+          }
+        ]
+      },
+      {
+        "id": "bar-theme",
+        "part": "shadcn:stack",
+        "className": "px-2 py-1",
+        "props": {
+          "gap": "1"
+        },
+        "children": [
+          {
+            "id": "bar-theme-label",
+            "part": "shadcn:text",
+            "className": "text-[11px] font-medium text-muted-foreground",
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$t": "studio:themeLabel"
+              }
+            }
+          },
+          {
+            "id": "bar-theme-select",
+            "part": "shadcn:select",
+            "bind": {
+              "value": {
+                "store": "ui",
+                "select": "themeMode"
+              }
+            },
+            "on": {
+              "change": "set-theme"
+            },
+            "children": [
+              {
+                "id": "bar-theme-trigger",
+                "part": "shadcn:select-trigger",
+                "className": "h-8 w-full rounded-[6px] text-xs",
+                "aria": {
+                  "label": {
+                    "$t": "studio:themeLabel"
+                  }
+                },
+                "props": {
+                  "size": "sm",
+                  "testId": "theme-select"
+                }
+              },
+              {
+                "id": "bar-theme-options",
+                "part": "shadcn:select-content",
+                "template": {
+                  "rows": {
+                    "derive": "toolbar-view",
+                    "select": "themeOptions"
+                  },
+                  "itemKey": "value"
+                },
+                "children": [
+                  {
+                    "id": "bar-theme-option",
+                    "part": "shadcn:select-item",
+                    "className": "text-xs",
+                    "props": {
+                      "value": {
+                        "$item": "value"
+                      },
+                      "text": {
+                        "$item": "label"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bar-locale",
+        "part": "shadcn:stack",
+        "className": "px-2 py-1",
+        "props": {
+          "gap": "1"
+        },
+        "children": [
+          {
+            "id": "bar-locale-label",
+            "part": "shadcn:text",
+            "className": "text-[11px] font-medium text-muted-foreground",
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$t": "studio:languageLabel"
+              }
+            }
+          },
+          {
+            "id": "bar-locale-select",
+            "part": "shadcn:select",
+            "bind": {
+              "value": {
+                "derive": "editor-bar-view",
+                "select": "locale"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "locale": {
+                      "$event": true
+                    }
+                  },
+                  {
+                    "effect": "set-locale"
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "bar-locale-trigger",
+                "part": "shadcn:select-trigger",
+                "className": "h-8 w-full rounded-[6px] text-xs",
+                "aria": {
+                  "label": {
+                    "$t": "studio:languageLabel"
+                  }
+                },
+                "props": {
+                  "size": "sm",
+                  "testId": "locale-select"
+                }
+              },
+              {
+                "id": "bar-locale-options",
+                "part": "shadcn:select-content",
+                "template": {
+                  "rows": {
+                    "derive": "editor-bar-view",
+                    "select": "localeOptions"
+                  },
+                  "itemKey": "value"
+                },
+                "children": [
+                  {
+                    "id": "bar-locale-option",
+                    "part": "shadcn:select-item",
+                    "className": "text-xs",
+                    "props": {
+                      "value": {
+                        "$item": "value"
+                      },
+                      "text": {
+                        "$item": "label"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bar-signout-rule",
+        "part": "shadcn:separator",
+        "className": "mx-2 w-auto"
+      },
+      {
+        "id": "bar-signout",
+        "part": "shadcn:button",
+        "className": "h-8 w-full justify-start px-2.5 text-xs text-destructive hover:text-destructive",
+        "props": {
+          "size": "sm",
+          "variant": "ghost",
+          "testId": "editor-signout-btn",
+          "label": {
+            "$t": "studio:signOut"
+          }
+        },
+        "on": {
+          "press": "sign-out"
+        }
+      }
+    ]
+  }
+}

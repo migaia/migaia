@@ -8,7 +8,6 @@
  * step drag type, and a drop moves the step only inside its own list; the drag handle is a leaf
  * showing the drag mark.
  */
-import { readFileSync } from 'node:fs'
 import { STEP_CATALOG } from '@migaia/part-host'
 import { describe, expect, it } from 'vitest'
 import { computeEventChainsView } from '../metadata/derives/event-chains-view.ts'
@@ -22,6 +21,7 @@ import {
   type ITextDraft
 } from '../metadata/stores/ui.ts'
 import type { IPage, IState } from '../metadata/types.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Loose metadata node shape read from page JSON. */
 type IPageNode = {
@@ -75,7 +75,7 @@ function partsOf(node: unknown, out: Set<string> = new Set()): Set<string> {
 
 /** The editor page node tree. */
 const EDITOR_PAGE: unknown = JSON.parse(
-  readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+  readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
 )
 
 /** Drag data type of a step drag. */

@@ -1,0 +1,80 @@
+{
+  "id": "request-pick",
+  "title": {
+    "zh": "请求选择",
+    "en": "Request pick"
+  },
+  "root": {
+    "id": "request-pick",
+    "part": "shadcn:select",
+    "props": {},
+    "bind": {
+      "disabled": {
+        "derive": "toolbar-view",
+        "select": "readOnly"
+      },
+      "value": {
+        "derive": "request-form-view",
+        "select": "pick"
+      }
+    },
+    "on": {
+      "change": {
+        "steps": [
+          {
+            "effect": "save-resource-request",
+            "args": {
+              "pick": {
+                "$event": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "id": "request-pick-trigger",
+        "part": "shadcn:select-trigger",
+        "className": "h-8 w-full font-mono text-xs",
+        "data": {
+          "testid": "request-pick"
+        },
+        "aria": {
+          "label": {
+            "$t": "studio:requestPick"
+          }
+        },
+        "props": {
+          "size": "default"
+        }
+      },
+      {
+        "id": "request-pick-options",
+        "part": "shadcn:select-content",
+        "template": {
+          "rows": {
+            "derive": "request-form-view",
+            "select": "picks"
+          },
+          "itemKey": "value"
+        },
+        "children": [
+          {
+            "id": "request-pick-option",
+            "part": "shadcn:select-item",
+            "className": "font-mono text-xs",
+            "props": {
+              "value": {
+                "$item": "value"
+              },
+              "text": {
+                "$item": "label"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

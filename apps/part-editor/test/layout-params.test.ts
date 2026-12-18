@@ -5,7 +5,6 @@
  * prop, and removing the last one removes `layoutProps`. A value bound to data is shown as bound
  * and is not typed over.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeLayoutParamsView } from '../metadata/derives/layout-params-view.ts'
 import {
@@ -14,6 +13,7 @@ import {
 } from '../metadata/helpers/page-settings-patch.ts'
 import type { ILayoutParamDraft } from '../metadata/stores/ui.ts'
 import type { IPage, IState } from '../metadata/types.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Project with a `shell` layout declaring four props. */
 const STATE = {
@@ -165,7 +165,7 @@ describe('layout params', () => {
 
   it('is edited in the page settings panel, a bound value read-only', () => {
     /** Editor page source. */
-    const source = readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+    const source = readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
     expect(source).toContain('"derive": "layout-params-view"')
     expect(source).toContain('"op": "layout-param"')
   })

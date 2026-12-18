@@ -1,0 +1,222 @@
+{
+  "id": "unit-config-section",
+  "title": {
+    "zh": "单元配置",
+    "en": "Unit config section"
+  },
+  "root": {
+    "id": "unit-config-section",
+    "part": "shadcn:section",
+    "children": [
+      {
+        "id": "unit-config-section-title",
+        "part": "shadcn:section-title",
+        "props": {
+          "text": {
+            "$t": "studio:sectionUnitConfig"
+          }
+        }
+      },
+      {
+        "id": "unit-config-editor",
+        "part": "shadcn:stack",
+        "className": "rounded-md border border-border bg-card p-2 text-xs",
+        "data": {
+          "testid": "unit-config-panel"
+        },
+        "props": {
+          "gap": "2"
+        },
+        "children": [
+          {
+            "id": "unit-config-pickers",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "row",
+              "gap": "1.5",
+              "align": "center"
+            },
+            "children": [
+              {
+                "id": "unit-kind-select",
+                "part": "shadcn:select",
+                "bind": {
+                  "value": {
+                    "derive": "unit-config-view",
+                    "select": "kind"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "unitConfigKind"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      },
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "unitConfigId"
+                        },
+                        "value": ""
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "unit-kind-trigger",
+                    "part": "shadcn:select-trigger",
+                    "className": "h-7 w-28 text-[11px]",
+                    "props": {
+                      "size": "sm",
+                      "testId": "unit-kind-select"
+                    },
+                    "aria": {
+                      "label": {
+                        "$t": "studio:ariaUnitKind"
+                      }
+                    }
+                  },
+                  {
+                    "id": "unit-kind-options",
+                    "part": "shadcn:select-content",
+                    "template": {
+                      "rows": {
+                        "derive": "unit-config-view",
+                        "select": "kindOptions"
+                      },
+                      "itemKey": "value"
+                    },
+                    "children": [
+                      {
+                        "id": "unit-kind-option",
+                        "part": "shadcn:select-item",
+                        "className": "text-xs",
+                        "props": {
+                          "value": {
+                            "$item": "value"
+                          },
+                          "text": {
+                            "$item": "label"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "unit-id-select",
+                "part": "shadcn:select",
+                "bind": {
+                  "value": {
+                    "derive": "unit-config-view",
+                    "select": "unitId"
+                  },
+                  "disabled": {
+                    "derive": "unit-config-view",
+                    "select": "noUnits"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "unitConfigId"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "unit-id-trigger",
+                    "part": "shadcn:select-trigger",
+                    "className": "h-7 flex-1 font-mono text-[11px]",
+                    "props": {
+                      "size": "sm",
+                      "testId": "unit-id-select"
+                    },
+                    "bind": {
+                      "placeholder": {
+                        "derive": "unit-config-view",
+                        "select": "unitPlaceholder"
+                      }
+                    },
+                    "aria": {
+                      "label": {
+                        "$t": "studio:ariaUnit"
+                      }
+                    }
+                  },
+                  {
+                    "id": "unit-id-options",
+                    "part": "shadcn:select-content",
+                    "template": {
+                      "rows": {
+                        "derive": "unit-config-view",
+                        "select": "unitOptions"
+                      },
+                      "itemKey": "value"
+                    },
+                    "children": [
+                      {
+                        "id": "unit-id-option",
+                        "part": "shadcn:select-item",
+                        "className": "text-xs",
+                        "props": {
+                          "value": {
+                            "$item": "value"
+                          },
+                          "text": {
+                            "$item": "label"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "unit-config-body",
+            "part": "",
+            "fragment": "unit-config-body"
+          },
+          {
+            "id": "unit-config-empty",
+            "part": "shadcn:text",
+            "className": "text-[11px] text-muted-foreground",
+            "when": {
+              "$not": {
+                "derive": "unit-config-view",
+                "select": "hasUnit"
+              }
+            },
+            "props": {
+              "variant": "inherit"
+            },
+            "bind": {
+              "text": {
+                "derive": "unit-config-view",
+                "select": "emptyText"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

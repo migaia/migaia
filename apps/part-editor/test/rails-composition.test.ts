@@ -4,8 +4,8 @@
  * `shadcn:resizable` whose start panel opens at 38% and stays between 20% and 75%; the outline pane
  * scrolls on its own above the handle. The right rail scrolls its panels in a scroll area.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Loose metadata node shape read from page JSON. */
 type IPageNode = {
@@ -38,7 +38,7 @@ function findNode(node: unknown, id: string): IPageNode | undefined {
 
 /** The editor page node tree. */
 const EDITOR_PAGE: unknown = JSON.parse(
-  readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+  readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
 )
 
 describe('editor rails composition', () => {

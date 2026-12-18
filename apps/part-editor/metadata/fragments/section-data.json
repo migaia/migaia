@@ -1,0 +1,361 @@
+{
+  "id": "section-data",
+  "title": {
+    "zh": "数据绑定",
+    "en": "Section data"
+  },
+  "root": {
+    "id": "section-data",
+    "when": {
+      "derive": "selection",
+      "select": "hasSelection"
+    },
+    "part": "shadcn:collapsible",
+    "className": "flex min-w-0 max-w-full flex-col gap-2 rounded-lg border border-border bg-card p-2.5 text-xs",
+    "props": {
+      "defaultOpen": true,
+      "testId": "inspector-section-data"
+    },
+    "children": [
+      {
+        "id": "section-data-title",
+        "part": "shadcn:collapsible-trigger",
+        "className": "px-0 py-0.5 text-[11px] font-semibold text-foreground hover:bg-transparent",
+        "props": {
+          "text": {
+            "$t": "studio:sectionData"
+          },
+          "testId": "section-title"
+        }
+      },
+      {
+        "id": "section-data-body",
+        "part": "shadcn:collapsible-content",
+        "className": "flex min-w-0 max-w-full flex-col gap-2",
+        "children": [
+          {
+            "id": "section-data-empty",
+            "part": "shadcn:text",
+            "className": "text-[11px] leading-snug text-muted-foreground",
+            "when": {
+              "derive": "selection",
+              "select": "emptyData"
+            },
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$t": "studio:emptyDataSection"
+              }
+            }
+          },
+          {
+            "id": "section-data-fields",
+            "part": "shadcn:stack",
+            "className": "min-w-0 max-w-full gap-2",
+            "when": {
+              "$not": {
+                "derive": "selection",
+                "select": "emptyData"
+              }
+            },
+            "children": [
+              {
+                "id": "columns-block",
+                "part": "",
+                "fragment": "columns-block"
+              },
+              {
+                "id": "context-block",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "1"
+                },
+                "when": {
+                  "derive": "selection",
+                  "select": "showContext"
+                },
+                "children": [
+                  {
+                    "id": "context-select",
+                    "part": "shadcn:select",
+                    "bind": {
+                      "value": {
+                        "derive": "selection",
+                        "select": "contextValue"
+                      },
+                      "disabled": {
+                        "derive": "toolbar-view",
+                        "select": "readOnly"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "effect": "patch-node",
+                            "args": {
+                              "op": "context",
+                              "value": {
+                                "$event": true
+                              },
+                              "immediate": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "context-select-trigger",
+                        "part": "shadcn:select-trigger",
+                        "className": "h-7 w-full font-mono text-xs",
+                        "aria": {
+                          "label": {
+                            "$t": "studio:ariaContext"
+                          }
+                        },
+                        "props": {
+                          "size": "sm"
+                        }
+                      },
+                      {
+                        "id": "context-select-content",
+                        "part": "shadcn:select-content",
+                        "template": {
+                          "rows": {
+                            "derive": "selection",
+                            "select": "contextOptions"
+                          },
+                          "itemKey": "value"
+                        },
+                        "children": [
+                          {
+                            "id": "context-select-item",
+                            "part": "shadcn:select-item",
+                            "props": {
+                              "value": {
+                                "$item": "value"
+                              },
+                              "text": {
+                                "$item": "label"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "template-block",
+                "part": "shadcn:stack",
+                "when": {
+                  "derive": "selection",
+                  "select": "isContainer"
+                },
+                "props": {
+                  "gap": "1.5"
+                },
+                "children": [
+                  {
+                    "id": "template-source-label",
+                    "part": "shadcn:text",
+                    "className": "text-[11px] font-medium text-muted-foreground",
+                    "props": {
+                      "text": {
+                        "$t": "studio:templateSourceLabel"
+                      }
+                    }
+                  },
+                  {
+                    "id": "template-source",
+                    "part": "shadcn:button",
+                    "className": "h-7 justify-start px-2 text-xs",
+                    "props": {
+                      "size": "sm",
+                      "variant": "outline"
+                    },
+                    "data": {
+                      "testid": "template-source"
+                    },
+                    "bind": {
+                      "disabled": {
+                        "derive": "toolbar-view",
+                        "select": "readOnly"
+                      },
+                      "label": {
+                        "derive": "data-builder-view",
+                        "select": "templateSource"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "binding-picker",
+                            "args": {
+                              "op": "open",
+                              "mode": "rows"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "template-item-key-row",
+                    "part": "shadcn:stack",
+                    "when": {
+                      "derive": "data-builder-view",
+                      "select": "hasTemplate"
+                    },
+                    "props": {
+                      "gap": "1"
+                    },
+                    "children": [
+                      {
+                        "id": "template-item-key-label",
+                        "part": "shadcn:text",
+                        "className": "text-[11px] font-medium text-muted-foreground",
+                        "props": {
+                          "text": {
+                            "$t": "studio:templateItemKeyLabel"
+                          }
+                        }
+                      },
+                      {
+                        "id": "template-item-key-select",
+                        "part": "shadcn:select",
+                        "props": {},
+                        "bind": {
+                          "disabled": {
+                            "derive": "toolbar-view",
+                            "select": "readOnly"
+                          },
+                          "value": {
+                            "derive": "data-builder-view",
+                            "select": "itemKey"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "effect": "patch-node",
+                                "args": {
+                                  "op": "template-item-key",
+                                  "key": {
+                                    "$event": true
+                                  },
+                                  "template": {
+                                    "derive": "data-builder-view",
+                                    "select": "templateJson"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "children": [
+                          {
+                            "id": "template-item-key-select-trigger",
+                            "part": "shadcn:select-trigger",
+                            "className": "h-8 w-full text-xs",
+                            "data": {
+                              "testid": "template-item-key"
+                            },
+                            "aria": {
+                              "label": {
+                                "$t": "studio:templateItemKeyLabel"
+                              }
+                            },
+                            "props": {
+                              "size": "default"
+                            }
+                          },
+                          {
+                            "id": "template-item-key-select-options",
+                            "part": "shadcn:select-content",
+                            "template": {
+                              "rows": {
+                                "derive": "data-builder-view",
+                                "select": "itemKeyOptions"
+                              },
+                              "itemKey": "value"
+                            },
+                            "children": [
+                              {
+                                "id": "template-item-key-select-option",
+                                "part": "shadcn:select-item",
+                                "className": "text-xs",
+                                "props": {
+                                  "value": {
+                                    "$item": "value"
+                                  },
+                                  "text": {
+                                    "$item": "label"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "template-empty",
+                    "part": "shadcn:button",
+                    "className": "h-7 justify-start px-2 text-xs",
+                    "props": {
+                      "size": "sm",
+                      "variant": "outline",
+                      "label": {
+                        "$t": "studio:templateEmpty"
+                      }
+                    },
+                    "data": {
+                      "testid": "template-empty"
+                    },
+                    "bind": {
+                      "disabled": {
+                        "derive": "toolbar-view",
+                        "select": "readOnly"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "data-generate",
+                            "args": {
+                              "op": "empty",
+                              "when": {
+                                "derive": "data-builder-view",
+                                "select": "emptyWhen"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "when": {
+                      "derive": "data-builder-view",
+                      "select": "canEmpty"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "form-builder-block",
+                "part": "",
+                "fragment": "form-builder-block"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

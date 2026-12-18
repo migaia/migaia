@@ -1,0 +1,93 @@
+{
+  "id": "bar-page-settings-tip",
+  "title": {
+    "zh": "页面设置按钮",
+    "en": "Bar page settings tip"
+  },
+  "root": {
+    "id": "bar-page-settings-tip",
+    "part": "shadcn:tooltip",
+    "children": [
+      {
+        "id": "bar-page-settings-trigger",
+        "part": "shadcn:tooltip-trigger",
+        "children": [
+          {
+            "id": "bar-page-settings-button",
+            "part": "shadcn:button",
+            "className": "h-8 rounded-[6px] px-2.5 text-xs",
+            "props": {
+              "variant": "outline",
+              "testId": "editor-page-settings-btn",
+              "label": {
+                "$t": "studio:pageSettings"
+              }
+            },
+            "bind": {
+              "disabled": {
+                "derive": "editor-bar-view",
+                "select": "noPageId"
+              }
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "set": {
+                      "store": "ui",
+                      "select": "tab"
+                    },
+                    "value": "page"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "bar-page-settings-tip-content",
+        "part": "shadcn:tooltip-content",
+        "className": "flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left",
+        "props": {
+          "side": "bottom"
+        },
+        "children": [
+          {
+            "id": "bar-page-settings-tip-head",
+            "part": "shadcn:stack",
+            "className": "w-full font-medium",
+            "props": {
+              "direction": "row",
+              "justify": "between",
+              "gap": "2"
+            },
+            "children": [
+              {
+                "id": "bar-page-settings-tip-name",
+                "part": "shadcn:text",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "studio:pageSettings"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "bar-page-settings-tip-desc",
+            "part": "shadcn:text",
+            "className": "text-[11px] leading-snug opacity-85",
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$t": "studio:pageSettingsDesc"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

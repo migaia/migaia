@@ -4,12 +4,12 @@
  * (`rounded-*`, `shadow-*`) in place of the current one, so a pick writes it straight through
  * patch-node and generated output carries no inline style.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeSurfaceView } from '../metadata/derives/surface-view.ts'
 import { surfaceStep, withSurfaceStep } from '../metadata/helpers/surface-tokens.ts'
 import { studioMessages } from '../metadata/messages/studio.ts'
 import type { IPage } from '../metadata/types.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Loose metadata node shape read from page JSON. */
 type IPageNode = {
@@ -51,7 +51,7 @@ function shapeOf(node: IPageNode | undefined): unknown {
 
 /** The editor page node tree. */
 const EDITOR_PAGE: unknown = JSON.parse(
-  readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+  readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
 )
 
 /** Page whose `card` node has a radius and no shadow. */

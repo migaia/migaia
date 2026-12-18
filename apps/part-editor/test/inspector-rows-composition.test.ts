@@ -8,10 +8,10 @@
  * - The event adder is a select of the events the node can still handle, each labelled by its name,
  *   and choosing one adds its chain.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { eventOptions } from '../metadata/helpers/event-options.ts'
 import { studioMessages } from '../metadata/messages/studio.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Loose metadata node shape read from page JSON. */
 type IPageNode = {
@@ -46,7 +46,7 @@ function findNode(node: unknown, id: string): IPageNode | undefined {
 
 /** The editor page node tree. */
 const EDITOR_PAGE: unknown = JSON.parse(
-  readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+  readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
 )
 
 describe('data tab rows', () => {

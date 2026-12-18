@@ -5,13 +5,13 @@
  * the selected part supports, the style tokens and prop override of the active state, and the
  * canvas preview toggle.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeSelectionDepth } from '../metadata/derives/selection-depth.ts'
 import { computeStateView } from '../metadata/derives/state-view.ts'
 import { studioMessages } from '../metadata/messages/studio.ts'
 import { initial as uiInitial } from '../metadata/stores/ui.ts'
 import type { IPage, IState } from '../metadata/types.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Loose metadata node shape read from page JSON. */
 type IPageNode = {
@@ -55,7 +55,7 @@ function shapeOf(node: IPageNode | undefined): unknown {
 
 /** The editor page node tree. */
 const EDITOR_PAGE: unknown = JSON.parse(
-  readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+  readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
 )
 
 /** Project with a button part supporting three states and a plain text part. */

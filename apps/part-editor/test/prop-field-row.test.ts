@@ -5,7 +5,6 @@
  * the UI store until it is committed, and `patch-node` turns a picked binding key and a typed
  * number into node patches.
  */
-import { readFileSync } from 'node:fs'
 import { humanPropLabel } from '@migaia/part-plugin-studio'
 import { describe, expect, it } from 'vitest'
 import { computePropFieldView } from '../metadata/derives/prop-field-view.ts'
@@ -15,6 +14,7 @@ import { markTextCommitted } from '../metadata/helpers/text-draft.ts'
 import { studioMessages } from '../metadata/messages/studio.ts'
 import { initial as uiInitial, type ITextDraft } from '../metadata/stores/ui.ts'
 import type { IPage, IState } from '../metadata/types.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Loose metadata node shape read from page JSON. */
 type IPageNode = {
@@ -57,7 +57,7 @@ function shapeOf(node: IPageNode | undefined): unknown {
 
 /** The editor page node tree. */
 const EDITOR_PAGE: unknown = JSON.parse(
-  readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+  readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
 )
 
 /** Project with a text part of every prop type, an orders store and an app message catalog. */

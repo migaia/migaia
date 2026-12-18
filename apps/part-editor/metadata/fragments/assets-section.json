@@ -1,0 +1,191 @@
+{
+  "id": "assets-section",
+  "title": {
+    "zh": "素材",
+    "en": "Assets section"
+  },
+  "root": {
+    "id": "assets-section",
+    "part": "shadcn:section",
+    "children": [
+      {
+        "id": "assets-section-title",
+        "part": "shadcn:section-title",
+        "props": {
+          "text": {
+            "$t": "studio:sectionAssets"
+          }
+        }
+      },
+      {
+        "id": "asset-picker",
+        "part": "shadcn:stack",
+        "className": "grid gap-4",
+        "props": {
+          "testId": "asset-picker"
+        },
+        "children": [
+          {
+            "id": "asset-prop",
+            "part": "shadcn:stack",
+            "className": "gap-2 text-xs text-muted-foreground",
+            "children": [
+              {
+                "id": "asset-prop-label",
+                "part": "shadcn:text",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "studio:assetPropPlaceholder"
+                  }
+                }
+              },
+              {
+                "id": "asset-prop-input",
+                "part": "shadcn:input",
+                "className": "h-8 text-xs text-foreground",
+                "aria": {
+                  "label": {
+                    "$t": "studio:assetPropPlaceholder"
+                  }
+                },
+                "props": {
+                  "testId": "asset-prop-input"
+                },
+                "bind": {
+                  "value": {
+                    "store": "ui",
+                    "select": "assetPropName"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "assetPropName"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "asset-hash",
+            "part": "shadcn:stack",
+            "className": "gap-2 text-xs text-muted-foreground",
+            "children": [
+              {
+                "id": "asset-hash-label",
+                "part": "shadcn:text",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "studio:assetHashLabel"
+                  }
+                }
+              },
+              {
+                "id": "asset-hash-input",
+                "part": "shadcn:input",
+                "className": "h-8 font-mono text-xs text-foreground",
+                "aria": {
+                  "label": {
+                    "$t": "studio:assetHashLabel"
+                  }
+                },
+                "props": {
+                  "testId": "asset-hash-input"
+                },
+                "bind": {
+                  "value": {
+                    "store": "ui",
+                    "select": "assetHash"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "assetHash"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "asset-bind-rows",
+            "part": "shadcn:stack",
+            "template": {
+              "rows": {
+                "derive": "asset-view",
+                "select": "bindRows"
+              },
+              "itemKey": "name"
+            },
+            "children": [
+              {
+                "id": "asset-bind",
+                "part": "shadcn:button",
+                "props": {
+                  "variant": "outline",
+                  "testId": "asset-bind-btn",
+                  "label": {
+                    "$t": "studio:assetApplyProp"
+                  },
+                  "disabled": {
+                    "$item": "bindDisabled"
+                  }
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "patch-node",
+                        "args": {
+                          "op": "bind",
+                          "name": {
+                            "$item": "name"
+                          },
+                          "binding": {
+                            "$item": "binding"
+                          },
+                          "immediate": true
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "asset-empty",
+            "part": "shadcn:text",
+            "className": "text-[11px] text-muted-foreground",
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$t": "studio:assetEmpty"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

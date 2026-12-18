@@ -3,16 +3,16 @@
  * open and the delete key, the toolbar and the right-click menu act on it. Interact mode, where a
  * click runs the page's own behaviour, is one key or one pick away.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeCanvasView } from '../metadata/derives/canvas-view.ts'
 import { initial as draftInitial } from '../metadata/stores/draft.ts'
 import { initial as projectInitial } from '../metadata/stores/project.ts'
 import { initial } from '../metadata/stores/ui.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Root node of the editor page. */
 const ROOT = (
-  JSON.parse(readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')) as {
+  JSON.parse(readComposed(new URL('../metadata/pages/editor.json', import.meta.url))) as {
     readonly root: {
       readonly bind?: Readonly<Record<string, unknown>>
       readonly on: Readonly<Record<string, { readonly steps: readonly unknown[] }>>

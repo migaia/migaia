@@ -1,0 +1,358 @@
+{
+  "id": "fragment-save",
+  "title": {
+    "zh": "存为片段表单",
+    "en": "Fragment save"
+  },
+  "root": {
+    "id": "fragment-save",
+    "part": "shadcn:dialog",
+    "bind": {
+      "open": {
+        "store": "ui",
+        "select": "fragmentSaveOpen"
+      }
+    },
+    "on": {
+      "openChange": {
+        "steps": [
+          {
+            "set": {
+              "store": "ui",
+              "select": "fragmentSaveOpen"
+            },
+            "value": {
+              "$event": true
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "id": "fragment-save-content",
+        "part": "shadcn:dialog-content",
+        "className": "flex w-80 flex-col gap-2.5 text-xs",
+        "props": {
+          "testId": "fragment-save-dialog"
+        },
+        "children": [
+          {
+            "id": "fragment-save-title",
+            "part": "shadcn:dialog-title",
+            "className": "text-sm font-semibold",
+            "props": {
+              "text": {
+                "$t": "studio:fragmentSaveTitle"
+              }
+            }
+          },
+          {
+            "id": "fragment-save-zh-field",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "1"
+            },
+            "children": [
+              {
+                "id": "fragment-save-zh-label",
+                "part": "shadcn:text",
+                "className": "text-muted-foreground",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "studio:fragmentNameZh"
+                  }
+                }
+              },
+              {
+                "id": "fragment-save-zh",
+                "part": "shadcn:input",
+                "className": "h-7 text-xs",
+                "aria": {
+                  "label": {
+                    "$t": "studio:fragmentNameZh"
+                  }
+                },
+                "props": {
+                  "testId": "fragment-name-zh"
+                },
+                "bind": {
+                  "value": {
+                    "derive": "fragment-save-view",
+                    "select": "zh"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "fragmentDraft"
+                        },
+                        "value": {
+                          "zh": {
+                            "$event": true
+                          },
+                          "en": {
+                            "derive": "fragment-save-view",
+                            "select": "en"
+                          },
+                          "id": {
+                            "derive": "fragment-save-view",
+                            "select": "typedId"
+                          },
+                          "idEdited": {
+                            "derive": "fragment-save-view",
+                            "select": "idEdited"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "fragment-save-en-field",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "1"
+            },
+            "children": [
+              {
+                "id": "fragment-save-en-label",
+                "part": "shadcn:text",
+                "className": "text-muted-foreground",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "studio:fragmentNameEn"
+                  }
+                }
+              },
+              {
+                "id": "fragment-save-en",
+                "part": "shadcn:input",
+                "className": "h-7 text-xs",
+                "aria": {
+                  "label": {
+                    "$t": "studio:fragmentNameEn"
+                  }
+                },
+                "props": {
+                  "testId": "fragment-name-en"
+                },
+                "bind": {
+                  "value": {
+                    "derive": "fragment-save-view",
+                    "select": "en"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "fragmentDraft"
+                        },
+                        "value": {
+                          "zh": {
+                            "derive": "fragment-save-view",
+                            "select": "zh"
+                          },
+                          "en": {
+                            "$event": true
+                          },
+                          "id": {
+                            "derive": "fragment-save-view",
+                            "select": "typedId"
+                          },
+                          "idEdited": {
+                            "derive": "fragment-save-view",
+                            "select": "idEdited"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "fragment-save-id-field",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "1"
+            },
+            "children": [
+              {
+                "id": "fragment-save-id-label",
+                "part": "shadcn:text",
+                "className": "text-muted-foreground",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "studio:fragmentIdLabel"
+                  }
+                }
+              },
+              {
+                "id": "fragment-save-id",
+                "part": "shadcn:input",
+                "className": "h-7 font-mono text-xs",
+                "aria": {
+                  "label": {
+                    "$t": "studio:fragmentIdLabel"
+                  }
+                },
+                "props": {
+                  "testId": "fragment-id"
+                },
+                "bind": {
+                  "value": {
+                    "derive": "fragment-save-view",
+                    "select": "id"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "fragmentDraft"
+                        },
+                        "value": {
+                          "zh": {
+                            "derive": "fragment-save-view",
+                            "select": "zh"
+                          },
+                          "en": {
+                            "derive": "fragment-save-view",
+                            "select": "en"
+                          },
+                          "id": {
+                            "$event": true
+                          },
+                          "idEdited": true
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "fragment-save-hint",
+            "part": "shadcn:text",
+            "className": "text-[10px] text-muted-foreground",
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$t": "studio:fragmentIdHint"
+              }
+            }
+          },
+          {
+            "id": "fragment-save-error",
+            "part": "shadcn:text",
+            "when": {
+              "derive": "fragment-save-view",
+              "select": "hasError"
+            },
+            "className": "text-xs text-destructive",
+            "aria": {
+              "role": "alert"
+            },
+            "bind": {
+              "text": {
+                "derive": "fragment-save-view",
+                "select": "errorText"
+              }
+            }
+          },
+          {
+            "id": "fragment-save-footer",
+            "part": "shadcn:dialog-footer",
+            "className": "gap-2",
+            "children": [
+              {
+                "id": "fragment-save-cancel",
+                "part": "shadcn:button",
+                "props": {
+                  "size": "xs",
+                  "variant": "outline",
+                  "label": {
+                    "$t": "studio:fragmentSaveCancel"
+                  }
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "fragmentSaveOpen"
+                        },
+                        "value": false
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "fragment-save-confirm",
+                "part": "shadcn:button",
+                "props": {
+                  "size": "xs",
+                  "testId": "fragment-save-confirm",
+                  "label": {
+                    "$t": "studio:fragmentSaveConfirm"
+                  }
+                },
+                "bind": {
+                  "disabled": {
+                    "derive": "fragment-save-view",
+                    "select": "blocked"
+                  }
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "structure-op",
+                        "args": {
+                          "op": "save-fragment",
+                          "fragmentId": {
+                            "derive": "fragment-save-view",
+                            "select": "id"
+                          },
+                          "title": {
+                            "zh": {
+                              "derive": "fragment-save-view",
+                              "select": "titleZh"
+                            },
+                            "en": {
+                              "derive": "fragment-save-view",
+                              "select": "titleEn"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

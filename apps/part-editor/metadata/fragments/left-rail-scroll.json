@@ -1,0 +1,313 @@
+{
+  "id": "left-rail-scroll",
+  "title": {
+    "zh": "部件面板",
+    "en": "Left rail scroll"
+  },
+  "root": {
+    "id": "left-rail-scroll",
+    "part": "shadcn:scroll-area",
+    "className": "h-full w-full max-w-full min-w-0 overflow-x-hidden [&_[data-slot=scroll-area-viewport]]:!overflow-x-hidden [&_[data-slot=scroll-area-viewport]>div]:!block [&_[data-slot=scroll-area-viewport]>div]:!w-full [&_[data-slot=scroll-area-viewport]>div]:!max-w-full [&_[data-slot=scroll-area-viewport]>div]:!min-w-0",
+    "children": [
+      {
+        "id": "left-rail-palette",
+        "part": "shadcn:stack",
+        "className": "box-border w-full max-w-full min-w-0 gap-4 overflow-x-hidden p-3",
+        "children": [
+          {
+            "id": "left-palette-pane",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "4"
+            },
+            "children": [
+              {
+                "id": "palette-section",
+                "part": "shadcn:section",
+                "children": [
+                  {
+                    "id": "palette-section-title",
+                    "part": "shadcn:section-title",
+                    "props": {
+                      "text": {
+                        "$t": "studio:paletteTitle"
+                      }
+                    }
+                  },
+                  {
+                    "id": "palette-controls",
+                    "part": "",
+                    "fragment": "palette-controls"
+                  },
+                  {
+                    "id": "palette-rows",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "gap": "1"
+                    },
+                    "template": {
+                      "rows": {
+                        "derive": "palette-view",
+                        "select": "rows"
+                      },
+                      "itemKey": "key"
+                    },
+                    "children": [
+                      {
+                        "id": "palette-scope-row",
+                        "part": "shadcn:stack",
+                        "className": "mt-1 rounded-md bg-card/40 px-1",
+                        "when": {
+                          "$eq": [
+                            {
+                              "$item": "kind"
+                            },
+                            "scope"
+                          ]
+                        },
+                        "data": {
+                          "testid": {
+                            "$item": "testId"
+                          }
+                        },
+                        "props": {
+                          "direction": "row",
+                          "justify": "between",
+                          "align": "center"
+                        },
+                        "children": [
+                          {
+                            "id": "palette-scope-mark",
+                            "part": "shadcn:text",
+                            "className": "w-3 shrink-0 text-[9px] text-muted-foreground",
+                            "aria": {
+                              "hidden": true
+                            },
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$item": "mark"
+                              }
+                            }
+                          },
+                          {
+                            "id": "palette-scope-toggle",
+                            "part": "shadcn:button",
+                            "className": "h-6 flex-1 justify-start px-1 text-[11px] font-semibold",
+                            "aria": {
+                              "expanded": {
+                                "$item": "open"
+                              }
+                            },
+                            "props": {
+                              "variant": "ghost",
+                              "size": "sm",
+                              "label": {
+                                "$item": "label"
+                              }
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "set": {
+                                      "store": "ui",
+                                      "select": "paletteClosed"
+                                    },
+                                    "value": {
+                                      "$item": "closedAfterToggle"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "id": "palette-scope-count",
+                            "part": "shadcn:text",
+                            "className": "text-[10px] text-muted-foreground",
+                            "props": {
+                              "variant": "mono",
+                              "text": {
+                                "$item": "count"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "palette-group-row",
+                        "part": "shadcn:stack",
+                        "className": "px-1 text-[10px] font-semibold text-muted-foreground",
+                        "when": {
+                          "$eq": [
+                            {
+                              "$item": "kind"
+                            },
+                            "group"
+                          ]
+                        },
+                        "props": {
+                          "direction": "row",
+                          "justify": "between",
+                          "align": "center"
+                        },
+                        "children": [
+                          {
+                            "id": "palette-group-title",
+                            "part": "shadcn:text",
+                            "className": "truncate",
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$item": "label"
+                              }
+                            }
+                          },
+                          {
+                            "id": "palette-group-count",
+                            "part": "shadcn:text",
+                            "className": "text-[9px]",
+                            "props": {
+                              "variant": "mono",
+                              "text": {
+                                "$item": "count"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "palette-item-row",
+                        "part": "",
+                        "fragment": "palette-item-row"
+                      },
+                      {
+                        "id": "palette-empty-row",
+                        "part": "shadcn:text",
+                        "className": "px-1 py-0.5 text-[11px] text-muted-foreground",
+                        "when": {
+                          "$eq": [
+                            {
+                              "$item": "kind"
+                            },
+                            "empty"
+                          ]
+                        },
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$item": "label"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "cells-section",
+                "part": "shadcn:section",
+                "when": {
+                  "derive": "palette",
+                  "select": "hasCells"
+                },
+                "children": [
+                  {
+                    "id": "cells-section-title",
+                    "part": "shadcn:section-title",
+                    "props": {
+                      "text": {
+                        "$t": "studio:cellPartsTitle"
+                      }
+                    }
+                  },
+                  {
+                    "id": "cells-list",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "gap": "1.5"
+                    },
+                    "template": {
+                      "rows": {
+                        "derive": "palette",
+                        "select": "cells"
+                      },
+                      "itemKey": "id"
+                    },
+                    "children": [
+                      {
+                        "id": "cell-item",
+                        "part": "shadcn:tooltip",
+                        "children": [
+                          {
+                            "id": "cell-item-trigger",
+                            "part": "shadcn:tooltip-trigger",
+                            "className": "w-full",
+                            "children": [
+                              {
+                                "id": "cell-item-chip",
+                                "part": "shadcn:stack",
+                                "className": "w-full cursor-not-allowed rounded-md border border-dashed border-border bg-muted/40 px-2 py-1 text-xs text-muted-foreground opacity-80",
+                                "data": {
+                                  "cell-part": {
+                                    "$item": "id"
+                                  }
+                                },
+                                "props": {
+                                  "direction": "row",
+                                  "justify": "between",
+                                  "align": "center"
+                                },
+                                "children": [
+                                  {
+                                    "id": "cell-item-label",
+                                    "part": "shadcn:text",
+                                    "className": "truncate font-medium",
+                                    "props": {
+                                      "variant": {
+                                        "$item": "labelVariant"
+                                      },
+                                      "text": {
+                                        "$item": "label"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "cell-item-badge",
+                                    "part": "shadcn:badge",
+                                    "className": "h-4 px-1 text-[10px]",
+                                    "props": {
+                                      "variant": "outline",
+                                      "text": {
+                                        "$t": "studio:paletteCell"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "id": "cell-item-tip",
+                            "part": "shadcn:tooltip-content",
+                            "props": {
+                              "side": "right",
+                              "text": {
+                                "$t": "studio:paletteCellTooltip"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

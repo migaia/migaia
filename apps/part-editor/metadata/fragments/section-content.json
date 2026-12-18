@@ -1,0 +1,327 @@
+{
+  "id": "section-content",
+  "title": {
+    "zh": "内容设置",
+    "en": "Section content"
+  },
+  "root": {
+    "id": "section-content",
+    "when": {
+      "derive": "selection",
+      "select": "hasSelection"
+    },
+    "part": "shadcn:collapsible",
+    "className": "flex min-w-0 max-w-full flex-col gap-2 rounded-lg border border-border bg-card p-2.5 text-xs",
+    "props": {
+      "defaultOpen": true,
+      "testId": "inspector-section-content"
+    },
+    "children": [
+      {
+        "id": "section-content-title",
+        "part": "shadcn:collapsible-trigger",
+        "className": "px-0 py-0.5 text-[11px] font-semibold text-foreground hover:bg-transparent",
+        "props": {
+          "text": {
+            "$t": "studio:sectionContent"
+          },
+          "testId": "section-title"
+        }
+      },
+      {
+        "id": "section-content-body",
+        "part": "shadcn:collapsible-content",
+        "className": "flex min-w-0 max-w-full flex-col gap-2",
+        "children": [
+          {
+            "id": "section-content-empty",
+            "part": "shadcn:text",
+            "className": "text-[11px] leading-snug text-muted-foreground",
+            "when": {
+              "derive": "selection",
+              "select": "emptyContent"
+            },
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$t": "studio:emptyContentSection"
+              }
+            }
+          },
+          {
+            "id": "section-content-fields",
+            "part": "shadcn:stack",
+            "className": "min-w-0 max-w-full gap-2",
+            "when": {
+              "$not": {
+                "derive": "selection",
+                "select": "emptyContent"
+              }
+            },
+            "children": [
+              {
+                "id": "props-list",
+                "part": "",
+                "fragment": "props-list"
+              },
+              {
+                "id": "fragment-params",
+                "part": "shadcn:stack",
+                "className": "min-w-0",
+                "data": {
+                  "testid": "fragment-params-fields"
+                },
+                "when": {
+                  "derive": "selection",
+                  "select": "hasFragmentParams"
+                },
+                "props": {
+                  "gap": "2"
+                },
+                "template": {
+                  "rows": {
+                    "derive": "fragment-param-view",
+                    "select": "fragmentParams"
+                  },
+                  "itemKey": "name"
+                },
+                "children": [
+                  {
+                    "id": "fragment-param",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "gap": "1"
+                    },
+                    "children": [
+                      {
+                        "id": "fragment-param-name",
+                        "part": "shadcn:text",
+                        "className": "text-[11px] font-medium text-muted-foreground",
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$item": "name"
+                          }
+                        }
+                      },
+                      {
+                        "id": "fragment-param-pair",
+                        "part": "shadcn:stack",
+                        "className": "grid grid-cols-2",
+                        "when": {
+                          "$item": "isText"
+                        },
+                        "props": {
+                          "gap": "1"
+                        },
+                        "children": [
+                          {
+                            "id": "fragment-param-zh",
+                            "part": "shadcn:input",
+                            "className": "h-7 text-xs",
+                            "aria": {
+                              "label": {
+                                "$item": "zhLabel"
+                              }
+                            },
+                            "bind": {
+                              "value": {
+                                "$item": "zh"
+                              },
+                              "testId": {
+                                "$item": "zhTestId"
+                              },
+                              "readOnly": {
+                                "derive": "toolbar-view",
+                                "select": "readOnly"
+                              }
+                            },
+                            "on": {
+                              "change": {
+                                "steps": [
+                                  {
+                                    "effect": "fragment-param-draft",
+                                    "args": {
+                                      "name": {
+                                        "$item": "name"
+                                      },
+                                      "field": "zh",
+                                      "value": {
+                                        "$event": true
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              "blur": {
+                                "steps": [
+                                  {
+                                    "effect": "set-fragment-param",
+                                    "args": {
+                                      "name": {
+                                        "$item": "name"
+                                      },
+                                      "type": {
+                                        "$item": "type"
+                                      },
+                                      "zh": {
+                                        "$item": "savedZh"
+                                      },
+                                      "en": {
+                                        "$item": "savedEn"
+                                      },
+                                      "value": {
+                                        "$item": "savedValue"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "id": "fragment-param-en",
+                            "part": "shadcn:input",
+                            "className": "h-7 text-xs",
+                            "aria": {
+                              "label": {
+                                "$item": "enLabel"
+                              }
+                            },
+                            "bind": {
+                              "value": {
+                                "$item": "en"
+                              },
+                              "testId": {
+                                "$item": "enTestId"
+                              },
+                              "readOnly": {
+                                "derive": "toolbar-view",
+                                "select": "readOnly"
+                              }
+                            },
+                            "on": {
+                              "change": {
+                                "steps": [
+                                  {
+                                    "effect": "fragment-param-draft",
+                                    "args": {
+                                      "name": {
+                                        "$item": "name"
+                                      },
+                                      "field": "en",
+                                      "value": {
+                                        "$event": true
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              "blur": {
+                                "steps": [
+                                  {
+                                    "effect": "set-fragment-param",
+                                    "args": {
+                                      "name": {
+                                        "$item": "name"
+                                      },
+                                      "type": {
+                                        "$item": "type"
+                                      },
+                                      "zh": {
+                                        "$item": "savedZh"
+                                      },
+                                      "en": {
+                                        "$item": "savedEn"
+                                      },
+                                      "value": {
+                                        "$item": "savedValue"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "fragment-param-value",
+                        "part": "shadcn:input",
+                        "className": "h-7 font-mono text-xs",
+                        "when": {
+                          "$not": {
+                            "$item": "isText"
+                          }
+                        },
+                        "aria": {
+                          "label": {
+                            "$item": "name"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "$item": "value"
+                          },
+                          "testId": {
+                            "$item": "valueTestId"
+                          },
+                          "readOnly": {
+                            "derive": "toolbar-view",
+                            "select": "readOnly"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "effect": "fragment-param-draft",
+                                "args": {
+                                  "name": {
+                                    "$item": "name"
+                                  },
+                                  "field": "value",
+                                  "value": {
+                                    "$event": true
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          "blur": {
+                            "steps": [
+                              {
+                                "effect": "set-fragment-param",
+                                "args": {
+                                  "name": {
+                                    "$item": "name"
+                                  },
+                                  "type": {
+                                    "$item": "type"
+                                  },
+                                  "zh": {
+                                    "$item": "savedZh"
+                                  },
+                                  "en": {
+                                    "$item": "savedEn"
+                                  },
+                                  "value": {
+                                    "$item": "savedValue"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

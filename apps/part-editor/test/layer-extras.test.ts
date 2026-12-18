@@ -5,7 +5,6 @@
  * draft of the selected node; applying a section sends `extras-apply`, which `patch-node` turns
  * into the layer patch, keeping the parts of the layer the inspector does not edit.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeLayerExtrasView } from '../metadata/derives/layer-extras-view.ts'
 import { editExtras } from '../metadata/effects/edit-extras.ts'
@@ -14,6 +13,7 @@ import { selectedExtrasPatch } from '../metadata/helpers/extras-apply.ts'
 import { extrasPatch } from '../metadata/helpers/extras-patch.ts'
 import { initial as uiInitial, type IExtrasDraft } from '../metadata/stores/ui.ts'
 import type { INode, IPage, IState } from '../metadata/types.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Loose metadata node shape read from page JSON. */
 type IPageNode = {
@@ -46,7 +46,7 @@ function findNode(node: unknown, id: string): IPageNode | undefined {
 
 /** The editor page node tree. */
 const EDITOR_PAGE: unknown = JSON.parse(
-  readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+  readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
 )
 
 /** Project with one part. */

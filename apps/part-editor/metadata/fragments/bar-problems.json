@@ -1,0 +1,224 @@
+{
+  "id": "bar-problems",
+  "title": {
+    "zh": "问题列表",
+    "en": "Bar problems"
+  },
+  "root": {
+    "id": "bar-problems",
+    "part": "shadcn:stack",
+    "className": "ml-auto shrink-0",
+    "when": {
+      "derive": "editor-bar-view",
+      "select": "hasProblems"
+    },
+    "children": [
+      {
+        "id": "bar-problems-popover",
+        "part": "shadcn:popover",
+        "bind": {
+          "open": {
+            "store": "ui",
+            "select": "problemsOpen"
+          }
+        },
+        "on": {
+          "openChange": {
+            "steps": [
+              {
+                "set": {
+                  "store": "ui",
+                  "select": "problemsOpen"
+                },
+                "value": {
+                  "$event": true
+                }
+              }
+            ]
+          }
+        },
+        "children": [
+          {
+            "id": "bar-problems-trigger",
+            "part": "shadcn:popover-trigger",
+            "children": [
+              {
+                "id": "bar-problems-btn-tip",
+                "part": "shadcn:tooltip",
+                "children": [
+                  {
+                    "id": "bar-problems-btn-trigger",
+                    "part": "shadcn:tooltip-trigger",
+                    "children": [
+                      {
+                        "id": "bar-problems-button",
+                        "part": "shadcn:button",
+                        "className": "h-7 gap-1.5 rounded-[6px] border-destructive/40 px-2 text-xs text-destructive",
+                        "props": {
+                          "size": "sm",
+                          "variant": "outline",
+                          "testId": "editor-problems-btn"
+                        },
+                        "bind": {
+                          "label": {
+                            "derive": "editor-bar-view",
+                            "select": "problemCount"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "bar-problems-btn-tip-content",
+                    "part": "shadcn:tooltip-content",
+                    "className": "flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left",
+                    "props": {
+                      "side": "bottom"
+                    },
+                    "children": [
+                      {
+                        "id": "bar-problems-btn-tip-head",
+                        "part": "shadcn:stack",
+                        "className": "w-full font-medium",
+                        "props": {
+                          "direction": "row",
+                          "justify": "between",
+                          "gap": "2"
+                        },
+                        "children": [
+                          {
+                            "id": "bar-problems-btn-tip-name",
+                            "part": "shadcn:text",
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$t": "studio:projectProblems"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "bar-problems-btn-tip-desc",
+                        "part": "shadcn:text",
+                        "className": "text-[11px] leading-snug opacity-85",
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$t": "studio:projectProblemsDesc"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "bar-problems-list",
+            "part": "shadcn:popover-content",
+            "className": "flex w-80 flex-col gap-1.5 text-xs",
+            "aria": {
+              "role": "alert"
+            },
+            "props": {
+              "testId": "editor-problems-popover",
+              "align": "end"
+            },
+            "children": [
+              {
+                "id": "bar-problems-title",
+                "part": "shadcn:text",
+                "className": "font-semibold text-foreground",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "studio:projectProblems"
+                  }
+                }
+              },
+              {
+                "id": "bar-problems-rows",
+                "part": "shadcn:stack",
+                "className": "max-h-48 overflow-y-auto text-[11px] text-muted-foreground",
+                "props": {
+                  "gap": "1"
+                },
+                "template": {
+                  "rows": {
+                    "derive": "editor-bar-view",
+                    "select": "problems"
+                  },
+                  "itemKey": "key"
+                },
+                "children": [
+                  {
+                    "id": "bar-problem",
+                    "part": "shadcn:text",
+                    "className": "rounded bg-muted/50 px-2 py-1",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "message"
+                      }
+                    },
+                    "when": {
+                      "$item": "plain"
+                    }
+                  },
+                  {
+                    "id": "bar-problem-jump",
+                    "part": "shadcn:button",
+                    "className": "h-auto justify-start whitespace-normal rounded bg-muted/50 px-2 py-1 text-left text-[11px] font-normal text-muted-foreground hover:text-foreground",
+                    "when": {
+                      "$item": "jumpable"
+                    },
+                    "props": {
+                      "size": "sm",
+                      "variant": "ghost",
+                      "testId": "editor-problem-jump",
+                      "label": {
+                        "$item": "message"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "switch-page",
+                            "args": {
+                              "pageId": {
+                                "$item": "pageId"
+                              }
+                            }
+                          },
+                          {
+                            "effect": "select-node",
+                            "args": {
+                              "id": {
+                                "$item": "nodeId"
+                              },
+                              "scroll": true
+                            }
+                          },
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "problemsOpen"
+                            },
+                            "value": false
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

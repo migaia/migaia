@@ -5,11 +5,11 @@
  * and clears the refusal. The behaviour view localizes the refusal and says when saving is not
  * possible.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeBehaviourView } from '../metadata/derives/behaviour-view.ts'
 import { studioMessages } from '../metadata/messages/studio.ts'
 import type { IBehaviourState } from '../metadata/stores/behaviour.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Loose metadata node shape read from page JSON. */
 type IPageNode = {
@@ -52,7 +52,7 @@ function shapeOf(node: IPageNode | undefined): unknown {
 
 /** The editor page node tree. */
 const EDITOR_PAGE: unknown = JSON.parse(
-  readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+  readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
 )
 
 /** Binding of behaviour view field `select`. */

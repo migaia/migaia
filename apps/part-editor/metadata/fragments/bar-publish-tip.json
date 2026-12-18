@@ -1,0 +1,101 @@
+{
+  "id": "bar-publish-tip",
+  "title": {
+    "zh": "发布按钮",
+    "en": "Bar publish tip"
+  },
+  "root": {
+    "id": "bar-publish-tip",
+    "part": "shadcn:tooltip",
+    "children": [
+      {
+        "id": "bar-publish-trigger",
+        "part": "shadcn:tooltip-trigger",
+        "children": [
+          {
+            "id": "bar-publish-button",
+            "part": "shadcn:button",
+            "className": "h-8 rounded-[6px] px-3 text-xs font-medium",
+            "props": {
+              "variant": "default",
+              "testId": "editor-publish-btn",
+              "label": {
+                "$t": "studio:publish"
+              }
+            },
+            "bind": {
+              "disabled": {
+                "derive": "toolbar-view",
+                "select": "readOnly"
+              }
+            },
+            "on": {
+              "press": "publish-build"
+            }
+          }
+        ]
+      },
+      {
+        "id": "bar-publish-tip-content",
+        "part": "shadcn:tooltip-content",
+        "className": "flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left",
+        "props": {
+          "side": "bottom"
+        },
+        "children": [
+          {
+            "id": "bar-publish-tip-head",
+            "part": "shadcn:stack",
+            "className": "w-full font-medium",
+            "props": {
+              "direction": "row",
+              "justify": "between",
+              "gap": "2"
+            },
+            "children": [
+              {
+                "id": "bar-publish-tip-name",
+                "part": "shadcn:text",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "studio:publish"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "bar-publish-tip-desc",
+            "part": "shadcn:text",
+            "className": "text-[11px] leading-snug opacity-85",
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$t": "studio:publishDesc"
+              }
+            }
+          },
+          {
+            "id": "bar-publish-tip-reason",
+            "part": "shadcn:text",
+            "className": "text-[11px] leading-snug text-amber-300",
+            "when": {
+              "derive": "editor-bar-view",
+              "select": "hasPublishReason"
+            },
+            "props": {
+              "variant": "inherit"
+            },
+            "bind": {
+              "text": {
+                "derive": "editor-bar-view",
+                "select": "publishReason"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

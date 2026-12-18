@@ -1,0 +1,119 @@
+{
+  "id": "bar-sync-tip",
+  "title": {
+    "zh": "同步按钮",
+    "en": "Bar sync tip"
+  },
+  "root": {
+    "id": "bar-sync-tip",
+    "part": "shadcn:tooltip",
+    "children": [
+      {
+        "id": "bar-sync-trigger",
+        "part": "shadcn:tooltip-trigger",
+        "children": [
+          {
+            "id": "bar-sync",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "row",
+              "gap": "1.5",
+              "align": "center"
+            },
+            "data": {
+              "write-phase": {
+                "derive": "editor-bar-view",
+                "select": "syncPhase"
+              },
+              "write-ms": {
+                "derive": "editor-bar-view",
+                "select": "syncWriteMs"
+              },
+              "paint-ms": {
+                "derive": "editor-bar-view",
+                "select": "syncPaintMs"
+              }
+            },
+            "bind": {
+              "className": {
+                "derive": "editor-bar-view",
+                "select": "syncClass"
+              }
+            },
+            "children": [
+              {
+                "id": "bar-sync-dot",
+                "part": "shadcn:stack",
+                "bind": {
+                  "className": {
+                    "derive": "editor-bar-view",
+                    "select": "syncDotClass"
+                  }
+                }
+              },
+              {
+                "id": "bar-sync-label",
+                "part": "shadcn:text",
+                "props": {
+                  "variant": "inherit"
+                },
+                "bind": {
+                  "text": {
+                    "derive": "editor-bar-view",
+                    "select": "syncLabel"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bar-sync-tip-content",
+        "part": "shadcn:tooltip-content",
+        "className": "flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left",
+        "props": {
+          "side": "bottom"
+        },
+        "children": [
+          {
+            "id": "bar-sync-tip-head",
+            "part": "shadcn:stack",
+            "className": "w-full font-medium",
+            "props": {
+              "direction": "row",
+              "justify": "between",
+              "gap": "2"
+            },
+            "children": [
+              {
+                "id": "bar-sync-tip-name",
+                "part": "shadcn:text",
+                "props": {
+                  "variant": "inherit"
+                },
+                "bind": {
+                  "text": {
+                    "derive": "editor-bar-view",
+                    "select": "syncText"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "bar-sync-tip-desc",
+            "part": "shadcn:text",
+            "className": "text-[11px] leading-snug opacity-85",
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$t": "studio:syncStatusDesc"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

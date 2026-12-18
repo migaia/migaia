@@ -1,0 +1,178 @@
+{
+  "id": "bar-crumbs",
+  "title": {
+    "zh": "位置导航",
+    "en": "Bar crumbs"
+  },
+  "root": {
+    "id": "bar-crumbs",
+    "part": "shadcn:stack",
+    "className": "shrink-0",
+    "aria": {
+      "label": {
+        "$t": "studio:brand"
+      }
+    },
+    "props": {
+      "direction": "row",
+      "gap": "2",
+      "align": "center",
+      "element": "nav"
+    },
+    "children": [
+      {
+        "id": "bar-project",
+        "part": "shadcn:select",
+        "when": {
+          "derive": "editor-bar-view",
+          "select": "showProjectSelect"
+        },
+        "bind": {
+          "value": {
+            "derive": "toolbar-view",
+            "select": "projectId"
+          }
+        },
+        "on": {
+          "change": "switch-target"
+        },
+        "children": [
+          {
+            "id": "bar-project-tip",
+            "part": "shadcn:tooltip",
+            "children": [
+              {
+                "id": "bar-project-trigger",
+                "part": "shadcn:tooltip-trigger",
+                "children": [
+                  {
+                    "id": "bar-project-select-trigger",
+                    "part": "shadcn:select-trigger",
+                    "className": "h-8 rounded-[6px] border-border bg-card px-2 text-xs font-medium text-foreground max-w-[180px]",
+                    "props": {
+                      "testId": "target-switch"
+                    },
+                    "aria": {
+                      "label": {
+                        "$t": "studio:ariaProject"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "bar-project-tip-content",
+                "part": "shadcn:tooltip-content",
+                "className": "flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left",
+                "props": {
+                  "side": "bottom"
+                },
+                "children": [
+                  {
+                    "id": "bar-project-tip-head",
+                    "part": "shadcn:stack",
+                    "className": "w-full font-medium",
+                    "props": {
+                      "direction": "row",
+                      "justify": "between",
+                      "gap": "2"
+                    },
+                    "children": [
+                      {
+                        "id": "bar-project-tip-name",
+                        "part": "shadcn:text",
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$t": "studio:switchProject"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "bar-project-tip-desc",
+                    "part": "shadcn:text",
+                    "className": "text-[11px] leading-snug opacity-85",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$t": "studio:switchProjectDesc"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "bar-project-options",
+            "part": "shadcn:select-content",
+            "template": {
+              "rows": {
+                "derive": "toolbar-view",
+                "select": "projectOptions"
+              },
+              "itemKey": "value"
+            },
+            "children": [
+              {
+                "id": "bar-project-option",
+                "part": "shadcn:select-item",
+                "className": "text-xs",
+                "props": {
+                  "value": {
+                    "$item": "value"
+                  },
+                  "text": {
+                    "$item": "label"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bar-project-label",
+        "part": "shadcn:text",
+        "className": "min-w-0 max-w-[180px] truncate font-medium text-muted-foreground",
+        "when": {
+          "derive": "editor-bar-view",
+          "select": "showProjectLabel"
+        },
+        "props": {
+          "variant": "inherit",
+          "testId": "target-switch"
+        },
+        "bind": {
+          "text": {
+            "derive": "editor-bar-view",
+            "select": "projectLabel"
+          }
+        }
+      },
+      {
+        "id": "bar-page",
+        "part": "",
+        "fragment": "bar-page"
+      },
+      {
+        "id": "bar-readonly-badge",
+        "part": "shadcn:badge",
+        "className": "shrink-0 rounded-[6px] text-[10px]",
+        "when": {
+          "derive": "toolbar-view",
+          "select": "readOnly"
+        },
+        "props": {
+          "variant": "outline",
+          "testId": "editor-readonly-badge",
+          "text": {
+            "$t": "studio:readOnlyBadge"
+          }
+        }
+      }
+    ]
+  }
+}

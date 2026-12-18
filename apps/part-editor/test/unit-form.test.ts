@@ -3,7 +3,6 @@
  * entries: model fields, context fields and error codes. Each row edits one entry; the form writes
  * the edited config back as the config text being typed, so the existing save button saves it.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeUnitFormView } from '../metadata/derives/unit-form-view.ts'
 import { unitFormEdit } from '../metadata/effects/unit-form-edit.ts'
@@ -11,6 +10,7 @@ import { applyUnitFormOp } from '../metadata/helpers/unit-form-ops.ts'
 import { initial as uiInitial } from '../metadata/stores/ui.ts'
 import type { IUiState } from '../metadata/stores/ui.ts'
 import type { IState } from '../metadata/types.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Project with a model, a context, an error catalog and two stores. */
 const STATE = {
@@ -347,7 +347,7 @@ describe('unit form edit effect', () => {
 
 describe('unit form page composition', () => {
   /** Editor page JSON text. */
-  const page = readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+  const page = readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
 
   it('renders the rows inside the unit config editor and sends edits to the form effect', () => {
     expect(page).toContain('"id": "unit-form"')

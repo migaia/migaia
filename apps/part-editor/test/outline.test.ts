@@ -5,13 +5,13 @@
  * `shadcn:context-menu`, and saving a node as a fragment opens a `shadcn:dialog` whose draft lives
  * in the UI store.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeFragmentSaveView } from '../metadata/derives/fragment-save-view.ts'
 import { computeOutlineView } from '../metadata/derives/outline-view.ts'
 import { studioMessages } from '../metadata/messages/studio.ts'
 import { initial as uiInitial, type IFragmentDraft } from '../metadata/stores/ui.ts'
 import type { INode, IPage, IState } from '../metadata/types.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Loose metadata node shape read from page JSON. */
 type IPageNode = {
@@ -61,7 +61,7 @@ function shapeOf(node: IPageNode | undefined): unknown {
 
 /** The editor page node tree. */
 const EDITOR_PAGE: unknown = JSON.parse(
-  readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+  readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
 )
 
 /** Part unit `id` with `config`. */

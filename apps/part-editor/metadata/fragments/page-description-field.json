@@ -1,0 +1,283 @@
+{
+  "id": "page-description-field",
+  "title": {
+    "zh": "页面说明",
+    "en": "Page description field"
+  },
+  "root": {
+    "id": "page-description-field",
+    "part": "shadcn:stack",
+    "className": "min-w-0 flex-1",
+    "props": {
+      "gap": "1"
+    },
+    "children": [
+      {
+        "id": "page-description-label",
+        "part": "shadcn:text",
+        "className": "text-muted-foreground",
+        "props": {
+          "variant": "inherit",
+          "text": {
+            "$t": "studio:pageDescriptionLabel"
+          }
+        }
+      },
+      {
+        "id": "page-description-pair",
+        "part": "shadcn:stack",
+        "className": "min-w-0",
+        "props": {
+          "direction": "row",
+          "gap": "1.5"
+        },
+        "children": [
+          {
+            "id": "page-description-zh-field",
+            "part": "shadcn:stack",
+            "className": "min-w-0 flex-1",
+            "props": {
+              "gap": "0.5"
+            },
+            "children": [
+              {
+                "id": "page-description-zh-label",
+                "part": "shadcn:text",
+                "className": "text-[10px] text-muted-foreground",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "studio:i18nZhLabel"
+                  }
+                }
+              },
+              {
+                "id": "page-description-zh",
+                "part": "shadcn:input",
+                "className": "h-7 min-w-0 px-2 text-xs",
+                "aria": {
+                  "label": {
+                    "$t": "studio:i18nZhLabel"
+                  }
+                },
+                "props": {
+                  "testId": "page-description-zh",
+                  "placeholder": {
+                    "$t": "studio:i18nZhPlaceholder"
+                  }
+                },
+                "bind": {
+                  "value": {
+                    "derive": "page-settings-view",
+                    "select": "descriptionZh"
+                  },
+                  "disabled": {
+                    "derive": "page-settings-view",
+                    "select": "readOnly"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "pageTextDraft"
+                        },
+                        "value": {
+                          "nodeId": {
+                            "derive": "page-settings-view",
+                            "select": "pageId"
+                          },
+                          "name": "description",
+                          "zh": {
+                            "$event": true
+                          },
+                          "en": {
+                            "derive": "page-settings-view",
+                            "select": "descriptionEn"
+                          },
+                          "committed": false
+                        }
+                      }
+                    ]
+                  },
+                  "blur": {
+                    "steps": [
+                      {
+                        "when": {
+                          "derive": "page-settings-view",
+                          "select": "descriptionChanged"
+                        },
+                        "effect": "apply-page-settings",
+                        "args": {
+                          "op": "text",
+                          "name": "description",
+                          "zh": {
+                            "derive": "page-settings-view",
+                            "select": "descriptionZh"
+                          },
+                          "en": {
+                            "derive": "page-settings-view",
+                            "select": "descriptionEn"
+                          },
+                          "draft": true
+                        }
+                      }
+                    ]
+                  },
+                  "submit": {
+                    "steps": [
+                      {
+                        "when": {
+                          "derive": "page-settings-view",
+                          "select": "descriptionChanged"
+                        },
+                        "effect": "apply-page-settings",
+                        "args": {
+                          "op": "text",
+                          "name": "description",
+                          "zh": {
+                            "derive": "page-settings-view",
+                            "select": "descriptionZh"
+                          },
+                          "en": {
+                            "derive": "page-settings-view",
+                            "select": "descriptionEn"
+                          },
+                          "draft": true
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "page-description-en-field",
+            "part": "shadcn:stack",
+            "className": "min-w-0 flex-1",
+            "props": {
+              "gap": "0.5"
+            },
+            "children": [
+              {
+                "id": "page-description-en-label",
+                "part": "shadcn:text",
+                "className": "text-[10px] text-muted-foreground",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "studio:i18nEnLabel"
+                  }
+                }
+              },
+              {
+                "id": "page-description-en",
+                "part": "shadcn:input",
+                "className": "h-7 min-w-0 px-2 text-xs",
+                "aria": {
+                  "label": {
+                    "$t": "studio:i18nEnLabel"
+                  }
+                },
+                "props": {
+                  "testId": "page-description-en",
+                  "placeholder": {
+                    "$t": "studio:i18nEnPlaceholder"
+                  }
+                },
+                "bind": {
+                  "value": {
+                    "derive": "page-settings-view",
+                    "select": "descriptionEn"
+                  },
+                  "disabled": {
+                    "derive": "page-settings-view",
+                    "select": "readOnly"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "pageTextDraft"
+                        },
+                        "value": {
+                          "nodeId": {
+                            "derive": "page-settings-view",
+                            "select": "pageId"
+                          },
+                          "name": "description",
+                          "zh": {
+                            "derive": "page-settings-view",
+                            "select": "descriptionZh"
+                          },
+                          "en": {
+                            "$event": true
+                          },
+                          "committed": false
+                        }
+                      }
+                    ]
+                  },
+                  "blur": {
+                    "steps": [
+                      {
+                        "when": {
+                          "derive": "page-settings-view",
+                          "select": "descriptionChanged"
+                        },
+                        "effect": "apply-page-settings",
+                        "args": {
+                          "op": "text",
+                          "name": "description",
+                          "zh": {
+                            "derive": "page-settings-view",
+                            "select": "descriptionZh"
+                          },
+                          "en": {
+                            "derive": "page-settings-view",
+                            "select": "descriptionEn"
+                          },
+                          "draft": true
+                        }
+                      }
+                    ]
+                  },
+                  "submit": {
+                    "steps": [
+                      {
+                        "when": {
+                          "derive": "page-settings-view",
+                          "select": "descriptionChanged"
+                        },
+                        "effect": "apply-page-settings",
+                        "args": {
+                          "op": "text",
+                          "name": "description",
+                          "zh": {
+                            "derive": "page-settings-view",
+                            "select": "descriptionZh"
+                          },
+                          "en": {
+                            "derive": "page-settings-view",
+                            "select": "descriptionEn"
+                          },
+                          "draft": true
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

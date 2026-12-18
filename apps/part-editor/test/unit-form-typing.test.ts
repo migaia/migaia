@@ -4,13 +4,13 @@
  * The text and list cells keep the typed text in the UI store while the user types and write it on
  * blur or Enter; leaving a cell nothing was typed into writes nothing.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeUnitFormView } from '../metadata/derives/unit-form-view.ts'
 import { unitFormEdit } from '../metadata/effects/unit-form-edit.ts'
 import { initial as uiInitial } from '../metadata/stores/ui.ts'
 import type { IUiState } from '../metadata/stores/ui.ts'
 import type { IState } from '../metadata/types.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Flow with one step. */
 const CONFIG = { kind: 'flow', start: 'submit', steps: { submit: {} } }
@@ -45,7 +45,7 @@ async function run(ui: IUiState, op: Record<string, unknown>) {
 function node(id: string): Record<string, unknown> {
   /** Page tree. */
   const page = JSON.parse(
-    readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+    readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
   ) as unknown
   /** Nodes left to visit. */
   const stack: unknown[] = [page]

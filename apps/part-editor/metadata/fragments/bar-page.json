@@ -1,0 +1,305 @@
+{
+  "id": "bar-page",
+  "title": {
+    "zh": "当前页面",
+    "en": "Bar page"
+  },
+  "root": {
+    "id": "bar-page",
+    "part": "shadcn:stack",
+    "className": "shrink-0",
+    "when": {
+      "derive": "editor-bar-view",
+      "select": "showPageBar"
+    },
+    "props": {
+      "direction": "row",
+      "gap": "2",
+      "align": "center"
+    },
+    "children": [
+      {
+        "id": "bar-page-link",
+        "part": "shadcn:stack",
+        "className": "h-px w-4 shrink-0 bg-border",
+        "aria": {
+          "hidden": true
+        },
+        "when": {
+          "derive": "editor-bar-view",
+          "select": "showPage"
+        }
+      },
+      {
+        "id": "bar-page-switch",
+        "part": "",
+        "fragment": "bar-page-switch"
+      },
+      {
+        "id": "bar-page-label",
+        "part": "shadcn:stack",
+        "className": "shrink-0 text-xs font-medium text-foreground",
+        "when": {
+          "derive": "editor-bar-view",
+          "select": "showPageLabel"
+        },
+        "props": {
+          "direction": "row",
+          "gap": "1.5",
+          "align": "center"
+        },
+        "children": [
+          {
+            "id": "bar-page-dot",
+            "part": "shadcn:stack",
+            "className": "size-1.5 rounded-full bg-primary"
+          },
+          {
+            "id": "bar-page-label-text",
+            "part": "shadcn:text",
+            "props": {
+              "variant": "inherit"
+            },
+            "bind": {
+              "text": {
+                "derive": "editor-bar-view",
+                "select": "pageLabel"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "bar-router-switch",
+        "part": "shadcn:select",
+        "when": {
+          "derive": "project-router-view",
+          "select": "showRouterSelect"
+        },
+        "bind": {
+          "value": {
+            "derive": "project-router-view",
+            "select": "router"
+          }
+        },
+        "on": {
+          "change": {
+            "steps": [
+              {
+                "effect": "switch-router",
+                "args": {
+                  "router": {
+                    "$event": true
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "children": [
+          {
+            "id": "bar-router-switch-tip",
+            "part": "shadcn:tooltip",
+            "children": [
+              {
+                "id": "bar-router-switch-trigger",
+                "part": "shadcn:tooltip-trigger",
+                "children": [
+                  {
+                    "id": "bar-router-switch-select-trigger",
+                    "part": "shadcn:select-trigger",
+                    "className": "h-8 rounded-[6px] border-border bg-card px-2 text-xs font-medium text-foreground max-w-[150px]",
+                    "props": {
+                      "testId": "project-router-select"
+                    },
+                    "aria": {
+                      "label": {
+                        "$t": "studio:ariaRouter"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "bar-router-switch-tip-content",
+                "part": "shadcn:tooltip-content",
+                "className": "flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left",
+                "props": {
+                  "side": "bottom"
+                },
+                "children": [
+                  {
+                    "id": "bar-router-switch-tip-name",
+                    "part": "shadcn:text",
+                    "className": "font-medium",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$t": "studio:switchRouter"
+                      }
+                    }
+                  },
+                  {
+                    "id": "bar-router-switch-tip-desc",
+                    "part": "shadcn:text",
+                    "className": "text-[11px] leading-snug opacity-85",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$t": "studio:switchRouterDesc"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "bar-router-switch-options",
+            "part": "shadcn:select-content",
+            "template": {
+              "rows": {
+                "derive": "project-router-view",
+                "select": "routerOptions"
+              },
+              "itemKey": "value"
+            },
+            "children": [
+              {
+                "id": "bar-router-switch-option",
+                "part": "shadcn:select-item",
+                "className": "text-xs",
+                "props": {
+                  "value": {
+                    "$item": "value"
+                  },
+                  "text": {
+                    "$item": "label"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bar-http-switch",
+        "part": "shadcn:select",
+        "when": {
+          "derive": "project-http-view",
+          "select": "showHttpSelect"
+        },
+        "bind": {
+          "value": {
+            "derive": "project-http-view",
+            "select": "http"
+          }
+        },
+        "on": {
+          "change": {
+            "steps": [
+              {
+                "effect": "switch-http",
+                "args": {
+                  "http": {
+                    "$event": true
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "children": [
+          {
+            "id": "bar-http-switch-tip",
+            "part": "shadcn:tooltip",
+            "children": [
+              {
+                "id": "bar-http-switch-trigger",
+                "part": "shadcn:tooltip-trigger",
+                "children": [
+                  {
+                    "id": "bar-http-switch-select-trigger",
+                    "part": "shadcn:select-trigger",
+                    "className": "h-8 rounded-[6px] border-border bg-card px-2 text-xs font-medium text-foreground max-w-[150px]",
+                    "props": {
+                      "testId": "project-http-select"
+                    },
+                    "aria": {
+                      "label": {
+                        "$t": "studio:ariaHttp"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "bar-http-switch-tip-content",
+                "part": "shadcn:tooltip-content",
+                "className": "flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left",
+                "props": {
+                  "side": "bottom"
+                },
+                "children": [
+                  {
+                    "id": "bar-http-switch-tip-name",
+                    "part": "shadcn:text",
+                    "className": "font-medium",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$t": "studio:switchHttp"
+                      }
+                    }
+                  },
+                  {
+                    "id": "bar-http-switch-tip-desc",
+                    "part": "shadcn:text",
+                    "className": "text-[11px] leading-snug opacity-85",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$t": "studio:switchHttpDesc"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "bar-http-switch-options",
+            "part": "shadcn:select-content",
+            "template": {
+              "rows": {
+                "derive": "project-http-view",
+                "select": "httpOptions"
+              },
+              "itemKey": "value"
+            },
+            "children": [
+              {
+                "id": "bar-http-switch-option",
+                "part": "shadcn:select-item",
+                "className": "text-xs",
+                "props": {
+                  "value": {
+                    "$item": "value"
+                  },
+                  "text": {
+                    "$item": "label"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bar-add-page",
+        "part": "",
+        "fragment": "bar-add-page"
+      }
+    ]
+  }
+}

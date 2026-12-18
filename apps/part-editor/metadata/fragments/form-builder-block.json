@@ -1,0 +1,271 @@
+{
+  "id": "form-builder-block",
+  "title": {
+    "zh": "表单搭建",
+    "en": "Form builder block"
+  },
+  "root": {
+    "id": "form-builder-block",
+    "part": "shadcn:stack",
+    "when": {
+      "derive": "selection",
+      "select": "isContainer"
+    },
+    "children": [
+      {
+        "id": "form-builder",
+        "part": "shadcn:stack",
+        "when": {
+          "derive": "data-builder-view",
+          "select": "hasModels"
+        },
+        "props": {
+          "gap": "1.5"
+        },
+        "data": {
+          "testid": "form-builder"
+        },
+        "children": [
+          {
+            "id": "form-builder-title",
+            "part": "shadcn:text",
+            "className": "text-[11px] font-medium text-muted-foreground",
+            "props": {
+              "text": {
+                "$t": "studio:formBuilderTitle"
+              }
+            }
+          },
+          {
+            "id": "form-model-label",
+            "part": "shadcn:text",
+            "className": "text-[11px] font-medium text-muted-foreground",
+            "props": {
+              "text": {
+                "$t": "studio:formModelLabel"
+              }
+            }
+          },
+          {
+            "id": "form-model-select",
+            "part": "shadcn:select",
+            "props": {},
+            "bind": {
+              "disabled": {
+                "derive": "toolbar-view",
+                "select": "readOnly"
+              },
+              "value": {
+                "derive": "data-builder-view",
+                "select": "formModel"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "set": {
+                      "store": "ui",
+                      "select": "formModel"
+                    },
+                    "value": {
+                      "$event": true
+                    }
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "form-model-select-trigger",
+                "part": "shadcn:select-trigger",
+                "className": "h-8 w-full text-xs",
+                "data": {
+                  "testid": "form-model"
+                },
+                "aria": {
+                  "label": {
+                    "$t": "studio:formModelLabel"
+                  }
+                },
+                "props": {
+                  "size": "default"
+                }
+              },
+              {
+                "id": "form-model-select-options",
+                "part": "shadcn:select-content",
+                "template": {
+                  "rows": {
+                    "derive": "data-builder-view",
+                    "select": "modelOptions"
+                  },
+                  "itemKey": "value"
+                },
+                "children": [
+                  {
+                    "id": "form-model-select-option",
+                    "part": "shadcn:select-item",
+                    "className": "text-xs",
+                    "props": {
+                      "value": {
+                        "$item": "value"
+                      },
+                      "text": {
+                        "$item": "label"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "form-effect-label",
+            "part": "shadcn:text",
+            "className": "text-[11px] font-medium text-muted-foreground",
+            "props": {
+              "text": {
+                "$t": "studio:formEffectLabel"
+              }
+            }
+          },
+          {
+            "id": "form-submit-effect-select",
+            "part": "shadcn:select",
+            "props": {},
+            "bind": {
+              "disabled": {
+                "derive": "toolbar-view",
+                "select": "readOnly"
+              },
+              "value": {
+                "derive": "data-builder-view",
+                "select": "formSubmitEffect"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "set": {
+                      "store": "ui",
+                      "select": "formSubmitEffect"
+                    },
+                    "value": {
+                      "$event": true
+                    }
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "form-submit-effect-select-trigger",
+                "part": "shadcn:select-trigger",
+                "className": "h-8 w-full text-xs",
+                "data": {
+                  "testid": "form-submit-effect"
+                },
+                "aria": {
+                  "label": {
+                    "$t": "studio:formEffectLabel"
+                  }
+                },
+                "props": {
+                  "size": "default"
+                }
+              },
+              {
+                "id": "form-submit-effect-select-options",
+                "part": "shadcn:select-content",
+                "template": {
+                  "rows": {
+                    "derive": "data-builder-view",
+                    "select": "effectOptions"
+                  },
+                  "itemKey": "value"
+                },
+                "children": [
+                  {
+                    "id": "form-submit-effect-select-option",
+                    "part": "shadcn:select-item",
+                    "className": "text-xs",
+                    "props": {
+                      "value": {
+                        "$item": "value"
+                      },
+                      "text": {
+                        "$item": "label"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "form-generate",
+            "part": "shadcn:button",
+            "className": "h-7 justify-start px-2 text-xs",
+            "props": {
+              "size": "sm",
+              "variant": "outline",
+              "label": {
+                "$t": "studio:formGenerate"
+              }
+            },
+            "data": {
+              "testid": "form-generate"
+            },
+            "bind": {
+              "disabled": {
+                "derive": "toolbar-view",
+                "select": "readOnly"
+              }
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "data-generate",
+                    "args": {
+                      "op": "form",
+                      "model": {
+                        "derive": "data-builder-view",
+                        "select": "formModel"
+                      },
+                      "submitEffect": {
+                        "derive": "data-builder-view",
+                        "select": "formSubmitEffect"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "form-skipped",
+            "part": "shadcn:text",
+            "className": "text-[11px] text-muted-foreground",
+            "when": {
+              "derive": "data-builder-view",
+              "select": "hasSkipped"
+            },
+            "data": {
+              "testid": "form-skipped"
+            },
+            "props": {},
+            "bind": {
+              "text": {
+                "derive": "data-builder-view",
+                "select": "skippedText"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

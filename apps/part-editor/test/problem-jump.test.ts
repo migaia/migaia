@@ -3,12 +3,12 @@
  * file and the node id (`pages/orders.json › orders-table: …`), so its row names that page and node
  * and jumps there on click. A problem that names no page node of the project stays plain text.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { switchPage } from '../metadata/effects/switch-page.ts'
 import { barProblems } from '../metadata/helpers/bar-status.ts'
 import { studioMessages } from '../metadata/messages/studio.ts'
 import type { IPage } from '../metadata/types.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Pages of the project. */
 const PAGES: IPage[] = [
@@ -66,7 +66,7 @@ describe('problem rows', () => {
 
   it('open the page, then select the node, as two declared steps', () => {
     /** Editor page source. */
-    const source = readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+    const source = readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
     /** Steps of the jump button. */
     const steps = JSON.parse(
       source
@@ -79,7 +79,7 @@ describe('problem rows', () => {
   it('close the problems popover after the jump, so it no longer covers the canvas', () => {
     /** Editor page document. */
     const page = JSON.parse(
-      readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+      readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
     ) as { readonly root: IPopoverNode }
     /** Problems popover node. */
     const popover = findNode(page.root, 'bar-problems-popover')

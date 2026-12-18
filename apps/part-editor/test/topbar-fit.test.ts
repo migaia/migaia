@@ -3,12 +3,12 @@
  * under the tool groups, the snap and canvas width groups appear only on wide windows, and what
  * still does not fit scrolls sideways instead of drawing over other controls.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Editor page. */
 const PAGE = JSON.parse(
-  readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+  readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
 ) as { root: INode }
 
 /** Page node with its class and children. */

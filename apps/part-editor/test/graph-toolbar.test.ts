@@ -4,9 +4,9 @@
  * leaf showing the kind name and its node count as one label. The graph view says whether any kind
  * chip exists, so an empty chip row is not drawn.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeGraphView } from '../metadata/derives/graph-view.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Loose metadata node shape read from page JSON. */
 type IPageNode = {
@@ -44,7 +44,7 @@ function findNode(node: unknown, id: string): IPageNode | undefined {
 
 /** The editor page node tree. */
 const EDITOR_PAGE: unknown = JSON.parse(
-  readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+  readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
 )
 
 /** Graph view stores over `state`, with no kind filter and the English locale. */

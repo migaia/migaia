@@ -1,0 +1,375 @@
+{
+  "id": "store-list",
+  "title": {
+    "zh": "状态仓库列表",
+    "en": "Store list"
+  },
+  "root": {
+    "id": "store-list",
+    "part": "shadcn:stack",
+    "template": {
+      "rows": {
+        "derive": "data-view",
+        "select": "stores"
+      },
+      "itemKey": "id"
+    },
+    "children": [
+      {
+        "id": "store-card",
+        "part": "shadcn:stack",
+        "className": "gap-2 rounded-xl border border-border bg-card px-2.5 py-2 text-xs",
+        "props": {
+          "testId": {
+            "$item": "testid"
+          }
+        },
+        "children": [
+          {
+            "id": "store-card-head",
+            "part": "shadcn:stack",
+            "className": "flex-row items-center justify-between gap-1",
+            "children": [
+              {
+                "id": "store-card-title",
+                "part": "shadcn:text",
+                "when": {
+                  "$item": "title"
+                },
+                "className": "truncate font-semibold",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$item": "title"
+                  }
+                }
+              },
+              {
+                "id": "store-card-id",
+                "part": "shadcn:text",
+                "when": {
+                  "$not": {
+                    "$item": "title"
+                  }
+                },
+                "className": "truncate font-mono font-semibold",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$item": "id"
+                  }
+                }
+              },
+              {
+                "id": "store-card-open",
+                "part": "shadcn:button",
+                "props": {
+                  "variant": "ghost",
+                  "size": "sm",
+                  "label": {
+                    "$t": "studio:openBtn"
+                  }
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "open-source",
+                        "args": {
+                          "$item": "path"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "store-card-fields",
+            "part": "shadcn:stack",
+            "className": "flex-row flex-wrap gap-1",
+            "template": {
+              "rows": {
+                "$item": "fields"
+              }
+            },
+            "children": [
+              {
+                "id": "store-card-field",
+                "part": "shadcn:badge",
+                "className": "h-4 px-1 font-mono text-[10px]",
+                "props": {
+                  "variant": "secondary",
+                  "text": {
+                    "$item": true
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "store-card-controls",
+            "part": "shadcn:stack",
+            "className": "flex-row items-center justify-between gap-2",
+            "children": [
+              {
+                "id": "store-card-scope",
+                "part": "shadcn:select",
+                "props": {
+                  "value": {
+                    "$item": "scope"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "effect": "save-store",
+                        "args": {
+                          "id": {
+                            "$item": "id"
+                          },
+                          "scope": {
+                            "$event": true
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "store-card-scope-trigger",
+                    "part": "shadcn:select-trigger",
+                    "className": "h-8 w-24 text-[11px]",
+                    "aria": {
+                      "label": {
+                        "$t": "studio:ariaStoreScope"
+                      }
+                    },
+                    "props": {
+                      "size": "sm"
+                    }
+                  },
+                  {
+                    "id": "store-card-scope-options",
+                    "part": "shadcn:select-content",
+                    "children": [
+                      {
+                        "id": "store-card-scope-app",
+                        "part": "shadcn:select-item",
+                        "className": "text-xs",
+                        "props": {
+                          "value": "app",
+                          "text": {
+                            "$t": "studio:storeScopeApp"
+                          }
+                        }
+                      },
+                      {
+                        "id": "store-card-scope-page",
+                        "part": "shadcn:select-item",
+                        "className": "text-xs",
+                        "props": {
+                          "value": "page",
+                          "text": {
+                            "$t": "studio:storeScopePage"
+                          }
+                        }
+                      },
+                      {
+                        "id": "store-card-scope-section",
+                        "part": "shadcn:select-item",
+                        "className": "text-xs",
+                        "props": {
+                          "value": "section",
+                          "text": {
+                            "$t": "studio:storeScopeSection"
+                          }
+                        }
+                      },
+                      {
+                        "id": "store-card-scope-part",
+                        "part": "shadcn:select-item",
+                        "className": "text-xs",
+                        "props": {
+                          "value": "part",
+                          "text": {
+                            "$t": "studio:storeScopePart"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "store-card-persist",
+                "part": "shadcn:switch",
+                "className": "text-[11px] text-muted-foreground",
+                "props": {
+                  "size": "sm",
+                  "checked": {
+                    "$item": "persistOn"
+                  },
+                  "label": {
+                    "$t": "studio:storePersistLabel"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "effect": "save-store",
+                        "args": {
+                          "id": {
+                            "$item": "id"
+                          },
+                          "persist": {
+                            "$event": true
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "store-card-reducer-row",
+            "part": "shadcn:stack",
+            "className": "flex-row items-center gap-2",
+            "children": [
+              {
+                "id": "store-card-reducer-label",
+                "part": "shadcn:text",
+                "className": "text-[11px] text-muted-foreground",
+                "props": {
+                  "text": {
+                    "$t": "studio:storeReducer"
+                  }
+                }
+              },
+              {
+                "id": "store-card-reducer",
+                "part": "shadcn:badge",
+                "when": {
+                  "$item": "reducer"
+                },
+                "className": "h-4 px-1 font-mono text-[10px]",
+                "props": {
+                  "variant": "outline",
+                  "text": {
+                    "$item": "reducer"
+                  }
+                }
+              },
+              {
+                "id": "store-card-code",
+                "part": "shadcn:button",
+                "className": "ml-auto",
+                "props": {
+                  "label": {
+                    "$t": "studio:storeCode"
+                  },
+                  "variant": "ghost",
+                  "size": "sm",
+                  "testId": "store-code"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "open-behaviour-code",
+                        "args": {
+                          "kind": "store",
+                          "id": {
+                            "$item": "id"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "store-card-actions",
+            "part": "shadcn:input",
+            "className": "h-7 text-xs",
+            "aria": {
+              "label": {
+                "$t": "studio:storeActions"
+              }
+            },
+            "props": {
+              "testId": "store-actions",
+              "value": {
+                "$item": "actionsText"
+              },
+              "placeholder": {
+                "$t": "studio:storeActionsPlaceholder"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "set": {
+                      "store": "ui",
+                      "select": "storeActionsDraft"
+                    },
+                    "value": {
+                      "id": {
+                        "$item": "id"
+                      },
+                      "base": {
+                        "$item": "actionsStored"
+                      },
+                      "text": {
+                        "$event": true
+                      }
+                    }
+                  }
+                ]
+              },
+              "blur": {
+                "steps": [
+                  {
+                    "effect": "save-store",
+                    "args": {
+                      "id": {
+                        "$item": "id"
+                      },
+                      "actions": {
+                        "$item": "actionsText"
+                      }
+                    }
+                  }
+                ]
+              },
+              "submit": {
+                "steps": [
+                  {
+                    "effect": "save-store",
+                    "args": {
+                      "id": {
+                        "$item": "id"
+                      },
+                      "actions": {
+                        "$item": "actionsText"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,282 @@
+{
+  "id": "fragment-editor-panel",
+  "title": {
+    "zh": "片段编辑",
+    "en": "Fragment editor panel"
+  },
+  "root": {
+    "id": "fragment-editor-panel",
+    "part": "shadcn:stack",
+    "when": {
+      "$eq": [
+        {
+          "store": "ui",
+          "select": "tab"
+        },
+        "fragment"
+      ]
+    },
+    "className": "min-w-0 max-w-full gap-2",
+    "props": {
+      "element": "section",
+      "testId": "fragment-editor"
+    },
+    "data": {
+      "fragment": {
+        "derive": "fragments-view",
+        "select": "fragmentId"
+      }
+    },
+    "children": [
+      {
+        "id": "fragment-editor-head",
+        "part": "shadcn:stack",
+        "className": "min-w-0 items-baseline",
+        "props": {
+          "direction": "row",
+          "gap": "2"
+        },
+        "children": [
+          {
+            "id": "fragment-editor-title",
+            "part": "shadcn:text",
+            "className": "text-xs font-medium",
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$t": "studio:fragmentEditorTitle"
+              }
+            }
+          },
+          {
+            "id": "fragment-editor-label",
+            "part": "shadcn:text",
+            "className": "min-w-0 flex-1 truncate text-xs",
+            "props": {
+              "variant": "inherit"
+            },
+            "bind": {
+              "text": {
+                "derive": "fragments-view",
+                "select": "label"
+              }
+            }
+          },
+          {
+            "id": "fragment-editor-id",
+            "part": "shadcn:text",
+            "className": "shrink-0 font-mono text-[10px] text-muted-foreground",
+            "props": {
+              "variant": "inherit"
+            },
+            "bind": {
+              "text": {
+                "derive": "fragments-view",
+                "select": "fragmentId"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "fragment-params-title",
+        "part": "shadcn:text",
+        "className": "text-[11px] font-medium text-muted-foreground",
+        "props": {
+          "variant": "inherit",
+          "text": {
+            "$t": "studio:fragmentParamsTitle"
+          }
+        }
+      },
+      {
+        "id": "fragment-editor-params",
+        "part": "shadcn:stack",
+        "className": "min-w-0 gap-1",
+        "props": {
+          "testId": "fragment-params"
+        },
+        "children": [
+          {
+            "id": "fragment-params-empty",
+            "part": "shadcn:text",
+            "className": "text-[11px] text-muted-foreground",
+            "when": {
+              "$not": {
+                "derive": "fragments-view",
+                "select": "hasParams"
+              }
+            },
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$t": "studio:fragmentParamsEmpty"
+              }
+            }
+          },
+          {
+            "id": "fragment-param-rows",
+            "part": "shadcn:stack",
+            "className": "min-w-0 gap-1",
+            "template": {
+              "rows": {
+                "derive": "fragments-view",
+                "select": "paramRows"
+              },
+              "itemKey": "name"
+            },
+            "children": [
+              {
+                "id": "fragment-param-row",
+                "part": "shadcn:stack",
+                "className": "items-center rounded border border-border px-2 py-1",
+                "props": {
+                  "direction": "row",
+                  "gap": "2"
+                },
+                "data": {
+                  "param": {
+                    "$item": "name"
+                  }
+                },
+                "children": [
+                  {
+                    "id": "fragment-editor-param-name",
+                    "part": "shadcn:text",
+                    "className": "min-w-0 flex-1 truncate font-mono text-[11px]",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "name"
+                      }
+                    }
+                  },
+                  {
+                    "id": "fragment-param-type",
+                    "part": "shadcn:text",
+                    "className": "text-[10px] text-muted-foreground",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "type"
+                      }
+                    }
+                  },
+                  {
+                    "id": "fragment-param-remove",
+                    "part": "shadcn:button",
+                    "props": {
+                      "variant": "ghost",
+                      "size": "xs",
+                      "testId": "fragment-param-remove",
+                      "label": {
+                        "$t": "studio:removeMark"
+                      }
+                    },
+                    "aria": {
+                      "label": {
+                        "$item": "removeLabel"
+                      }
+                    },
+                    "bind": {
+                      "disabled": {
+                        "derive": "toolbar-view",
+                        "select": "readOnly"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "set-fragment-params",
+                            "args": {
+                              "remove": {
+                                "$item": "name"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fragment-param-add",
+        "part": "shadcn:select",
+        "props": {
+          "value": ""
+        },
+        "bind": {
+          "disabled": {
+            "derive": "fragments-view",
+            "select": "addParamDisabled"
+          }
+        },
+        "on": {
+          "change": {
+            "steps": [
+              {
+                "effect": "set-fragment-params",
+                "args": {
+                  "add": {
+                    "$event": true
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "children": [
+          {
+            "id": "fragment-param-add-trigger",
+            "part": "shadcn:select-trigger",
+            "className": "h-7 text-[11px]",
+            "props": {
+              "size": "sm",
+              "testId": "fragment-param-add",
+              "placeholder": {
+                "$t": "studio:fragmentParamAdd"
+              }
+            },
+            "aria": {
+              "label": {
+                "$t": "studio:fragmentParamAdd"
+              }
+            }
+          },
+          {
+            "id": "fragment-param-add-options",
+            "part": "shadcn:select-content",
+            "template": {
+              "rows": {
+                "derive": "fragments-view",
+                "select": "candidateOptions"
+              },
+              "itemKey": "value"
+            },
+            "children": [
+              {
+                "id": "fragment-param-add-option",
+                "part": "shadcn:select-item",
+                "className": "text-xs",
+                "bind": {
+                  "value": {
+                    "$item": "value"
+                  },
+                  "text": {
+                    "$item": "label"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

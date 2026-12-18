@@ -1,0 +1,328 @@
+{
+  "id": "left-rail-outline",
+  "title": {
+    "zh": "结构面板",
+    "en": "Left rail outline"
+  },
+  "root": {
+    "id": "left-rail-outline",
+    "part": "shadcn:stack",
+    "className": "box-border h-full w-full max-w-full min-w-0 gap-3 overflow-x-hidden overflow-y-auto p-3 pb-6",
+    "props": {
+      "testId": "outline-scroll-pane"
+    },
+    "children": [
+      {
+        "id": "outline-section",
+        "part": "shadcn:section",
+        "children": [
+          {
+            "id": "outline-section-title",
+            "part": "shadcn:section-title",
+            "props": {
+              "text": {
+                "$t": "studio:outlineTitle"
+              }
+            }
+          },
+          {
+            "id": "outline-tree",
+            "part": "",
+            "fragment": "outline-tree"
+          },
+          {
+            "id": "fragment-save",
+            "part": "",
+            "fragment": "fragment-save"
+          },
+          {
+            "id": "layouts-list",
+            "part": "shadcn:stack",
+            "className": "min-w-0 gap-1.5 border-t border-border/60 pt-2",
+            "children": [
+              {
+                "id": "layouts-head",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "row",
+                  "justify": "between",
+                  "align": "center",
+                  "gap": "2"
+                },
+                "children": [
+                  {
+                    "id": "layouts-title",
+                    "part": "shadcn:text",
+                    "className": "text-[11px] font-medium text-muted-foreground",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$t": "studio:layoutsTitle"
+                      }
+                    }
+                  },
+                  {
+                    "id": "layouts-add-tip",
+                    "part": "shadcn:tooltip",
+                    "children": [
+                      {
+                        "id": "layouts-add-trigger",
+                        "part": "shadcn:tooltip-trigger",
+                        "children": [
+                          {
+                            "id": "layouts-add",
+                            "part": "shadcn:button",
+                            "className": "h-7 rounded-[6px] px-2 text-[11px] disabled:cursor-not-allowed disabled:opacity-45",
+                            "props": {
+                              "variant": "outline",
+                              "size": "sm",
+                              "testId": "editor-add-layout-btn",
+                              "label": {
+                                "$t": "studio:addLayout"
+                              }
+                            },
+                            "bind": {
+                              "disabled": {
+                                "derive": "toolbar-view",
+                                "select": "readOnly"
+                              }
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "open-layout-designer",
+                                    "args": {}
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "layouts-add-tip-content",
+                        "part": "shadcn:tooltip-content",
+                        "className": "flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left",
+                        "props": {
+                          "side": "bottom"
+                        },
+                        "children": [
+                          {
+                            "id": "layouts-add-tip-name",
+                            "part": "shadcn:text",
+                            "className": "font-medium",
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$t": "studio:addLayout"
+                              }
+                            }
+                          },
+                          {
+                            "id": "layouts-add-tip-desc",
+                            "part": "shadcn:text",
+                            "className": "text-[11px] leading-snug opacity-85",
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$t": "studio:addLayoutDesc"
+                              }
+                            }
+                          },
+                          {
+                            "id": "layouts-add-tip-reason",
+                            "part": "shadcn:text",
+                            "className": "text-[11px] leading-snug text-amber-300",
+                            "when": {
+                              "derive": "toolbar-view",
+                              "select": "readOnly"
+                            },
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$t": "studio:addLayoutReadOnlyReason"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "layouts-items",
+                "part": "shadcn:stack",
+                "className": "min-w-0 gap-0.5",
+                "props": {
+                  "testId": "editor-layouts-list"
+                },
+                "children": [
+                  {
+                    "id": "layouts-empty",
+                    "part": "shadcn:text",
+                    "className": "px-1 text-[11px] text-muted-foreground",
+                    "when": {
+                      "$not": {
+                        "derive": "designer-view",
+                        "select": "hasLayouts"
+                      }
+                    },
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$t": "studio:layoutsEmpty"
+                      }
+                    }
+                  },
+                  {
+                    "id": "layouts-rows",
+                    "part": "shadcn:stack",
+                    "className": "min-w-0 gap-0.5",
+                    "template": {
+                      "rows": {
+                        "derive": "designer-view",
+                        "select": "layouts"
+                      },
+                      "itemKey": "id"
+                    },
+                    "children": [
+                      {
+                        "id": "layouts-entry",
+                        "part": "shadcn:button",
+                        "className": "h-7 w-full justify-start truncate px-2 text-left text-xs aria-[current=true]:bg-muted",
+                        "props": {
+                          "variant": "ghost",
+                          "size": "sm",
+                          "label": {
+                            "$item": "label"
+                          }
+                        },
+                        "aria": {
+                          "current": {
+                            "$item": "current"
+                          }
+                        },
+                        "bind": {
+                          "disabled": {
+                            "derive": "toolbar-view",
+                            "select": "readOnly"
+                          }
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "open-layout-designer",
+                                "args": {
+                                  "layoutId": {
+                                    "$item": "id"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "fragments-list",
+            "part": "shadcn:stack",
+            "className": "min-w-0 gap-1.5 border-t border-border/60 pt-2",
+            "children": [
+              {
+                "id": "fragments-title",
+                "part": "shadcn:text",
+                "className": "text-[11px] font-medium text-muted-foreground",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "studio:fragmentsTitle"
+                  }
+                }
+              },
+              {
+                "id": "fragments-items",
+                "part": "shadcn:stack",
+                "className": "min-w-0 gap-0.5",
+                "props": {
+                  "testId": "editor-fragments-list"
+                },
+                "children": [
+                  {
+                    "id": "fragments-empty",
+                    "part": "shadcn:text",
+                    "className": "px-1 text-[11px] text-muted-foreground",
+                    "when": {
+                      "$not": {
+                        "derive": "fragments-view",
+                        "select": "hasFragments"
+                      }
+                    },
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$t": "studio:fragmentsEmpty"
+                      }
+                    }
+                  },
+                  {
+                    "id": "fragments-rows",
+                    "part": "shadcn:stack",
+                    "className": "min-w-0 gap-0.5",
+                    "template": {
+                      "rows": {
+                        "derive": "fragments-view",
+                        "select": "fragments"
+                      },
+                      "itemKey": "id"
+                    },
+                    "children": [
+                      {
+                        "id": "fragments-entry",
+                        "part": "shadcn:button",
+                        "className": "h-7 w-full justify-start truncate px-2 text-left text-xs aria-[current=true]:bg-muted",
+                        "props": {
+                          "variant": "ghost",
+                          "size": "sm",
+                          "label": {
+                            "$item": "label"
+                          }
+                        },
+                        "aria": {
+                          "current": {
+                            "$item": "current"
+                          }
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "open-fragment-editor",
+                                "args": {
+                                  "fragmentId": {
+                                    "$item": "id"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

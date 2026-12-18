@@ -5,12 +5,12 @@
  * write the boundary when the field is left, so a reset list keeps its trailing comma while it is
  * typed and is parsed into store bindings only on write.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeBoundaryView } from '../metadata/derives/boundary-view.ts'
 import { studioMessages } from '../metadata/messages/studio.ts'
 import { initial as uiInitial } from '../metadata/stores/ui.ts'
 import type { IPage, IState } from '../metadata/types.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Loose metadata node shape read from page JSON. */
 type IPageNode = {
@@ -53,7 +53,7 @@ function shapeOf(node: IPageNode | undefined): unknown {
 
 /** The editor page node tree. */
 const EDITOR_PAGE: unknown = JSON.parse(
-  readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+  readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
 )
 
 /** Binding of boundary view field `select`. */

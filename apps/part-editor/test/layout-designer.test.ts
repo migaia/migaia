@@ -4,7 +4,6 @@
  * region's cell, id and scale sizes), the region inspector state and the removal confirmation;
  * `planDesignerCommit` turns one committed field into the action the editor applies.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeDesignerView } from '../metadata/derives/designer-view.ts'
 import {
@@ -13,6 +12,7 @@ import {
 } from '../metadata/helpers/designer-commit.ts'
 import { initial as designerInitial, type IDesignerState } from '../metadata/stores/designer.ts'
 import type { IPage, IState } from '../metadata/types.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Saved layout tree page: a primary card region and a scale region beside it. */
 const TREE_PAGE = {
@@ -323,7 +323,7 @@ function literalTestIds(node: unknown, out: Set<string> = new Set()): Set<string
 
 /** The editor page node tree. */
 const EDITOR_PAGE: unknown = JSON.parse(
-  readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+  readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
 )
 
 describe('designer composition', () => {

@@ -1,0 +1,183 @@
+{
+  "id": "toolbar",
+  "title": {
+    "zh": "顶部工具栏",
+    "en": "Toolbar"
+  },
+  "root": {
+    "id": "toolbar",
+    "part": "shadcn:stack",
+    "className": "relative col-span-3 h-12 overflow-x-auto overflow-y-hidden border-b border-border bg-sidebar px-3 text-xs [scrollbar-width:none]",
+    "props": {
+      "direction": "row",
+      "gap": "2",
+      "align": "center",
+      "element": "header",
+      "testId": "editor-topbar"
+    },
+    "children": [
+      {
+        "id": "bar-mark",
+        "part": "shadcn:mark",
+        "props": {
+          "size": 18
+        }
+      },
+      {
+        "id": "bar-brand",
+        "part": "shadcn:text",
+        "className": "sr-only",
+        "props": {
+          "variant": "inherit",
+          "text": {
+            "$t": "studio:brand"
+          }
+        }
+      },
+      {
+        "id": "bar-crumbs",
+        "part": "",
+        "fragment": "bar-crumbs"
+      },
+      {
+        "id": "bar-divider",
+        "part": "shadcn:stack",
+        "className": "h-4 w-px shrink-0 bg-border",
+        "aria": {
+          "hidden": true
+        }
+      },
+      {
+        "id": "bar-mode-group",
+        "part": "",
+        "fragment": "bar-mode-group"
+      },
+      {
+        "id": "bar-snap-group",
+        "part": "",
+        "fragment": "bar-snap-group"
+      },
+      {
+        "id": "bar-history",
+        "part": "",
+        "fragment": "bar-history"
+      },
+      {
+        "id": "bar-device-width-group",
+        "part": "",
+        "fragment": "bar-device-width-group"
+      },
+      {
+        "id": "bar-problems",
+        "part": "",
+        "fragment": "bar-problems"
+      },
+      {
+        "id": "bar-sync-tip",
+        "part": "",
+        "fragment": "bar-sync-tip"
+      },
+      {
+        "id": "bar-page-settings-tip",
+        "part": "",
+        "fragment": "bar-page-settings-tip"
+      },
+      {
+        "id": "bar-reload-tip",
+        "part": "",
+        "fragment": "bar-reload-tip"
+      },
+      {
+        "id": "bar-open-app-tip",
+        "part": "shadcn:tooltip",
+        "when": {
+          "derive": "editor-bar-view",
+          "select": "hasOpenUrl"
+        },
+        "children": [
+          {
+            "id": "bar-open-app-trigger",
+            "part": "shadcn:tooltip-trigger",
+            "children": [
+              {
+                "id": "bar-open-app-link",
+                "part": "shadcn:link-button",
+                "className": "h-8 rounded-[6px] px-2.5 text-xs",
+                "props": {
+                  "variant": "outline",
+                  "label": {
+                    "$t": "studio:openApp"
+                  }
+                },
+                "bind": {
+                  "href": {
+                    "derive": "toolbar-view",
+                    "select": "openUrl"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "bar-open-app-tip-content",
+            "part": "shadcn:tooltip-content",
+            "className": "flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left",
+            "props": {
+              "side": "bottom"
+            },
+            "children": [
+              {
+                "id": "bar-open-app-tip-head",
+                "part": "shadcn:stack",
+                "className": "w-full font-medium",
+                "props": {
+                  "direction": "row",
+                  "justify": "between",
+                  "gap": "2"
+                },
+                "children": [
+                  {
+                    "id": "bar-open-app-tip-name",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$t": "studio:openApp"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "bar-open-app-tip-desc",
+                "part": "shadcn:text",
+                "className": "text-[11px] leading-snug opacity-85",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "studio:openAppDesc"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bar-open-app-off-tip",
+        "part": "",
+        "fragment": "bar-open-app-off-tip"
+      },
+      {
+        "id": "bar-publish-tip",
+        "part": "",
+        "fragment": "bar-publish-tip"
+      },
+      {
+        "id": "bar-avatar",
+        "part": "",
+        "fragment": "bar-avatar"
+      }
+    ]
+  }
+}

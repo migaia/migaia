@@ -1,0 +1,321 @@
+{
+  "id": "right-rail-body",
+  "title": {
+    "zh": "右侧面板内容",
+    "en": "Right rail body"
+  },
+  "root": {
+    "id": "right-rail-body",
+    "part": "shadcn:stack",
+    "className": "box-border w-full max-w-full min-w-0 gap-4 overflow-x-hidden p-3 [&>*]:max-w-full [&>*]:min-w-0 [&_input]:max-w-full [&_input]:min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_textarea]:max-w-full [&_textarea]:min-w-0",
+    "children": [
+      {
+        "id": "right-tabs",
+        "part": "shadcn:tabs",
+        "bind": {
+          "value": {
+            "store": "ui",
+            "select": "tab"
+          }
+        },
+        "on": {
+          "change": {
+            "steps": [
+              {
+                "set": {
+                  "store": "ui",
+                  "select": "tab"
+                },
+                "value": {
+                  "$event": true
+                }
+              }
+            ]
+          }
+        },
+        "className": "min-w-0 max-w-full",
+        "children": [
+          {
+            "id": "right-tabs-list",
+            "part": "shadcn:tabs-list",
+            "template": {
+              "rows": {
+                "derive": "toolbar-view",
+                "select": "tabItems"
+              },
+              "itemKey": "value"
+            },
+            "children": [
+              {
+                "id": "right-tabs-tab",
+                "part": "shadcn:tabs-trigger",
+                "props": {
+                  "value": {
+                    "$item": "value"
+                  },
+                  "text": {
+                    "$item": "label"
+                  }
+                }
+              }
+            ],
+            "props": {
+              "variant": "line"
+            }
+          }
+        ]
+      },
+      {
+        "id": "panel-transition-fx",
+        "part": "graphics:transition",
+        "className": "pointer-events-none h-1 w-full shrink-0",
+        "props": {
+          "mode": "dissolve",
+          "durationMs": 160,
+          "height": 4,
+          "testId": "editor-panel-transition"
+        },
+        "bind": {
+          "trigger": {
+            "store": "ui",
+            "select": "tab"
+          }
+        }
+      },
+      {
+        "id": "layout-designer",
+        "part": "shadcn:stack",
+        "props": {
+          "element": "section"
+        },
+        "aria": {
+          "label": {
+            "derive": "designer-view",
+            "select": "shellLabel"
+          }
+        },
+        "bind": {
+          "className": {
+            "derive": "designer-view",
+            "select": "shellClass"
+          },
+          "testId": {
+            "derive": "designer-view",
+            "select": "shellTestId"
+          }
+        },
+        "children": [
+          {
+            "id": "designer-main",
+            "part": "",
+            "fragment": "designer-main"
+          },
+          {
+            "id": "designer-aside",
+            "part": "",
+            "fragment": "designer-aside"
+          },
+          {
+            "id": "designer-removal",
+            "part": "shadcn:alert-dialog",
+            "bind": {
+              "open": {
+                "derive": "designer-view",
+                "select": "removalOpen"
+              }
+            },
+            "on": {
+              "openChange": {
+                "steps": [
+                  {
+                    "when": {
+                      "$not": {
+                        "$event": true
+                      }
+                    },
+                    "set": {
+                      "store": "designer",
+                      "select": "removal"
+                    },
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "designer-removal-content",
+                "part": "shadcn:alert-dialog-content",
+                "children": [
+                  {
+                    "id": "designer-removal-title",
+                    "part": "shadcn:alert-dialog-title",
+                    "bind": {
+                      "text": {
+                        "derive": "designer-view",
+                        "select": "removalTitle"
+                      }
+                    }
+                  },
+                  {
+                    "id": "designer-removal-desc",
+                    "part": "shadcn:alert-dialog-description",
+                    "props": {
+                      "text": {
+                        "$t": "studio:regionDeleteDesc"
+                      }
+                    }
+                  },
+                  {
+                    "id": "designer-removal-actions",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "direction": "row",
+                      "justify": "end",
+                      "gap": "2"
+                    },
+                    "children": [
+                      {
+                        "id": "designer-removal-cancel",
+                        "part": "shadcn:alert-dialog-cancel",
+                        "children": [
+                          {
+                            "id": "designer-removal-cancel-button",
+                            "part": "shadcn:button",
+                            "props": {
+                              "size": "sm",
+                              "variant": "outline",
+                              "testId": "layout-removal-cancel",
+                              "label": {
+                                "$t": "studio:dialogCancel"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "designer-removal-confirm",
+                        "part": "shadcn:alert-dialog-action",
+                        "on": {
+                          "confirm": {
+                            "steps": [
+                              {
+                                "when": {
+                                  "$ne": [
+                                    {
+                                      "derive": "designer-view",
+                                      "select": "confirmAction"
+                                    },
+                                    null
+                                  ]
+                                },
+                                "effect": "designer-write",
+                                "args": {
+                                  "derive": "designer-view",
+                                  "select": "confirmAction"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "children": [
+                          {
+                            "id": "designer-removal-confirm-button",
+                            "part": "shadcn:button",
+                            "props": {
+                              "size": "sm",
+                              "variant": "destructive",
+                              "testId": "layout-removal-confirm",
+                              "label": {
+                                "$t": "studio:regionDeleteMove"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "code-panel",
+        "part": "shadcn:stack",
+        "data": {
+          "testid": "code-panel"
+        },
+        "when": {
+          "$eq": [
+            {
+              "store": "ui",
+              "select": "tab"
+            },
+            "code"
+          ]
+        },
+        "children": [
+          {
+            "id": "code-metadata-block",
+            "part": "studio:code-block",
+            "props": {
+              "title": {
+                "$t": "studio:sectionMetadata"
+              },
+              "testId": "code-node-metadata"
+            },
+            "bind": {
+              "code": {
+                "derive": "code-view",
+                "select": "metadataJson"
+              }
+            }
+          },
+          {
+            "id": "code-generated-block",
+            "part": "studio:code-block",
+            "props": {
+              "title": {
+                "$t": "studio:sectionGenerated"
+              }
+            },
+            "bind": {
+              "code": {
+                "derive": "code-view",
+                "select": "generatedCode"
+              }
+            }
+          }
+        ],
+        "className": "min-w-0 max-w-full"
+      },
+      {
+        "id": "page-settings-panel",
+        "part": "",
+        "fragment": "page-settings-panel"
+      },
+      {
+        "id": "behaviour-code-panel",
+        "part": "",
+        "fragment": "behaviour-code-panel"
+      },
+      {
+        "id": "fragment-editor-panel",
+        "part": "",
+        "fragment": "fragment-editor-panel"
+      },
+      {
+        "id": "data-panel",
+        "part": "",
+        "fragment": "data-panel"
+      },
+      {
+        "id": "graph-panel",
+        "part": "",
+        "fragment": "graph-panel"
+      }
+    ]
+  }
+}

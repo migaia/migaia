@@ -1,0 +1,344 @@
+{
+  "id": "right-rail",
+  "title": {
+    "zh": "右侧面板",
+    "en": "Right rail"
+  },
+  "root": {
+    "id": "right-rail",
+    "part": "shadcn:stack",
+    "className": "border-l border-border box-border min-h-0 max-w-full min-w-0 overflow-hidden bg-sidebar",
+    "props": {
+      "element": "aside"
+    },
+    "children": [
+      {
+        "id": "right-rail-scroll",
+        "part": "shadcn:scroll-area",
+        "className": "h-full w-full max-w-full min-w-0 overflow-x-hidden [&_[data-slot=scroll-area-viewport]]:!overflow-x-hidden [&_[data-slot=scroll-area-viewport]>div]:!block [&_[data-slot=scroll-area-viewport]>div]:!w-full [&_[data-slot=scroll-area-viewport]>div]:!max-w-full [&_[data-slot=scroll-area-viewport]>div]:!min-w-0",
+        "children": [
+          {
+            "id": "right-rail-body",
+            "part": "",
+            "fragment": "right-rail-body"
+          }
+        ]
+      },
+      {
+        "id": "binding-picker",
+        "part": "shadcn:stack",
+        "className": "fixed right-4 top-16 z-50 flex max-h-[70vh] w-80 flex-col gap-2 overflow-hidden rounded-lg border border-border bg-popover p-2.5 text-xs shadow-lg",
+        "when": {
+          "derive": "binding-picker-view",
+          "select": "open"
+        },
+        "data": {
+          "testid": "binding-picker"
+        },
+        "aria": {
+          "role": "dialog",
+          "label": {
+            "$t": "studio:bindingPickerTitle"
+          }
+        },
+        "props": {
+          "gap": "2"
+        },
+        "children": [
+          {
+            "id": "binding-picker-head",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "justify": "between",
+              "gap": "2"
+            },
+            "children": [
+              {
+                "id": "binding-picker-title",
+                "part": "shadcn:text",
+                "className": "text-xs font-medium",
+                "props": {
+                  "text": {
+                    "$t": "studio:bindingPickerTitle"
+                  }
+                }
+              },
+              {
+                "id": "binding-close",
+                "part": "shadcn:button",
+                "className": "h-6 px-2 text-[11px]",
+                "props": {
+                  "size": "sm",
+                  "variant": "ghost",
+                  "label": {
+                    "$t": "studio:bindingClose"
+                  }
+                },
+                "data": {
+                  "testid": "binding-close"
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "binding-picker",
+                        "args": {
+                          "op": "close"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "binding-search",
+            "part": "shadcn:input",
+            "className": "h-8 text-xs",
+            "props": {
+              "placeholder": {
+                "$t": "studio:bindingSearch"
+              }
+            },
+            "data": {
+              "testid": "binding-search"
+            },
+            "aria": {
+              "label": {
+                "$t": "studio:bindingSearch"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "effect": "binding-picker",
+                    "args": {
+                      "op": "search",
+                      "text": {
+                        "$event": true
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "bind": {
+              "value": {
+                "derive": "binding-picker-view",
+                "select": "search"
+              }
+            }
+          },
+          {
+            "id": "binding-clear",
+            "part": "shadcn:button",
+            "className": "h-7 justify-start px-2 text-xs",
+            "props": {
+              "size": "sm",
+              "variant": "outline",
+              "label": {
+                "$t": "studio:bindingClear"
+              }
+            },
+            "data": {
+              "testid": "binding-clear"
+            },
+            "bind": {
+              "disabled": {
+                "derive": "toolbar-view",
+                "select": "readOnly"
+              }
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "patch-node",
+                    "args": {
+                      "op": "bind-key",
+                      "name": {
+                        "derive": "binding-picker-view",
+                        "select": "prop"
+                      },
+                      "key": "__literal__"
+                    }
+                  },
+                  {
+                    "effect": "binding-picker",
+                    "args": {
+                      "op": "close"
+                    }
+                  }
+                ]
+              }
+            },
+            "when": {
+              "derive": "binding-picker-view",
+              "select": "isProp"
+            }
+          },
+          {
+            "id": "binding-none",
+            "part": "shadcn:text",
+            "className": "text-[11px] text-muted-foreground",
+            "when": {
+              "derive": "binding-picker-view",
+              "select": "empty"
+            },
+            "props": {
+              "text": {
+                "$t": "studio:bindingNone"
+              }
+            }
+          },
+          {
+            "id": "binding-groups",
+            "part": "shadcn:stack",
+            "className": "min-h-0 overflow-y-auto",
+            "props": {
+              "gap": "2"
+            },
+            "template": {
+              "rows": {
+                "derive": "binding-picker-view",
+                "select": "groups"
+              },
+              "itemKey": "kind"
+            },
+            "children": [
+              {
+                "id": "binding-group",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "0.5"
+                },
+                "data": {
+                  "testid": {
+                    "$item": "testId"
+                  }
+                },
+                "children": [
+                  {
+                    "id": "binding-group-title",
+                    "part": "shadcn:text",
+                    "className": "text-[11px] font-medium text-muted-foreground",
+                    "props": {
+                      "text": {
+                        "$item": "title"
+                      }
+                    }
+                  },
+                  {
+                    "id": "binding-group-rows",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "gap": "0.5"
+                    },
+                    "template": {
+                      "rows": {
+                        "$item": "rows"
+                      },
+                      "itemKey": "label"
+                    },
+                    "children": [
+                      {
+                        "id": "binding-leaf",
+                        "part": "shadcn:button",
+                        "className": "h-7 w-full justify-between gap-2 px-2 font-mono text-[11px]",
+                        "props": {
+                          "size": "sm",
+                          "variant": "ghost",
+                          "label": {
+                            "$item": "label"
+                          }
+                        },
+                        "data": {
+                          "testid": "binding-leaf",
+                          "binding": {
+                            "$item": "label"
+                          }
+                        },
+                        "aria": {
+                          "disabled": {
+                            "$item": "disabled"
+                          }
+                        },
+                        "attrs": {
+                          "title": {
+                            "$item": "reason"
+                          }
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "patch-node",
+                                "args": {
+                                  "op": "pick-source",
+                                  "mode": {
+                                    "derive": "binding-picker-view",
+                                    "select": "mode"
+                                  },
+                                  "name": {
+                                    "derive": "binding-picker-view",
+                                    "select": "prop"
+                                  },
+                                  "key": {
+                                    "$item": "bindingKey"
+                                  },
+                                  "itemKey": {
+                                    "$item": "itemKey"
+                                  },
+                                  "template": {
+                                    "derive": "data-builder-view",
+                                    "select": "templateJson"
+                                  },
+                                  "disabled": {
+                                    "$item": "disabled"
+                                  }
+                                }
+                              },
+                              {
+                                "effect": "binding-picker",
+                                "args": {
+                                  "op": "close",
+                                  "keep": {
+                                    "$item": "disabled"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "children": [
+                          {
+                            "id": "binding-leaf-type",
+                            "part": "shadcn:badge",
+                            "className": "shrink-0 font-mono text-[10px]",
+                            "props": {
+                              "variant": "secondary",
+                              "text": {
+                                "$item": "type"
+                              }
+                            },
+                            "data": {
+                              "testid": "binding-leaf-type"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

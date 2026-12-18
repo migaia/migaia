@@ -1,0 +1,132 @@
+{
+  "id": "bar-device-width-group",
+  "title": {
+    "zh": "画布宽度",
+    "en": "Bar device width group"
+  },
+  "root": {
+    "id": "bar-device-width-group",
+    "part": "shadcn:stack",
+    "className": "hidden shrink-0 xl:flex",
+    "props": {
+      "testId": "seg-device-width"
+    },
+    "children": [
+      {
+        "id": "bar-device-width",
+        "part": "shadcn:select",
+        "bind": {
+          "value": {
+            "derive": "editor-bar-view",
+            "select": "widthValue"
+          }
+        },
+        "on": {
+          "change": {
+            "steps": [
+              {
+                "set": {
+                  "store": "ui",
+                  "select": "deviceWidth"
+                },
+                "value": {
+                  "$event": true
+                }
+              }
+            ]
+          }
+        },
+        "children": [
+          {
+            "id": "bar-device-width-tip",
+            "part": "shadcn:tooltip",
+            "children": [
+              {
+                "id": "bar-device-width-tip-trigger",
+                "part": "shadcn:tooltip-trigger",
+                "children": [
+                  {
+                    "id": "bar-device-width-trigger",
+                    "part": "shadcn:select-trigger",
+                    "className": "h-8 rounded-[6px] border-border bg-card px-2 text-xs font-medium text-foreground",
+                    "props": {
+                      "testId": "bar-device-width-select"
+                    },
+                    "aria": {
+                      "label": {
+                        "$t": "studio:deviceWidth"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "bar-device-width-tip-content",
+                "part": "shadcn:tooltip-content",
+                "className": "flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left",
+                "props": {
+                  "side": "bottom"
+                },
+                "children": [
+                  {
+                    "id": "bar-device-width-tip-name",
+                    "part": "shadcn:text",
+                    "className": "font-medium",
+                    "props": {
+                      "variant": "inherit"
+                    },
+                    "bind": {
+                      "text": {
+                        "derive": "editor-bar-view",
+                        "select": "widthTipName"
+                      }
+                    }
+                  },
+                  {
+                    "id": "bar-device-width-tip-desc",
+                    "part": "shadcn:text",
+                    "className": "text-[11px] leading-snug opacity-85",
+                    "props": {
+                      "variant": "inherit"
+                    },
+                    "bind": {
+                      "text": {
+                        "derive": "editor-bar-view",
+                        "select": "widthTipDescription"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "bar-device-width-options",
+            "part": "shadcn:select-content",
+            "template": {
+              "rows": {
+                "derive": "editor-bar-view",
+                "select": "widthOptions"
+              },
+              "itemKey": "id"
+            },
+            "children": [
+              {
+                "id": "bar-device-width-option",
+                "part": "shadcn:select-item",
+                "bind": {
+                  "value": {
+                    "$item": "id"
+                  },
+                  "text": {
+                    "$item": "label"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

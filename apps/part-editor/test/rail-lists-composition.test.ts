@@ -8,12 +8,12 @@
  *   are not parameters yet; adding or removing names the parameter, and `set-fragment-params`
  *   computes the next `props` map.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeFragmentsView } from '../metadata/derives/fragments-view.ts'
 import { nextFragmentParams } from '../metadata/helpers/fragment-params.ts'
 import { layoutList } from '../metadata/helpers/designer-sources.ts'
 import type { IState } from '../metadata/types.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Loose metadata node shape read from page JSON. */
 type IPageNode = {
@@ -51,7 +51,7 @@ function findNode(node: unknown, id: string): IPageNode | undefined {
 
 /** The editor page node tree. */
 const EDITOR_PAGE: unknown = JSON.parse(
-  readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+  readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
 )
 
 /** Project state with a fragment whose root button has a label and a variant prop. */

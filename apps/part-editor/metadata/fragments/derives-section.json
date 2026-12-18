@@ -1,0 +1,123 @@
+{
+  "id": "derives-section",
+  "title": {
+    "zh": "派生视图",
+    "en": "Derives section"
+  },
+  "root": {
+    "id": "derives-section",
+    "part": "shadcn:section",
+    "children": [
+      {
+        "id": "derives-section-title",
+        "part": "shadcn:section-title",
+        "props": {
+          "text": {
+            "$t": "studio:sectionDerives"
+          }
+        }
+      },
+      {
+        "id": "derive-list",
+        "part": "shadcn:stack",
+        "template": {
+          "rows": {
+            "derive": "data-view",
+            "select": "derives"
+          },
+          "itemKey": "id"
+        },
+        "children": [
+          {
+            "id": "derive-row",
+            "part": "shadcn:stack",
+            "className": "flex-row items-center justify-between gap-1.5 rounded-md border border-border bg-card px-2 py-1.5 text-xs",
+            "children": [
+              {
+                "id": "derive-row-label",
+                "part": "shadcn:stack",
+                "className": "flex-row flex-wrap items-center gap-1",
+                "children": [
+                  {
+                    "id": "derive-row-title",
+                    "part": "shadcn:text",
+                    "when": {
+                      "$item": "title"
+                    },
+                    "className": "text-[11px] font-medium",
+                    "props": {
+                      "text": {
+                        "$item": "title"
+                      }
+                    }
+                  },
+                  {
+                    "id": "derive-row-id",
+                    "part": "shadcn:text",
+                    "when": {
+                      "$not": {
+                        "$item": "title"
+                      }
+                    },
+                    "className": "font-mono text-[11px] font-medium",
+                    "props": {
+                      "text": {
+                        "$item": "id"
+                      }
+                    }
+                  },
+                  {
+                    "id": "derive-row-reads",
+                    "part": "shadcn:stack",
+                    "className": "contents",
+                    "template": {
+                      "rows": {
+                        "$item": "reads"
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "derive-row-read",
+                        "part": "shadcn:badge",
+                        "props": {
+                          "variant": "outline",
+                          "text": {
+                            "$item": true
+                          }
+                        },
+                        "className": "h-4 px-1 font-mono text-[10px]"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "derive-row-open",
+                "part": "shadcn:button",
+                "props": {
+                  "variant": "ghost",
+                  "size": "xs",
+                  "label": {
+                    "$t": "studio:openBtn"
+                  }
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "open-source",
+                        "args": {
+                          "$item": "path"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

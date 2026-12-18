@@ -4,11 +4,11 @@
  * a read. Picking an operation the editor wrote fills the form with its request, picking "new"
  * clears it, and saving sends `set-resource-request`. Hand-written operations are not offered.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeRequestFormView } from '../metadata/derives/request-form-view.ts'
 import { REQUEST_NEW, requestFields, requestPayload } from '../metadata/helpers/resource-request.ts'
 import type { IState } from '../metadata/types.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Project with an orders resource holding one hand-written and one editor-written operation. */
 const STATE = {
@@ -98,7 +98,7 @@ describe('resource request form', () => {
 
   it('is placed in the sources section and saves through its effect', () => {
     /** Editor page source. */
-    const source = readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+    const source = readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
     expect(source).toContain('"id": "request-form"')
     expect(source).toContain('"effect": "save-resource-request"')
   })

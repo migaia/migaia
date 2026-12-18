@@ -1,0 +1,764 @@
+{
+  "id": "unit-form",
+  "title": {
+    "zh": "单元表单",
+    "en": "Unit form"
+  },
+  "root": {
+    "id": "unit-form",
+    "part": "shadcn:stack",
+    "when": {
+      "derive": "unit-form-view",
+      "select": "hasForm"
+    },
+    "className": "rounded-md border border-border/70 p-1.5",
+    "data": {
+      "testid": "unit-form"
+    },
+    "props": {
+      "gap": "1"
+    },
+    "children": [
+      {
+        "id": "unit-form-head",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "row",
+          "justify": "between",
+          "align": "center",
+          "gap": "1"
+        },
+        "children": [
+          {
+            "id": "unit-form-title",
+            "part": "shadcn:text",
+            "className": "text-[11px] font-medium",
+            "bind": {
+              "text": {
+                "derive": "unit-form-view",
+                "select": "title"
+              }
+            }
+          },
+          {
+            "id": "unit-form-section",
+            "part": "shadcn:select",
+            "when": {
+              "derive": "unit-form-view",
+              "select": "hasSections"
+            },
+            "bind": {
+              "value": {
+                "derive": "unit-form-view",
+                "select": "section"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "set": {
+                      "store": "ui",
+                      "select": "unitFormSection"
+                    },
+                    "value": {
+                      "$event": true
+                    }
+                  },
+                  {
+                    "set": {
+                      "store": "ui",
+                      "select": "unitFormCellDraft"
+                    },
+                    "value": {
+                      "kind": "",
+                      "id": "",
+                      "index": -1,
+                      "field": "",
+                      "text": ""
+                    }
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "unit-form-section-trigger",
+                "part": "shadcn:select-trigger",
+                "className": "h-7 min-w-0 text-[11px]",
+                "aria": {
+                  "label": {
+                    "derive": "unit-form-view",
+                    "select": "sectionLabel"
+                  }
+                },
+                "props": {
+                  "size": "sm",
+                  "testId": "unit-form-section"
+                }
+              },
+              {
+                "id": "unit-form-section-options",
+                "part": "shadcn:select-content",
+                "template": {
+                  "rows": {
+                    "derive": "unit-form-view",
+                    "select": "sectionOptions"
+                  },
+                  "itemKey": "value"
+                },
+                "children": [
+                  {
+                    "id": "unit-form-section-option",
+                    "part": "shadcn:select-item",
+                    "className": "text-xs",
+                    "props": {
+                      "value": {
+                        "$item": "value"
+                      },
+                      "text": {
+                        "$item": "label"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "unit-form-add",
+            "part": "shadcn:button",
+            "props": {
+              "size": "sm",
+              "variant": "outline",
+              "testId": "unit-form-add"
+            },
+            "bind": {
+              "label": {
+                "derive": "unit-form-view",
+                "select": "addLabel"
+              },
+              "disabled": {
+                "derive": "unit-form-view",
+                "select": "readOnly"
+              }
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "unit-form-edit",
+                    "args": {
+                      "kind": {
+                        "derive": "unit-form-view",
+                        "select": "kind"
+                      },
+                      "id": {
+                        "derive": "unit-form-view",
+                        "select": "unitId"
+                      },
+                      "text": {
+                        "derive": "unit-form-view",
+                        "select": "configText"
+                      },
+                      "op": "add",
+                      "seedStore": {
+                        "derive": "unit-form-view",
+                        "select": "defaultStore"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "unit-form-rows",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "1.5"
+        },
+        "template": {
+          "rows": {
+            "derive": "unit-form-view",
+            "select": "rows"
+          },
+          "itemKey": "index"
+        },
+        "children": [
+          {
+            "id": "unit-form-row",
+            "part": "shadcn:stack",
+            "className": "grid grid-cols-[minmax(0,1fr)_96px_auto] items-center gap-1 border-b border-border/50 pb-1.5 last:border-b-0 last:pb-0",
+            "data": {
+              "testid": "unit-form-row"
+            },
+            "children": [
+              {
+                "id": "unit-form-row-name",
+                "part": "shadcn:input",
+                "className": "h-7 font-mono text-[11px]",
+                "aria": {
+                  "label": {
+                    "$item": "nameLabel"
+                  }
+                },
+                "props": {
+                  "value": {
+                    "$item": "name"
+                  },
+                  "testId": "unit-form-row-name",
+                  "placeholder": {
+                    "$item": "namePlaceholder"
+                  }
+                },
+                "bind": {
+                  "disabled": {
+                    "derive": "unit-form-view",
+                    "select": "readOnly"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "unitFormCellDraft"
+                        },
+                        "value": {
+                          "kind": {
+                            "derive": "unit-form-view",
+                            "select": "kind"
+                          },
+                          "id": {
+                            "derive": "unit-form-view",
+                            "select": "unitId"
+                          },
+                          "index": {
+                            "$item": "index"
+                          },
+                          "field": "name",
+                          "text": {
+                            "$event": true
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "blur": {
+                    "steps": [
+                      {
+                        "effect": "unit-form-edit",
+                        "args": {
+                          "kind": {
+                            "derive": "unit-form-view",
+                            "select": "kind"
+                          },
+                          "id": {
+                            "derive": "unit-form-view",
+                            "select": "unitId"
+                          },
+                          "text": {
+                            "derive": "unit-form-view",
+                            "select": "configText"
+                          },
+                          "op": "rename",
+                          "key": {
+                            "$item": "key"
+                          },
+                          "index": {
+                            "$item": "index"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "submit": {
+                    "steps": [
+                      {
+                        "effect": "unit-form-edit",
+                        "args": {
+                          "kind": {
+                            "derive": "unit-form-view",
+                            "select": "kind"
+                          },
+                          "id": {
+                            "derive": "unit-form-view",
+                            "select": "unitId"
+                          },
+                          "text": {
+                            "derive": "unit-form-view",
+                            "select": "configText"
+                          },
+                          "op": "rename",
+                          "key": {
+                            "$item": "key"
+                          },
+                          "index": {
+                            "$item": "index"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "unit-form-row-choice",
+                "part": "shadcn:select",
+                "when": {
+                  "derive": "unit-form-view",
+                  "select": "hasChoice"
+                },
+                "props": {
+                  "value": {
+                    "$item": "choice"
+                  }
+                },
+                "bind": {
+                  "disabled": {
+                    "derive": "unit-form-view",
+                    "select": "readOnly"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "effect": "unit-form-edit",
+                        "args": {
+                          "kind": {
+                            "derive": "unit-form-view",
+                            "select": "kind"
+                          },
+                          "id": {
+                            "derive": "unit-form-view",
+                            "select": "unitId"
+                          },
+                          "text": {
+                            "derive": "unit-form-view",
+                            "select": "configText"
+                          },
+                          "op": "set",
+                          "key": {
+                            "$item": "key"
+                          },
+                          "field": "choice",
+                          "value": {
+                            "$event": true
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "unit-form-row-choice-trigger",
+                    "part": "shadcn:select-trigger",
+                    "className": "h-7 min-w-0 text-[11px]",
+                    "aria": {
+                      "label": {
+                        "$item": "choiceLabel"
+                      }
+                    },
+                    "props": {
+                      "size": "sm",
+                      "testId": "unit-form-row-choice",
+                      "placeholder": {
+                        "$item": "choiceLabel"
+                      }
+                    }
+                  },
+                  {
+                    "id": "unit-form-row-choice-options",
+                    "part": "shadcn:select-content",
+                    "template": {
+                      "rows": {
+                        "$item": "choices"
+                      },
+                      "itemKey": "value"
+                    },
+                    "children": [
+                      {
+                        "id": "unit-form-row-choice-option",
+                        "part": "shadcn:select-item",
+                        "className": "text-xs",
+                        "props": {
+                          "value": {
+                            "$item": "value"
+                          },
+                          "text": {
+                            "$item": "label"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "unit-form-row-remove",
+                "part": "shadcn:button",
+                "aria": {
+                  "label": {
+                    "$item": "removeLabel"
+                  }
+                },
+                "props": {
+                  "size": "icon-sm",
+                  "variant": "ghost",
+                  "icon": "close",
+                  "testId": "unit-form-row-remove",
+                  "title": {
+                    "$item": "removeLabel"
+                  }
+                },
+                "bind": {
+                  "disabled": {
+                    "derive": "unit-form-view",
+                    "select": "readOnly"
+                  }
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "unit-form-edit",
+                        "args": {
+                          "kind": {
+                            "derive": "unit-form-view",
+                            "select": "kind"
+                          },
+                          "id": {
+                            "derive": "unit-form-view",
+                            "select": "unitId"
+                          },
+                          "text": {
+                            "derive": "unit-form-view",
+                            "select": "configText"
+                          },
+                          "op": "remove",
+                          "key": {
+                            "$item": "key"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "unit-form-row-text",
+                "part": "shadcn:input",
+                "when": {
+                  "derive": "unit-form-view",
+                  "select": "hasText"
+                },
+                "className": "col-span-2 h-7 text-[11px]",
+                "aria": {
+                  "label": {
+                    "$item": "textLabel"
+                  }
+                },
+                "props": {
+                  "value": {
+                    "$item": "text"
+                  },
+                  "testId": "unit-form-row-text",
+                  "placeholder": {
+                    "$item": "textLabel"
+                  }
+                },
+                "bind": {
+                  "disabled": {
+                    "derive": "unit-form-view",
+                    "select": "readOnly"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "unitFormCellDraft"
+                        },
+                        "value": {
+                          "kind": {
+                            "derive": "unit-form-view",
+                            "select": "kind"
+                          },
+                          "id": {
+                            "derive": "unit-form-view",
+                            "select": "unitId"
+                          },
+                          "index": {
+                            "$item": "index"
+                          },
+                          "field": "text",
+                          "text": {
+                            "$event": true
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "blur": {
+                    "steps": [
+                      {
+                        "effect": "unit-form-edit",
+                        "args": {
+                          "kind": {
+                            "derive": "unit-form-view",
+                            "select": "kind"
+                          },
+                          "id": {
+                            "derive": "unit-form-view",
+                            "select": "unitId"
+                          },
+                          "text": {
+                            "derive": "unit-form-view",
+                            "select": "configText"
+                          },
+                          "op": "set",
+                          "key": {
+                            "$item": "key"
+                          },
+                          "field": "text",
+                          "typed": true,
+                          "index": {
+                            "$item": "index"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "submit": {
+                    "steps": [
+                      {
+                        "effect": "unit-form-edit",
+                        "args": {
+                          "kind": {
+                            "derive": "unit-form-view",
+                            "select": "kind"
+                          },
+                          "id": {
+                            "derive": "unit-form-view",
+                            "select": "unitId"
+                          },
+                          "text": {
+                            "derive": "unit-form-view",
+                            "select": "configText"
+                          },
+                          "op": "set",
+                          "key": {
+                            "$item": "key"
+                          },
+                          "field": "text",
+                          "typed": true,
+                          "index": {
+                            "$item": "index"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "unit-form-row-flag",
+                "part": "shadcn:switch",
+                "when": {
+                  "derive": "unit-form-view",
+                  "select": "hasFlag"
+                },
+                "props": {
+                  "size": "sm",
+                  "checked": {
+                    "$item": "flag"
+                  },
+                  "testId": "unit-form-row-flag",
+                  "label": {
+                    "$item": "flagLabel"
+                  }
+                },
+                "bind": {
+                  "disabled": {
+                    "derive": "unit-form-view",
+                    "select": "readOnly"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "effect": "unit-form-edit",
+                        "args": {
+                          "kind": {
+                            "derive": "unit-form-view",
+                            "select": "kind"
+                          },
+                          "id": {
+                            "derive": "unit-form-view",
+                            "select": "unitId"
+                          },
+                          "text": {
+                            "derive": "unit-form-view",
+                            "select": "configText"
+                          },
+                          "op": "set",
+                          "key": {
+                            "$item": "key"
+                          },
+                          "field": "flag",
+                          "value": {
+                            "$event": true
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "className": "text-[11px] text-muted-foreground"
+              },
+              {
+                "id": "unit-form-row-extra",
+                "part": "shadcn:input",
+                "when": {
+                  "derive": "unit-form-view",
+                  "select": "hasExtra"
+                },
+                "className": "col-span-3 h-7 text-[11px]",
+                "aria": {
+                  "label": {
+                    "$item": "extraLabel"
+                  }
+                },
+                "props": {
+                  "value": {
+                    "$item": "extra"
+                  },
+                  "disabled": {
+                    "$item": "extraDisabled"
+                  },
+                  "testId": "unit-form-row-extra",
+                  "placeholder": {
+                    "$item": "extraLabel"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "unitFormCellDraft"
+                        },
+                        "value": {
+                          "kind": {
+                            "derive": "unit-form-view",
+                            "select": "kind"
+                          },
+                          "id": {
+                            "derive": "unit-form-view",
+                            "select": "unitId"
+                          },
+                          "index": {
+                            "$item": "index"
+                          },
+                          "field": "extra",
+                          "text": {
+                            "$event": true
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "blur": {
+                    "steps": [
+                      {
+                        "effect": "unit-form-edit",
+                        "args": {
+                          "kind": {
+                            "derive": "unit-form-view",
+                            "select": "kind"
+                          },
+                          "id": {
+                            "derive": "unit-form-view",
+                            "select": "unitId"
+                          },
+                          "text": {
+                            "derive": "unit-form-view",
+                            "select": "configText"
+                          },
+                          "op": "set",
+                          "key": {
+                            "$item": "key"
+                          },
+                          "field": "extra",
+                          "typed": true,
+                          "index": {
+                            "$item": "index"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "submit": {
+                    "steps": [
+                      {
+                        "effect": "unit-form-edit",
+                        "args": {
+                          "kind": {
+                            "derive": "unit-form-view",
+                            "select": "kind"
+                          },
+                          "id": {
+                            "derive": "unit-form-view",
+                            "select": "unitId"
+                          },
+                          "text": {
+                            "derive": "unit-form-view",
+                            "select": "configText"
+                          },
+                          "op": "set",
+                          "key": {
+                            "$item": "key"
+                          },
+                          "field": "extra",
+                          "typed": true,
+                          "index": {
+                            "$item": "index"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "unit-form-error",
+        "part": "shadcn:text",
+        "when": {
+          "derive": "unit-form-view",
+          "select": "hasError"
+        },
+        "className": "text-[11px] text-destructive",
+        "bind": {
+          "text": {
+            "derive": "unit-form-view",
+            "select": "errorText"
+          }
+        }
+      }
+    ]
+  }
+}

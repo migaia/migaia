@@ -1,0 +1,393 @@
+{
+  "id": "layout-container",
+  "title": {
+    "zh": "容器布局",
+    "en": "Layout container"
+  },
+  "root": {
+    "id": "layout-container",
+    "part": "shadcn:stack",
+    "when": {
+      "derive": "layout-editor-view",
+      "select": "isContainer"
+    },
+    "className": "min-w-0",
+    "props": {
+      "gap": "2"
+    },
+    "children": [
+      {
+        "id": "layout-direction",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "1"
+        },
+        "children": [
+          {
+            "id": "layout-direction-label",
+            "part": "shadcn:text",
+            "className": "text-[10px] text-muted-foreground",
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$t": "studio:layoutDirection"
+              }
+            }
+          },
+          {
+            "id": "layout-directions",
+            "part": "shadcn:stack",
+            "className": "grid grid-cols-2 gap-1",
+            "template": {
+              "rows": {
+                "derive": "layout-editor-view",
+                "select": "directions"
+              },
+              "itemKey": "key"
+            },
+            "children": [
+              {
+                "id": "layout-directions-button",
+                "part": "shadcn:button",
+                "className": "h-7 px-1.5 text-[11px]",
+                "props": {
+                  "size": "sm",
+                  "testId": {
+                    "$item": "testId"
+                  },
+                  "variant": {
+                    "$item": "variant"
+                  },
+                  "label": {
+                    "$item": "label"
+                  }
+                },
+                "bind": {
+                  "disabled": {
+                    "derive": "layout-editor-view",
+                    "select": "readOnly"
+                  }
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "apply-layout",
+                        "args": {
+                          "field": {
+                            "$item": "field"
+                          },
+                          "value": {
+                            "$item": "value"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "layout-flex",
+        "part": "shadcn:stack",
+        "className": "grid min-w-0 grid-cols-2 gap-1.5",
+        "template": {
+          "rows": {
+            "derive": "layout-editor-view",
+            "select": "flexSelects"
+          },
+          "itemKey": "key"
+        },
+        "children": [
+          {
+            "id": "layout-flex-field",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "1"
+            },
+            "children": [
+              {
+                "id": "layout-flex-field-label",
+                "part": "shadcn:text",
+                "className": "text-[10px] text-muted-foreground",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$item": "label"
+                  }
+                }
+              },
+              {
+                "id": "layout-flex-select",
+                "part": "shadcn:select",
+                "props": {
+                  "value": {
+                    "$item": "value"
+                  }
+                },
+                "bind": {
+                  "disabled": {
+                    "derive": "layout-editor-view",
+                    "select": "readOnly"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "effect": "apply-layout",
+                        "args": {
+                          "field": {
+                            "$item": "field"
+                          },
+                          "value": {
+                            "$event": true
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "layout-flex-trigger",
+                    "part": "shadcn:select-trigger",
+                    "className": "h-7 min-w-0 text-xs",
+                    "aria": {
+                      "label": {
+                        "$item": "label"
+                      }
+                    },
+                    "props": {
+                      "size": "sm",
+                      "testId": {
+                        "$item": "testId"
+                      },
+                      "placeholder": {
+                        "$item": "placeholder"
+                      }
+                    }
+                  },
+                  {
+                    "id": "layout-flex-options",
+                    "part": "shadcn:select-content",
+                    "template": {
+                      "rows": {
+                        "$item": "choices"
+                      },
+                      "itemKey": "value"
+                    },
+                    "children": [
+                      {
+                        "id": "layout-flex-option",
+                        "part": "shadcn:select-item",
+                        "className": "text-xs",
+                        "props": {
+                          "value": {
+                            "$item": "value"
+                          },
+                          "text": {
+                            "$item": "label"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "layout-align",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "1"
+        },
+        "children": [
+          {
+            "id": "layout-align-label",
+            "part": "shadcn:text",
+            "className": "text-[10px] text-muted-foreground",
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$t": "studio:layoutAlign"
+              }
+            }
+          },
+          {
+            "id": "layout-aligns",
+            "part": "shadcn:stack",
+            "className": "grid grid-cols-2 gap-1",
+            "template": {
+              "rows": {
+                "derive": "layout-editor-view",
+                "select": "aligns"
+              },
+              "itemKey": "key"
+            },
+            "children": [
+              {
+                "id": "layout-aligns-button",
+                "part": "shadcn:button",
+                "className": "h-7 px-1.5 text-[11px]",
+                "props": {
+                  "size": "sm",
+                  "testId": {
+                    "$item": "testId"
+                  },
+                  "variant": {
+                    "$item": "variant"
+                  },
+                  "label": {
+                    "$item": "label"
+                  }
+                },
+                "bind": {
+                  "disabled": {
+                    "derive": "layout-editor-view",
+                    "select": "readOnly"
+                  }
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "effect": "apply-layout",
+                        "args": {
+                          "field": {
+                            "$item": "field"
+                          },
+                          "value": {
+                            "$item": "value"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "layout-grid",
+        "part": "shadcn:stack",
+        "className": "grid min-w-0 grid-cols-2 gap-1.5",
+        "template": {
+          "rows": {
+            "derive": "layout-editor-view",
+            "select": "gridSelects"
+          },
+          "itemKey": "key"
+        },
+        "children": [
+          {
+            "id": "layout-grid-field",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "1"
+            },
+            "children": [
+              {
+                "id": "layout-grid-field-label",
+                "part": "shadcn:text",
+                "className": "text-[10px] text-muted-foreground",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$item": "label"
+                  }
+                }
+              },
+              {
+                "id": "layout-grid-select",
+                "part": "shadcn:select",
+                "props": {
+                  "value": {
+                    "$item": "value"
+                  }
+                },
+                "bind": {
+                  "disabled": {
+                    "derive": "layout-editor-view",
+                    "select": "readOnly"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "effect": "apply-layout",
+                        "args": {
+                          "field": {
+                            "$item": "field"
+                          },
+                          "value": {
+                            "$event": true
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "id": "layout-grid-trigger",
+                    "part": "shadcn:select-trigger",
+                    "className": "h-7 min-w-0 text-xs",
+                    "aria": {
+                      "label": {
+                        "$item": "label"
+                      }
+                    },
+                    "props": {
+                      "size": "sm",
+                      "testId": {
+                        "$item": "testId"
+                      },
+                      "placeholder": {
+                        "$item": "placeholder"
+                      }
+                    }
+                  },
+                  {
+                    "id": "layout-grid-options",
+                    "part": "shadcn:select-content",
+                    "template": {
+                      "rows": {
+                        "$item": "choices"
+                      },
+                      "itemKey": "value"
+                    },
+                    "children": [
+                      {
+                        "id": "layout-grid-option",
+                        "part": "shadcn:select-item",
+                        "className": "text-xs",
+                        "props": {
+                          "value": {
+                            "$item": "value"
+                          },
+                          "text": {
+                            "$item": "label"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

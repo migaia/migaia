@@ -2,9 +2,9 @@
  * An error about a typed value must go away once the user edits that value again: the new-store id
  * message and the add-page error both clear on the next edit of any of their fields.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { editedDraft } from '../metadata/helpers/add-page-draft.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Node with `id` anywhere below `value`. */
 function findNode(value: unknown, id: string): any {
@@ -21,9 +21,7 @@ function findNode(value: unknown, id: string): any {
 describe('stale errors', () => {
   it('clears the new store message when the store id is edited', () => {
     /** Editor page. */
-    const page = JSON.parse(
-      readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
-    )
+    const page = JSON.parse(readComposed(new URL('../metadata/pages/editor.json', import.meta.url)))
     expect(JSON.stringify(findNode(page, 'new-store-input').on.change.steps)).toContain(
       '{"store":"project","select":"storeMsg"}'
     )

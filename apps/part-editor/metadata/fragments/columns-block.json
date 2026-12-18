@@ -1,0 +1,450 @@
+{
+  "id": "columns-block",
+  "title": {
+    "zh": "表格列",
+    "en": "Columns block"
+  },
+  "root": {
+    "id": "columns-block",
+    "part": "shadcn:stack",
+    "data": {
+      "testid": "column-editor"
+    },
+    "props": {
+      "gap": "1.5"
+    },
+    "when": {
+      "derive": "selection",
+      "select": "isDataTable"
+    },
+    "children": [
+      {
+        "id": "column-header",
+        "part": "shadcn:stack",
+        "className": "flex flex-row items-center justify-end gap-1",
+        "children": [
+          {
+            "id": "column-infer",
+            "part": "shadcn:button",
+            "props": {
+              "size": "xs",
+              "variant": "outline",
+              "label": {
+                "$t": "studio:columnInfer"
+              }
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "patch-node",
+                    "args": {
+                      "op": "infer-columns",
+                      "immediate": true
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "column-add",
+            "part": "shadcn:button",
+            "props": {
+              "size": "xs",
+              "variant": "outline",
+              "label": {
+                "$t": "studio:columnAdd"
+              }
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "patch-node",
+                    "args": {
+                      "op": "column-add",
+                      "immediate": true
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "column-list",
+        "part": "shadcn:stack",
+        "props": {
+          "gap": "1.5"
+        },
+        "template": {
+          "rows": {
+            "derive": "column-view",
+            "select": "rows"
+          },
+          "itemKey": "key"
+        },
+        "children": [
+          {
+            "id": "column-row",
+            "part": "shadcn:stack",
+            "className": "rounded-md border border-border bg-card p-2 text-xs",
+            "props": {
+              "gap": "1.5"
+            },
+            "children": [
+              {
+                "id": "column-main",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "row",
+                  "gap": "1",
+                  "align": "center"
+                },
+                "children": [
+                  {
+                    "id": "column-field-input",
+                    "part": "shadcn:input",
+                    "className": "h-7 flex-1 font-mono text-[11px]",
+                    "aria": {
+                      "label": {
+                        "$t": "studio:columnField"
+                      }
+                    },
+                    "props": {
+                      "value": {
+                        "$item": "field"
+                      },
+                      "placeholder": {
+                        "$t": "studio:columnField"
+                      }
+                    },
+                    "bind": {
+                      "disabled": {
+                        "derive": "column-view",
+                        "select": "readOnly"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "effect": "patch-node",
+                            "args": {
+                              "op": "column-update",
+                              "index": {
+                                "$item": "index"
+                              },
+                              "patch": {
+                                "field": {
+                                  "$event": true
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "column-header-input",
+                    "part": "shadcn:input",
+                    "className": "h-7 flex-1 text-[11px]",
+                    "aria": {
+                      "label": {
+                        "$t": "studio:columnHeader"
+                      }
+                    },
+                    "props": {
+                      "value": {
+                        "$item": "headerText"
+                      },
+                      "placeholder": {
+                        "$t": "studio:columnHeader"
+                      }
+                    },
+                    "bind": {
+                      "disabled": {
+                        "derive": "column-view",
+                        "select": "readOnly"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "columnHeaderDraft"
+                            },
+                            "value": {
+                              "nodeId": {
+                                "$item": "nodeId"
+                              },
+                              "index": {
+                                "$item": "index"
+                              },
+                              "text": {
+                                "$event": true
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "blur": {
+                        "steps": [
+                          {
+                            "when": {
+                              "$item": "headerChanged"
+                            },
+                            "effect": "patch-node",
+                            "args": {
+                              "op": "column-header",
+                              "index": {
+                                "$item": "index"
+                              },
+                              "header": {
+                                "$item": "headerPatch"
+                              },
+                              "text": {
+                                "$item": "headerText"
+                              }
+                            }
+                          },
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "columnHeaderDraft"
+                            },
+                            "value": {
+                              "nodeId": "",
+                              "index": -1,
+                              "text": ""
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "column-move-up",
+                    "part": "shadcn:button",
+                    "aria": {
+                      "label": {
+                        "$t": "studio:columnMoveUp"
+                      }
+                    },
+                    "props": {
+                      "variant": "ghost",
+                      "size": "xs",
+                      "disabled": {
+                        "$item": "upDisabled"
+                      }
+                    },
+                    "bind": {
+                      "label": {
+                        "derive": "column-view",
+                        "select": "upMark"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "patch-node",
+                            "args": {
+                              "op": "column-move",
+                              "index": {
+                                "$item": "index"
+                              },
+                              "delta": -1,
+                              "immediate": true
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "column-move-down",
+                    "part": "shadcn:button",
+                    "aria": {
+                      "label": {
+                        "$t": "studio:columnMoveDown"
+                      }
+                    },
+                    "props": {
+                      "variant": "ghost",
+                      "size": "xs",
+                      "disabled": {
+                        "$item": "downDisabled"
+                      }
+                    },
+                    "bind": {
+                      "label": {
+                        "derive": "column-view",
+                        "select": "downMark"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "patch-node",
+                            "args": {
+                              "op": "column-move",
+                              "index": {
+                                "$item": "index"
+                              },
+                              "delta": 1,
+                              "immediate": true
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "column-remove",
+                    "part": "shadcn:button",
+                    "aria": {
+                      "label": {
+                        "$t": "studio:columnRemove"
+                      }
+                    },
+                    "props": {
+                      "variant": "ghost",
+                      "size": "xs"
+                    },
+                    "bind": {
+                      "label": {
+                        "derive": "column-view",
+                        "select": "removeMark"
+                      },
+                      "disabled": {
+                        "derive": "column-view",
+                        "select": "readOnly"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "patch-node",
+                            "args": {
+                              "op": "column-remove",
+                              "index": {
+                                "$item": "index"
+                              },
+                              "immediate": true
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "column-template",
+                "part": "shadcn:stack",
+                "className": "rounded bg-muted/60 px-2 py-1",
+                "when": {
+                  "$item": "hasTemplate"
+                },
+                "props": {
+                  "direction": "row",
+                  "justify": "between",
+                  "align": "center"
+                },
+                "children": [
+                  {
+                    "id": "column-template-badge",
+                    "part": "shadcn:badge",
+                    "className": "font-mono text-[10px]",
+                    "props": {
+                      "variant": "secondary",
+                      "text": {
+                        "$item": "templateText"
+                      }
+                    }
+                  },
+                  {
+                    "id": "column-template-inspect",
+                    "part": "shadcn:button",
+                    "props": {
+                      "variant": "outline",
+                      "size": "xs",
+                      "label": {
+                        "$t": "studio:columnInspect"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "select-node",
+                            "args": {
+                              "id": {
+                                "$item": "templateId"
+                              },
+                              "scroll": true
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "column-settings",
+                "part": "",
+                "fragment": "column-settings"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "columns-from-source",
+        "part": "shadcn:button",
+        "className": "h-7 justify-start px-2 text-xs",
+        "props": {
+          "size": "sm",
+          "variant": "outline",
+          "label": {
+            "$t": "studio:columnsFromSource"
+          }
+        },
+        "data": {
+          "testid": "columns-from-source"
+        },
+        "bind": {
+          "disabled": {
+            "derive": "toolbar-view",
+            "select": "readOnly"
+          }
+        },
+        "on": {
+          "press": {
+            "steps": [
+              {
+                "effect": "data-generate",
+                "args": {
+                  "op": "columns"
+                }
+              }
+            ]
+          }
+        },
+        "when": {
+          "derive": "data-builder-view",
+          "select": "canColumns"
+        }
+      }
+    ]
+  }
+}

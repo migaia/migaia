@@ -1,0 +1,385 @@
+{
+  "id": "bar-add-page",
+  "title": {
+    "zh": "新建页面表单",
+    "en": "Bar add page"
+  },
+  "root": {
+    "id": "bar-add-page",
+    "part": "shadcn:popover",
+    "bind": {
+      "open": {
+        "derive": "editor-bar-view",
+        "select": "addPageOpen"
+      }
+    },
+    "on": {
+      "openChange": "toggle-add-page"
+    },
+    "children": [
+      {
+        "id": "bar-add-page-trigger",
+        "part": "shadcn:popover-trigger",
+        "className": "shrink-0",
+        "children": [
+          {
+            "id": "bar-add-page-btn-tip",
+            "part": "shadcn:tooltip",
+            "children": [
+              {
+                "id": "bar-add-page-btn-trigger",
+                "part": "shadcn:tooltip-trigger",
+                "children": [
+                  {
+                    "id": "bar-add-page-button",
+                    "part": "shadcn:button",
+                    "className": "h-8 shrink-0 rounded-[6px] px-2 text-[11px]",
+                    "props": {
+                      "variant": "outline",
+                      "testId": "editor-add-page-btn",
+                      "label": {
+                        "$t": "studio:addPage"
+                      }
+                    },
+                    "bind": {
+                      "disabled": {
+                        "derive": "toolbar-view",
+                        "select": "readOnly"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "bar-add-page-btn-tip-content",
+                "part": "shadcn:tooltip-content",
+                "className": "flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left",
+                "props": {
+                  "side": "bottom"
+                },
+                "children": [
+                  {
+                    "id": "bar-add-page-btn-tip-head",
+                    "part": "shadcn:stack",
+                    "className": "w-full font-medium",
+                    "props": {
+                      "direction": "row",
+                      "justify": "between",
+                      "gap": "2"
+                    },
+                    "children": [
+                      {
+                        "id": "bar-add-page-btn-tip-name",
+                        "part": "shadcn:text",
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$t": "studio:addPage"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "bar-add-page-btn-tip-desc",
+                    "part": "shadcn:text",
+                    "className": "text-[11px] leading-snug opacity-85",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$t": "studio:addPageDesc"
+                      }
+                    }
+                  },
+                  {
+                    "id": "bar-add-page-btn-tip-reason",
+                    "part": "shadcn:text",
+                    "className": "text-[11px] leading-snug text-amber-300",
+                    "when": {
+                      "derive": "editor-bar-view",
+                      "select": "hasAddPageReason"
+                    },
+                    "props": {
+                      "variant": "inherit"
+                    },
+                    "bind": {
+                      "text": {
+                        "derive": "editor-bar-view",
+                        "select": "addPageReason"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bar-add-page-form",
+        "part": "shadcn:popover-content",
+        "className": "flex flex-col gap-2.5 text-xs",
+        "aria": {
+          "label": {
+            "$t": "studio:addPageTitle"
+          }
+        },
+        "props": {
+          "testId": "editor-add-page-popover",
+          "align": "start"
+        },
+        "children": [
+          {
+            "id": "bar-add-page-title",
+            "part": "shadcn:text",
+            "className": "font-semibold text-foreground",
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$t": "studio:addPageTitle"
+              }
+            }
+          },
+          {
+            "id": "bar-add-page-id",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "1"
+            },
+            "children": [
+              {
+                "id": "bar-add-page-id-label",
+                "part": "shadcn:text",
+                "className": "text-[11px] font-medium text-muted-foreground",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "studio:addPageIdLabel"
+                  }
+                }
+              },
+              {
+                "id": "bar-add-page-id-input",
+                "part": "shadcn:input",
+                "className": "h-8 font-mono text-xs",
+                "aria": {
+                  "label": {
+                    "$t": "studio:addPageIdLabel"
+                  }
+                },
+                "props": {
+                  "testId": "add-page-id-input"
+                },
+                "bind": {
+                  "value": {
+                    "derive": "editor-bar-view",
+                    "select": "addPageId"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "effect": "edit-add-page",
+                        "args": {
+                          "field": "pageId",
+                          "value": {
+                            "$event": true
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "bar-add-page-route",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "1"
+            },
+            "children": [
+              {
+                "id": "bar-add-page-route-label",
+                "part": "shadcn:text",
+                "className": "text-[11px] font-medium text-muted-foreground",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "studio:addPageRouteLabel"
+                  }
+                }
+              },
+              {
+                "id": "bar-add-page-route-input",
+                "part": "shadcn:input",
+                "className": "h-8 font-mono text-xs",
+                "aria": {
+                  "label": {
+                    "$t": "studio:addPageRouteLabel"
+                  }
+                },
+                "props": {
+                  "testId": "add-page-route-input"
+                },
+                "bind": {
+                  "value": {
+                    "derive": "editor-bar-view",
+                    "select": "addPageRoute"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "effect": "edit-add-page",
+                        "args": {
+                          "field": "route",
+                          "value": {
+                            "$event": true
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "bar-add-page-name",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "1"
+            },
+            "children": [
+              {
+                "id": "bar-add-page-name-label",
+                "part": "shadcn:text",
+                "className": "text-[11px] font-medium text-muted-foreground",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "studio:addPageNameLabel"
+                  }
+                }
+              },
+              {
+                "id": "bar-add-page-name-input",
+                "part": "shadcn:input",
+                "className": "h-8 text-xs",
+                "aria": {
+                  "label": {
+                    "$t": "studio:addPageNameLabel"
+                  }
+                },
+                "props": {
+                  "testId": "add-page-title-input",
+                  "placeholder": {
+                    "$t": "studio:pageTitlePlaceholder"
+                  }
+                },
+                "bind": {
+                  "value": {
+                    "derive": "editor-bar-view",
+                    "select": "addPageTitle"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "effect": "edit-add-page",
+                        "args": {
+                          "field": "title",
+                          "value": {
+                            "$event": true
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "bar-add-page-error",
+            "part": "shadcn:text",
+            "className": "text-[11px] text-destructive",
+            "when": {
+              "derive": "editor-bar-view",
+              "select": "hasAddPageError"
+            },
+            "aria": {
+              "role": "alert"
+            },
+            "props": {
+              "variant": "inherit",
+              "testId": "add-page-error"
+            },
+            "bind": {
+              "text": {
+                "derive": "editor-bar-view",
+                "select": "addPageError"
+              }
+            }
+          },
+          {
+            "id": "bar-add-page-actions",
+            "part": "shadcn:stack",
+            "className": "pt-1",
+            "props": {
+              "direction": "row",
+              "gap": "1.5",
+              "align": "center",
+              "justify": "end"
+            },
+            "children": [
+              {
+                "id": "bar-add-page-cancel",
+                "part": "shadcn:button",
+                "className": "h-7 rounded-[6px] px-2.5 text-xs",
+                "props": {
+                  "size": "sm",
+                  "variant": "ghost",
+                  "testId": "add-page-cancel-btn",
+                  "label": {
+                    "$t": "studio:addPageCancelBtn"
+                  }
+                },
+                "on": {
+                  "press": "toggle-add-page"
+                }
+              },
+              {
+                "id": "bar-add-page-submit",
+                "part": "shadcn:button",
+                "className": "h-7 rounded-[6px] px-2.5 text-xs font-medium",
+                "props": {
+                  "size": "sm",
+                  "variant": "secondary",
+                  "testId": "add-page-submit-btn",
+                  "label": {
+                    "$t": "studio:addPageCreateBtn"
+                  }
+                },
+                "on": {
+                  "press": "create-page"
+                },
+                "bind": {
+                  "disabled": {
+                    "derive": "editor-bar-view",
+                    "select": "addPageBusy"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

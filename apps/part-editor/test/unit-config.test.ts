@@ -5,12 +5,12 @@
  * shows the unit's config or the typed text, says why typed text cannot be saved, and hands the
  * parsed config to the save effect.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeUnitConfigView } from '../metadata/derives/unit-config-view.ts'
 import { studioMessages } from '../metadata/messages/studio.ts'
 import { initial as uiInitial } from '../metadata/stores/ui.ts'
 import type { IState } from '../metadata/types.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Loose metadata node shape read from page JSON. */
 type IPageNode = {
@@ -54,7 +54,7 @@ function shapeOf(node: IPageNode | undefined): unknown {
 
 /** The editor page node tree. */
 const EDITOR_PAGE: unknown = JSON.parse(
-  readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+  readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
 )
 
 /** Project with two stores (one titled) and a derive. */

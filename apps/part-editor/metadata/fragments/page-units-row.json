@@ -1,0 +1,204 @@
+{
+  "id": "page-units-row",
+  "title": {
+    "zh": "页面用到的单元",
+    "en": "Page units row"
+  },
+  "root": {
+    "id": "page-units-row",
+    "part": "shadcn:stack",
+    "className": "min-w-0",
+    "props": {
+      "direction": "row",
+      "gap": "2"
+    },
+    "children": [
+      {
+        "id": "page-guard-field",
+        "part": "shadcn:stack",
+        "className": "min-w-0 flex-1",
+        "props": {
+          "gap": "1"
+        },
+        "children": [
+          {
+            "id": "page-guard-label",
+            "part": "shadcn:text",
+            "className": "text-muted-foreground",
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$t": "studio:pageGuardLabel"
+              }
+            }
+          },
+          {
+            "id": "page-guard-select",
+            "part": "shadcn:select",
+            "bind": {
+              "value": {
+                "derive": "page-settings-view",
+                "select": "guard"
+              },
+              "disabled": {
+                "derive": "page-settings-view",
+                "select": "readOnly"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "effect": "apply-page-settings",
+                    "args": {
+                      "op": "pick",
+                      "field": "guard",
+                      "value": {
+                        "$event": true
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "page-guard-trigger",
+                "part": "shadcn:select-trigger",
+                "className": "h-7 w-full text-xs",
+                "aria": {
+                  "label": {
+                    "$t": "studio:pageGuardLabel"
+                  }
+                },
+                "props": {
+                  "size": "sm",
+                  "testId": "page-guard"
+                }
+              },
+              {
+                "id": "page-guard-options",
+                "part": "shadcn:select-content",
+                "template": {
+                  "rows": {
+                    "derive": "page-settings-view",
+                    "select": "effectChoices"
+                  },
+                  "itemKey": "value"
+                },
+                "children": [
+                  {
+                    "id": "page-guard-option",
+                    "part": "shadcn:select-item",
+                    "className": "text-xs",
+                    "props": {
+                      "value": {
+                        "$item": "value"
+                      },
+                      "text": {
+                        "$item": "label"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "page-leave-guard-field",
+        "part": "shadcn:stack",
+        "className": "min-w-0 flex-1",
+        "props": {
+          "gap": "1"
+        },
+        "children": [
+          {
+            "id": "page-leave-guard-label",
+            "part": "shadcn:text",
+            "className": "text-muted-foreground",
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$t": "studio:pageLeaveGuardLabel"
+              }
+            }
+          },
+          {
+            "id": "page-leave-guard-select",
+            "part": "shadcn:select",
+            "bind": {
+              "value": {
+                "derive": "page-settings-view",
+                "select": "leaveGuard"
+              },
+              "disabled": {
+                "derive": "page-settings-view",
+                "select": "readOnly"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "effect": "apply-page-settings",
+                    "args": {
+                      "op": "pick",
+                      "field": "leaveGuard",
+                      "value": {
+                        "$event": true
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "page-leave-guard-trigger",
+                "part": "shadcn:select-trigger",
+                "className": "h-7 w-full text-xs",
+                "aria": {
+                  "label": {
+                    "$t": "studio:pageLeaveGuardLabel"
+                  }
+                },
+                "props": {
+                  "size": "sm",
+                  "testId": "page-leave-guard"
+                }
+              },
+              {
+                "id": "page-leave-guard-options",
+                "part": "shadcn:select-content",
+                "template": {
+                  "rows": {
+                    "derive": "page-settings-view",
+                    "select": "effectChoices"
+                  },
+                  "itemKey": "value"
+                },
+                "children": [
+                  {
+                    "id": "page-leave-guard-option",
+                    "part": "shadcn:select-item",
+                    "className": "text-xs",
+                    "props": {
+                      "value": {
+                        "$item": "value"
+                      },
+                      "text": {
+                        "$item": "label"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -100,7 +100,7 @@ describe('apps/part-editor self-hosted Tianshu Studio metadata (100% metadata-dr
     expect([...overview.surfaces.pages].sort()).toEqual(['editor'])
 
     /** Point query on Studio canvas node. */
-    const canvasNode = queryNode(rr.graph, 'editor', 'canvas-stage')
+    const canvasNode = queryNode(rr.graph, 'fragment:canvas-frame-stage', 'canvas-stage')
     expect(canvasNode?.part?.key).toBe('part:studio:canvas')
 
     /** Impact query on the primary studio draft store. */

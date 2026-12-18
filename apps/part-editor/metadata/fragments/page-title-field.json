@@ -1,0 +1,283 @@
+{
+  "id": "page-title-field",
+  "title": {
+    "zh": "页面标题",
+    "en": "Page title field"
+  },
+  "root": {
+    "id": "page-title-field",
+    "part": "shadcn:stack",
+    "className": "min-w-0 flex-1",
+    "props": {
+      "gap": "1"
+    },
+    "children": [
+      {
+        "id": "page-title-label",
+        "part": "shadcn:text",
+        "className": "text-muted-foreground",
+        "props": {
+          "variant": "inherit",
+          "text": {
+            "$t": "studio:pageTitleLabel"
+          }
+        }
+      },
+      {
+        "id": "page-title-pair",
+        "part": "shadcn:stack",
+        "className": "min-w-0",
+        "props": {
+          "direction": "row",
+          "gap": "1.5"
+        },
+        "children": [
+          {
+            "id": "page-title-zh-field",
+            "part": "shadcn:stack",
+            "className": "min-w-0 flex-1",
+            "props": {
+              "gap": "0.5"
+            },
+            "children": [
+              {
+                "id": "page-title-zh-label",
+                "part": "shadcn:text",
+                "className": "text-[10px] text-muted-foreground",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "studio:i18nZhLabel"
+                  }
+                }
+              },
+              {
+                "id": "page-title-zh",
+                "part": "shadcn:input",
+                "className": "h-7 min-w-0 px-2 text-xs",
+                "aria": {
+                  "label": {
+                    "$t": "studio:i18nZhLabel"
+                  }
+                },
+                "props": {
+                  "testId": "page-title-zh",
+                  "placeholder": {
+                    "$t": "studio:i18nZhPlaceholder"
+                  }
+                },
+                "bind": {
+                  "value": {
+                    "derive": "page-settings-view",
+                    "select": "titleZh"
+                  },
+                  "disabled": {
+                    "derive": "page-settings-view",
+                    "select": "readOnly"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "pageTextDraft"
+                        },
+                        "value": {
+                          "nodeId": {
+                            "derive": "page-settings-view",
+                            "select": "pageId"
+                          },
+                          "name": "title",
+                          "zh": {
+                            "$event": true
+                          },
+                          "en": {
+                            "derive": "page-settings-view",
+                            "select": "titleEn"
+                          },
+                          "committed": false
+                        }
+                      }
+                    ]
+                  },
+                  "blur": {
+                    "steps": [
+                      {
+                        "when": {
+                          "derive": "page-settings-view",
+                          "select": "titleChanged"
+                        },
+                        "effect": "apply-page-settings",
+                        "args": {
+                          "op": "text",
+                          "name": "title",
+                          "zh": {
+                            "derive": "page-settings-view",
+                            "select": "titleZh"
+                          },
+                          "en": {
+                            "derive": "page-settings-view",
+                            "select": "titleEn"
+                          },
+                          "draft": true
+                        }
+                      }
+                    ]
+                  },
+                  "submit": {
+                    "steps": [
+                      {
+                        "when": {
+                          "derive": "page-settings-view",
+                          "select": "titleChanged"
+                        },
+                        "effect": "apply-page-settings",
+                        "args": {
+                          "op": "text",
+                          "name": "title",
+                          "zh": {
+                            "derive": "page-settings-view",
+                            "select": "titleZh"
+                          },
+                          "en": {
+                            "derive": "page-settings-view",
+                            "select": "titleEn"
+                          },
+                          "draft": true
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "page-title-en-field",
+            "part": "shadcn:stack",
+            "className": "min-w-0 flex-1",
+            "props": {
+              "gap": "0.5"
+            },
+            "children": [
+              {
+                "id": "page-title-en-label",
+                "part": "shadcn:text",
+                "className": "text-[10px] text-muted-foreground",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "studio:i18nEnLabel"
+                  }
+                }
+              },
+              {
+                "id": "page-title-en",
+                "part": "shadcn:input",
+                "className": "h-7 min-w-0 px-2 text-xs",
+                "aria": {
+                  "label": {
+                    "$t": "studio:i18nEnLabel"
+                  }
+                },
+                "props": {
+                  "testId": "page-title-en",
+                  "placeholder": {
+                    "$t": "studio:i18nEnPlaceholder"
+                  }
+                },
+                "bind": {
+                  "value": {
+                    "derive": "page-settings-view",
+                    "select": "titleEn"
+                  },
+                  "disabled": {
+                    "derive": "page-settings-view",
+                    "select": "readOnly"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "pageTextDraft"
+                        },
+                        "value": {
+                          "nodeId": {
+                            "derive": "page-settings-view",
+                            "select": "pageId"
+                          },
+                          "name": "title",
+                          "zh": {
+                            "derive": "page-settings-view",
+                            "select": "titleZh"
+                          },
+                          "en": {
+                            "$event": true
+                          },
+                          "committed": false
+                        }
+                      }
+                    ]
+                  },
+                  "blur": {
+                    "steps": [
+                      {
+                        "when": {
+                          "derive": "page-settings-view",
+                          "select": "titleChanged"
+                        },
+                        "effect": "apply-page-settings",
+                        "args": {
+                          "op": "text",
+                          "name": "title",
+                          "zh": {
+                            "derive": "page-settings-view",
+                            "select": "titleZh"
+                          },
+                          "en": {
+                            "derive": "page-settings-view",
+                            "select": "titleEn"
+                          },
+                          "draft": true
+                        }
+                      }
+                    ]
+                  },
+                  "submit": {
+                    "steps": [
+                      {
+                        "when": {
+                          "derive": "page-settings-view",
+                          "select": "titleChanged"
+                        },
+                        "effect": "apply-page-settings",
+                        "args": {
+                          "op": "text",
+                          "name": "title",
+                          "zh": {
+                            "derive": "page-settings-view",
+                            "select": "titleZh"
+                          },
+                          "en": {
+                            "derive": "page-settings-view",
+                            "select": "titleEn"
+                          },
+                          "draft": true
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

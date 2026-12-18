@@ -1,0 +1,131 @@
+{
+  "id": "bar-page-switch",
+  "title": {
+    "zh": "页面切换菜单",
+    "en": "Bar page switch"
+  },
+  "root": {
+    "id": "bar-page-switch",
+    "part": "shadcn:select",
+    "when": {
+      "derive": "editor-bar-view",
+      "select": "showPageSelect"
+    },
+    "bind": {
+      "value": {
+        "derive": "toolbar-view",
+        "select": "pageId"
+      }
+    },
+    "on": {
+      "change": {
+        "steps": [
+          {
+            "effect": "switch-page",
+            "args": {
+              "pageId": {
+                "$event": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "id": "bar-page-switch-tip",
+        "part": "shadcn:tooltip",
+        "children": [
+          {
+            "id": "bar-page-switch-trigger",
+            "part": "shadcn:tooltip-trigger",
+            "children": [
+              {
+                "id": "bar-page-switch-select-trigger",
+                "part": "shadcn:select-trigger",
+                "className": "h-8 rounded-[6px] border-border bg-card px-2 text-xs font-medium text-foreground max-w-[150px]",
+                "props": {
+                  "testId": "page-switch"
+                },
+                "aria": {
+                  "label": {
+                    "$t": "studio:ariaPage"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "bar-page-switch-tip-content",
+            "part": "shadcn:tooltip-content",
+            "className": "flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left",
+            "props": {
+              "side": "bottom"
+            },
+            "children": [
+              {
+                "id": "bar-page-switch-tip-head",
+                "part": "shadcn:stack",
+                "className": "w-full font-medium",
+                "props": {
+                  "direction": "row",
+                  "justify": "between",
+                  "gap": "2"
+                },
+                "children": [
+                  {
+                    "id": "bar-page-switch-tip-name",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$t": "studio:switchPage"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "bar-page-switch-tip-desc",
+                "part": "shadcn:text",
+                "className": "text-[11px] leading-snug opacity-85",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "studio:switchPageDesc"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bar-page-switch-options",
+        "part": "shadcn:select-content",
+        "template": {
+          "rows": {
+            "derive": "toolbar-view",
+            "select": "pageOptions"
+          },
+          "itemKey": "value"
+        },
+        "children": [
+          {
+            "id": "bar-page-switch-option",
+            "part": "shadcn:select-item",
+            "className": "text-xs",
+            "props": {
+              "value": {
+                "$item": "value"
+              },
+              "text": {
+                "$item": "label"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

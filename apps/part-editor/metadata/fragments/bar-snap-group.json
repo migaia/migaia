@@ -1,0 +1,94 @@
+{
+  "id": "bar-snap-group",
+  "title": {
+    "zh": "吸附开关",
+    "en": "Bar snap group"
+  },
+  "root": {
+    "id": "bar-snap-group",
+    "part": "shadcn:stack",
+    "className": "hidden shrink-0 min-[1400px]:flex",
+    "props": {
+      "testId": "seg-snap"
+    },
+    "children": [
+      {
+        "id": "bar-snap-tip",
+        "part": "shadcn:tooltip",
+        "children": [
+          {
+            "id": "bar-snap-tip-trigger",
+            "part": "shadcn:tooltip-trigger",
+            "children": [
+              {
+                "id": "bar-snap",
+                "className": "text-[11px] font-medium",
+                "part": "shadcn:switch",
+                "props": {
+                  "size": "sm",
+                  "testId": "bar-grid-switch",
+                  "label": {
+                    "$t": "studio:gridLabel"
+                  }
+                },
+                "bind": {
+                  "checked": {
+                    "derive": "editor-bar-view",
+                    "select": "gridOn"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "showGrid"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "bar-snap-tip-content",
+            "part": "shadcn:tooltip-content",
+            "className": "flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left",
+            "props": {
+              "side": "bottom"
+            },
+            "children": [
+              {
+                "id": "bar-snap-tip-name",
+                "part": "shadcn:text",
+                "className": "font-medium",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "studio:gridSnapping"
+                  }
+                }
+              },
+              {
+                "id": "bar-snap-tip-desc",
+                "part": "shadcn:text",
+                "className": "text-[11px] leading-snug opacity-85",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "studio:gridModeDesc"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

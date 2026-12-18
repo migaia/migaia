@@ -1,0 +1,494 @@
+{
+  "id": "section-interactions-body",
+  "title": {
+    "zh": "交互设置",
+    "en": "Section interactions body"
+  },
+  "root": {
+    "id": "section-interactions-body",
+    "part": "shadcn:collapsible-content",
+    "className": "flex min-w-0 max-w-full flex-col gap-2",
+    "children": [
+      {
+        "id": "section-interactions-empty",
+        "part": "shadcn:text",
+        "className": "text-[11px] leading-snug text-muted-foreground",
+        "when": {
+          "derive": "selection",
+          "select": "emptyInteractions"
+        },
+        "props": {
+          "variant": "inherit",
+          "text": {
+            "$t": "studio:emptyInteractionsSection"
+          }
+        }
+      },
+      {
+        "id": "section-interactions-fields",
+        "part": "shadcn:stack",
+        "className": "min-w-0 max-w-full gap-2",
+        "when": {
+          "$not": {
+            "derive": "selection",
+            "select": "emptyInteractions"
+          }
+        },
+        "children": [
+          {
+            "id": "events-list",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "1.5"
+            },
+            "template": {
+              "rows": {
+                "derive": "event-chains-view",
+                "select": "chains"
+              },
+              "itemKey": "key"
+            },
+            "children": [
+              {
+                "id": "event-chain",
+                "part": "shadcn:stack",
+                "className": "min-w-0 max-w-full overflow-x-hidden rounded-lg border border-border bg-card p-2.5 text-xs",
+                "props": {
+                  "gap": "2",
+                  "testId": {
+                    "$item": "testId"
+                  }
+                },
+                "children": [
+                  {
+                    "id": "event-chain-title",
+                    "part": "shadcn:text",
+                    "className": "truncate font-medium text-foreground",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "title"
+                      }
+                    }
+                  },
+                  {
+                    "id": "event-modifiers",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "direction": "row",
+                      "align": "center",
+                      "wrap": true,
+                      "gap": "2"
+                    },
+                    "template": {
+                      "rows": {
+                        "$item": "modifiers"
+                      },
+                      "itemKey": "key"
+                    },
+                    "children": [
+                      {
+                        "id": "event-modifier",
+                        "part": "shadcn:stack",
+                        "className": "rounded bg-muted px-1.5 py-0.5 text-[10px]",
+                        "props": {
+                          "direction": "row",
+                          "align": "center",
+                          "gap": "1"
+                        },
+                        "children": [
+                          {
+                            "id": "event-modifier-label",
+                            "part": "shadcn:text",
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$item": "label"
+                              }
+                            }
+                          },
+                          {
+                            "id": "event-modifier-ms",
+                            "part": "shadcn:input",
+                            "when": {
+                              "$item": "hasMs"
+                            },
+                            "className": "h-5 w-14 px-1 font-mono text-[10px]",
+                            "aria": {
+                              "label": {
+                                "$t": "studio:modifierDelayAria"
+                              }
+                            },
+                            "props": {
+                              "type": "number",
+                              "value": {
+                                "$item": "ms"
+                              }
+                            },
+                            "bind": {
+                              "disabled": {
+                                "derive": "event-chains-view",
+                                "select": "readOnly"
+                              },
+                              "readOnly": {
+                                "derive": "event-chains-view",
+                                "select": "readOnly"
+                              }
+                            },
+                            "on": {
+                              "change": {
+                                "steps": [
+                                  {
+                                    "effect": "patch-node",
+                                    "args": {
+                                      "op": "modifier-ms",
+                                      "event": {
+                                        "$item": "event"
+                                      },
+                                      "index": {
+                                        "$item": "index"
+                                      },
+                                      "text": {
+                                        "$event": true
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "id": "event-modifier-remove",
+                            "part": "shadcn:button",
+                            "className": "h-5 px-1 text-muted-foreground hover:text-foreground",
+                            "props": {
+                              "variant": "ghost",
+                              "size": "xs"
+                            },
+                            "bind": {
+                              "disabled": {
+                                "derive": "event-chains-view",
+                                "select": "readOnly"
+                              },
+                              "label": {
+                                "derive": "event-chains-view",
+                                "select": "removeMark"
+                              }
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "patch-node",
+                                    "args": {
+                                      "op": "modifier-remove",
+                                      "event": {
+                                        "$item": "event"
+                                      },
+                                      "index": {
+                                        "$item": "index"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "aria": {
+                              "label": {
+                                "$t": "studio:modifierRemove"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "event-modifier-add",
+                    "part": "shadcn:select",
+                    "when": {
+                      "$item": "canAddModifier"
+                    },
+                    "props": {
+                      "value": ""
+                    },
+                    "bind": {
+                      "disabled": {
+                        "derive": "event-chains-view",
+                        "select": "readOnly"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "effect": "patch-node",
+                            "args": {
+                              "op": "modifier-add",
+                              "event": {
+                                "$item": "event"
+                              },
+                              "use": {
+                                "$event": true
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "event-modifier-add-trigger",
+                        "part": "shadcn:select-trigger",
+                        "className": "h-8 w-36 text-xs",
+                        "props": {
+                          "size": "default",
+                          "placeholder": {
+                            "$t": "studio:addModifier"
+                          }
+                        },
+                        "aria": {
+                          "label": {
+                            "$t": "studio:addModifier"
+                          }
+                        }
+                      },
+                      {
+                        "id": "event-modifier-add-options",
+                        "part": "shadcn:select-content",
+                        "template": {
+                          "rows": {
+                            "$item": "modifierChoices"
+                          },
+                          "itemKey": "value"
+                        },
+                        "children": [
+                          {
+                            "id": "event-modifier-add-option",
+                            "part": "shadcn:select-item",
+                            "className": "text-xs",
+                            "props": {
+                              "value": {
+                                "$item": "value"
+                              },
+                              "text": {
+                                "$item": "label"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "event-steps",
+                    "part": "",
+                    "fragment": "event-steps"
+                  },
+                  {
+                    "id": "chain-lists",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "gap": "1"
+                    },
+                    "template": {
+                      "rows": {
+                        "$item": "lists"
+                      },
+                      "itemKey": "listKey"
+                    },
+                    "children": [
+                      {
+                        "id": "chain-add",
+                        "part": "shadcn:button",
+                        "className": "self-start text-[11px]",
+                        "aria": {
+                          "expanded": {
+                            "$item": "open"
+                          }
+                        },
+                        "props": {
+                          "variant": "outline",
+                          "size": "xs",
+                          "testId": "step-add",
+                          "label": {
+                            "$t": "studio:stepAdd"
+                          }
+                        },
+                        "bind": {
+                          "disabled": {
+                            "derive": "event-chains-view",
+                            "select": "readOnly"
+                          }
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "stepPalette"
+                                },
+                                "value": {
+                                  "$item": "paletteNext"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "chain-palette",
+                        "part": "shadcn:stack",
+                        "when": {
+                          "$item": "open"
+                        },
+                        "className": "grid grid-cols-2 gap-1 rounded-md border border-border bg-popover p-1.5",
+                        "aria": {
+                          "label": {
+                            "$t": "studio:stepPaletteTitle"
+                          }
+                        },
+                        "props": {
+                          "testId": "step-palette"
+                        },
+                        "template": {
+                          "rows": {
+                            "$item": "palette"
+                          },
+                          "itemKey": "key"
+                        },
+                        "children": [
+                          {
+                            "id": "chain-palette-entry",
+                            "part": "shadcn:button",
+                            "className": "h-7 justify-start px-2 text-[11px]",
+                            "data": {
+                              "step-type": {
+                                "$item": "type"
+                              }
+                            },
+                            "props": {
+                              "variant": "ghost",
+                              "size": "sm",
+                              "label": {
+                                "$item": "title"
+                              },
+                              "title": {
+                                "$item": "description"
+                              }
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "set": {
+                                      "store": "ui",
+                                      "select": "stepPalette"
+                                    },
+                                    "value": null
+                                  },
+                                  {
+                                    "effect": "patch-node",
+                                    "args": {
+                                      "op": "step-add",
+                                      "event": {
+                                        "$item": "event"
+                                      },
+                                      "path": {
+                                        "$item": "path"
+                                      },
+                                      "type": {
+                                        "$item": "type"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "event-add",
+            "part": "shadcn:select",
+            "props": {
+              "value": ""
+            },
+            "bind": {
+              "disabled": {
+                "derive": "selection",
+                "select": "addEventDisabled"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "effect": "add-event",
+                    "args": {
+                      "event": {
+                        "$event": true
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "event-add-trigger",
+                "part": "shadcn:select-trigger",
+                "className": "h-7 w-full text-xs",
+                "props": {
+                  "size": "sm",
+                  "testId": "event-add",
+                  "placeholder": {
+                    "$t": "studio:eventAdd"
+                  }
+                },
+                "aria": {
+                  "label": {
+                    "$t": "studio:eventAdd"
+                  }
+                }
+              },
+              {
+                "id": "event-add-options",
+                "part": "shadcn:select-content",
+                "template": {
+                  "rows": {
+                    "derive": "selection",
+                    "select": "addEventOptions"
+                  },
+                  "itemKey": "value"
+                },
+                "children": [
+                  {
+                    "id": "event-add-option",
+                    "part": "shadcn:select-item",
+                    "className": "text-xs",
+                    "bind": {
+                      "value": {
+                        "$item": "value"
+                      },
+                      "text": {
+                        "$item": "label"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

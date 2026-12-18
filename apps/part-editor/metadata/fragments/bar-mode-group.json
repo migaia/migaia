@@ -1,0 +1,131 @@
+{
+  "id": "bar-mode-group",
+  "title": {
+    "zh": "画布模式",
+    "en": "Bar mode group"
+  },
+  "root": {
+    "id": "bar-mode-group",
+    "part": "shadcn:stack",
+    "className": "shrink-0",
+    "props": {
+      "testId": "seg-mode"
+    },
+    "children": [
+      {
+        "id": "bar-mode",
+        "part": "shadcn:select",
+        "bind": {
+          "value": {
+            "derive": "editor-bar-view",
+            "select": "modeValue"
+          }
+        },
+        "on": {
+          "change": {
+            "steps": [
+              {
+                "effect": "set-select-mode",
+                "args": {
+                  "value": {
+                    "$event": true
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "children": [
+          {
+            "id": "bar-mode-tip",
+            "part": "shadcn:tooltip",
+            "children": [
+              {
+                "id": "bar-mode-tip-trigger",
+                "part": "shadcn:tooltip-trigger",
+                "children": [
+                  {
+                    "id": "bar-mode-trigger",
+                    "part": "shadcn:select-trigger",
+                    "className": "h-8 rounded-[6px] border-border bg-card px-2 text-xs font-medium text-foreground",
+                    "props": {
+                      "testId": "bar-mode-select"
+                    },
+                    "aria": {
+                      "label": {
+                        "$t": "studio:selectMode"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "bar-mode-tip-content",
+                "part": "shadcn:tooltip-content",
+                "className": "flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left",
+                "props": {
+                  "side": "bottom"
+                },
+                "children": [
+                  {
+                    "id": "bar-mode-tip-name",
+                    "part": "shadcn:text",
+                    "className": "font-medium",
+                    "props": {
+                      "variant": "inherit"
+                    },
+                    "bind": {
+                      "text": {
+                        "derive": "editor-bar-view",
+                        "select": "modeTipName"
+                      }
+                    }
+                  },
+                  {
+                    "id": "bar-mode-tip-desc",
+                    "part": "shadcn:text",
+                    "className": "text-[11px] leading-snug opacity-85",
+                    "props": {
+                      "variant": "inherit"
+                    },
+                    "bind": {
+                      "text": {
+                        "derive": "editor-bar-view",
+                        "select": "modeTipDescription"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "bar-mode-options",
+            "part": "shadcn:select-content",
+            "template": {
+              "rows": {
+                "derive": "editor-bar-view",
+                "select": "modeOptions"
+              },
+              "itemKey": "id"
+            },
+            "children": [
+              {
+                "id": "bar-mode-option",
+                "part": "shadcn:select-item",
+                "bind": {
+                  "value": {
+                    "$item": "id"
+                  },
+                  "text": {
+                    "$item": "label"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

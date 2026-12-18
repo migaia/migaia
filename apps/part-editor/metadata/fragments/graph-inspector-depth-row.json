@@ -1,0 +1,97 @@
+{
+  "id": "graph-inspector-depth-row",
+  "title": {
+    "zh": "关系图范围",
+    "en": "Graph inspector depth row"
+  },
+  "root": {
+    "id": "graph-inspector-depth-row",
+    "part": "shadcn:stack",
+    "props": {
+      "direction": "row",
+      "align": "center",
+      "justify": "between",
+      "gap": "2"
+    },
+    "children": [
+      {
+        "id": "graph-inspector-depth-label",
+        "part": "shadcn:text",
+        "className": "ts-label",
+        "props": {
+          "variant": "inherit",
+          "text": {
+            "$t": "studio:graphDepth"
+          }
+        }
+      },
+      {
+        "id": "graph-inspector-depth",
+        "part": "shadcn:select",
+        "bind": {
+          "value": {
+            "derive": "graph-view",
+            "select": "depthStr"
+          }
+        },
+        "on": {
+          "change": {
+            "steps": [
+              {
+                "effect": "graph-depth-change",
+                "args": {
+                  "depth": {
+                    "$event": true
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "children": [
+          {
+            "id": "graph-inspector-depth-trigger",
+            "part": "shadcn:select-trigger",
+            "className": "min-w-40",
+            "aria": {
+              "label": {
+                "$t": "studio:graphDepth"
+              }
+            },
+            "props": {
+              "size": "sm"
+            }
+          },
+          {
+            "id": "graph-inspector-depth-options",
+            "part": "shadcn:select-content",
+            "template": {
+              "rows": {
+                "derive": "graph-view",
+                "select": "depthOptions"
+              },
+              "itemKey": "id"
+            },
+            "children": [
+              {
+                "id": "graph-inspector-depth-option",
+                "part": "shadcn:select-item",
+                "bind": {
+                  "value": {
+                    "$item": "id"
+                  },
+                  "text": {
+                    "$item": "label"
+                  },
+                  "disabled": {
+                    "$item": "disabled"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -5,7 +5,6 @@
  * keyed by node, parameter and field; leaving a field commits the parameter: a text as its zh and
  * en pair (both blank removes the instance value), any other value parsed by the parameter type.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { fragmentParamDraft } from '../metadata/effects/fragment-param-draft.ts'
 import {
@@ -14,6 +13,7 @@ import {
 } from '../metadata/helpers/fragment-param-commit.ts'
 import { fragmentDraftKey, fragmentParamFields } from '../metadata/helpers/fragment-param-fields.ts'
 import { initial as uiInitial } from '../metadata/stores/ui.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** In-memory store with the `get`/`update` surface effects use. */
 class FakeStore<T> {
@@ -75,7 +75,7 @@ function shapeOf(node: IPageNode | undefined): unknown {
 
 /** The editor page node tree. */
 const EDITOR_PAGE: unknown = JSON.parse(
-  readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+  readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
 )
 
 /** A text parameter and a string parameter as saved on the instance. */

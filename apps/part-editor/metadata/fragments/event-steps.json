@@ -1,0 +1,292 @@
+{
+  "id": "event-steps",
+  "title": {
+    "zh": "事件步骤",
+    "en": "Event steps"
+  },
+  "root": {
+    "id": "event-steps",
+    "part": "shadcn:stack",
+    "props": {
+      "gap": "1"
+    },
+    "template": {
+      "rows": {
+        "$item": "rows"
+      },
+      "itemKey": "key"
+    },
+    "children": [
+      {
+        "id": "event-step",
+        "part": "studio:drop-target",
+        "className": "flex min-w-0 flex-row gap-1 rounded bg-muted/50 p-1.5 data-[drop-over=true]:ring-1 data-[drop-over=true]:ring-primary",
+        "data": {
+          "step-type": {
+            "$item": "type"
+          }
+        },
+        "props": {
+          "accept": "application/x-part-step",
+          "testId": "event-step"
+        },
+        "on": {
+          "drop": {
+            "steps": [
+              {
+                "effect": "patch-node",
+                "args": {
+                  "op": "step-drop",
+                  "event": {
+                    "$item": "event"
+                  },
+                  "path": {
+                    "$item": "listPath"
+                  },
+                  "data": {
+                    "$event": true
+                  },
+                  "to": {
+                    "$item": "index"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "children": [
+          {
+            "id": "event-step-indent",
+            "part": "shadcn:stack",
+            "className": "shrink-0",
+            "props": {
+              "direction": "row"
+            },
+            "template": {
+              "rows": {
+                "$item": "indent"
+              },
+              "itemKey": "key"
+            },
+            "children": [
+              {
+                "id": "event-step-indent-step",
+                "part": "shadcn:stack",
+                "className": "w-3 shrink-0 border-l border-border"
+              }
+            ]
+          },
+          {
+            "id": "event-step-body",
+            "part": "shadcn:stack",
+            "className": "min-w-0 flex-1",
+            "props": {
+              "gap": "1"
+            },
+            "children": [
+              {
+                "id": "event-step-head",
+                "part": "shadcn:stack",
+                "className": "min-w-0",
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "gap": "1"
+                },
+                "children": [
+                  {
+                    "id": "event-step-handle",
+                    "part": "studio:drag-source",
+                    "className": "cursor-grab select-none px-0.5 text-muted-foreground",
+                    "aria": {
+                      "label": {
+                        "$t": "studio:stepDrag"
+                      }
+                    },
+                    "props": {
+                      "dragType": "application/x-part-step",
+                      "testId": "step-drag-handle",
+                      "payload": {
+                        "$item": "dragPayload"
+                      }
+                    },
+                    "bind": {
+                      "disabled": {
+                        "derive": "event-chains-view",
+                        "select": "readOnly"
+                      },
+                      "label": {
+                        "derive": "event-chains-view",
+                        "select": "dragMark"
+                      }
+                    }
+                  },
+                  {
+                    "id": "event-step-list-label",
+                    "part": "shadcn:badge",
+                    "when": {
+                      "$item": "hasListLabel"
+                    },
+                    "className": "shrink-0 text-[10px]",
+                    "props": {
+                      "variant": "secondary",
+                      "text": {
+                        "$item": "listLabel"
+                      }
+                    }
+                  },
+                  {
+                    "id": "event-step-title",
+                    "part": "shadcn:text",
+                    "className": "min-w-0 flex-1 truncate text-[11px] font-medium",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "title"
+                      }
+                    }
+                  },
+                  {
+                    "id": "event-step-source",
+                    "part": "shadcn:link-button",
+                    "when": {
+                      "$item": "hasSource"
+                    },
+                    "className": "h-5 px-1 text-[10px]",
+                    "props": {
+                      "variant": "link",
+                      "size": "xs",
+                      "testId": "step-open-source",
+                      "href": {
+                        "$item": "sourceUrl"
+                      },
+                      "label": {
+                        "$t": "studio:stepOpenSource"
+                      },
+                      "title": {
+                        "$t": "studio:stepOpenSource"
+                      }
+                    }
+                  },
+                  {
+                    "id": "event-step-code",
+                    "part": "shadcn:button",
+                    "when": {
+                      "$item": "hasEffect"
+                    },
+                    "props": {
+                      "variant": "ghost",
+                      "size": "xs",
+                      "testId": "step-edit-code",
+                      "label": {
+                        "$t": "studio:stepEditCode"
+                      }
+                    },
+                    "bind": {
+                      "disabled": {
+                        "derive": "event-chains-view",
+                        "select": "readOnly"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "open-behaviour-code",
+                            "args": {
+                              "kind": "effect",
+                              "id": {
+                                "$item": "effectId"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "event-step-more",
+                    "part": "shadcn:button",
+                    "aria": {
+                      "expanded": {
+                        "$item": "moreOpen"
+                      }
+                    },
+                    "props": {
+                      "variant": "ghost",
+                      "size": "xs",
+                      "testId": "step-more",
+                      "label": {
+                        "$t": "studio:stepMore"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "toggle-step-more",
+                            "args": {
+                              "key": {
+                                "$item": "key"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "event-step-remove",
+                    "part": "shadcn:button",
+                    "aria": {
+                      "label": {
+                        "$t": "studio:stepRemove"
+                      }
+                    },
+                    "props": {
+                      "variant": "ghost",
+                      "size": "xs"
+                    },
+                    "bind": {
+                      "disabled": {
+                        "derive": "event-chains-view",
+                        "select": "readOnly"
+                      },
+                      "label": {
+                        "derive": "event-chains-view",
+                        "select": "removeMark"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "patch-node",
+                            "args": {
+                              "op": "step-remove",
+                              "event": {
+                                "$item": "event"
+                              },
+                              "path": {
+                                "$item": "path"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "event-step-fields",
+                "part": "",
+                "fragment": "event-step-fields"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

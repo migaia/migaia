@@ -1,0 +1,636 @@
+{
+  "id": "section-advanced-body",
+  "title": {
+    "zh": "高级设置",
+    "en": "Section advanced body"
+  },
+  "root": {
+    "id": "section-advanced-body",
+    "part": "shadcn:collapsible-content",
+    "className": "flex min-w-0 max-w-full flex-col gap-2",
+    "children": [
+      {
+        "id": "dataset-editor",
+        "part": "shadcn:stack",
+        "className": "min-w-0",
+        "props": {
+          "gap": "1.5"
+        },
+        "children": [
+          {
+            "id": "dataset-title",
+            "part": "shadcn:text",
+            "className": "text-[11px] font-medium text-foreground",
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$t": "studio:datasetTitle"
+              }
+            }
+          },
+          {
+            "id": "dataset-entries",
+            "part": "shadcn:stack",
+            "className": "min-w-0",
+            "aria": {
+              "role": "list"
+            },
+            "props": {
+              "gap": "1"
+            },
+            "template": {
+              "rows": {
+                "derive": "selection",
+                "select": "dataRows"
+              },
+              "itemKey": "name"
+            },
+            "children": [
+              {
+                "id": "dataset-entry",
+                "part": "shadcn:stack",
+                "className": "text-[11px]",
+                "aria": {
+                  "role": "listitem"
+                },
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "justify": "between",
+                  "gap": "2"
+                },
+                "children": [
+                  {
+                    "id": "dataset-entry-text",
+                    "part": "shadcn:text",
+                    "className": "truncate font-mono",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "text"
+                      }
+                    }
+                  },
+                  {
+                    "id": "dataset-entry-remove",
+                    "part": "shadcn:button",
+                    "className": "h-6 px-1.5 text-[10px]",
+                    "props": {
+                      "variant": "ghost",
+                      "size": "sm",
+                      "label": {
+                        "$t": "studio:datasetRemove"
+                      }
+                    },
+                    "bind": {
+                      "disabled": {
+                        "derive": "toolbar-view",
+                        "select": "readOnly"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "patch-node",
+                            "args": {
+                              "op": "data",
+                              "name": {
+                                "$item": "name"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "dataset-add-row",
+            "part": "shadcn:stack",
+            "className": "grid grid-cols-[1fr_1fr_auto]",
+            "props": {
+              "gap": "1.5"
+            },
+            "children": [
+              {
+                "id": "dataset-key",
+                "part": "shadcn:input",
+                "className": "h-7 px-2 text-xs",
+                "aria": {
+                  "label": {
+                    "$t": "studio:datasetKey"
+                  }
+                },
+                "props": {
+                  "placeholder": {
+                    "$t": "studio:datasetKey"
+                  },
+                  "testId": "dataset-key"
+                },
+                "bind": {
+                  "value": {
+                    "store": "ui",
+                    "select": "datasetDraftKey"
+                  },
+                  "disabled": {
+                    "derive": "toolbar-view",
+                    "select": "readOnly"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "datasetDraftKey"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "dataset-value",
+                "part": "shadcn:input",
+                "className": "h-7 px-2 text-xs",
+                "aria": {
+                  "label": {
+                    "$t": "studio:datasetValue"
+                  }
+                },
+                "props": {
+                  "placeholder": {
+                    "$t": "studio:datasetValue"
+                  },
+                  "testId": "dataset-value"
+                },
+                "bind": {
+                  "value": {
+                    "store": "ui",
+                    "select": "datasetDraftValue"
+                  },
+                  "disabled": {
+                    "derive": "toolbar-view",
+                    "select": "readOnly"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "datasetDraftValue"
+                        },
+                        "value": {
+                          "$event": true
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "dataset-add",
+                "part": "shadcn:button",
+                "className": "h-7 text-[11px]",
+                "props": {
+                  "variant": "outline",
+                  "size": "sm",
+                  "label": {
+                    "$t": "studio:datasetAdd"
+                  },
+                  "testId": "dataset-add"
+                },
+                "bind": {
+                  "disabled": {
+                    "derive": "dataset-view",
+                    "select": "datasetAddDisabled"
+                  }
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "datasetDraftKey"
+                        },
+                        "value": ""
+                      },
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "datasetDraftValue"
+                        },
+                        "value": ""
+                      },
+                      {
+                        "effect": "patch-node",
+                        "args": {
+                          "op": "data",
+                          "name": {
+                            "derive": "dataset-view",
+                            "select": "datasetDraftName"
+                          },
+                          "value": {
+                            "derive": "dataset-view",
+                            "select": "datasetDraftValue"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "boundary-editor",
+        "part": "shadcn:stack",
+        "className": "rounded-md border border-border bg-card p-2 text-xs",
+        "data": {
+          "testid": "boundary-section"
+        },
+        "when": {
+          "derive": "boundary-view",
+          "select": "hasNode"
+        },
+        "props": {
+          "gap": "2"
+        },
+        "children": [
+          {
+            "id": "boundary-toggle",
+            "part": "shadcn:switch",
+            "className": "text-[11px] font-medium",
+            "props": {
+              "size": "sm",
+              "testId": "boundary-toggle",
+              "label": {
+                "$t": "studio:boundaryEnabled"
+              }
+            },
+            "bind": {
+              "checked": {
+                "derive": "boundary-view",
+                "select": "enabled"
+              },
+              "disabled": {
+                "derive": "toolbar-view",
+                "select": "readOnly"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "effect": "patch-node",
+                    "args": {
+                      "op": "boundary",
+                      "boundary": {
+                        "derive": "boundary-view",
+                        "select": "toggledBoundary"
+                      },
+                      "immediate": true
+                    }
+                  },
+                  {
+                    "set": {
+                      "store": "ui",
+                      "select": "boundaryDraft"
+                    },
+                    "value": {
+                      "nodeId": "",
+                      "field": "",
+                      "text": ""
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "boundary-fields",
+            "part": "shadcn:stack",
+            "when": {
+              "derive": "boundary-view",
+              "select": "enabled"
+            },
+            "props": {
+              "gap": "1.5"
+            },
+            "children": [
+              {
+                "id": "boundary-fallback-text-field",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "1"
+                },
+                "children": [
+                  {
+                    "id": "boundary-fallback-text-label",
+                    "part": "shadcn:text",
+                    "className": "text-[10px] text-muted-foreground",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$t": "studio:boundaryFallbackText"
+                      }
+                    }
+                  },
+                  {
+                    "id": "boundary-fallback-text-input",
+                    "part": "shadcn:input",
+                    "className": "h-7 text-[11px]",
+                    "aria": {
+                      "label": {
+                        "$t": "studio:boundaryFallbackText"
+                      }
+                    },
+                    "props": {
+                      "testId": "boundary-fallback-text-input",
+                      "placeholder": {
+                        "$t": "studio:boundaryFallbackTextHint"
+                      }
+                    },
+                    "bind": {
+                      "value": {
+                        "derive": "boundary-view",
+                        "select": "fallbackTextValue"
+                      },
+                      "disabled": {
+                        "derive": "toolbar-view",
+                        "select": "readOnly"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "boundaryDraft"
+                            },
+                            "value": {
+                              "nodeId": {
+                                "derive": "boundary-view",
+                                "select": "nodeId"
+                              },
+                              "field": "fallbackText",
+                              "text": {
+                                "$event": true
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "blur": {
+                        "steps": [
+                          {
+                            "when": {
+                              "derive": "boundary-view",
+                              "select": "draftChanged"
+                            },
+                            "effect": "patch-node",
+                            "args": {
+                              "op": "boundary",
+                              "boundary": {
+                                "derive": "boundary-view",
+                                "select": "draftBoundary"
+                              }
+                            }
+                          },
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "boundaryDraft"
+                            },
+                            "value": {
+                              "nodeId": "",
+                              "field": "",
+                              "text": ""
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "boundary-fallback-field",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "1"
+                },
+                "children": [
+                  {
+                    "id": "boundary-fallback-label",
+                    "part": "shadcn:text",
+                    "className": "text-[10px] text-muted-foreground",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$t": "studio:boundaryFallback"
+                      }
+                    }
+                  },
+                  {
+                    "id": "boundary-fallback-input",
+                    "part": "shadcn:input",
+                    "className": "h-7 font-mono text-[11px]",
+                    "aria": {
+                      "label": {
+                        "$t": "studio:boundaryFallback"
+                      }
+                    },
+                    "props": {
+                      "testId": "boundary-fallback-input",
+                      "placeholder": {
+                        "$t": "studio:boundaryFallbackHint"
+                      }
+                    },
+                    "bind": {
+                      "value": {
+                        "derive": "boundary-view",
+                        "select": "fallbackValue"
+                      },
+                      "disabled": {
+                        "derive": "toolbar-view",
+                        "select": "readOnly"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "boundaryDraft"
+                            },
+                            "value": {
+                              "nodeId": {
+                                "derive": "boundary-view",
+                                "select": "nodeId"
+                              },
+                              "field": "fallback",
+                              "text": {
+                                "$event": true
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "blur": {
+                        "steps": [
+                          {
+                            "when": {
+                              "derive": "boundary-view",
+                              "select": "draftChanged"
+                            },
+                            "effect": "patch-node",
+                            "args": {
+                              "op": "boundary",
+                              "boundary": {
+                                "derive": "boundary-view",
+                                "select": "draftBoundary"
+                              }
+                            }
+                          },
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "boundaryDraft"
+                            },
+                            "value": {
+                              "nodeId": "",
+                              "field": "",
+                              "text": ""
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "boundary-reset-on-field",
+                "part": "shadcn:stack",
+                "props": {
+                  "gap": "1"
+                },
+                "children": [
+                  {
+                    "id": "boundary-reset-on-label",
+                    "part": "shadcn:text",
+                    "className": "text-[10px] text-muted-foreground",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$t": "studio:boundaryResetOn"
+                      }
+                    }
+                  },
+                  {
+                    "id": "boundary-reset-on-input",
+                    "part": "shadcn:input",
+                    "className": "h-7 font-mono text-[11px]",
+                    "aria": {
+                      "label": {
+                        "$t": "studio:boundaryResetOn"
+                      }
+                    },
+                    "props": {
+                      "testId": "boundary-reset-on-input",
+                      "placeholder": {
+                        "$t": "studio:boundaryResetOnHint"
+                      }
+                    },
+                    "bind": {
+                      "value": {
+                        "derive": "boundary-view",
+                        "select": "resetOnValue"
+                      },
+                      "disabled": {
+                        "derive": "toolbar-view",
+                        "select": "readOnly"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "boundaryDraft"
+                            },
+                            "value": {
+                              "nodeId": {
+                                "derive": "boundary-view",
+                                "select": "nodeId"
+                              },
+                              "field": "resetOn",
+                              "text": {
+                                "$event": true
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "blur": {
+                        "steps": [
+                          {
+                            "when": {
+                              "derive": "boundary-view",
+                              "select": "draftChanged"
+                            },
+                            "effect": "patch-node",
+                            "args": {
+                              "op": "boundary",
+                              "boundary": {
+                                "derive": "boundary-view",
+                                "select": "draftBoundary"
+                              }
+                            }
+                          },
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "boundaryDraft"
+                            },
+                            "value": {
+                              "nodeId": "",
+                              "field": "",
+                              "text": ""
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "layer-extras-editor",
+        "part": "",
+        "fragment": "layer-extras-editor"
+      }
+    ]
+  }
+}

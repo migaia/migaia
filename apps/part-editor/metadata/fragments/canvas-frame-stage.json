@@ -1,0 +1,590 @@
+{
+  "id": "canvas-frame-stage",
+  "title": {
+    "zh": "画布舞台",
+    "en": "Canvas frame stage"
+  },
+  "root": {
+    "id": "canvas-frame-stage",
+    "part": "shadcn:stack",
+    "className": "relative min-h-0 flex-1 overflow-auto",
+    "props": {
+      "direction": "row",
+      "justify": "start",
+      "align": "stretch",
+      "gap": "0",
+      "padding": "3"
+    },
+    "children": [
+      {
+        "id": "canvas-device-frame",
+        "part": "shadcn:stack",
+        "data": {
+          "device-width": {
+            "derive": "canvas-view",
+            "select": "deviceKey"
+          }
+        },
+        "props": {
+          "gap": "0",
+          "testId": "canvas-device-frame"
+        },
+        "bind": {
+          "className": {
+            "derive": "canvas-view",
+            "select": "frameClass"
+          }
+        },
+        "children": [
+          {
+            "id": "canvas-frame-head",
+            "part": "shadcn:stack",
+            "className": "h-7 shrink-0 border-b border-border bg-muted/50 px-3 text-[11px] text-muted-foreground",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "gap": "1.5"
+            },
+            "children": [
+              {
+                "id": "canvas-frame-dot-1",
+                "part": "shadcn:stack",
+                "className": "size-2 rounded-full bg-border",
+                "aria": {
+                  "hidden": true
+                }
+              },
+              {
+                "id": "canvas-frame-dot-2",
+                "part": "shadcn:stack",
+                "className": "size-2 rounded-full bg-border",
+                "aria": {
+                  "hidden": true
+                }
+              },
+              {
+                "id": "canvas-frame-dot-3",
+                "part": "shadcn:stack",
+                "className": "size-2 rounded-full bg-border",
+                "aria": {
+                  "hidden": true
+                }
+              },
+              {
+                "id": "canvas-frame-label",
+                "part": "shadcn:text",
+                "className": "ml-2 truncate font-mono",
+                "props": {
+                  "variant": "inherit"
+                },
+                "bind": {
+                  "text": {
+                    "derive": "canvas-view",
+                    "select": "frameLabel"
+                  }
+                }
+              },
+              {
+                "id": "canvas-selection-toolbar",
+                "part": "shadcn:stack",
+                "className": "relative ml-auto rounded border border-border bg-popover px-0.5",
+                "when": {
+                  "derive": "canvas-view",
+                  "select": "hasToolbar"
+                },
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "gap": "0",
+                  "testId": "canvas-selection-toolbar"
+                },
+                "children": [
+                  {
+                    "id": "canvas-tools",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "direction": "row",
+                      "align": "center",
+                      "gap": "0"
+                    },
+                    "template": {
+                      "rows": {
+                        "derive": "canvas-view",
+                        "select": "tools"
+                      },
+                      "itemKey": "key"
+                    },
+                    "children": [
+                      {
+                        "id": "canvas-tool-tip",
+                        "part": "shadcn:tooltip",
+                        "children": [
+                          {
+                            "id": "canvas-tool-trigger",
+                            "part": "shadcn:tooltip-trigger",
+                            "children": [
+                              {
+                                "id": "canvas-tool-button",
+                                "part": "shadcn:button",
+                                "aria": {
+                                  "label": {
+                                    "$item": "label"
+                                  },
+                                  "pressed": {
+                                    "$item": "ariaPressed"
+                                  }
+                                },
+                                "data": {
+                                  "action": {
+                                    "$item": "action"
+                                  }
+                                },
+                                "props": {
+                                  "size": "sm",
+                                  "variant": {
+                                    "$item": "variant"
+                                  },
+                                  "className": {
+                                    "$item": "className"
+                                  },
+                                  "testId": {
+                                    "$item": "testId"
+                                  },
+                                  "disabled": {
+                                    "$item": "disabled"
+                                  },
+                                  "label": {
+                                    "$item": "mark"
+                                  }
+                                },
+                                "on": {
+                                  "press": {
+                                    "steps": [
+                                      {
+                                        "when": {
+                                          "$eq": [
+                                            {
+                                              "$item": "action"
+                                            },
+                                            "move-up"
+                                          ]
+                                        },
+                                        "effect": "structure-op",
+                                        "args": {
+                                          "op": "move",
+                                          "delta": -1
+                                        }
+                                      },
+                                      {
+                                        "when": {
+                                          "$eq": [
+                                            {
+                                              "$item": "action"
+                                            },
+                                            "move-down"
+                                          ]
+                                        },
+                                        "effect": "structure-op",
+                                        "args": {
+                                          "op": "move",
+                                          "delta": 1
+                                        }
+                                      },
+                                      {
+                                        "when": {
+                                          "$eq": [
+                                            {
+                                              "$item": "action"
+                                            },
+                                            "duplicate"
+                                          ]
+                                        },
+                                        "effect": "structure-op",
+                                        "args": {
+                                          "op": "copy"
+                                        }
+                                      },
+                                      {
+                                        "when": {
+                                          "$eq": [
+                                            {
+                                              "$item": "action"
+                                            },
+                                            "wrap-fragment"
+                                          ]
+                                        },
+                                        "set": {
+                                          "store": "ui",
+                                          "select": "fragmentDraft"
+                                        },
+                                        "value": {
+                                          "zh": "",
+                                          "en": "",
+                                          "id": "",
+                                          "idEdited": false
+                                        }
+                                      },
+                                      {
+                                        "when": {
+                                          "$eq": [
+                                            {
+                                              "$item": "action"
+                                            },
+                                            "wrap-fragment"
+                                          ]
+                                        },
+                                        "set": {
+                                          "store": "ui",
+                                          "select": "fragmentSaveOpen"
+                                        },
+                                        "value": true
+                                      },
+                                      {
+                                        "when": {
+                                          "$eq": [
+                                            {
+                                              "$item": "action"
+                                            },
+                                            "overlay-preview"
+                                          ]
+                                        },
+                                        "set": {
+                                          "store": "ui",
+                                          "select": "overlayPreview"
+                                        },
+                                        "value": {
+                                          "derive": "canvas-view",
+                                          "select": "overlayNext"
+                                        }
+                                      },
+                                      {
+                                        "when": {
+                                          "$eq": [
+                                            {
+                                              "$item": "action"
+                                            },
+                                            "delete"
+                                          ]
+                                        },
+                                        "effect": "remove-node"
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "canvas-tool-tip-content",
+                            "part": "shadcn:tooltip-content",
+                            "className": "flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left",
+                            "props": {
+                              "side": "bottom"
+                            },
+                            "children": [
+                              {
+                                "id": "canvas-tool-tip-head",
+                                "part": "shadcn:stack",
+                                "className": "w-full font-medium",
+                                "props": {
+                                  "direction": "row",
+                                  "justify": "between",
+                                  "gap": "2"
+                                },
+                                "children": [
+                                  {
+                                    "id": "canvas-tool-tip-name",
+                                    "part": "shadcn:text",
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$item": "label"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "canvas-tool-tip-keys",
+                                    "part": "shadcn:kbd",
+                                    "className": "rounded bg-background/15 px-1 py-0.5 font-mono text-[10px] leading-none",
+                                    "when": {
+                                      "$item": "hasKeys"
+                                    },
+                                    "props": {
+                                      "keys": {
+                                        "$item": "keys"
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "canvas-tool-tip-desc",
+                                "part": "shadcn:text",
+                                "className": "text-[11px] leading-snug opacity-85",
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$item": "description"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "canvas-tool-tip-reason",
+                                "part": "shadcn:text",
+                                "className": "text-[11px] leading-snug text-amber-300",
+                                "when": {
+                                  "$item": "hasReason"
+                                },
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$item": "reason"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "canvas-menu",
+            "part": "shadcn:context-menu",
+            "className": "relative flex min-h-0 flex-1 overflow-hidden",
+            "bind": {
+              "items": {
+                "derive": "outline-view",
+                "select": "selectedMenuItems"
+              }
+            },
+            "on": {
+              "select": {
+                "steps": [
+                  {
+                    "when": {
+                      "$eq": [
+                        {
+                          "$event": true
+                        },
+                        "move-up"
+                      ]
+                    },
+                    "effect": "structure-op",
+                    "args": {
+                      "op": "move",
+                      "delta": -1
+                    }
+                  },
+                  {
+                    "when": {
+                      "$eq": [
+                        {
+                          "$event": true
+                        },
+                        "move-down"
+                      ]
+                    },
+                    "effect": "structure-op",
+                    "args": {
+                      "op": "move",
+                      "delta": 1
+                    }
+                  },
+                  {
+                    "when": {
+                      "$eq": [
+                        {
+                          "$event": true
+                        },
+                        "duplicate"
+                      ]
+                    },
+                    "effect": "structure-op",
+                    "args": {
+                      "op": "copy"
+                    }
+                  },
+                  {
+                    "when": {
+                      "$eq": [
+                        {
+                          "$event": true
+                        },
+                        "wrap-fragment"
+                      ]
+                    },
+                    "set": {
+                      "store": "ui",
+                      "select": "fragmentDraft"
+                    },
+                    "value": {
+                      "zh": "",
+                      "en": "",
+                      "id": "",
+                      "idEdited": false
+                    }
+                  },
+                  {
+                    "when": {
+                      "$eq": [
+                        {
+                          "$event": true
+                        },
+                        "wrap-fragment"
+                      ]
+                    },
+                    "set": {
+                      "store": "ui",
+                      "select": "fragmentSaveOpen"
+                    },
+                    "value": true
+                  },
+                  {
+                    "when": {
+                      "$eq": [
+                        {
+                          "$event": true
+                        },
+                        "multi-select"
+                      ]
+                    },
+                    "effect": "structure-op",
+                    "args": {
+                      "op": "toggle-multi-select"
+                    }
+                  },
+                  {
+                    "when": {
+                      "$eq": [
+                        {
+                          "$event": true
+                        },
+                        "delete"
+                      ]
+                    },
+                    "effect": "remove-node"
+                  }
+                ]
+              }
+            },
+            "slots": {
+              "trigger": {
+                "id": "canvas-surface",
+                "part": "shadcn:stack",
+                "className": "relative min-h-0 flex-1 overflow-hidden",
+                "children": [
+                  {
+                    "id": "canvas-stage",
+                    "part": "studio:canvas",
+                    "props": {
+                      "waitingLabel": {
+                        "$t": "studio:previewWaiting"
+                      }
+                    },
+                    "boundary": {
+                      "fallbackText": "Preview canvas failed to render"
+                    },
+                    "hooks": [
+                      {
+                        "use": "canvas-overlay",
+                        "as": "overlay"
+                      }
+                    ],
+                    "bind": {
+                      "overlay": {
+                        "hook": "overlay"
+                      },
+                      "src": {
+                        "derive": "toolbar-view",
+                        "select": "previewUrl"
+                      },
+                      "frameKey": {
+                        "store": "ui",
+                        "select": "frameKey"
+                      },
+                      "selectMode": {
+                        "store": "ui",
+                        "select": "selectMode"
+                      },
+                      "dragPart": {
+                        "store": "draft",
+                        "select": "dragPart"
+                      },
+                      "selected": {
+                        "store": "draft",
+                        "select": "selected"
+                      },
+                      "hovered": {
+                        "store": "draft",
+                        "select": "hovered"
+                      },
+                      "page": {
+                        "store": "draft",
+                        "select": "page"
+                      },
+                      "units": {
+                        "derive": "toolbar-view",
+                        "select": "units"
+                      },
+                      "previewState": {
+                        "store": "ui",
+                        "select": "previewState"
+                      },
+                      "writePhase": {
+                        "derive": "toolbar-view",
+                        "select": "statusPhase"
+                      },
+                      "locale": {
+                        "store": "ui",
+                        "select": "locale"
+                      },
+                      "overlayPreview": {
+                        "store": "ui",
+                        "select": "overlayPreview"
+                      }
+                    },
+                    "on": {
+                      "select": "select-node",
+                      "hover": "hover-node",
+                      "dropPart": "insert-node",
+                      "moveFree": "move-free-node",
+                      "paint": "record-paint",
+                      "overlayClosed": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "overlayPreview"
+                            },
+                            "value": ""
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "canvas-dot-grid",
+                    "part": "shadcn:stack",
+                    "className": "pointer-events-none absolute inset-0 bg-[radial-gradient(circle,currentColor_1px,transparent_1px)] bg-[length:8px_8px] text-border/60 opacity-45",
+                    "when": {
+                      "store": "ui",
+                      "select": "showGrid"
+                    },
+                    "props": {
+                      "testId": "editor-dot-grid"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "id": "bar-open-app-off-tip",
+  "title": {
+    "zh": "打开应用不可用提示",
+    "en": "Bar open app off tip"
+  },
+  "root": {
+    "id": "bar-open-app-off-tip",
+    "part": "shadcn:tooltip",
+    "when": {
+      "derive": "editor-bar-view",
+      "select": "noOpenUrl"
+    },
+    "children": [
+      {
+        "id": "bar-open-app-off-trigger",
+        "part": "shadcn:tooltip-trigger",
+        "children": [
+          {
+            "id": "bar-open-app-off-button",
+            "part": "shadcn:button",
+            "className": "h-8 rounded-[6px] px-2.5 text-xs",
+            "props": {
+              "variant": "outline",
+              "disabled": true,
+              "label": {
+                "$t": "studio:openApp"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "bar-open-app-off-tip-content",
+        "part": "shadcn:tooltip-content",
+        "className": "flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left",
+        "props": {
+          "side": "bottom"
+        },
+        "children": [
+          {
+            "id": "bar-open-app-off-tip-head",
+            "part": "shadcn:stack",
+            "className": "w-full font-medium",
+            "props": {
+              "direction": "row",
+              "justify": "between",
+              "gap": "2"
+            },
+            "children": [
+              {
+                "id": "bar-open-app-off-tip-name",
+                "part": "shadcn:text",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "studio:openApp"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "bar-open-app-off-tip-desc",
+            "part": "shadcn:text",
+            "className": "text-[11px] leading-snug opacity-85",
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$t": "studio:openAppDesc"
+              }
+            }
+          },
+          {
+            "id": "bar-open-app-off-tip-reason",
+            "part": "shadcn:text",
+            "className": "text-[11px] leading-snug text-amber-300",
+            "when": {
+              "derive": "editor-bar-view",
+              "select": "noOpenUrl"
+            },
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$t": "studio:openAppUnavailable"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

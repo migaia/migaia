@@ -1,0 +1,311 @@
+{
+  "id": "region-scale",
+  "title": {
+    "zh": "区域缩放",
+    "en": "Region scale"
+  },
+  "root": {
+    "id": "region-scale",
+    "part": "shadcn:stack",
+    "className": "min-w-0 border-t border-border/60 pt-2",
+    "props": {
+      "gap": "1.5"
+    },
+    "when": {
+      "derive": "designer-view",
+      "select": "isScale"
+    },
+    "children": [
+      {
+        "id": "region-scale-label",
+        "part": "shadcn:text",
+        "className": "truncate text-[10px] text-muted-foreground",
+        "props": {
+          "variant": "inherit"
+        },
+        "bind": {
+          "text": {
+            "$t": "studio:scaleAxis"
+          }
+        }
+      },
+      {
+        "id": "region-scale-axes",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "row",
+          "gap": "1.5"
+        },
+        "aria": {
+          "role": "group",
+          "label": {
+            "$t": "studio:scaleAxis"
+          }
+        },
+        "template": {
+          "rows": {
+            "derive": "designer-view",
+            "select": "axisRows"
+          },
+          "itemKey": "key"
+        },
+        "children": [
+          {
+            "id": "region-scale-axis",
+            "part": "shadcn:button",
+            "props": {
+              "size": "sm"
+            },
+            "className": "h-7 flex-1 text-[11px]",
+            "aria": {
+              "pressed": {
+                "$item": "pressed"
+              }
+            },
+            "bind": {
+              "label": {
+                "$item": "label"
+              },
+              "variant": {
+                "$item": "variant"
+              },
+              "testId": {
+                "$item": "testId"
+              },
+              "disabled": {
+                "derive": "toolbar-view",
+                "select": "readOnly"
+              }
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "designer-write",
+                    "args": {
+                      "type": "scale",
+                      "id": {
+                        "derive": "designer-view",
+                        "select": "regionId"
+                      },
+                      "axis": {
+                        "$item": "axis"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "region-scale-sizes",
+        "part": "shadcn:stack",
+        "className": "grid grid-cols-2 gap-1.5",
+        "template": {
+          "rows": {
+            "derive": "designer-view",
+            "select": "scaleRows"
+          },
+          "itemKey": "key"
+        },
+        "children": [
+          {
+            "id": "region-scale-sizes-field",
+            "part": "shadcn:stack",
+            "className": "min-w-0",
+            "props": {
+              "gap": "1"
+            },
+            "children": [
+              {
+                "id": "region-scale-sizes-label",
+                "part": "shadcn:text",
+                "className": "truncate text-[10px] text-muted-foreground",
+                "props": {
+                  "variant": "inherit"
+                },
+                "bind": {
+                  "text": {
+                    "$item": "label"
+                  }
+                }
+              },
+              {
+                "id": "region-scale-sizes-input",
+                "part": "shadcn:input",
+                "className": "h-7 min-w-0 px-2 text-xs",
+                "aria": {
+                  "label": {
+                    "$item": "label"
+                  }
+                },
+                "bind": {
+                  "testId": {
+                    "$item": "testId"
+                  },
+                  "type": {
+                    "$item": "type"
+                  },
+                  "value": {
+                    "$item": "value"
+                  },
+                  "disabled": {
+                    "derive": "toolbar-view",
+                    "select": "readOnly"
+                  }
+                },
+                "on": {
+                  "change": {
+                    "steps": [
+                      {
+                        "effect": "designer-field",
+                        "args": {
+                          "key": {
+                            "$item": "key"
+                          },
+                          "text": {
+                            "$event": true
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "blur": {
+                    "steps": [
+                      {
+                        "when": {
+                          "$eq": [
+                            {
+                              "$item": "commitKind"
+                            },
+                            "write"
+                          ]
+                        },
+                        "effect": "designer-write",
+                        "args": {
+                          "$item": "commitAction"
+                        }
+                      },
+                      {
+                        "when": {
+                          "$eq": [
+                            {
+                              "$item": "commitKind"
+                            },
+                            "names"
+                          ]
+                        },
+                        "effect": "designer-save",
+                        "args": {
+                          "type": "names",
+                          "zh": {
+                            "$item": "commitZh"
+                          },
+                          "en": {
+                            "$item": "commitEn"
+                          }
+                        }
+                      },
+                      {
+                        "when": {
+                          "$eq": [
+                            {
+                              "$item": "commitKind"
+                            },
+                            "confirm"
+                          ]
+                        },
+                        "set": {
+                          "store": "designer",
+                          "select": "removal"
+                        },
+                        "value": {
+                          "$item": "commitRemoval"
+                        }
+                      },
+                      {
+                        "effect": "designer-field",
+                        "args": {
+                          "key": {
+                            "$item": "key"
+                          },
+                          "text": null
+                        }
+                      }
+                    ]
+                  },
+                  "submit": {
+                    "steps": [
+                      {
+                        "when": {
+                          "$eq": [
+                            {
+                              "$item": "commitKind"
+                            },
+                            "write"
+                          ]
+                        },
+                        "effect": "designer-write",
+                        "args": {
+                          "$item": "commitAction"
+                        }
+                      },
+                      {
+                        "when": {
+                          "$eq": [
+                            {
+                              "$item": "commitKind"
+                            },
+                            "names"
+                          ]
+                        },
+                        "effect": "designer-save",
+                        "args": {
+                          "type": "names",
+                          "zh": {
+                            "$item": "commitZh"
+                          },
+                          "en": {
+                            "$item": "commitEn"
+                          }
+                        }
+                      },
+                      {
+                        "when": {
+                          "$eq": [
+                            {
+                              "$item": "commitKind"
+                            },
+                            "confirm"
+                          ]
+                        },
+                        "set": {
+                          "store": "designer",
+                          "select": "removal"
+                        },
+                        "value": {
+                          "$item": "commitRemoval"
+                        }
+                      },
+                      {
+                        "effect": "designer-field",
+                        "args": {
+                          "key": {
+                            "$item": "key"
+                          },
+                          "text": null
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

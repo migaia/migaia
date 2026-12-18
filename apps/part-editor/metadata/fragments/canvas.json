@@ -1,0 +1,200 @@
+{
+  "id": "canvas",
+  "title": {
+    "zh": "画布",
+    "en": "Canvas"
+  },
+  "root": {
+    "id": "canvas",
+    "part": "shadcn:stack",
+    "className": "relative min-h-0 flex-1 overflow-hidden bg-muted/35",
+    "props": {
+      "gap": "0",
+      "element": "main"
+    },
+    "children": [
+      {
+        "id": "canvas-rulers",
+        "part": "shadcn:stack",
+        "className": "h-5 shrink-0 overflow-hidden border-b border-border/70 bg-sidebar/70 px-6 font-mono text-[9px] text-muted-foreground/75 select-none",
+        "aria": {
+          "hidden": true
+        },
+        "props": {
+          "direction": "row",
+          "justify": "between",
+          "align": "center",
+          "gap": "0",
+          "testId": "canvas-rulers"
+        },
+        "template": {
+          "rows": {
+            "derive": "canvas-view",
+            "select": "rulers"
+          },
+          "itemKey": "key"
+        },
+        "children": [
+          {
+            "id": "canvas-ruler-tick",
+            "part": "shadcn:text",
+            "className": "shrink-0",
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$item": "text"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "canvas-readonly",
+        "part": "shadcn:stack",
+        "className": "shrink-0 border-b border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-800 dark:text-amber-300",
+        "when": {
+          "derive": "canvas-view",
+          "select": "readOnly"
+        },
+        "aria": {
+          "role": "status"
+        },
+        "props": {
+          "direction": "row",
+          "justify": "center",
+          "align": "center",
+          "gap": "2",
+          "testId": "editor-readonly-banner"
+        },
+        "children": [
+          {
+            "id": "canvas-readonly-text",
+            "part": "shadcn:text",
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$t": "studio:readOnlyHint"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "canvas-frame-stage",
+        "part": "",
+        "fragment": "canvas-frame-stage"
+      },
+      {
+        "id": "canvas-breadcrumbs",
+        "part": "shadcn:stack",
+        "className": "h-7 shrink-0 overflow-x-auto border-t border-border bg-sidebar/80 px-3 font-mono text-[11px] text-muted-foreground",
+        "props": {
+          "direction": "row",
+          "align": "center",
+          "gap": "1",
+          "testId": "canvas-breadcrumbs"
+        },
+        "children": [
+          {
+            "id": "canvas-page-crumb",
+            "part": "shadcn:text",
+            "when": {
+              "$not": {
+                "derive": "canvas-view",
+                "select": "hasPath"
+              }
+            },
+            "props": {
+              "variant": "inherit"
+            },
+            "bind": {
+              "text": {
+                "derive": "canvas-view",
+                "select": "pageCrumb"
+              }
+            }
+          },
+          {
+            "id": "canvas-crumbs",
+            "part": "shadcn:stack",
+            "when": {
+              "derive": "canvas-view",
+              "select": "hasPath"
+            },
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "gap": "1"
+            },
+            "template": {
+              "rows": {
+                "derive": "canvas-view",
+                "select": "breadcrumbs"
+              },
+              "itemKey": "key"
+            },
+            "children": [
+              {
+                "id": "canvas-crumb",
+                "part": "shadcn:stack",
+                "className": "shrink-0",
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "gap": "1"
+                },
+                "children": [
+                  {
+                    "id": "canvas-crumb-separator",
+                    "part": "shadcn:text",
+                    "when": {
+                      "$item": "showSeparator"
+                    },
+                    "aria": {
+                      "hidden": true
+                    },
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "separator"
+                      }
+                    }
+                  },
+                  {
+                    "id": "canvas-crumb-button",
+                    "part": "shadcn:button",
+                    "props": {
+                      "size": "sm",
+                      "variant": "ghost",
+                      "className": {
+                        "$item": "className"
+                      },
+                      "label": {
+                        "$item": "id"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "select-node",
+                            "args": {
+                              "id": {
+                                "$item": "id"
+                              },
+                              "scroll": true
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

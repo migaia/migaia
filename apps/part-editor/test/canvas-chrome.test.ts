@@ -4,12 +4,12 @@
  * each action's disabled reason and the overlay-preview toggle, and the selection breadcrumbs
  * through slot owners. Every toolbar button sits in a tooltip and keeps its action and test id.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeCanvasView } from '../metadata/derives/canvas-view.ts'
 import { studioMessages } from '../metadata/messages/studio.ts'
 import { initial as uiInitial, type IUiState } from '../metadata/stores/ui.ts'
 import type { IPage, IState } from '../metadata/types.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Loose metadata node shape read from page JSON. */
 type IPageNode = {
@@ -74,7 +74,7 @@ function collectUntipped(node: unknown, inTip: boolean, out: string[]): string[]
 
 /** The editor page node tree. */
 const EDITOR_PAGE: unknown = JSON.parse(
-  readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+  readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
 )
 
 /** Dialog root part with an open prop and an open-change event, and a button part. */

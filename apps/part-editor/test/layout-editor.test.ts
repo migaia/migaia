@@ -5,7 +5,6 @@
  * selects; for every node the padding, margin and span selects. Every control sends one `{ field,
  * value }` edit that `apply-layout` turns into a layout patch.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeLayoutEditorView } from '../metadata/derives/layout-editor-view.ts'
 import { applyLayout } from '../metadata/effects/apply-layout.ts'
@@ -13,6 +12,7 @@ import { extractThemeSpacingTokens, readNodeLayoutView } from '../metadata/helpe
 import { layoutFieldPatch } from '../metadata/helpers/layout-field-patch.ts'
 import { initial as uiInitial } from '../metadata/stores/ui.ts'
 import type { INode, IPage, IState } from '../metadata/types.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Loose metadata node shape read from page JSON. */
 type IPageNode = {
@@ -45,7 +45,7 @@ function findNode(node: unknown, id: string): IPageNode | undefined {
 
 /** The editor page node tree. */
 const EDITOR_PAGE: unknown = JSON.parse(
-  readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+  readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
 )
 
 /** Project with a container stack part, a leaf button part and a theme with spacing tokens. */

@@ -4,11 +4,11 @@
  * card shows the typed text over the stored one until the stored one changes, names the store's
  * reducer, and opens the store source in the code panel so the reducer itself can be written.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeDataView } from '../metadata/derives/data-view.ts'
 import { nextStoreConfig } from '../metadata/helpers/store-config.ts'
 import type { IState } from '../metadata/types.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Project with a cart store that has a reducer and two actions, and a plain session store. */
 const STATE = {
@@ -69,7 +69,7 @@ describe('store actions', () => {
 
   it('edits actions and opens the store code from its card', () => {
     /** Editor page source. */
-    const source = readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+    const source = readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
     expect(source).toContain('"id": "store-card-actions"')
     expect(source).toContain('"id": "store-card-code"')
     expect(source).toMatch(/"effect": "open-behaviour-code",\s*"args": \{\s*"kind": "store"/)

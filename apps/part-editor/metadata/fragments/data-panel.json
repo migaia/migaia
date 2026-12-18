@@ -1,0 +1,250 @@
+{
+  "id": "data-panel",
+  "title": {
+    "zh": "数据面板",
+    "en": "Data panel"
+  },
+  "root": {
+    "id": "data-panel",
+    "part": "shadcn:stack",
+    "when": {
+      "$eq": [
+        {
+          "store": "ui",
+          "select": "tab"
+        },
+        "data"
+      ]
+    },
+    "children": [
+      {
+        "id": "unit-config-section",
+        "part": "",
+        "fragment": "unit-config-section"
+      },
+      {
+        "id": "create-unit-section",
+        "part": "",
+        "fragment": "create-unit-section"
+      },
+      {
+        "id": "assets-section",
+        "part": "",
+        "fragment": "assets-section"
+      },
+      {
+        "id": "stores-section",
+        "part": "shadcn:section",
+        "children": [
+          {
+            "id": "stores-section-title",
+            "part": "shadcn:section-title",
+            "props": {
+              "text": {
+                "$t": "studio:sectionStores"
+              }
+            }
+          },
+          {
+            "id": "store-list",
+            "part": "",
+            "fragment": "store-list"
+          },
+          {
+            "id": "new-store-group",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "2"
+            },
+            "children": [
+              {
+                "id": "new-store-label",
+                "part": "shadcn:text",
+                "props": {
+                  "text": {
+                    "$t": "studio:newStorePlaceholder"
+                  },
+                  "variant": "muted"
+                }
+              },
+              {
+                "id": "new-store-row",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "row",
+                  "gap": "2"
+                },
+                "children": [
+                  {
+                    "id": "new-store-input",
+                    "part": "shadcn:input",
+                    "className": "h-8 text-xs",
+                    "aria": {
+                      "label": {
+                        "$t": "studio:newStorePlaceholder"
+                      }
+                    },
+                    "props": {
+                      "placeholder": {
+                        "$t": "studio:newStoreExample"
+                      }
+                    },
+                    "bind": {
+                      "value": {
+                        "store": "project",
+                        "select": "newStoreId"
+                      }
+                    },
+                    "on": {
+                      "change": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "project",
+                              "select": "newStoreId"
+                            },
+                            "value": {
+                              "$event": true
+                            }
+                          },
+                          {
+                            "set": {
+                              "store": "project",
+                              "select": "storeMsg"
+                            },
+                            "value": ""
+                          }
+                        ]
+                      },
+                      "submit": {
+                        "steps": [
+                          {
+                            "effect": "save-store",
+                            "args": {
+                              "create": true
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "new-store-btn",
+                    "part": "shadcn:button",
+                    "props": {
+                      "label": {
+                        "$t": "studio:addStore"
+                      },
+                      "variant": "outline",
+                      "size": "default"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "save-store",
+                            "args": {
+                              "create": true
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "store-msg",
+            "part": "shadcn:text",
+            "props": {
+              "variant": "mono"
+            },
+            "bind": {
+              "text": {
+                "store": "project",
+                "select": "storeMsg"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "sources-section",
+        "part": "shadcn:section",
+        "children": [
+          {
+            "id": "sources-section-title",
+            "part": "shadcn:section-title",
+            "props": {
+              "text": {
+                "$t": "studio:sectionSources"
+              }
+            }
+          },
+          {
+            "id": "source-list",
+            "part": "shadcn:stack",
+            "template": {
+              "rows": {
+                "derive": "data-view",
+                "select": "sources"
+              },
+              "itemKey": "id"
+            },
+            "children": [
+              {
+                "id": "source-row",
+                "part": "studio:source-row",
+                "hooks": [
+                  {
+                    "use": "live-tick",
+                    "as": "ticker",
+                    "args": {
+                      "ms": 1000
+                    }
+                  }
+                ],
+                "props": {
+                  "item": {
+                    "$item": true
+                  }
+                },
+                "bind": {
+                  "tick": {
+                    "hook": "ticker",
+                    "field": "tick"
+                  },
+                  "locale": {
+                    "store": "ui",
+                    "select": "locale"
+                  }
+                },
+                "on": {
+                  "open": "open-source"
+                }
+              }
+            ]
+          },
+          {
+            "id": "request-form",
+            "part": "",
+            "fragment": "request-form"
+          }
+        ]
+      },
+      {
+        "id": "derives-section",
+        "part": "",
+        "fragment": "derives-section"
+      },
+      {
+        "id": "integrations-section",
+        "part": "",
+        "fragment": "integrations-section"
+      }
+    ],
+    "className": "min-w-0 max-w-full"
+  }
+}

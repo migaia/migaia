@@ -8,11 +8,11 @@
  *   `set-theme-token`, which keeps the value in the ui store and sets the CSS variable on the
  *   document root.
  */
-import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computeThemeTokenView } from '../metadata/derives/theme-token-view.ts'
 import { setThemeToken } from '../metadata/effects/set-theme-token.ts'
 import { initial as uiInitial, type IUiState } from '../metadata/stores/ui.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Loose metadata node shape read from page JSON. */
 type IPageNode = {
@@ -50,7 +50,7 @@ function findNode(node: unknown, id: string): IPageNode | undefined {
 
 /** The editor page node tree. */
 const EDITOR_PAGE: unknown = JSON.parse(
-  readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+  readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
 )
 
 /** Inspector sections in page order, with the selection flag of the ones that can be empty. */

@@ -8,13 +8,14 @@
  * by a container, so an agent that edits the addressed node edits the control itself.
  */
 import { spawn, type ChildProcess } from 'node:child_process'
-import { mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs'
+import { mkdtempSync, realpathSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, type Browser } from 'playwright'
 import { afterAll, describe, expect, it } from 'vitest'
 import { EditorServer } from '../src/server.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Monorepo root. */
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
@@ -221,7 +222,7 @@ describe('A11 dev editor control scan', () => {
     await page.locator('[data-outline-node]').first().waitFor({ state: 'visible', timeout: 60_000 })
 
     /** Editor nodes that own other nodes. */
-    const containers = containerIds(JSON.parse(readFileSync(EDITOR_PAGE, 'utf8')).root, new Set())
+    const containers = containerIds(JSON.parse(readComposed(EDITOR_PAGE)).root, new Set())
     /** Each control as `<tag>#<test id>` with the address of its nearest addressed element. */
     const owners = await page.$$eval(CONTROLS, (elements) =>
       elements.map((element) => ({

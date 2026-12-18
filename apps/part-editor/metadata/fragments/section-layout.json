@@ -1,0 +1,125 @@
+{
+  "id": "section-layout",
+  "title": {
+    "zh": "布局设置",
+    "en": "Section layout"
+  },
+  "root": {
+    "id": "section-layout",
+    "when": {
+      "derive": "selection",
+      "select": "hasSelection"
+    },
+    "part": "shadcn:collapsible",
+    "className": "flex min-w-0 max-w-full flex-col gap-2 rounded-lg border border-border bg-card p-2.5 text-xs",
+    "props": {
+      "defaultOpen": true,
+      "testId": "inspector-section-layout"
+    },
+    "children": [
+      {
+        "id": "section-layout-title",
+        "part": "shadcn:collapsible-trigger",
+        "className": "px-0 py-0.5 text-[11px] font-semibold text-foreground hover:bg-transparent",
+        "props": {
+          "text": {
+            "$t": "studio:sectionLayout"
+          },
+          "testId": "section-title"
+        }
+      },
+      {
+        "id": "section-layout-body",
+        "part": "shadcn:collapsible-content",
+        "className": "flex min-w-0 max-w-full flex-col gap-2",
+        "children": [
+          {
+            "id": "layout-editor",
+            "part": "",
+            "fragment": "layout-editor"
+          },
+          {
+            "id": "free-box-row",
+            "part": "shadcn:stack",
+            "when": {
+              "derive": "selection",
+              "select": "parentFree"
+            },
+            "children": [
+              {
+                "id": "free-box-fields",
+                "part": "shadcn:stack",
+                "className": "grid grid-cols-4 gap-1",
+                "template": {
+                  "rows": {
+                    "derive": "selection",
+                    "select": "freeBoxRows"
+                  },
+                  "itemKey": "axis"
+                },
+                "children": [
+                  {
+                    "id": "free-box-field",
+                    "part": "shadcn:stack",
+                    "className": "gap-0.5",
+                    "children": [
+                      {
+                        "id": "free-box-axis",
+                        "part": "shadcn:text",
+                        "className": "font-mono text-[10px] text-muted-foreground",
+                        "props": {
+                          "text": {
+                            "$item": "axis"
+                          }
+                        }
+                      },
+                      {
+                        "id": "free-box-input",
+                        "part": "shadcn:input",
+                        "className": "h-7 px-1.5 font-mono text-[11px]",
+                        "props": {
+                          "type": "number",
+                          "value": {
+                            "$item": "value"
+                          }
+                        },
+                        "bind": {
+                          "disabled": {
+                            "derive": "toolbar-view",
+                            "select": "readOnly"
+                          },
+                          "readOnly": {
+                            "derive": "toolbar-view",
+                            "select": "readOnly"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "effect": "patch-node",
+                                "args": {
+                                  "op": "style",
+                                  "name": {
+                                    "$item": "axis"
+                                  },
+                                  "value": {
+                                    "$event": true
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

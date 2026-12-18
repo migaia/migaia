@@ -10,13 +10,13 @@
  * part, so it is never hidden. Parts nest only inside their own scope: a project part that declares
  * a platform parent stays in the project scope.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computePaletteView } from '../metadata/derives/palette-view.ts'
 import { togglePaletteParent } from '../metadata/effects/toggle-palette-parent.ts'
 import { initial as paletteInitial } from '../metadata/stores/palette.ts'
 import { initial as uiInitial, type IUiState } from '../metadata/stores/ui.ts'
 import type { IState } from '../metadata/types.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Loose metadata node shape read from page JSON. */
 type IPageNode = {
@@ -53,7 +53,7 @@ function findNode(node: unknown, id: string): IPageNode | undefined {
 
 /** The editor page node tree. */
 const EDITOR_PAGE: unknown = JSON.parse(
-  readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+  readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
 )
 
 /** Platform part `id` in category `category`, inside `parents` when given. */

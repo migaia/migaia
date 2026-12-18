@@ -1,0 +1,512 @@
+{
+  "id": "section-accessibility",
+  "title": {
+    "zh": "无障碍设置",
+    "en": "Section accessibility"
+  },
+  "root": {
+    "id": "section-accessibility",
+    "when": {
+      "derive": "selection",
+      "select": "hasSelection"
+    },
+    "part": "shadcn:collapsible",
+    "className": "flex min-w-0 max-w-full flex-col gap-2 rounded-lg border border-border bg-card p-2.5 text-xs",
+    "props": {
+      "defaultOpen": true,
+      "testId": "inspector-section-accessibility"
+    },
+    "children": [
+      {
+        "id": "section-accessibility-title",
+        "part": "shadcn:collapsible-trigger",
+        "className": "px-0 py-0.5 text-[11px] font-semibold text-foreground hover:bg-transparent",
+        "props": {
+          "text": {
+            "$t": "studio:sectionAccessibility"
+          },
+          "testId": "section-title"
+        }
+      },
+      {
+        "id": "section-accessibility-body",
+        "part": "shadcn:collapsible-content",
+        "className": "flex min-w-0 max-w-full flex-col gap-2",
+        "children": [
+          {
+            "id": "a11y-editor",
+            "part": "shadcn:stack",
+            "className": "min-w-0",
+            "props": {
+              "gap": "2"
+            },
+            "children": [
+              {
+                "id": "a11y-label",
+                "part": "shadcn:stack",
+                "className": "min-w-0",
+                "props": {
+                  "gap": "1"
+                },
+                "children": [
+                  {
+                    "id": "a11y-label-title",
+                    "part": "shadcn:text",
+                    "className": "text-[11px] font-medium text-foreground",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$t": "studio:ariaLabelTitle"
+                      }
+                    }
+                  },
+                  {
+                    "id": "a11y-label-rows",
+                    "part": "shadcn:stack",
+                    "className": "min-w-0",
+                    "props": {
+                      "gap": "1"
+                    },
+                    "template": {
+                      "rows": {
+                        "derive": "selection-depth",
+                        "select": "ariaRows"
+                      },
+                      "itemKey": "nodeId"
+                    },
+                    "children": [
+                      {
+                        "id": "a11y-label-text-row",
+                        "part": "shadcn:stack",
+                        "className": "min-w-0",
+                        "props": {
+                          "direction": "row",
+                          "gap": "1.5"
+                        },
+                        "children": [
+                          {
+                            "id": "a11y-label-zh",
+                            "part": "shadcn:stack",
+                            "className": "min-w-0 flex-1",
+                            "props": {
+                              "gap": "0.5"
+                            },
+                            "children": [
+                              {
+                                "id": "a11y-label-zh-label",
+                                "part": "shadcn:text",
+                                "className": "text-[10px] text-muted-foreground",
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$t": "studio:i18nZhLabel"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "a11y-label-zh-input",
+                                "part": "shadcn:input",
+                                "className": "h-7 min-w-0 px-2 text-xs",
+                                "aria": {
+                                  "label": {
+                                    "$t": "studio:i18nZhLabel"
+                                  }
+                                },
+                                "props": {
+                                  "testId": "aria-label-zh",
+                                  "value": {
+                                    "$item": "zhValue"
+                                  },
+                                  "placeholder": {
+                                    "$t": "studio:i18nZhPlaceholder"
+                                  }
+                                },
+                                "bind": {
+                                  "disabled": {
+                                    "derive": "toolbar-view",
+                                    "select": "readOnly"
+                                  },
+                                  "readOnly": {
+                                    "derive": "toolbar-view",
+                                    "select": "readOnly"
+                                  }
+                                },
+                                "on": {
+                                  "change": {
+                                    "steps": [
+                                      {
+                                        "set": {
+                                          "store": "ui",
+                                          "select": "ariaTextDraft"
+                                        },
+                                        "value": {
+                                          "nodeId": {
+                                            "$item": "nodeId"
+                                          },
+                                          "name": "label",
+                                          "zh": {
+                                            "$event": true
+                                          },
+                                          "en": {
+                                            "$item": "enValue"
+                                          },
+                                          "committed": false
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "blur": {
+                                    "steps": [
+                                      {
+                                        "when": {
+                                          "$item": "textChanged"
+                                        },
+                                        "effect": "patch-node",
+                                        "args": {
+                                          "op": "i18n-text",
+                                          "kind": "aria",
+                                          "name": "label",
+                                          "key": {
+                                            "$item": "textKey"
+                                          },
+                                          "zh": {
+                                            "$item": "zhValue"
+                                          },
+                                          "en": {
+                                            "$item": "enValue"
+                                          },
+                                          "immediate": true,
+                                          "draft": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "submit": {
+                                    "steps": [
+                                      {
+                                        "when": {
+                                          "$item": "textChanged"
+                                        },
+                                        "effect": "patch-node",
+                                        "args": {
+                                          "op": "i18n-text",
+                                          "kind": "aria",
+                                          "name": "label",
+                                          "key": {
+                                            "$item": "textKey"
+                                          },
+                                          "zh": {
+                                            "$item": "zhValue"
+                                          },
+                                          "en": {
+                                            "$item": "enValue"
+                                          },
+                                          "immediate": true,
+                                          "draft": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "a11y-label-en",
+                            "part": "shadcn:stack",
+                            "className": "min-w-0 flex-1",
+                            "props": {
+                              "gap": "0.5"
+                            },
+                            "children": [
+                              {
+                                "id": "a11y-label-en-label",
+                                "part": "shadcn:text",
+                                "className": "text-[10px] text-muted-foreground",
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$t": "studio:i18nEnLabel"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "a11y-label-en-input",
+                                "part": "shadcn:input",
+                                "className": "h-7 min-w-0 px-2 text-xs",
+                                "aria": {
+                                  "label": {
+                                    "$t": "studio:i18nEnLabel"
+                                  }
+                                },
+                                "props": {
+                                  "testId": "aria-label-en",
+                                  "value": {
+                                    "$item": "enValue"
+                                  },
+                                  "placeholder": {
+                                    "$t": "studio:i18nEnPlaceholder"
+                                  }
+                                },
+                                "bind": {
+                                  "disabled": {
+                                    "derive": "toolbar-view",
+                                    "select": "readOnly"
+                                  },
+                                  "readOnly": {
+                                    "derive": "toolbar-view",
+                                    "select": "readOnly"
+                                  }
+                                },
+                                "on": {
+                                  "change": {
+                                    "steps": [
+                                      {
+                                        "set": {
+                                          "store": "ui",
+                                          "select": "ariaTextDraft"
+                                        },
+                                        "value": {
+                                          "nodeId": {
+                                            "$item": "nodeId"
+                                          },
+                                          "name": "label",
+                                          "zh": {
+                                            "$item": "zhValue"
+                                          },
+                                          "en": {
+                                            "$event": true
+                                          },
+                                          "committed": false
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "blur": {
+                                    "steps": [
+                                      {
+                                        "when": {
+                                          "$item": "textChanged"
+                                        },
+                                        "effect": "patch-node",
+                                        "args": {
+                                          "op": "i18n-text",
+                                          "kind": "aria",
+                                          "name": "label",
+                                          "key": {
+                                            "$item": "textKey"
+                                          },
+                                          "zh": {
+                                            "$item": "zhValue"
+                                          },
+                                          "en": {
+                                            "$item": "enValue"
+                                          },
+                                          "immediate": true,
+                                          "draft": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "submit": {
+                                    "steps": [
+                                      {
+                                        "when": {
+                                          "$item": "textChanged"
+                                        },
+                                        "effect": "patch-node",
+                                        "args": {
+                                          "op": "i18n-text",
+                                          "kind": "aria",
+                                          "name": "label",
+                                          "key": {
+                                            "$item": "textKey"
+                                          },
+                                          "zh": {
+                                            "$item": "zhValue"
+                                          },
+                                          "en": {
+                                            "$item": "enValue"
+                                          },
+                                          "immediate": true,
+                                          "draft": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "a11y-label-ref",
+                        "part": "shadcn:text",
+                        "className": "truncate font-mono text-[10px] text-muted-foreground",
+                        "when": {
+                          "$item": "hasRef"
+                        },
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$item": "refText"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "a11y-role",
+                "part": "shadcn:stack",
+                "className": "items-center justify-between rounded border border-border/70 bg-muted/35 px-2 py-1 text-[11px]",
+                "props": {
+                  "direction": "row",
+                  "gap": "2",
+                  "testId": "derived-aria-info"
+                },
+                "children": [
+                  {
+                    "id": "a11y-role-label",
+                    "part": "shadcn:text",
+                    "className": "text-muted-foreground",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$t": "studio:derivedAriaRole"
+                      }
+                    }
+                  },
+                  {
+                    "id": "a11y-role-value",
+                    "part": "shadcn:badge",
+                    "className": "h-5 px-1.5 font-mono text-[10px]",
+                    "props": {
+                      "variant": "outline"
+                    },
+                    "bind": {
+                      "text": {
+                        "derive": "selection-depth",
+                        "select": "derivedRoleText"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "aria-add-select",
+            "part": "shadcn:select",
+            "when": {
+              "derive": "selection",
+              "select": "hasAvailableAria"
+            },
+            "bind": {
+              "disabled": {
+                "derive": "toolbar-view",
+                "select": "readOnly"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "effect": "patch-node",
+                    "args": {
+                      "op": "aria",
+                      "name": {
+                        "$event": true
+                      },
+                      "value": "",
+                      "immediate": true
+                    }
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "aria-add-select-trigger",
+                "part": "shadcn:select-trigger",
+                "className": "h-6 w-32 text-[10px]",
+                "props": {
+                  "placeholder": {
+                    "$t": "studio:addAriaPlaceholder"
+                  },
+                  "size": "sm"
+                },
+                "aria": {
+                  "label": {
+                    "$t": "studio:addAriaPlaceholder"
+                  }
+                }
+              },
+              {
+                "id": "aria-add-select-content",
+                "part": "shadcn:select-content",
+                "template": {
+                  "rows": {
+                    "derive": "selection",
+                    "select": "availableAriaOptions"
+                  },
+                  "itemKey": "value"
+                },
+                "children": [
+                  {
+                    "id": "aria-add-select-item",
+                    "part": "shadcn:select-item",
+                    "props": {
+                      "value": {
+                        "$item": "value"
+                      },
+                      "text": {
+                        "$item": "label"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "aria-list",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "1"
+            },
+            "template": {
+              "rows": {
+                "derive": "selection",
+                "select": "ariaRows"
+              },
+              "itemKey": "key"
+            },
+            "children": [
+              {
+                "id": "aria-row",
+                "part": "studio:layer-kv-row",
+                "props": {
+                  "item": {
+                    "$item": true
+                  }
+                },
+                "on": {
+                  "patch": "patch-node"
+                },
+                "bind": {
+                  "readOnly": {
+                    "derive": "toolbar-view",
+                    "select": "readOnly"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

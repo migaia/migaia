@@ -5,12 +5,12 @@
  * `ui.ariaTextDraft`; leaving the English input writes both texts through `patch-node`, and the
  * write marks that draft committed. The view also names the node's implicit role, or "none".
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeSelectionDepth } from '../metadata/derives/selection-depth.ts'
 import { markDraftCommitted } from '../metadata/helpers/step-edit-ui.ts'
 import { initial as uiInitial } from '../metadata/stores/ui.ts'
 import type { IPage, IState } from '../metadata/types.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Loose metadata node shape read from page JSON. */
 type IPageNode = {
@@ -45,7 +45,7 @@ function findNode(node: unknown, id: string): IPageNode | undefined {
 
 /** The editor page node tree. */
 const EDITOR_PAGE: unknown = JSON.parse(
-  readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+  readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
 )
 
 /** Page whose root carries a literal aria-label. */

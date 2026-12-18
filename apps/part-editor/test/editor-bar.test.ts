@@ -4,7 +4,6 @@
  * a control is disabled, the problems list, the sync status, the crumbs, the avatar and the inline
  * add-page form kept in the UI store. Every bar button sits in a tooltip.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeEditorBarView } from '../metadata/derives/editor-bar-view.ts'
 import { createPage } from '../metadata/effects/create-page.ts'
@@ -13,6 +12,7 @@ import { toggleAddPage } from '../metadata/effects/toggle-add-page.ts'
 import { studioMessages } from '../metadata/messages/studio.ts'
 import { initial as uiInitial, type IUiState } from '../metadata/stores/ui.ts'
 import type { IPage, IState } from '../metadata/types.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Loose metadata node shape read from page JSON. */
 type IPageNode = {
@@ -85,7 +85,7 @@ function collectUntipped(node: unknown, inTip: boolean, out: string[]): string[]
 
 /** The editor page node tree. */
 const EDITOR_PAGE: unknown = JSON.parse(
-  readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+  readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
 )
 
 /** Opened page. */

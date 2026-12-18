@@ -3,8 +3,8 @@
  * takes that container's size and colour: a `shadcn:text` there that carries only weight or
  * overflow classes uses `variant: 'inherit'`.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Loose metadata node shape read from page JSON. */
 type IPageNode = {
@@ -64,7 +64,7 @@ describe('text inside styled containers', () => {
     /** Texts that would force their own size and colour. */
     const offenders: string[] = []
     collectForcedText(
-      JSON.parse(readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')),
+      JSON.parse(readComposed(new URL('../metadata/pages/editor.json', import.meta.url))),
       undefined,
       offenders
     )

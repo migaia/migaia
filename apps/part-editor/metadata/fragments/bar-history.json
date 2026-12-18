@@ -1,0 +1,235 @@
+{
+  "id": "bar-history",
+  "title": {
+    "zh": "撤销与重做",
+    "en": "Bar history"
+  },
+  "root": {
+    "id": "bar-history",
+    "part": "shadcn:stack",
+    "className": "shrink-0",
+    "props": {
+      "direction": "row",
+      "gap": "1",
+      "align": "center"
+    },
+    "children": [
+      {
+        "id": "bar-undo-tip",
+        "part": "shadcn:tooltip",
+        "children": [
+          {
+            "id": "bar-undo-trigger",
+            "part": "shadcn:tooltip-trigger",
+            "children": [
+              {
+                "id": "bar-undo-button",
+                "part": "shadcn:button",
+                "className": "size-8 rounded-[6px] [&_svg]:size-3.5",
+                "aria": {
+                  "label": {
+                    "$t": "studio:undo"
+                  }
+                },
+                "props": {
+                  "size": "icon",
+                  "variant": "outline",
+                  "icon": "undo"
+                },
+                "bind": {
+                  "disabled": {
+                    "derive": "toolbar-view",
+                    "select": "undoDisabled"
+                  }
+                },
+                "on": {
+                  "press": "undo"
+                }
+              }
+            ]
+          },
+          {
+            "id": "bar-undo-tip-content",
+            "part": "shadcn:tooltip-content",
+            "className": "flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left",
+            "props": {
+              "side": "bottom"
+            },
+            "children": [
+              {
+                "id": "bar-undo-tip-head",
+                "part": "shadcn:stack",
+                "className": "w-full font-medium",
+                "props": {
+                  "direction": "row",
+                  "justify": "between",
+                  "gap": "2"
+                },
+                "children": [
+                  {
+                    "id": "bar-undo-tip-name",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$t": "studio:undo"
+                      }
+                    }
+                  },
+                  {
+                    "id": "bar-undo-tip-keys",
+                    "part": "shadcn:kbd",
+                    "className": "rounded bg-background/15 px-1 py-0.5 font-mono text-[10px] leading-none",
+                    "bind": {
+                      "keys": {
+                        "derive": "editor-bar-view",
+                        "select": "undoKeys"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "bar-undo-tip-desc",
+                "part": "shadcn:text",
+                "className": "text-[11px] leading-snug opacity-85",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "studio:undoDesc"
+                  }
+                }
+              },
+              {
+                "id": "bar-undo-tip-reason",
+                "part": "shadcn:text",
+                "className": "text-[11px] leading-snug text-amber-300",
+                "when": {
+                  "derive": "editor-bar-view",
+                  "select": "hasUndoReason"
+                },
+                "props": {
+                  "variant": "inherit"
+                },
+                "bind": {
+                  "text": {
+                    "derive": "editor-bar-view",
+                    "select": "undoReason"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bar-redo-tip",
+        "part": "shadcn:tooltip",
+        "children": [
+          {
+            "id": "bar-redo-trigger",
+            "part": "shadcn:tooltip-trigger",
+            "children": [
+              {
+                "id": "bar-redo-button",
+                "part": "shadcn:button",
+                "className": "size-8 rounded-[6px] [&_svg]:size-3.5",
+                "aria": {
+                  "label": {
+                    "$t": "studio:redo"
+                  }
+                },
+                "props": {
+                  "size": "icon",
+                  "variant": "outline",
+                  "icon": "redo"
+                },
+                "bind": {
+                  "disabled": {
+                    "derive": "toolbar-view",
+                    "select": "redoDisabled"
+                  }
+                },
+                "on": {
+                  "press": "redo"
+                }
+              }
+            ]
+          },
+          {
+            "id": "bar-redo-tip-content",
+            "part": "shadcn:tooltip-content",
+            "className": "flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left",
+            "props": {
+              "side": "bottom"
+            },
+            "children": [
+              {
+                "id": "bar-redo-tip-head",
+                "part": "shadcn:stack",
+                "className": "w-full font-medium",
+                "props": {
+                  "direction": "row",
+                  "justify": "between",
+                  "gap": "2"
+                },
+                "children": [
+                  {
+                    "id": "bar-redo-tip-name",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$t": "studio:redo"
+                      }
+                    }
+                  },
+                  {
+                    "id": "bar-redo-tip-keys",
+                    "part": "shadcn:kbd",
+                    "className": "rounded bg-background/15 px-1 py-0.5 font-mono text-[10px] leading-none",
+                    "bind": {
+                      "keys": {
+                        "derive": "editor-bar-view",
+                        "select": "redoKeys"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "bar-redo-tip-desc",
+                "part": "shadcn:text",
+                "className": "text-[11px] leading-snug opacity-85",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "studio:redoDesc"
+                  }
+                }
+              },
+              {
+                "id": "bar-redo-tip-reason",
+                "part": "shadcn:text",
+                "className": "text-[11px] leading-snug text-amber-300",
+                "when": {
+                  "derive": "editor-bar-view",
+                  "select": "hasRedoReason"
+                },
+                "props": {
+                  "variant": "inherit"
+                },
+                "bind": {
+                  "text": {
+                    "derive": "editor-bar-view",
+                    "select": "redoReason"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

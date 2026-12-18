@@ -1,0 +1,222 @@
+{
+  "id": "palette-controls",
+  "title": {
+    "zh": "部件搜索与分类",
+    "en": "Palette controls"
+  },
+  "root": {
+    "id": "palette-controls",
+    "part": "shadcn:stack",
+    "props": {
+      "gap": "1.5"
+    },
+    "children": [
+      {
+        "id": "palette-search-input",
+        "part": "shadcn:input",
+        "className": "h-7 text-xs",
+        "aria": {
+          "label": {
+            "$t": "studio:paletteSearchPlaceholder"
+          }
+        },
+        "props": {
+          "testId": "palette-search-input",
+          "placeholder": {
+            "$t": "studio:paletteSearchPlaceholder"
+          }
+        },
+        "bind": {
+          "value": {
+            "store": "ui",
+            "select": "paletteQuery"
+          }
+        },
+        "on": {
+          "change": {
+            "steps": [
+              {
+                "set": {
+                  "store": "ui",
+                  "select": "paletteQuery"
+                },
+                "value": {
+                  "$event": true
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "palette-filters",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "row",
+          "gap": "1",
+          "align": "center"
+        },
+        "children": [
+          {
+            "id": "palette-filter-all-tip",
+            "part": "shadcn:tooltip",
+            "children": [
+              {
+                "id": "palette-filter-all-trigger",
+                "part": "shadcn:tooltip-trigger",
+                "children": [
+                  {
+                    "id": "palette-filter-all",
+                    "part": "shadcn:button",
+                    "className": "h-6 px-2 text-[10px]",
+                    "props": {
+                      "size": "sm",
+                      "label": {
+                        "$t": "studio:paletteAll"
+                      }
+                    },
+                    "bind": {
+                      "variant": {
+                        "derive": "palette-view",
+                        "select": "allVariant"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "paletteFilter"
+                            },
+                            "value": "all"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "palette-filter-all-desc",
+                "part": "shadcn:tooltip-content",
+                "props": {
+                  "side": "top",
+                  "text": {
+                    "$t": "studio:paletteAllDesc"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "palette-filter-recent-tip",
+            "part": "shadcn:tooltip",
+            "children": [
+              {
+                "id": "palette-filter-recent-trigger",
+                "part": "shadcn:tooltip-trigger",
+                "children": [
+                  {
+                    "id": "palette-filter-recent",
+                    "part": "shadcn:button",
+                    "className": "h-6 px-2 text-[10px]",
+                    "props": {
+                      "size": "sm"
+                    },
+                    "bind": {
+                      "variant": {
+                        "derive": "palette-view",
+                        "select": "recentVariant"
+                      },
+                      "label": {
+                        "derive": "palette-view",
+                        "select": "recentLabel"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "paletteFilter"
+                            },
+                            "value": "recent"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "palette-filter-recent-desc",
+                "part": "shadcn:tooltip-content",
+                "props": {
+                  "side": "top",
+                  "text": {
+                    "$t": "studio:paletteRecentDesc"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "palette-filter-favs-tip",
+            "part": "shadcn:tooltip",
+            "children": [
+              {
+                "id": "palette-filter-favs-trigger",
+                "part": "shadcn:tooltip-trigger",
+                "children": [
+                  {
+                    "id": "palette-filter-favs",
+                    "part": "shadcn:button",
+                    "className": "h-6 px-2 text-[10px]",
+                    "props": {
+                      "size": "sm"
+                    },
+                    "bind": {
+                      "variant": {
+                        "derive": "palette-view",
+                        "select": "favsVariant"
+                      },
+                      "label": {
+                        "derive": "palette-view",
+                        "select": "favsLabel"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "set": {
+                              "store": "ui",
+                              "select": "paletteFilter"
+                            },
+                            "value": "favs"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "palette-filter-favs-desc",
+                "part": "shadcn:tooltip-content",
+                "props": {
+                  "side": "top",
+                  "text": {
+                    "$t": "studio:paletteFavsDesc"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

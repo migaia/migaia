@@ -4,10 +4,10 @@
  * and list recent agent steps from a template. The `tianshu:agent-map` subscription stays in the
  * `studio:agent-map-bridge` leaf, which renders nothing and only forwards agent events.
  */
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { computeAgentMapView } from '../metadata/derives/agent-map-view.ts'
 import { computeGraphView } from '../metadata/derives/graph-view.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** Loose metadata node shape read from page JSON. */
 type IPageNode = {
@@ -51,7 +51,7 @@ function shapeOf(node: IPageNode | undefined): unknown {
 
 /** The editor page node tree. */
 const EDITOR_PAGE: unknown = JSON.parse(
-  readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+  readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
 )
 
 /** Binding of agent map view field `select`. */

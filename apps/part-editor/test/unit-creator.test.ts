@@ -4,7 +4,6 @@
  * kind or the id refills the source with that kind's `defineXXX` template, and creating a unit
  * sends the stored draft and clears the id.
  */
-import { readFileSync } from 'node:fs'
 import { buildDefineTemplate } from '@migaia/part-host'
 import { describe, expect, it } from 'vitest'
 import { computeUnitDraftView } from '../metadata/derives/unit-draft-view.ts'
@@ -12,6 +11,7 @@ import { createUnit } from '../metadata/effects/create-unit.ts'
 import { unitDraftChange } from '../metadata/effects/unit-draft-change.ts'
 import { studioMessages } from '../metadata/messages/studio.ts'
 import { initial as uiInitial } from '../metadata/stores/ui.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 /** In-memory store with the `get`/`update` surface effects use. */
 class FakeStore<T> {
@@ -72,7 +72,7 @@ function shapeOf(node: IPageNode | undefined): unknown {
 
 /** The editor page node tree. */
 const EDITOR_PAGE: unknown = JSON.parse(
-  readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+  readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
 )
 
 /** Binding of UI store field `select`. */

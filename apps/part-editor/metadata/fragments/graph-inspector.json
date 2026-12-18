@@ -1,0 +1,307 @@
+{
+  "id": "graph-inspector",
+  "title": {
+    "zh": "关系图详情",
+    "en": "Graph inspector"
+  },
+  "root": {
+    "id": "graph-inspector",
+    "part": "shadcn:stack",
+    "className": "ts-panel content-start",
+    "data": {
+      "testid": "editor-graph-inspector"
+    },
+    "aria": {
+      "role": "complementary"
+    },
+    "props": {
+      "gap": "4"
+    },
+    "children": [
+      {
+        "id": "graph-inspector-head",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "row",
+          "align": "start",
+          "justify": "between",
+          "gap": "2"
+        },
+        "children": [
+          {
+            "id": "graph-inspector-title-col",
+            "part": "shadcn:stack",
+            "className": "min-w-0",
+            "props": {
+              "gap": "1"
+            },
+            "children": [
+              {
+                "id": "graph-inspector-kind",
+                "part": "shadcn:text",
+                "className": "ts-tag w-max",
+                "props": {
+                  "variant": "inherit"
+                },
+                "bind": {
+                  "text": {
+                    "derive": "graph-view",
+                    "select": "inspectorKind"
+                  }
+                }
+              },
+              {
+                "id": "graph-inspector-title",
+                "part": "shadcn:heading",
+                "className": "m-0 text-[16px] font-semibold truncate",
+                "when": {
+                  "$not": {
+                    "derive": "graph-view",
+                    "select": "inspectorTitleMono"
+                  }
+                },
+                "props": {
+                  "level": "3"
+                },
+                "bind": {
+                  "text": {
+                    "derive": "graph-view",
+                    "select": "inspectorTitle"
+                  }
+                }
+              },
+              {
+                "id": "graph-inspector-title-mono",
+                "part": "shadcn:heading",
+                "className": "m-0 text-[16px] font-semibold truncate ts-mono",
+                "when": {
+                  "derive": "graph-view",
+                  "select": "inspectorTitleMono"
+                },
+                "props": {
+                  "level": "3"
+                },
+                "bind": {
+                  "text": {
+                    "derive": "graph-view",
+                    "select": "inspectorTitle"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "graph-inspector-address-row",
+        "part": "shadcn:stack",
+        "props": {
+          "direction": "row",
+          "align": "center",
+          "gap": "2"
+        },
+        "children": [
+          {
+            "id": "graph-inspector-address",
+            "part": "shadcn:text",
+            "className": "ts-mono truncate flex-1",
+            "props": {
+              "variant": "inherit"
+            },
+            "bind": {
+              "text": {
+                "derive": "graph-view",
+                "select": "inspectorAddress"
+              }
+            }
+          },
+          {
+            "id": "graph-inspector-copy",
+            "part": "shadcn:button",
+            "className": "ts-btn ts-btn-sm ts-btn-ghost",
+            "props": {
+              "variant": "ghost",
+              "label": {
+                "$t": "studio:graphCopyAddress"
+              }
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "graph-copy-address",
+                    "args": {
+                      "address": {
+                        "derive": "graph-view",
+                        "select": "inspectorAddress"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "graph-inspector-location",
+        "part": "shadcn:text",
+        "className": "ts-mono truncate ts-muted",
+        "when": {
+          "derive": "graph-view",
+          "select": "inspectorLocation"
+        },
+        "props": {
+          "variant": "inherit"
+        },
+        "bind": {
+          "text": {
+            "derive": "graph-view",
+            "select": "inspectorLocation"
+          }
+        }
+      },
+      {
+        "id": "graph-inspector-contract",
+        "part": "shadcn:stack",
+        "when": {
+          "derive": "graph-view",
+          "select": "inspectorHasContract"
+        },
+        "props": {
+          "gap": "2"
+        },
+        "children": [
+          {
+            "id": "graph-inspector-contract-label",
+            "part": "shadcn:text",
+            "className": "ts-label",
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$t": "studio:graphContract"
+              }
+            }
+          },
+          {
+            "id": "graph-inspector-contract-rows",
+            "part": "shadcn:stack",
+            "className": "ts-kv",
+            "template": {
+              "rows": {
+                "derive": "graph-view",
+                "select": "inspectorContractRows"
+              },
+              "itemKey": "id"
+            },
+            "children": [
+              {
+                "id": "graph-inspector-contract-key",
+                "part": "shadcn:text",
+                "className": "ts-muted",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$item": "label"
+                  }
+                }
+              },
+              {
+                "id": "graph-inspector-contract-value",
+                "part": "shadcn:text",
+                "className": "ts-mono truncate",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$item": "value"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "graph-inspector-depth-row",
+        "part": "",
+        "fragment": "graph-inspector-depth-row"
+      },
+      {
+        "id": "graph-inspector-incoming",
+        "part": "",
+        "fragment": "graph-inspector-incoming"
+      },
+      {
+        "id": "graph-inspector-outgoing",
+        "part": "",
+        "fragment": "graph-inspector-outgoing"
+      },
+      {
+        "id": "graph-inspector-used-by",
+        "part": "",
+        "fragment": "graph-inspector-used-by"
+      },
+      {
+        "id": "graph-inspector-foot",
+        "part": "shadcn:stack",
+        "className": "ts-form-foot",
+        "props": {
+          "direction": "row"
+        },
+        "children": [
+          {
+            "id": "graph-inspector-point-agent",
+            "part": "shadcn:button",
+            "className": "ts-btn ts-btn-sm ts-btn-ghost",
+            "props": {
+              "variant": "ghost",
+              "label": {
+                "$t": "studio:graphPointAgent"
+              }
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "graph-point-agent",
+                    "args": {
+                      "address": {
+                        "derive": "graph-view",
+                        "select": "inspectorAddress"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "graph-inspector-open-editor",
+            "part": "shadcn:button",
+            "className": "ts-btn ts-btn-sm",
+            "props": {
+              "label": {
+                "$t": "studio:graphOpenEditor"
+              }
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "graph-open-editor",
+                    "args": {
+                      "id": {
+                        "derive": "graph-view",
+                        "select": "inspectorAddress"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

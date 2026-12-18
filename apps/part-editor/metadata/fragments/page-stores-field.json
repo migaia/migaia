@@ -1,0 +1,198 @@
+{
+  "id": "page-stores-field",
+  "title": {
+    "zh": "页面状态仓库",
+    "en": "Page stores field"
+  },
+  "root": {
+    "id": "page-stores-field",
+    "part": "shadcn:stack",
+    "className": "min-w-0 flex-1",
+    "props": {
+      "gap": "1"
+    },
+    "children": [
+      {
+        "id": "page-stores-label",
+        "part": "shadcn:text",
+        "className": "text-muted-foreground",
+        "props": {
+          "variant": "inherit",
+          "text": {
+            "$t": "studio:pageStoresLabel"
+          }
+        }
+      },
+      {
+        "id": "page-stores-body",
+        "part": "shadcn:stack",
+        "className": "min-w-0",
+        "props": {
+          "gap": "1"
+        },
+        "children": [
+          {
+            "id": "page-stores",
+            "part": "shadcn:stack",
+            "data": {
+              "testid": "page-stores"
+            },
+            "props": {
+              "direction": "row",
+              "gap": "1",
+              "wrap": true
+            },
+            "template": {
+              "rows": {
+                "derive": "page-settings-view",
+                "select": "stores"
+              },
+              "itemKey": "key"
+            },
+            "children": [
+              {
+                "id": "page-store",
+                "part": "shadcn:stack",
+                "className": "rounded border border-border px-1.5",
+                "data": {
+                  "store": {
+                    "$item": "id"
+                  }
+                },
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "gap": "1"
+                },
+                "children": [
+                  {
+                    "id": "page-store-label",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "label"
+                      }
+                    }
+                  },
+                  {
+                    "id": "page-store-remove",
+                    "part": "shadcn:button",
+                    "className": "h-5 px-1 text-xs",
+                    "aria": {
+                      "label": {
+                        "$item": "removeLabel"
+                      }
+                    },
+                    "props": {
+                      "size": "sm",
+                      "variant": "ghost"
+                    },
+                    "bind": {
+                      "label": {
+                        "derive": "page-settings-view",
+                        "select": "removeMark"
+                      },
+                      "disabled": {
+                        "derive": "page-settings-view",
+                        "select": "readOnly"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "apply-page-settings",
+                            "args": {
+                              "op": "store-remove",
+                              "id": {
+                                "$item": "id"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "page-store-add-select",
+            "part": "shadcn:select",
+            "props": {
+              "value": ""
+            },
+            "bind": {
+              "disabled": {
+                "derive": "page-settings-view",
+                "select": "readOnly"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "effect": "apply-page-settings",
+                    "args": {
+                      "op": "store-add",
+                      "id": {
+                        "$event": true
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "page-store-add-trigger",
+                "part": "shadcn:select-trigger",
+                "className": "h-7 w-full text-xs",
+                "aria": {
+                  "label": {
+                    "$t": "studio:pageStoreAdd"
+                  }
+                },
+                "props": {
+                  "size": "sm",
+                  "testId": "page-store-add",
+                  "placeholder": {
+                    "$t": "studio:pageStoreAdd"
+                  }
+                }
+              },
+              {
+                "id": "page-store-add-options",
+                "part": "shadcn:select-content",
+                "template": {
+                  "rows": {
+                    "derive": "page-settings-view",
+                    "select": "storeAddChoices"
+                  },
+                  "itemKey": "value"
+                },
+                "children": [
+                  {
+                    "id": "page-store-add-option",
+                    "part": "shadcn:select-item",
+                    "className": "text-xs",
+                    "props": {
+                      "value": {
+                        "$item": "value"
+                      },
+                      "text": {
+                        "$item": "label"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

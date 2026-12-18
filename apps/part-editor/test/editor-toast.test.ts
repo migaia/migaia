@@ -3,7 +3,6 @@
  * created page or unit, a saved unit config, and each of their refusals. A refused page creation
  * keeps its form open with the reason, and a created unit opens in the unit config editor.
  */
-import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computeToastView } from '../metadata/derives/toast-view.ts'
 import { createPage } from '../metadata/effects/create-page.ts'
@@ -14,6 +13,7 @@ import { studioMessages } from '../metadata/messages/studio.ts'
 import { initial as uiInitial } from '../metadata/stores/ui.ts'
 import type { IUiState } from '../metadata/stores/ui.ts'
 import type { IState } from '../metadata/types.ts'
+import { readComposed } from '../../part-console/test/composed-metadata.ts'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -217,7 +217,7 @@ describe('unit config save feedback', () => {
 
 describe('toast composition', () => {
   /** Editor page JSON text. */
-  const page = readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+  const page = readComposed(new URL('../metadata/pages/editor.json', import.meta.url))
 
   it('disables the add-page submit button while a page is being created', () => {
     expect(page).toContain('"select": "addPageBusy"')

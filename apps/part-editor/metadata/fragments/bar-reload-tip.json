@@ -1,0 +1,87 @@
+{
+  "id": "bar-reload-tip",
+  "title": {
+    "zh": "重新载入按钮",
+    "en": "Bar reload tip"
+  },
+  "root": {
+    "id": "bar-reload-tip",
+    "part": "shadcn:tooltip",
+    "children": [
+      {
+        "id": "bar-reload-trigger",
+        "part": "shadcn:tooltip-trigger",
+        "children": [
+          {
+            "id": "bar-reload-button",
+            "part": "shadcn:button",
+            "className": "h-8 rounded-[6px] px-2.5 text-xs",
+            "props": {
+              "variant": "outline",
+              "label": {
+                "$t": "studio:reload"
+              }
+            },
+            "on": {
+              "press": "reload-frame"
+            }
+          }
+        ]
+      },
+      {
+        "id": "bar-reload-tip-content",
+        "part": "shadcn:tooltip-content",
+        "className": "flex max-w-[240px] flex-col items-start gap-0.5 px-2.5 py-1.5 text-left",
+        "props": {
+          "side": "bottom"
+        },
+        "children": [
+          {
+            "id": "bar-reload-tip-head",
+            "part": "shadcn:stack",
+            "className": "w-full font-medium",
+            "props": {
+              "direction": "row",
+              "justify": "between",
+              "gap": "2"
+            },
+            "children": [
+              {
+                "id": "bar-reload-tip-name",
+                "part": "shadcn:text",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "studio:reload"
+                  }
+                }
+              },
+              {
+                "id": "bar-reload-tip-keys",
+                "part": "shadcn:kbd",
+                "className": "rounded bg-background/15 px-1 py-0.5 font-mono text-[10px] leading-none",
+                "bind": {
+                  "keys": {
+                    "derive": "editor-bar-view",
+                    "select": "reloadKeys"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "bar-reload-tip-desc",
+            "part": "shadcn:text",
+            "className": "text-[11px] leading-snug opacity-85",
+            "props": {
+              "variant": "inherit",
+              "text": {
+                "$t": "studio:reloadDesc"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

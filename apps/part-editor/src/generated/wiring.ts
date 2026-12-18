@@ -11,8 +11,8 @@ import { initial as initial_fragment } from '../../metadata/stores/fragment.ts'
 import { initial as initial_project } from '../../metadata/stores/project.ts'
 import { initial as initial_ui } from '../../metadata/stores/ui.ts'
 import { initial as initial_designer } from '../../metadata/stores/designer.ts'
-import { initial as initial_palette } from '../../metadata/stores/palette.ts'
 import { initial as initial_behaviour } from '../../metadata/stores/behaviour.ts'
+import { initial as initial_palette } from '../../metadata/stores/palette.ts'
 import { I18nRuntime } from '@migaia/part-runtime/shell'
 import { studioMessages as messages_studio } from '../../metadata/messages/studio.ts'
 import {
@@ -40,46 +40,46 @@ import {
 import { computeCanvasView as compute_canvas_view } from '../../metadata/derives/canvas-view.ts'
 import { useSelect } from '@migaia/part-plugin-react/runtime'
 import { useMemo } from 'react'
-import { computeEditorBarView as compute_editor_bar_view } from '../../metadata/derives/editor-bar-view.ts'
-import { computeToolbarView as compute_toolbar_view } from '../../metadata/derives/toolbar-view.ts'
-import { computeProjectRouterView as compute_project_router_view } from '../../metadata/derives/project-router-view.ts'
-import { computeProjectHttpView as compute_project_http_view } from '../../metadata/derives/project-http-view.ts'
-import { computeOutlineView as compute_outline_view } from '../../metadata/derives/outline-view.ts'
-import { computeFragmentSaveView as compute_fragment_save_view } from '../../metadata/derives/fragment-save-view.ts'
-import { computeDesignerView as compute_designer_view } from '../../metadata/derives/designer-view.ts'
-import { computeFragmentsView as compute_fragments_view } from '../../metadata/derives/fragments-view.ts'
-import { computePaletteView as compute_palette_view } from '../../metadata/derives/palette-view.ts'
-import { computePalette as compute_palette } from '../../metadata/derives/palette.ts'
-import { computeSelection as compute_selection } from '../../metadata/derives/selection.ts'
-import { computePropFieldView as compute_prop_field_view } from '../../metadata/derives/prop-field-view.ts'
-import { computeFragmentParamView as compute_fragment_param_view } from '../../metadata/derives/fragment-param-view.ts'
-import { computeLayoutEditorView as compute_layout_editor_view } from '../../metadata/derives/layout-editor-view.ts'
-import { computeColumnView as compute_column_view } from '../../metadata/derives/column-view.ts'
-import { computeDataBuilderView as compute_data_builder_view } from '../../metadata/derives/data-builder-view.ts'
-import { computeEventChainsView as compute_event_chains_view } from '../../metadata/derives/event-chains-view.ts'
-import { computeSurfaceView as compute_surface_view } from '../../metadata/derives/surface-view.ts'
-import { computeStateView as compute_state_view } from '../../metadata/derives/state-view.ts'
-import { computeThemeTokenView as compute_theme_token_view } from '../../metadata/derives/theme-token-view.ts'
-import { computeSelectionDepth as compute_selection_depth } from '../../metadata/derives/selection-depth.ts'
-import { computeDatasetView as compute_dataset_view } from '../../metadata/derives/dataset-view.ts'
-import { computeBoundaryView as compute_boundary_view } from '../../metadata/derives/boundary-view.ts'
-import { computeLayerExtrasView as compute_layer_extras_view } from '../../metadata/derives/layer-extras-view.ts'
-import { computeCodeView as compute_code_view } from '../../metadata/derives/code-view.ts'
-import { computePageSettingsView as compute_page_settings_view } from '../../metadata/derives/page-settings-view.ts'
-import { computeLayoutParamsView as compute_layout_params_view } from '../../metadata/derives/layout-params-view.ts'
-import { computeBehaviourView as compute_behaviour_view } from '../../metadata/derives/behaviour-view.ts'
-import { computeUnitConfigView as compute_unit_config_view } from '../../metadata/derives/unit-config-view.ts'
-import { computeUnitFormView as compute_unit_form_view } from '../../metadata/derives/unit-form-view.ts'
-import { computeMessagesView as compute_messages_view } from '../../metadata/derives/messages-view.ts'
-import { computeUnitDraftView as compute_unit_draft_view } from '../../metadata/derives/unit-draft-view.ts'
-import { computeAssetView as compute_asset_view } from '../../metadata/derives/asset-view.ts'
-import { computeDataView as compute_data_view } from '../../metadata/derives/data-view.ts'
-import { computeRequestFormView as compute_request_form_view } from '../../metadata/derives/request-form-view.ts'
-import { computeIntegrationsView as compute_integrations_view } from '../../metadata/derives/integrations-view.ts'
-import { computeGraphView as compute_graph_view } from '../../metadata/derives/graph-view.ts'
-import { computeAgentMapView as compute_agent_map_view } from '../../metadata/derives/agent-map-view.ts'
-import { computeBindingPickerView as compute_binding_picker_view } from '../../metadata/derives/binding-picker-view.ts'
 import { computeToastView as compute_toast_view } from '../../metadata/derives/toast-view.ts'
+import { computeLayoutParamsView as compute_layout_params_view } from '../../metadata/derives/layout-params-view.ts'
+import { computeDataView as compute_data_view } from '../../metadata/derives/data-view.ts'
+import { computeLayerExtrasView as compute_layer_extras_view } from '../../metadata/derives/layer-extras-view.ts'
+import { computePageSettingsView as compute_page_settings_view } from '../../metadata/derives/page-settings-view.ts'
+import { computeBoundaryView as compute_boundary_view } from '../../metadata/derives/boundary-view.ts'
+import { computeThemeTokenView as compute_theme_token_view } from '../../metadata/derives/theme-token-view.ts'
+import { computeColumnView as compute_column_view } from '../../metadata/derives/column-view.ts'
+import { computeDesignerView as compute_designer_view } from '../../metadata/derives/designer-view.ts'
+import { computePaletteView as compute_palette_view } from '../../metadata/derives/palette-view.ts'
+import { computeSelection as compute_selection } from '../../metadata/derives/selection.ts'
+import { computeSelectionDepth as compute_selection_depth } from '../../metadata/derives/selection-depth.ts'
+import { computePropFieldView as compute_prop_field_view } from '../../metadata/derives/prop-field-view.ts'
+import { computeAgentMapView as compute_agent_map_view } from '../../metadata/derives/agent-map-view.ts'
+import { computeAssetView as compute_asset_view } from '../../metadata/derives/asset-view.ts'
+import { computeUnitConfigView as compute_unit_config_view } from '../../metadata/derives/unit-config-view.ts'
+import { computeFragmentParamView as compute_fragment_param_view } from '../../metadata/derives/fragment-param-view.ts'
+import { computeFragmentSaveView as compute_fragment_save_view } from '../../metadata/derives/fragment-save-view.ts'
+import { computeMessagesView as compute_messages_view } from '../../metadata/derives/messages-view.ts'
+import { computeOutlineView as compute_outline_view } from '../../metadata/derives/outline-view.ts'
+import { computeBindingPickerView as compute_binding_picker_view } from '../../metadata/derives/binding-picker-view.ts'
+import { computeSurfaceView as compute_surface_view } from '../../metadata/derives/surface-view.ts'
+import { computePalette as compute_palette } from '../../metadata/derives/palette.ts'
+import { computeDataBuilderView as compute_data_builder_view } from '../../metadata/derives/data-builder-view.ts'
+import { computeProjectHttpView as compute_project_http_view } from '../../metadata/derives/project-http-view.ts'
+import { computeEventChainsView as compute_event_chains_view } from '../../metadata/derives/event-chains-view.ts'
+import { computeRequestFormView as compute_request_form_view } from '../../metadata/derives/request-form-view.ts'
+import { computeEditorBarView as compute_editor_bar_view } from '../../metadata/derives/editor-bar-view.ts'
+import { computeCodeView as compute_code_view } from '../../metadata/derives/code-view.ts'
+import { computeProjectRouterView as compute_project_router_view } from '../../metadata/derives/project-router-view.ts'
+import { computeIntegrationsView as compute_integrations_view } from '../../metadata/derives/integrations-view.ts'
+import { computeFragmentsView as compute_fragments_view } from '../../metadata/derives/fragments-view.ts'
+import { computeUnitFormView as compute_unit_form_view } from '../../metadata/derives/unit-form-view.ts'
+import { computeBehaviourView as compute_behaviour_view } from '../../metadata/derives/behaviour-view.ts'
+import { computeStateView as compute_state_view } from '../../metadata/derives/state-view.ts'
+import { computeUnitDraftView as compute_unit_draft_view } from '../../metadata/derives/unit-draft-view.ts'
+import { computeGraphView as compute_graph_view } from '../../metadata/derives/graph-view.ts'
+import { computeLayoutEditorView as compute_layout_editor_view } from '../../metadata/derives/layout-editor-view.ts'
+import { computeToolbarView as compute_toolbar_view } from '../../metadata/derives/toolbar-view.ts'
+import { computeDatasetView as compute_dataset_view } from '../../metadata/derives/dataset-view.ts'
 import { loadStudio as effect_load_studio } from '../../metadata/effects/load-studio.ts'
 import { undoDraft as effect_undo } from '../../metadata/effects/undo.ts'
 import { redoDraft as effect_redo } from '../../metadata/effects/redo.ts'
@@ -91,68 +91,68 @@ import { syncRemote as effect_sync_remote } from '../../metadata/effects/sync-re
 import { pullAgentActivity as effect_pull_agent_activity } from '../../metadata/effects/pull-agent-activity.ts'
 import { reportViewing as effect_report_viewing } from '../../metadata/effects/report-viewing.ts'
 import { pullChanges as effect_pull_changes } from '../../metadata/effects/pull-changes.ts'
-import { switchTarget as effect_switch_target } from '../../metadata/effects/switch-target.ts'
-import { switchPage as effect_switch_page } from '../../metadata/effects/switch-page.ts'
-import { switchRouter as effect_switch_router } from '../../metadata/effects/switch-router.ts'
-import { switchHttp as effect_switch_http } from '../../metadata/effects/switch-http.ts'
-import { toggleAddPage as effect_toggle_add_page } from '../../metadata/effects/toggle-add-page.ts'
-import { editAddPage as effect_edit_add_page } from '../../metadata/effects/edit-add-page.ts'
-import { createPage as effect_create_page } from '../../metadata/effects/create-page.ts'
-import { reloadFrame as effect_reload_frame } from '../../metadata/effects/reload-frame.ts'
-import { publishBuild as effect_publish_build } from '../../metadata/effects/publish-build.ts'
-import { setTheme as effect_set_theme } from '../../metadata/effects/set-theme.ts'
-import { setLocale as effect_set_locale } from '../../metadata/effects/set-locale.ts'
-import { signOut as effect_sign_out } from '../../metadata/effects/sign-out.ts'
-import { insertNode as effect_insert_node } from '../../metadata/effects/insert-node.ts'
-import { openLayoutDesigner as effect_open_layout_designer } from '../../metadata/effects/open-layout-designer.ts'
-import { openFragmentEditor as effect_open_fragment_editor } from '../../metadata/effects/open-fragment-editor.ts'
-import { recordPaletteDrag as effect_record_palette_drag } from '../../metadata/effects/record-palette-drag.ts'
-import { togglePaletteParent as effect_toggle_palette_parent } from '../../metadata/effects/toggle-palette-parent.ts'
-import { togglePaletteFavourite as effect_toggle_palette_favourite } from '../../metadata/effects/toggle-palette-favourite.ts'
+import { applyI18nText as effect_apply_i18n_text } from '../../metadata/effects/apply-i18n-text.ts'
+import { graphPointAgent as effect_graph_point_agent } from '../../metadata/effects/graph-point-agent.ts'
+import { toggleProjectIntegration as effect_integrations_action } from '../../metadata/effects/integrations-action.ts'
+import { graphAgentEvent as effect_graph_agent_event } from '../../metadata/effects/graph-agent-event.ts'
+import { undoChange as effect_undo_change } from '../../metadata/effects/undo-change.ts'
 import { hoverNode as effect_hover_node } from '../../metadata/effects/hover-node.ts'
-import { moveFreeNode as effect_move_free_node } from '../../metadata/effects/move-free-node.ts'
-import { recordPaint as effect_record_paint } from '../../metadata/effects/record-paint.ts'
-import { designerClose as effect_designer_close } from '../../metadata/effects/designer-close.ts'
-import { designerField as effect_designer_field } from '../../metadata/effects/designer-field.ts'
-import { designerWrite as effect_designer_write } from '../../metadata/effects/designer-write.ts'
-import { designerSave as effect_designer_save } from '../../metadata/effects/designer-save.ts'
-import { designerSelect as effect_designer_select } from '../../metadata/effects/designer-select.ts'
-import { designerApply as effect_designer_apply } from '../../metadata/effects/designer-apply.ts'
+import { setTheme as effect_set_theme } from '../../metadata/effects/set-theme.ts'
 import { bindingPicker as effect_binding_picker } from '../../metadata/effects/binding-picker.ts'
-import { patchNode as effect_patch_node } from '../../metadata/effects/patch-node.ts'
-import { fragmentParamDraft as effect_fragment_param_draft } from '../../metadata/effects/fragment-param-draft.ts'
-import { setFragmentParam as effect_set_fragment_param } from '../../metadata/effects/set-fragment-param.ts'
-import { applyLayout as effect_apply_layout } from '../../metadata/effects/apply-layout.ts'
-import { dataGenerate as effect_data_generate } from '../../metadata/effects/data-generate.ts'
-import { openBehaviourCode as effect_open_behaviour_code } from '../../metadata/effects/open-behaviour-code.ts'
-import { toggleStepMore as effect_toggle_step_more } from '../../metadata/effects/toggle-step-more.ts'
+import { openFragmentEditor as effect_open_fragment_editor } from '../../metadata/effects/open-fragment-editor.ts'
+import { createUnit as effect_create_unit } from '../../metadata/effects/create-unit.ts'
+import { graphClearFocus as effect_graph_clear_focus } from '../../metadata/effects/graph-clear-focus.ts'
+import { setGraphQuery as effect_set_graph_query } from '../../metadata/effects/set-graph-query.ts'
+import { switchRouter as effect_switch_router } from '../../metadata/effects/switch-router.ts'
 import { addEvent as effect_add_event } from '../../metadata/effects/add-event.ts'
-import { applyState as effect_apply_state } from '../../metadata/effects/apply-state.ts'
-import { setThemeToken as effect_set_theme_token } from '../../metadata/effects/set-theme-token.ts'
-import { editExtras as effect_edit_extras } from '../../metadata/effects/edit-extras.ts'
 import { applyPageSettings as effect_apply_page_settings } from '../../metadata/effects/apply-page-settings.ts'
+import { graphToggleKind as effect_graph_toggle_kind } from '../../metadata/effects/graph-toggle-kind.ts'
+import { unitFormEdit as effect_unit_form_edit } from '../../metadata/effects/unit-form-edit.ts'
+import { designerSelect as effect_designer_select } from '../../metadata/effects/designer-select.ts'
+import { unitDraftChange as effect_unit_draft_change } from '../../metadata/effects/unit-draft-change.ts'
+import { switchTarget as effect_switch_target } from '../../metadata/effects/switch-target.ts'
+import { designerField as effect_designer_field } from '../../metadata/effects/designer-field.ts'
+import { graphOpenEditor as effect_graph_open_editor } from '../../metadata/effects/graph-open-editor.ts'
+import { patchNode as effect_patch_node } from '../../metadata/effects/patch-node.ts'
+import { openLayoutDesigner as effect_open_layout_designer } from '../../metadata/effects/open-layout-designer.ts'
+import { graphCopyAddress as effect_graph_copy_address } from '../../metadata/effects/graph-copy-address.ts'
+import { setLocale as effect_set_locale } from '../../metadata/effects/set-locale.ts'
 import { saveBehaviourCode as effect_save_behaviour_code } from '../../metadata/effects/save-behaviour-code.ts'
+import { signOut as effect_sign_out } from '../../metadata/effects/sign-out.ts'
+import { saveResourceRequest as effect_save_resource_request } from '../../metadata/effects/save-resource-request.ts'
+import { toggleAddPage as effect_toggle_add_page } from '../../metadata/effects/toggle-add-page.ts'
+import { setThemeToken as effect_set_theme_token } from '../../metadata/effects/set-theme-token.ts'
+import { fragmentParamDraft as effect_fragment_param_draft } from '../../metadata/effects/fragment-param-draft.ts'
+import { applyLayout as effect_apply_layout } from '../../metadata/effects/apply-layout.ts'
+import { insertNode as effect_insert_node } from '../../metadata/effects/insert-node.ts'
+import { designerClose as effect_designer_close } from '../../metadata/effects/designer-close.ts'
+import { switchHttp as effect_switch_http } from '../../metadata/effects/switch-http.ts'
+import { recordPaint as effect_record_paint } from '../../metadata/effects/record-paint.ts'
+import { publishBuild as effect_publish_build } from '../../metadata/effects/publish-build.ts'
+import { graphDepthChange as effect_graph_depth_change } from '../../metadata/effects/graph-depth-change.ts'
+import { designerWrite as effect_designer_write } from '../../metadata/effects/designer-write.ts'
+import { editAddPage as effect_edit_add_page } from '../../metadata/effects/edit-add-page.ts'
+import { togglePaletteParent as effect_toggle_palette_parent } from '../../metadata/effects/toggle-palette-parent.ts'
+import { setFragmentParam as effect_set_fragment_param } from '../../metadata/effects/set-fragment-param.ts'
+import { saveStore as effect_save_store } from '../../metadata/effects/save-store.ts'
+import { dataGenerate as effect_data_generate } from '../../metadata/effects/data-generate.ts'
+import { applyState as effect_apply_state } from '../../metadata/effects/apply-state.ts'
+import { toggleStepMore as effect_toggle_step_more } from '../../metadata/effects/toggle-step-more.ts'
+import { designerSave as effect_designer_save } from '../../metadata/effects/designer-save.ts'
+import { switchPage as effect_switch_page } from '../../metadata/effects/switch-page.ts'
 import { setFragmentParams as effect_set_fragment_params } from '../../metadata/effects/set-fragment-params.ts'
 import { openSource as effect_open_source } from '../../metadata/effects/open-source.ts'
-import { unitFormEdit as effect_unit_form_edit } from '../../metadata/effects/unit-form-edit.ts'
-import { messageEdit as effect_message_edit } from '../../metadata/effects/message-edit.ts'
+import { designerApply as effect_designer_apply } from '../../metadata/effects/designer-apply.ts'
 import { saveUnitConfig as effect_save_unit_config } from '../../metadata/effects/save-unit-config.ts'
-import { unitDraftChange as effect_unit_draft_change } from '../../metadata/effects/unit-draft-change.ts'
-import { createUnit as effect_create_unit } from '../../metadata/effects/create-unit.ts'
-import { saveStore as effect_save_store } from '../../metadata/effects/save-store.ts'
-import { saveResourceRequest as effect_save_resource_request } from '../../metadata/effects/save-resource-request.ts'
-import { toggleProjectIntegration as effect_integrations_action } from '../../metadata/effects/integrations-action.ts'
-import { graphToggleKind as effect_graph_toggle_kind } from '../../metadata/effects/graph-toggle-kind.ts'
+import { recordPaletteDrag as effect_record_palette_drag } from '../../metadata/effects/record-palette-drag.ts'
 import { graphSelect as effect_graph_select } from '../../metadata/effects/graph-select.ts'
-import { graphOpenEditor as effect_graph_open_editor } from '../../metadata/effects/graph-open-editor.ts'
-import { graphCopyAddress as effect_graph_copy_address } from '../../metadata/effects/graph-copy-address.ts'
-import { graphDepthChange as effect_graph_depth_change } from '../../metadata/effects/graph-depth-change.ts'
-import { graphPointAgent as effect_graph_point_agent } from '../../metadata/effects/graph-point-agent.ts'
-import { graphClearFocus as effect_graph_clear_focus } from '../../metadata/effects/graph-clear-focus.ts'
-import { undoChange as effect_undo_change } from '../../metadata/effects/undo-change.ts'
-import { graphAgentEvent as effect_graph_agent_event } from '../../metadata/effects/graph-agent-event.ts'
-import { setGraphQuery as effect_set_graph_query } from '../../metadata/effects/set-graph-query.ts'
-import { applyI18nText as effect_apply_i18n_text } from '../../metadata/effects/apply-i18n-text.ts'
+import { messageEdit as effect_message_edit } from '../../metadata/effects/message-edit.ts'
+import { reloadFrame as effect_reload_frame } from '../../metadata/effects/reload-frame.ts'
+import { editExtras as effect_edit_extras } from '../../metadata/effects/edit-extras.ts'
+import { openBehaviourCode as effect_open_behaviour_code } from '../../metadata/effects/open-behaviour-code.ts'
+import { createPage as effect_create_page } from '../../metadata/effects/create-page.ts'
+import { togglePaletteFavourite as effect_toggle_palette_favourite } from '../../metadata/effects/toggle-palette-favourite.ts'
+import { moveFreeNode as effect_move_free_node } from '../../metadata/effects/move-free-node.ts'
 
 // stores
 export type IState_draft = typeof initial_draft
@@ -165,14 +165,14 @@ export type IState_ui = typeof initial_ui
 export const store_ui = new Store(initial_ui)
 export type IState_designer = typeof initial_designer
 export const store_designer = new Store(initial_designer)
+export type IState_behaviour = typeof initial_behaviour
+export const store_behaviour = new Store(initial_behaviour)
 export type IState_palette = typeof initial_palette
 export const store_palette = new Store(initial_palette, {
   storage: 'local',
   key: 'platform/studio/palette',
   version: 1
 })
-export type IState_behaviour = typeof initial_behaviour
-export const store_behaviour = new Store(initial_behaviour)
 
 // i18n
 export const i18n = new I18nRuntime(
@@ -215,17 +215,17 @@ const sel_project_state = (s: IState_project) => s.state
 const sel_ui_locale = (s: IState_ui) => s.locale
 const sel_ui_deviceWidth = (s: IState_ui) => s.deviceWidth
 const sel_ui_overlayPreview = (s: IState_ui) => s.overlayPreview
-const sel_draft_past = (s: IState_draft) => s.past
-const sel_draft_future = (s: IState_draft) => s.future
-const sel_ui_selectMode = (s: IState_ui) => s.selectMode
-const sel_ui_showGrid = (s: IState_ui) => s.showGrid
-const sel_ui_writeStatus = (s: IState_ui) => s.writeStatus
-const sel_ui_userName = (s: IState_ui) => s.userName
-const sel_ui_userEmail = (s: IState_ui) => s.userEmail
-const sel_ui_addPage = (s: IState_ui) => s.addPage
-const sel_draft_hovered = (s: IState_draft) => s.hovered
-const sel_draft_multiSelectMode = (s: IState_draft) => s.multiSelectMode
-const sel_ui_fragmentDraft = (s: IState_ui) => s.fragmentDraft
+const sel_ui_toast = (s: IState_ui) => s.toast
+const sel_ui_layoutParamDraft = (s: IState_ui) => s.layoutParamDraft
+const sel_ui_storeActionsDraft = (s: IState_ui) => s.storeActionsDraft
+const sel_ui_extrasDraft = (s: IState_ui) => s.extrasDraft
+const sel_ui_pageRouteDraft = (s: IState_ui) => s.pageRouteDraft
+const sel_ui_pageTextDraft = (s: IState_ui) => s.pageTextDraft
+const sel_ui_boundaryDraft = (s: IState_ui) => s.boundaryDraft
+const sel_ui_themeTokens = (s: IState_ui) => s.themeTokens
+const sel_ui_columnCellDraft = (s: IState_ui) => s.columnCellDraft
+const sel_ui_columnHeaderDraft = (s: IState_ui) => s.columnHeaderDraft
+const sel_ui_columnLabelDraft = (s: IState_ui) => s.columnLabelDraft
 const sel_designer_open = (s: IState_designer) => s.open
 const sel_designer_layoutId = (s: IState_designer) => s.layoutId
 const sel_designer_nameZh = (s: IState_designer) => s.nameZh
@@ -233,7 +233,6 @@ const sel_designer_nameEn = (s: IState_designer) => s.nameEn
 const sel_designer_fields = (s: IState_designer) => s.fields
 const sel_designer_removal = (s: IState_designer) => s.removal
 const sel_project_codeData = (s: IState_project) => s.codeData
-const sel_fragment_id = (s: IState_fragment) => s.id
 const sel_ui_paletteQuery = (s: IState_ui) => s.paletteQuery
 const sel_ui_paletteFilter = (s: IState_ui) => s.paletteFilter
 const sel_ui_paletteClosed = (s: IState_ui) => s.paletteClosed
@@ -241,11 +240,26 @@ const sel_ui_paletteParentChoices = (s: IState_ui) => s.paletteParentChoices
 const sel_palette_favourites = (s: IState_palette) => s.favourites
 const sel_palette_recent = (s: IState_palette) => s.recent
 const sel_ui_addedEvents = (s: IState_ui) => s.addedEvents
+const sel_ui_ariaTextDraft = (s: IState_ui) => s.ariaTextDraft
 const sel_ui_propTextDraft = (s: IState_ui) => s.propTextDraft
+const sel_ui_agentFocus = (s: IState_ui) => s.agentFocus
+const sel_ui_agentActivity = (s: IState_ui) => s.agentActivity
+const sel_ui_changes = (s: IState_ui) => s.changes
+const sel_ui_assetPropName = (s: IState_ui) => s.assetPropName
+const sel_ui_assetHash = (s: IState_ui) => s.assetHash
+const sel_ui_unitConfigKind = (s: IState_ui) => s.unitConfigKind
+const sel_ui_unitConfigId = (s: IState_ui) => s.unitConfigId
+const sel_ui_unitConfigDraft = (s: IState_ui) => s.unitConfigDraft
+const sel_ui_unitConfigMsg = (s: IState_ui) => s.unitConfigMsg
 const sel_ui_fragmentParamDrafts = (s: IState_ui) => s.fragmentParamDrafts
-const sel_ui_columnCellDraft = (s: IState_ui) => s.columnCellDraft
-const sel_ui_columnHeaderDraft = (s: IState_ui) => s.columnHeaderDraft
-const sel_ui_columnLabelDraft = (s: IState_ui) => s.columnLabelDraft
+const sel_ui_fragmentDraft = (s: IState_ui) => s.fragmentDraft
+const sel_ui_messageFilter = (s: IState_ui) => s.messageFilter
+const sel_ui_messageNewKey = (s: IState_ui) => s.messageNewKey
+const sel_ui_messageError = (s: IState_ui) => s.messageError
+const sel_ui_messageDraft = (s: IState_ui) => s.messageDraft
+const sel_draft_hovered = (s: IState_draft) => s.hovered
+const sel_draft_multiSelectMode = (s: IState_draft) => s.multiSelectMode
+const sel_ui_bindingPicker = (s: IState_ui) => s.bindingPicker
 const sel_ui_formModel = (s: IState_ui) => s.formModel
 const sel_ui_formSubmitEffect = (s: IState_ui) => s.formSubmitEffect
 const sel_ui_formSkipped = (s: IState_ui) => s.formSkipped
@@ -253,32 +267,6 @@ const sel_ui_stepMore = (s: IState_ui) => s.stepMore
 const sel_ui_stepPalette = (s: IState_ui) => s.stepPalette
 const sel_ui_stepTextDraft = (s: IState_ui) => s.stepTextDraft
 const sel_ui_stepInputDraft = (s: IState_ui) => s.stepInputDraft
-const sel_ui_previewState = (s: IState_ui) => s.previewState
-const sel_ui_stateTab = (s: IState_ui) => s.stateTab
-const sel_ui_themeTokens = (s: IState_ui) => s.themeTokens
-const sel_ui_ariaTextDraft = (s: IState_ui) => s.ariaTextDraft
-const sel_ui_datasetDraftKey = (s: IState_ui) => s.datasetDraftKey
-const sel_ui_datasetDraftValue = (s: IState_ui) => s.datasetDraftValue
-const sel_ui_boundaryDraft = (s: IState_ui) => s.boundaryDraft
-const sel_ui_extrasDraft = (s: IState_ui) => s.extrasDraft
-const sel_ui_pageRouteDraft = (s: IState_ui) => s.pageRouteDraft
-const sel_ui_pageTextDraft = (s: IState_ui) => s.pageTextDraft
-const sel_ui_layoutParamDraft = (s: IState_ui) => s.layoutParamDraft
-const sel_ui_unitConfigKind = (s: IState_ui) => s.unitConfigKind
-const sel_ui_unitConfigId = (s: IState_ui) => s.unitConfigId
-const sel_ui_unitConfigDraft = (s: IState_ui) => s.unitConfigDraft
-const sel_ui_unitConfigMsg = (s: IState_ui) => s.unitConfigMsg
-const sel_ui_unitFormError = (s: IState_ui) => s.unitFormError
-const sel_ui_unitFormCellDraft = (s: IState_ui) => s.unitFormCellDraft
-const sel_ui_unitFormSection = (s: IState_ui) => s.unitFormSection
-const sel_ui_messageFilter = (s: IState_ui) => s.messageFilter
-const sel_ui_messageNewKey = (s: IState_ui) => s.messageNewKey
-const sel_ui_messageError = (s: IState_ui) => s.messageError
-const sel_ui_messageDraft = (s: IState_ui) => s.messageDraft
-const sel_ui_unitDraftId = (s: IState_ui) => s.unitDraftId
-const sel_ui_assetPropName = (s: IState_ui) => s.assetPropName
-const sel_ui_assetHash = (s: IState_ui) => s.assetHash
-const sel_ui_storeActionsDraft = (s: IState_ui) => s.storeActionsDraft
 const sel_ui_requestPick = (s: IState_ui) => s.requestPick
 const sel_ui_requestResource = (s: IState_ui) => s.requestResource
 const sel_ui_requestOp = (s: IState_ui) => s.requestOp
@@ -287,9 +275,24 @@ const sel_ui_requestPath = (s: IState_ui) => s.requestPath
 const sel_ui_requestParams = (s: IState_ui) => s.requestParams
 const sel_ui_requestRead = (s: IState_ui) => s.requestRead
 const sel_ui_requestError = (s: IState_ui) => s.requestError
+const sel_draft_past = (s: IState_draft) => s.past
+const sel_draft_future = (s: IState_draft) => s.future
+const sel_ui_selectMode = (s: IState_ui) => s.selectMode
+const sel_ui_showGrid = (s: IState_ui) => s.showGrid
+const sel_ui_writeStatus = (s: IState_ui) => s.writeStatus
+const sel_ui_userName = (s: IState_ui) => s.userName
+const sel_ui_userEmail = (s: IState_ui) => s.userEmail
+const sel_ui_addPage = (s: IState_ui) => s.addPage
 const sel_project_integrations = (s: IState_project) => s.integrations
 const sel_project_derivedPackageJson = (s: IState_project) => s.derivedPackageJson
 const sel_project_integrationsError = (s: IState_project) => s.integrationsError
+const sel_fragment_id = (s: IState_fragment) => s.id
+const sel_ui_unitFormError = (s: IState_ui) => s.unitFormError
+const sel_ui_unitFormCellDraft = (s: IState_ui) => s.unitFormCellDraft
+const sel_ui_unitFormSection = (s: IState_ui) => s.unitFormSection
+const sel_ui_previewState = (s: IState_ui) => s.previewState
+const sel_ui_stateTab = (s: IState_ui) => s.stateTab
+const sel_ui_unitDraftId = (s: IState_ui) => s.unitDraftId
 const sel_ui_queryKind = (s: IState_ui) => s.queryKind
 const sel_ui_queryId = (s: IState_ui) => s.queryId
 const sel_ui_graphHovered = (s: IState_ui) => s.graphHovered
@@ -298,12 +301,9 @@ const sel_ui_graphKinds = (s: IState_ui) => s.graphKinds
 const sel_ui_graphDepth = (s: IState_ui) => s.graphDepth
 const sel_ui_agentTrail = (s: IState_ui) => s.agentTrail
 const sel_ui_agentPulse = (s: IState_ui) => s.agentPulse
-const sel_ui_agentFocus = (s: IState_ui) => s.agentFocus
-const sel_ui_agentActivity = (s: IState_ui) => s.agentActivity
 const sel_ui_resolvedTheme = (s: IState_ui) => s.resolvedTheme
-const sel_ui_changes = (s: IState_ui) => s.changes
-const sel_ui_bindingPicker = (s: IState_ui) => s.bindingPicker
-const sel_ui_toast = (s: IState_ui) => s.toast
+const sel_ui_datasetDraftKey = (s: IState_ui) => s.datasetDraftKey
+const sel_ui_datasetDraftValue = (s: IState_ui) => s.datasetDraftValue
 const sharedDerive_canvas_view = new SharedDeriveResult()
 export function useDerive_canvas_view(params?: Readonly<Record<string, unknown>>) {
   const read_draft_page = useSelect(store_draft, sel_draft_page)
@@ -368,6 +368,1301 @@ export function useDerive_canvas_view(params?: Readonly<Record<string, unknown>>
       read_ui_locale,
       read_ui_deviceWidth,
       read_ui_overlayPreview,
+      params
+    ]
+  )
+}
+const sharedDerive_toast_view = new SharedDeriveResult()
+export function useDerive_toast_view(params?: Readonly<Record<string, unknown>>) {
+  const read_ui_toast = useSelect(store_ui, sel_ui_toast)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_toast_view.read(
+            [read_ui_toast],
+            { ui: { toast: read_ui_toast } },
+            compute_toast_view as any
+          )
+        : (compute_toast_view as any)({ ui: { toast: read_ui_toast } }, params),
+    [read_ui_toast, params]
+  )
+}
+const sharedDerive_layout_params_view = new SharedDeriveResult()
+export function useDerive_layout_params_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_layoutParamDraft = useSelect(store_ui, sel_ui_layoutParamDraft)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_layout_params_view.read(
+            [read_draft_page, read_project_state, read_ui_locale, read_ui_layoutParamDraft],
+            {
+              draft: { page: read_draft_page },
+              project: { state: read_project_state },
+              ui: { locale: read_ui_locale, layoutParamDraft: read_ui_layoutParamDraft }
+            },
+            compute_layout_params_view as any
+          )
+        : (compute_layout_params_view as any)(
+            {
+              draft: { page: read_draft_page },
+              project: { state: read_project_state },
+              ui: { locale: read_ui_locale, layoutParamDraft: read_ui_layoutParamDraft }
+            },
+            params
+          ),
+    [read_draft_page, read_project_state, read_ui_locale, read_ui_layoutParamDraft, params]
+  )
+}
+const sharedDerive_data_view = new SharedDeriveResult()
+export function useDerive_data_view(params?: Readonly<Record<string, unknown>>) {
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_storeActionsDraft = useSelect(store_ui, sel_ui_storeActionsDraft)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_data_view.read(
+            [read_project_state, read_ui_locale, read_ui_storeActionsDraft],
+            {
+              project: { state: read_project_state },
+              ui: { locale: read_ui_locale, storeActionsDraft: read_ui_storeActionsDraft }
+            },
+            compute_data_view as any
+          )
+        : (compute_data_view as any)(
+            {
+              project: { state: read_project_state },
+              ui: { locale: read_ui_locale, storeActionsDraft: read_ui_storeActionsDraft }
+            },
+            params
+          ),
+    [read_project_state, read_ui_locale, read_ui_storeActionsDraft, params]
+  )
+}
+const sharedDerive_layer_extras_view = new SharedDeriveResult()
+export function useDerive_layer_extras_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_extrasDraft = useSelect(store_ui, sel_ui_extrasDraft)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_layer_extras_view.read(
+            [
+              read_draft_page,
+              read_draft_selected,
+              read_project_projectId,
+              read_project_projects,
+              read_project_state,
+              read_ui_locale,
+              read_ui_extrasDraft
+            ],
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: { locale: read_ui_locale, extrasDraft: read_ui_extrasDraft }
+            },
+            compute_layer_extras_view as any
+          )
+        : (compute_layer_extras_view as any)(
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: { locale: read_ui_locale, extrasDraft: read_ui_extrasDraft }
+            },
+            params
+          ),
+    [
+      read_draft_page,
+      read_draft_selected,
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_locale,
+      read_ui_extrasDraft,
+      params
+    ]
+  )
+}
+const sharedDerive_page_settings_view = new SharedDeriveResult()
+export function useDerive_page_settings_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_pageRouteDraft = useSelect(store_ui, sel_ui_pageRouteDraft)
+  const read_ui_pageTextDraft = useSelect(store_ui, sel_ui_pageTextDraft)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_page_settings_view.read(
+            [
+              read_draft_page,
+              read_project_projectId,
+              read_project_projects,
+              read_project_state,
+              read_ui_locale,
+              read_ui_pageRouteDraft,
+              read_ui_pageTextDraft
+            ],
+            {
+              draft: { page: read_draft_page },
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: {
+                locale: read_ui_locale,
+                pageRouteDraft: read_ui_pageRouteDraft,
+                pageTextDraft: read_ui_pageTextDraft
+              }
+            },
+            compute_page_settings_view as any
+          )
+        : (compute_page_settings_view as any)(
+            {
+              draft: { page: read_draft_page },
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: {
+                locale: read_ui_locale,
+                pageRouteDraft: read_ui_pageRouteDraft,
+                pageTextDraft: read_ui_pageTextDraft
+              }
+            },
+            params
+          ),
+    [
+      read_draft_page,
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_locale,
+      read_ui_pageRouteDraft,
+      read_ui_pageTextDraft,
+      params
+    ]
+  )
+}
+const sharedDerive_boundary_view = new SharedDeriveResult()
+export function useDerive_boundary_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_boundaryDraft = useSelect(store_ui, sel_ui_boundaryDraft)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_boundary_view.read(
+            [read_draft_page, read_draft_selected, read_project_state, read_ui_boundaryDraft],
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: { state: read_project_state },
+              ui: { boundaryDraft: read_ui_boundaryDraft }
+            },
+            compute_boundary_view as any
+          )
+        : (compute_boundary_view as any)(
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: { state: read_project_state },
+              ui: { boundaryDraft: read_ui_boundaryDraft }
+            },
+            params
+          ),
+    [read_draft_page, read_draft_selected, read_project_state, read_ui_boundaryDraft, params]
+  )
+}
+const sharedDerive_theme_token_view = new SharedDeriveResult()
+export function useDerive_theme_token_view(params?: Readonly<Record<string, unknown>>) {
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_themeTokens = useSelect(store_ui, sel_ui_themeTokens)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_theme_token_view.read(
+            [read_ui_locale, read_ui_themeTokens],
+            { ui: { locale: read_ui_locale, themeTokens: read_ui_themeTokens } },
+            compute_theme_token_view as any
+          )
+        : (compute_theme_token_view as any)(
+            { ui: { locale: read_ui_locale, themeTokens: read_ui_themeTokens } },
+            params
+          ),
+    [read_ui_locale, read_ui_themeTokens, params]
+  )
+}
+const sharedDerive_column_view = new SharedDeriveResult()
+export function useDerive_column_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_columnCellDraft = useSelect(store_ui, sel_ui_columnCellDraft)
+  const read_ui_columnHeaderDraft = useSelect(store_ui, sel_ui_columnHeaderDraft)
+  const read_ui_columnLabelDraft = useSelect(store_ui, sel_ui_columnLabelDraft)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_column_view.read(
+            [
+              read_draft_page,
+              read_draft_selected,
+              read_project_projectId,
+              read_project_projects,
+              read_project_state,
+              read_ui_locale,
+              read_ui_columnCellDraft,
+              read_ui_columnHeaderDraft,
+              read_ui_columnLabelDraft
+            ],
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: {
+                locale: read_ui_locale,
+                columnCellDraft: read_ui_columnCellDraft,
+                columnHeaderDraft: read_ui_columnHeaderDraft,
+                columnLabelDraft: read_ui_columnLabelDraft
+              }
+            },
+            compute_column_view as any
+          )
+        : (compute_column_view as any)(
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: {
+                locale: read_ui_locale,
+                columnCellDraft: read_ui_columnCellDraft,
+                columnHeaderDraft: read_ui_columnHeaderDraft,
+                columnLabelDraft: read_ui_columnLabelDraft
+              }
+            },
+            params
+          ),
+    [
+      read_draft_page,
+      read_draft_selected,
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_locale,
+      read_ui_columnCellDraft,
+      read_ui_columnHeaderDraft,
+      read_ui_columnLabelDraft,
+      params
+    ]
+  )
+}
+const sharedDerive_designer_view = new SharedDeriveResult()
+export function useDerive_designer_view(params?: Readonly<Record<string, unknown>>) {
+  const read_designer_open = useSelect(store_designer, sel_designer_open)
+  const read_designer_layoutId = useSelect(store_designer, sel_designer_layoutId)
+  const read_designer_nameZh = useSelect(store_designer, sel_designer_nameZh)
+  const read_designer_nameEn = useSelect(store_designer, sel_designer_nameEn)
+  const read_designer_fields = useSelect(store_designer, sel_designer_fields)
+  const read_designer_removal = useSelect(store_designer, sel_designer_removal)
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_project_codeData = useSelect(store_project, sel_project_codeData)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_deviceWidth = useSelect(store_ui, sel_ui_deviceWidth)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_designer_view.read(
+            [
+              read_designer_open,
+              read_designer_layoutId,
+              read_designer_nameZh,
+              read_designer_nameEn,
+              read_designer_fields,
+              read_designer_removal,
+              read_draft_page,
+              read_draft_selected,
+              read_project_state,
+              read_project_codeData,
+              read_ui_locale,
+              read_ui_deviceWidth
+            ],
+            {
+              designer: {
+                open: read_designer_open,
+                layoutId: read_designer_layoutId,
+                nameZh: read_designer_nameZh,
+                nameEn: read_designer_nameEn,
+                fields: read_designer_fields,
+                removal: read_designer_removal
+              },
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: { state: read_project_state, codeData: read_project_codeData },
+              ui: { locale: read_ui_locale, deviceWidth: read_ui_deviceWidth }
+            },
+            compute_designer_view as any
+          )
+        : (compute_designer_view as any)(
+            {
+              designer: {
+                open: read_designer_open,
+                layoutId: read_designer_layoutId,
+                nameZh: read_designer_nameZh,
+                nameEn: read_designer_nameEn,
+                fields: read_designer_fields,
+                removal: read_designer_removal
+              },
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: { state: read_project_state, codeData: read_project_codeData },
+              ui: { locale: read_ui_locale, deviceWidth: read_ui_deviceWidth }
+            },
+            params
+          ),
+    [
+      read_designer_open,
+      read_designer_layoutId,
+      read_designer_nameZh,
+      read_designer_nameEn,
+      read_designer_fields,
+      read_designer_removal,
+      read_draft_page,
+      read_draft_selected,
+      read_project_state,
+      read_project_codeData,
+      read_ui_locale,
+      read_ui_deviceWidth,
+      params
+    ]
+  )
+}
+const sharedDerive_palette_view = new SharedDeriveResult()
+export function useDerive_palette_view(params?: Readonly<Record<string, unknown>>) {
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_paletteQuery = useSelect(store_ui, sel_ui_paletteQuery)
+  const read_ui_paletteFilter = useSelect(store_ui, sel_ui_paletteFilter)
+  const read_ui_paletteClosed = useSelect(store_ui, sel_ui_paletteClosed)
+  const read_ui_paletteParentChoices = useSelect(store_ui, sel_ui_paletteParentChoices)
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_palette_favourites = useSelect(store_palette, sel_palette_favourites)
+  const read_palette_recent = useSelect(store_palette, sel_palette_recent)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_palette_view.read(
+            [
+              read_project_state,
+              read_ui_locale,
+              read_ui_paletteQuery,
+              read_ui_paletteFilter,
+              read_ui_paletteClosed,
+              read_ui_paletteParentChoices,
+              read_draft_page,
+              read_draft_selected,
+              read_palette_favourites,
+              read_palette_recent
+            ],
+            {
+              project: { state: read_project_state },
+              ui: {
+                locale: read_ui_locale,
+                paletteQuery: read_ui_paletteQuery,
+                paletteFilter: read_ui_paletteFilter,
+                paletteClosed: read_ui_paletteClosed,
+                paletteParentChoices: read_ui_paletteParentChoices
+              },
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              palette: { favourites: read_palette_favourites, recent: read_palette_recent }
+            },
+            compute_palette_view as any
+          )
+        : (compute_palette_view as any)(
+            {
+              project: { state: read_project_state },
+              ui: {
+                locale: read_ui_locale,
+                paletteQuery: read_ui_paletteQuery,
+                paletteFilter: read_ui_paletteFilter,
+                paletteClosed: read_ui_paletteClosed,
+                paletteParentChoices: read_ui_paletteParentChoices
+              },
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              palette: { favourites: read_palette_favourites, recent: read_palette_recent }
+            },
+            params
+          ),
+    [
+      read_project_state,
+      read_ui_locale,
+      read_ui_paletteQuery,
+      read_ui_paletteFilter,
+      read_ui_paletteClosed,
+      read_ui_paletteParentChoices,
+      read_draft_page,
+      read_draft_selected,
+      read_palette_favourites,
+      read_palette_recent,
+      params
+    ]
+  )
+}
+const sharedDerive_selection = new SharedDeriveResult()
+export function useDerive_selection(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_addedEvents = useSelect(store_ui, sel_ui_addedEvents)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_selection.read(
+            [
+              read_draft_page,
+              read_draft_selected,
+              read_project_state,
+              read_project_projectId,
+              read_project_projects,
+              read_ui_locale,
+              read_ui_addedEvents
+            ],
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: {
+                state: read_project_state,
+                projectId: read_project_projectId,
+                projects: read_project_projects
+              },
+              ui: { locale: read_ui_locale, addedEvents: read_ui_addedEvents }
+            },
+            compute_selection as any
+          )
+        : (compute_selection as any)(
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: {
+                state: read_project_state,
+                projectId: read_project_projectId,
+                projects: read_project_projects
+              },
+              ui: { locale: read_ui_locale, addedEvents: read_ui_addedEvents }
+            },
+            params
+          ),
+    [
+      read_draft_page,
+      read_draft_selected,
+      read_project_state,
+      read_project_projectId,
+      read_project_projects,
+      read_ui_locale,
+      read_ui_addedEvents,
+      params
+    ]
+  )
+}
+const sharedDerive_selection_depth = new SharedDeriveResult()
+export function useDerive_selection_depth(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_ariaTextDraft = useSelect(store_ui, sel_ui_ariaTextDraft)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_selection_depth.read(
+            [
+              read_draft_page,
+              read_draft_selected,
+              read_project_state,
+              read_ui_locale,
+              read_ui_ariaTextDraft
+            ],
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: { state: read_project_state },
+              ui: { locale: read_ui_locale, ariaTextDraft: read_ui_ariaTextDraft }
+            },
+            compute_selection_depth as any
+          )
+        : (compute_selection_depth as any)(
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: { state: read_project_state },
+              ui: { locale: read_ui_locale, ariaTextDraft: read_ui_ariaTextDraft }
+            },
+            params
+          ),
+    [
+      read_draft_page,
+      read_draft_selected,
+      read_project_state,
+      read_ui_locale,
+      read_ui_ariaTextDraft,
+      params
+    ]
+  )
+}
+const sharedDerive_prop_field_view = new SharedDeriveResult()
+export function useDerive_prop_field_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_propTextDraft = useSelect(store_ui, sel_ui_propTextDraft)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_prop_field_view.read(
+            [
+              read_draft_page,
+              read_draft_selected,
+              read_project_projectId,
+              read_project_projects,
+              read_project_state,
+              read_ui_locale,
+              read_ui_propTextDraft
+            ],
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: { locale: read_ui_locale, propTextDraft: read_ui_propTextDraft }
+            },
+            compute_prop_field_view as any
+          )
+        : (compute_prop_field_view as any)(
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: { locale: read_ui_locale, propTextDraft: read_ui_propTextDraft }
+            },
+            params
+          ),
+    [
+      read_draft_page,
+      read_draft_selected,
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_locale,
+      read_ui_propTextDraft,
+      params
+    ]
+  )
+}
+const sharedDerive_agent_map_view = new SharedDeriveResult()
+export function useDerive_agent_map_view(params?: Readonly<Record<string, unknown>>) {
+  const read_ui_agentFocus = useSelect(store_ui, sel_ui_agentFocus)
+  const read_ui_agentActivity = useSelect(store_ui, sel_ui_agentActivity)
+  const read_ui_changes = useSelect(store_ui, sel_ui_changes)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_agent_map_view.read(
+            [read_ui_agentFocus, read_ui_agentActivity, read_ui_changes],
+            {
+              ui: {
+                agentFocus: read_ui_agentFocus,
+                agentActivity: read_ui_agentActivity,
+                changes: read_ui_changes
+              }
+            },
+            compute_agent_map_view as any
+          )
+        : (compute_agent_map_view as any)(
+            {
+              ui: {
+                agentFocus: read_ui_agentFocus,
+                agentActivity: read_ui_agentActivity,
+                changes: read_ui_changes
+              }
+            },
+            params
+          ),
+    [read_ui_agentFocus, read_ui_agentActivity, read_ui_changes, params]
+  )
+}
+const sharedDerive_asset_view = new SharedDeriveResult()
+export function useDerive_asset_view(params?: Readonly<Record<string, unknown>>) {
+  const read_ui_assetPropName = useSelect(store_ui, sel_ui_assetPropName)
+  const read_ui_assetHash = useSelect(store_ui, sel_ui_assetHash)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_asset_view.read(
+            [read_ui_assetPropName, read_ui_assetHash],
+            { ui: { assetPropName: read_ui_assetPropName, assetHash: read_ui_assetHash } },
+            compute_asset_view as any
+          )
+        : (compute_asset_view as any)(
+            { ui: { assetPropName: read_ui_assetPropName, assetHash: read_ui_assetHash } },
+            params
+          ),
+    [read_ui_assetPropName, read_ui_assetHash, params]
+  )
+}
+const sharedDerive_unit_config_view = new SharedDeriveResult()
+export function useDerive_unit_config_view(params?: Readonly<Record<string, unknown>>) {
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_unitConfigKind = useSelect(store_ui, sel_ui_unitConfigKind)
+  const read_ui_unitConfigId = useSelect(store_ui, sel_ui_unitConfigId)
+  const read_ui_unitConfigDraft = useSelect(store_ui, sel_ui_unitConfigDraft)
+  const read_ui_unitConfigMsg = useSelect(store_ui, sel_ui_unitConfigMsg)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_unit_config_view.read(
+            [
+              read_project_projectId,
+              read_project_projects,
+              read_project_state,
+              read_ui_locale,
+              read_ui_unitConfigKind,
+              read_ui_unitConfigId,
+              read_ui_unitConfigDraft,
+              read_ui_unitConfigMsg
+            ],
+            {
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: {
+                locale: read_ui_locale,
+                unitConfigKind: read_ui_unitConfigKind,
+                unitConfigId: read_ui_unitConfigId,
+                unitConfigDraft: read_ui_unitConfigDraft,
+                unitConfigMsg: read_ui_unitConfigMsg
+              }
+            },
+            compute_unit_config_view as any
+          )
+        : (compute_unit_config_view as any)(
+            {
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: {
+                locale: read_ui_locale,
+                unitConfigKind: read_ui_unitConfigKind,
+                unitConfigId: read_ui_unitConfigId,
+                unitConfigDraft: read_ui_unitConfigDraft,
+                unitConfigMsg: read_ui_unitConfigMsg
+              }
+            },
+            params
+          ),
+    [
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_locale,
+      read_ui_unitConfigKind,
+      read_ui_unitConfigId,
+      read_ui_unitConfigDraft,
+      read_ui_unitConfigMsg,
+      params
+    ]
+  )
+}
+const sharedDerive_fragment_param_view = new SharedDeriveResult()
+export function useDerive_fragment_param_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_fragmentParamDrafts = useSelect(store_ui, sel_ui_fragmentParamDrafts)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_fragment_param_view.read(
+            [
+              read_draft_page,
+              read_draft_selected,
+              read_project_state,
+              read_ui_locale,
+              read_ui_fragmentParamDrafts
+            ],
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: { state: read_project_state },
+              ui: { locale: read_ui_locale, fragmentParamDrafts: read_ui_fragmentParamDrafts }
+            },
+            compute_fragment_param_view as any
+          )
+        : (compute_fragment_param_view as any)(
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: { state: read_project_state },
+              ui: { locale: read_ui_locale, fragmentParamDrafts: read_ui_fragmentParamDrafts }
+            },
+            params
+          ),
+    [
+      read_draft_page,
+      read_draft_selected,
+      read_project_state,
+      read_ui_locale,
+      read_ui_fragmentParamDrafts,
+      params
+    ]
+  )
+}
+const sharedDerive_fragment_save_view = new SharedDeriveResult()
+export function useDerive_fragment_save_view(params?: Readonly<Record<string, unknown>>) {
+  const read_ui_fragmentDraft = useSelect(store_ui, sel_ui_fragmentDraft)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_fragment_save_view.read(
+            [read_ui_fragmentDraft],
+            { ui: { fragmentDraft: read_ui_fragmentDraft } },
+            compute_fragment_save_view as any
+          )
+        : (compute_fragment_save_view as any)(
+            { ui: { fragmentDraft: read_ui_fragmentDraft } },
+            params
+          ),
+    [read_ui_fragmentDraft, params]
+  )
+}
+const sharedDerive_messages_view = new SharedDeriveResult()
+export function useDerive_messages_view(params?: Readonly<Record<string, unknown>>) {
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_unitConfigKind = useSelect(store_ui, sel_ui_unitConfigKind)
+  const read_ui_unitConfigId = useSelect(store_ui, sel_ui_unitConfigId)
+  const read_ui_messageFilter = useSelect(store_ui, sel_ui_messageFilter)
+  const read_ui_messageNewKey = useSelect(store_ui, sel_ui_messageNewKey)
+  const read_ui_messageError = useSelect(store_ui, sel_ui_messageError)
+  const read_ui_messageDraft = useSelect(store_ui, sel_ui_messageDraft)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_messages_view.read(
+            [
+              read_project_projectId,
+              read_project_projects,
+              read_project_state,
+              read_ui_locale,
+              read_ui_unitConfigKind,
+              read_ui_unitConfigId,
+              read_ui_messageFilter,
+              read_ui_messageNewKey,
+              read_ui_messageError,
+              read_ui_messageDraft
+            ],
+            {
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: {
+                locale: read_ui_locale,
+                unitConfigKind: read_ui_unitConfigKind,
+                unitConfigId: read_ui_unitConfigId,
+                messageFilter: read_ui_messageFilter,
+                messageNewKey: read_ui_messageNewKey,
+                messageError: read_ui_messageError,
+                messageDraft: read_ui_messageDraft
+              }
+            },
+            compute_messages_view as any
+          )
+        : (compute_messages_view as any)(
+            {
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: {
+                locale: read_ui_locale,
+                unitConfigKind: read_ui_unitConfigKind,
+                unitConfigId: read_ui_unitConfigId,
+                messageFilter: read_ui_messageFilter,
+                messageNewKey: read_ui_messageNewKey,
+                messageError: read_ui_messageError,
+                messageDraft: read_ui_messageDraft
+              }
+            },
+            params
+          ),
+    [
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_locale,
+      read_ui_unitConfigKind,
+      read_ui_unitConfigId,
+      read_ui_messageFilter,
+      read_ui_messageNewKey,
+      read_ui_messageError,
+      read_ui_messageDraft,
+      params
+    ]
+  )
+}
+const sharedDerive_outline_view = new SharedDeriveResult()
+export function useDerive_outline_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_draft_hovered = useSelect(store_draft, sel_draft_hovered)
+  const read_draft_multiSelectMode = useSelect(store_draft, sel_draft_multiSelectMode)
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_outline_view.read(
+            [
+              read_draft_page,
+              read_draft_selected,
+              read_draft_hovered,
+              read_draft_multiSelectMode,
+              read_project_projectId,
+              read_project_projects,
+              read_project_state,
+              read_ui_locale
+            ],
+            {
+              draft: {
+                page: read_draft_page,
+                selected: read_draft_selected,
+                hovered: read_draft_hovered,
+                multiSelectMode: read_draft_multiSelectMode
+              },
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: { locale: read_ui_locale }
+            },
+            compute_outline_view as any
+          )
+        : (compute_outline_view as any)(
+            {
+              draft: {
+                page: read_draft_page,
+                selected: read_draft_selected,
+                hovered: read_draft_hovered,
+                multiSelectMode: read_draft_multiSelectMode
+              },
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: { locale: read_ui_locale }
+            },
+            params
+          ),
+    [
+      read_draft_page,
+      read_draft_selected,
+      read_draft_hovered,
+      read_draft_multiSelectMode,
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_locale,
+      params
+    ]
+  )
+}
+const sharedDerive_binding_picker_view = new SharedDeriveResult()
+export function useDerive_binding_picker_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_bindingPicker = useSelect(store_ui, sel_ui_bindingPicker)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_binding_picker_view.read(
+            [
+              read_draft_page,
+              read_draft_selected,
+              read_project_state,
+              read_ui_locale,
+              read_ui_bindingPicker
+            ],
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: { state: read_project_state },
+              ui: { locale: read_ui_locale, bindingPicker: read_ui_bindingPicker }
+            },
+            compute_binding_picker_view as any
+          )
+        : (compute_binding_picker_view as any)(
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: { state: read_project_state },
+              ui: { locale: read_ui_locale, bindingPicker: read_ui_bindingPicker }
+            },
+            params
+          ),
+    [
+      read_draft_page,
+      read_draft_selected,
+      read_project_state,
+      read_ui_locale,
+      read_ui_bindingPicker,
+      params
+    ]
+  )
+}
+const sharedDerive_surface_view = new SharedDeriveResult()
+export function useDerive_surface_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_surface_view.read(
+            [read_draft_page, read_draft_selected, read_ui_locale],
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              ui: { locale: read_ui_locale }
+            },
+            compute_surface_view as any
+          )
+        : (compute_surface_view as any)(
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              ui: { locale: read_ui_locale }
+            },
+            params
+          ),
+    [read_draft_page, read_draft_selected, read_ui_locale, params]
+  )
+}
+const sharedDerive_palette = new SharedDeriveResult()
+export function useDerive_palette(params?: Readonly<Record<string, unknown>>) {
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_palette.read(
+            [read_project_state, read_ui_locale],
+            { project: { state: read_project_state }, ui: { locale: read_ui_locale } },
+            compute_palette as any
+          )
+        : (compute_palette as any)(
+            { project: { state: read_project_state }, ui: { locale: read_ui_locale } },
+            params
+          ),
+    [read_project_state, read_ui_locale, params]
+  )
+}
+const sharedDerive_data_builder_view = new SharedDeriveResult()
+export function useDerive_data_builder_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_formModel = useSelect(store_ui, sel_ui_formModel)
+  const read_ui_formSubmitEffect = useSelect(store_ui, sel_ui_formSubmitEffect)
+  const read_ui_formSkipped = useSelect(store_ui, sel_ui_formSkipped)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_data_builder_view.read(
+            [
+              read_draft_page,
+              read_draft_selected,
+              read_project_state,
+              read_ui_locale,
+              read_ui_formModel,
+              read_ui_formSubmitEffect,
+              read_ui_formSkipped
+            ],
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: { state: read_project_state },
+              ui: {
+                locale: read_ui_locale,
+                formModel: read_ui_formModel,
+                formSubmitEffect: read_ui_formSubmitEffect,
+                formSkipped: read_ui_formSkipped
+              }
+            },
+            compute_data_builder_view as any
+          )
+        : (compute_data_builder_view as any)(
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: { state: read_project_state },
+              ui: {
+                locale: read_ui_locale,
+                formModel: read_ui_formModel,
+                formSubmitEffect: read_ui_formSubmitEffect,
+                formSkipped: read_ui_formSkipped
+              }
+            },
+            params
+          ),
+    [
+      read_draft_page,
+      read_draft_selected,
+      read_project_state,
+      read_ui_locale,
+      read_ui_formModel,
+      read_ui_formSubmitEffect,
+      read_ui_formSkipped,
+      params
+    ]
+  )
+}
+const sharedDerive_project_http_view = new SharedDeriveResult()
+export function useDerive_project_http_view(params?: Readonly<Record<string, unknown>>) {
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_project_http_view.read(
+            [read_project_projectId, read_project_projects, read_project_state, read_ui_locale],
+            {
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: { locale: read_ui_locale }
+            },
+            compute_project_http_view as any
+          )
+        : (compute_project_http_view as any)(
+            {
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: { locale: read_ui_locale }
+            },
+            params
+          ),
+    [read_project_projectId, read_project_projects, read_project_state, read_ui_locale, params]
+  )
+}
+const sharedDerive_event_chains_view = new SharedDeriveResult()
+export function useDerive_event_chains_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_addedEvents = useSelect(store_ui, sel_ui_addedEvents)
+  const read_ui_stepMore = useSelect(store_ui, sel_ui_stepMore)
+  const read_ui_stepPalette = useSelect(store_ui, sel_ui_stepPalette)
+  const read_ui_stepTextDraft = useSelect(store_ui, sel_ui_stepTextDraft)
+  const read_ui_stepInputDraft = useSelect(store_ui, sel_ui_stepInputDraft)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_event_chains_view.read(
+            [
+              read_draft_page,
+              read_draft_selected,
+              read_project_projectId,
+              read_project_projects,
+              read_project_state,
+              read_ui_locale,
+              read_ui_addedEvents,
+              read_ui_stepMore,
+              read_ui_stepPalette,
+              read_ui_stepTextDraft,
+              read_ui_stepInputDraft
+            ],
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: {
+                locale: read_ui_locale,
+                addedEvents: read_ui_addedEvents,
+                stepMore: read_ui_stepMore,
+                stepPalette: read_ui_stepPalette,
+                stepTextDraft: read_ui_stepTextDraft,
+                stepInputDraft: read_ui_stepInputDraft
+              }
+            },
+            compute_event_chains_view as any
+          )
+        : (compute_event_chains_view as any)(
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: {
+                locale: read_ui_locale,
+                addedEvents: read_ui_addedEvents,
+                stepMore: read_ui_stepMore,
+                stepPalette: read_ui_stepPalette,
+                stepTextDraft: read_ui_stepTextDraft,
+                stepInputDraft: read_ui_stepInputDraft
+              }
+            },
+            params
+          ),
+    [
+      read_draft_page,
+      read_draft_selected,
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_locale,
+      read_ui_addedEvents,
+      read_ui_stepMore,
+      read_ui_stepPalette,
+      read_ui_stepTextDraft,
+      read_ui_stepInputDraft,
+      params
+    ]
+  )
+}
+const sharedDerive_request_form_view = new SharedDeriveResult()
+export function useDerive_request_form_view(params?: Readonly<Record<string, unknown>>) {
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_requestPick = useSelect(store_ui, sel_ui_requestPick)
+  const read_ui_requestResource = useSelect(store_ui, sel_ui_requestResource)
+  const read_ui_requestOp = useSelect(store_ui, sel_ui_requestOp)
+  const read_ui_requestMethod = useSelect(store_ui, sel_ui_requestMethod)
+  const read_ui_requestPath = useSelect(store_ui, sel_ui_requestPath)
+  const read_ui_requestParams = useSelect(store_ui, sel_ui_requestParams)
+  const read_ui_requestRead = useSelect(store_ui, sel_ui_requestRead)
+  const read_ui_requestError = useSelect(store_ui, sel_ui_requestError)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_request_form_view.read(
+            [
+              read_project_state,
+              read_ui_locale,
+              read_ui_requestPick,
+              read_ui_requestResource,
+              read_ui_requestOp,
+              read_ui_requestMethod,
+              read_ui_requestPath,
+              read_ui_requestParams,
+              read_ui_requestRead,
+              read_ui_requestError
+            ],
+            {
+              project: { state: read_project_state },
+              ui: {
+                locale: read_ui_locale,
+                requestPick: read_ui_requestPick,
+                requestResource: read_ui_requestResource,
+                requestOp: read_ui_requestOp,
+                requestMethod: read_ui_requestMethod,
+                requestPath: read_ui_requestPath,
+                requestParams: read_ui_requestParams,
+                requestRead: read_ui_requestRead,
+                requestError: read_ui_requestError
+              }
+            },
+            compute_request_form_view as any
+          )
+        : (compute_request_form_view as any)(
+            {
+              project: { state: read_project_state },
+              ui: {
+                locale: read_ui_locale,
+                requestPick: read_ui_requestPick,
+                requestResource: read_ui_requestResource,
+                requestOp: read_ui_requestOp,
+                requestMethod: read_ui_requestMethod,
+                requestPath: read_ui_requestPath,
+                requestParams: read_ui_requestParams,
+                requestRead: read_ui_requestRead,
+                requestError: read_ui_requestError
+              }
+            },
+            params
+          ),
+    [
+      read_project_state,
+      read_ui_locale,
+      read_ui_requestPick,
+      read_ui_requestResource,
+      read_ui_requestOp,
+      read_ui_requestMethod,
+      read_ui_requestPath,
+      read_ui_requestParams,
+      read_ui_requestRead,
+      read_ui_requestError,
       params
     ]
   )
@@ -468,64 +1763,19 @@ export function useDerive_editor_bar_view(params?: Readonly<Record<string, unkno
     ]
   )
 }
-const sharedDerive_toolbar_view = new SharedDeriveResult()
-export function useDerive_toolbar_view(params?: Readonly<Record<string, unknown>>) {
-  const read_draft_page = useSelect(store_draft, sel_draft_page)
-  const read_draft_past = useSelect(store_draft, sel_draft_past)
-  const read_draft_future = useSelect(store_draft, sel_draft_future)
-  const read_project_projectId = useSelect(store_project, sel_project_projectId)
-  const read_project_projects = useSelect(store_project, sel_project_projects)
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_ui_writeStatus = useSelect(store_ui, sel_ui_writeStatus)
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+const sharedDerive_code_view = new SharedDeriveResult()
+export function useDerive_code_view(params?: Readonly<Record<string, unknown>>) {
+  const read_project_codeData = useSelect(store_project, sel_project_codeData)
   return useMemo(
     () =>
       params === undefined
-        ? sharedDerive_toolbar_view.read(
-            [
-              read_draft_page,
-              read_draft_past,
-              read_draft_future,
-              read_project_projectId,
-              read_project_projects,
-              read_project_state,
-              read_ui_writeStatus,
-              read_ui_locale
-            ],
-            {
-              draft: { page: read_draft_page, past: read_draft_past, future: read_draft_future },
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: { writeStatus: read_ui_writeStatus, locale: read_ui_locale }
-            },
-            compute_toolbar_view as any
+        ? sharedDerive_code_view.read(
+            [read_project_codeData],
+            { project: { codeData: read_project_codeData } },
+            compute_code_view as any
           )
-        : (compute_toolbar_view as any)(
-            {
-              draft: { page: read_draft_page, past: read_draft_past, future: read_draft_future },
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: { writeStatus: read_ui_writeStatus, locale: read_ui_locale }
-            },
-            params
-          ),
-    [
-      read_draft_page,
-      read_draft_past,
-      read_draft_future,
-      read_project_projectId,
-      read_project_projects,
-      read_project_state,
-      read_ui_writeStatus,
-      read_ui_locale,
-      params
-    ]
+        : (compute_code_view as any)({ project: { codeData: read_project_codeData } }, params),
+    [read_project_codeData, params]
   )
 }
 const sharedDerive_project_router_view = new SharedDeriveResult()
@@ -563,205 +1813,53 @@ export function useDerive_project_router_view(params?: Readonly<Record<string, u
     [read_project_projectId, read_project_projects, read_project_state, read_ui_locale, params]
   )
 }
-const sharedDerive_project_http_view = new SharedDeriveResult()
-export function useDerive_project_http_view(params?: Readonly<Record<string, unknown>>) {
-  const read_project_projectId = useSelect(store_project, sel_project_projectId)
-  const read_project_projects = useSelect(store_project, sel_project_projects)
+const sharedDerive_integrations_view = new SharedDeriveResult()
+export function useDerive_integrations_view(params?: Readonly<Record<string, unknown>>) {
   const read_project_state = useSelect(store_project, sel_project_state)
+  const read_project_integrations = useSelect(store_project, sel_project_integrations)
+  const read_project_derivedPackageJson = useSelect(store_project, sel_project_derivedPackageJson)
+  const read_project_integrationsError = useSelect(store_project, sel_project_integrationsError)
   const read_ui_locale = useSelect(store_ui, sel_ui_locale)
   return useMemo(
     () =>
       params === undefined
-        ? sharedDerive_project_http_view.read(
-            [read_project_projectId, read_project_projects, read_project_state, read_ui_locale],
-            {
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: { locale: read_ui_locale }
-            },
-            compute_project_http_view as any
-          )
-        : (compute_project_http_view as any)(
-            {
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: { locale: read_ui_locale }
-            },
-            params
-          ),
-    [read_project_projectId, read_project_projects, read_project_state, read_ui_locale, params]
-  )
-}
-const sharedDerive_outline_view = new SharedDeriveResult()
-export function useDerive_outline_view(params?: Readonly<Record<string, unknown>>) {
-  const read_draft_page = useSelect(store_draft, sel_draft_page)
-  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
-  const read_draft_hovered = useSelect(store_draft, sel_draft_hovered)
-  const read_draft_multiSelectMode = useSelect(store_draft, sel_draft_multiSelectMode)
-  const read_project_projectId = useSelect(store_project, sel_project_projectId)
-  const read_project_projects = useSelect(store_project, sel_project_projects)
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_outline_view.read(
+        ? sharedDerive_integrations_view.read(
             [
-              read_draft_page,
-              read_draft_selected,
-              read_draft_hovered,
-              read_draft_multiSelectMode,
-              read_project_projectId,
-              read_project_projects,
               read_project_state,
+              read_project_integrations,
+              read_project_derivedPackageJson,
+              read_project_integrationsError,
               read_ui_locale
             ],
             {
-              draft: {
-                page: read_draft_page,
-                selected: read_draft_selected,
-                hovered: read_draft_hovered,
-                multiSelectMode: read_draft_multiSelectMode
-              },
               project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
+                state: read_project_state,
+                integrations: read_project_integrations,
+                derivedPackageJson: read_project_derivedPackageJson,
+                integrationsError: read_project_integrationsError
               },
               ui: { locale: read_ui_locale }
             },
-            compute_outline_view as any
+            compute_integrations_view as any
           )
-        : (compute_outline_view as any)(
+        : (compute_integrations_view as any)(
             {
-              draft: {
-                page: read_draft_page,
-                selected: read_draft_selected,
-                hovered: read_draft_hovered,
-                multiSelectMode: read_draft_multiSelectMode
-              },
               project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
+                state: read_project_state,
+                integrations: read_project_integrations,
+                derivedPackageJson: read_project_derivedPackageJson,
+                integrationsError: read_project_integrationsError
               },
               ui: { locale: read_ui_locale }
             },
             params
           ),
     [
-      read_draft_page,
-      read_draft_selected,
-      read_draft_hovered,
-      read_draft_multiSelectMode,
-      read_project_projectId,
-      read_project_projects,
       read_project_state,
+      read_project_integrations,
+      read_project_derivedPackageJson,
+      read_project_integrationsError,
       read_ui_locale,
-      params
-    ]
-  )
-}
-const sharedDerive_fragment_save_view = new SharedDeriveResult()
-export function useDerive_fragment_save_view(params?: Readonly<Record<string, unknown>>) {
-  const read_ui_fragmentDraft = useSelect(store_ui, sel_ui_fragmentDraft)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_fragment_save_view.read(
-            [read_ui_fragmentDraft],
-            { ui: { fragmentDraft: read_ui_fragmentDraft } },
-            compute_fragment_save_view as any
-          )
-        : (compute_fragment_save_view as any)(
-            { ui: { fragmentDraft: read_ui_fragmentDraft } },
-            params
-          ),
-    [read_ui_fragmentDraft, params]
-  )
-}
-const sharedDerive_designer_view = new SharedDeriveResult()
-export function useDerive_designer_view(params?: Readonly<Record<string, unknown>>) {
-  const read_designer_open = useSelect(store_designer, sel_designer_open)
-  const read_designer_layoutId = useSelect(store_designer, sel_designer_layoutId)
-  const read_designer_nameZh = useSelect(store_designer, sel_designer_nameZh)
-  const read_designer_nameEn = useSelect(store_designer, sel_designer_nameEn)
-  const read_designer_fields = useSelect(store_designer, sel_designer_fields)
-  const read_designer_removal = useSelect(store_designer, sel_designer_removal)
-  const read_draft_page = useSelect(store_draft, sel_draft_page)
-  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_project_codeData = useSelect(store_project, sel_project_codeData)
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  const read_ui_deviceWidth = useSelect(store_ui, sel_ui_deviceWidth)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_designer_view.read(
-            [
-              read_designer_open,
-              read_designer_layoutId,
-              read_designer_nameZh,
-              read_designer_nameEn,
-              read_designer_fields,
-              read_designer_removal,
-              read_draft_page,
-              read_draft_selected,
-              read_project_state,
-              read_project_codeData,
-              read_ui_locale,
-              read_ui_deviceWidth
-            ],
-            {
-              designer: {
-                open: read_designer_open,
-                layoutId: read_designer_layoutId,
-                nameZh: read_designer_nameZh,
-                nameEn: read_designer_nameEn,
-                fields: read_designer_fields,
-                removal: read_designer_removal
-              },
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              project: { state: read_project_state, codeData: read_project_codeData },
-              ui: { locale: read_ui_locale, deviceWidth: read_ui_deviceWidth }
-            },
-            compute_designer_view as any
-          )
-        : (compute_designer_view as any)(
-            {
-              designer: {
-                open: read_designer_open,
-                layoutId: read_designer_layoutId,
-                nameZh: read_designer_nameZh,
-                nameEn: read_designer_nameEn,
-                fields: read_designer_fields,
-                removal: read_designer_removal
-              },
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              project: { state: read_project_state, codeData: read_project_codeData },
-              ui: { locale: read_ui_locale, deviceWidth: read_ui_deviceWidth }
-            },
-            params
-          ),
-    [
-      read_designer_open,
-      read_designer_layoutId,
-      read_designer_nameZh,
-      read_designer_nameEn,
-      read_designer_fields,
-      read_designer_removal,
-      read_draft_page,
-      read_draft_selected,
-      read_project_state,
-      read_project_codeData,
-      read_ui_locale,
-      read_ui_deviceWidth,
       params
     ]
   )
@@ -813,1053 +1911,6 @@ export function useDerive_fragments_view(params?: Readonly<Record<string, unknow
       read_project_projects,
       read_ui_locale,
       read_fragment_id,
-      params
-    ]
-  )
-}
-const sharedDerive_palette_view = new SharedDeriveResult()
-export function useDerive_palette_view(params?: Readonly<Record<string, unknown>>) {
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  const read_ui_paletteQuery = useSelect(store_ui, sel_ui_paletteQuery)
-  const read_ui_paletteFilter = useSelect(store_ui, sel_ui_paletteFilter)
-  const read_ui_paletteClosed = useSelect(store_ui, sel_ui_paletteClosed)
-  const read_ui_paletteParentChoices = useSelect(store_ui, sel_ui_paletteParentChoices)
-  const read_draft_page = useSelect(store_draft, sel_draft_page)
-  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
-  const read_palette_favourites = useSelect(store_palette, sel_palette_favourites)
-  const read_palette_recent = useSelect(store_palette, sel_palette_recent)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_palette_view.read(
-            [
-              read_project_state,
-              read_ui_locale,
-              read_ui_paletteQuery,
-              read_ui_paletteFilter,
-              read_ui_paletteClosed,
-              read_ui_paletteParentChoices,
-              read_draft_page,
-              read_draft_selected,
-              read_palette_favourites,
-              read_palette_recent
-            ],
-            {
-              project: { state: read_project_state },
-              ui: {
-                locale: read_ui_locale,
-                paletteQuery: read_ui_paletteQuery,
-                paletteFilter: read_ui_paletteFilter,
-                paletteClosed: read_ui_paletteClosed,
-                paletteParentChoices: read_ui_paletteParentChoices
-              },
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              palette: { favourites: read_palette_favourites, recent: read_palette_recent }
-            },
-            compute_palette_view as any
-          )
-        : (compute_palette_view as any)(
-            {
-              project: { state: read_project_state },
-              ui: {
-                locale: read_ui_locale,
-                paletteQuery: read_ui_paletteQuery,
-                paletteFilter: read_ui_paletteFilter,
-                paletteClosed: read_ui_paletteClosed,
-                paletteParentChoices: read_ui_paletteParentChoices
-              },
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              palette: { favourites: read_palette_favourites, recent: read_palette_recent }
-            },
-            params
-          ),
-    [
-      read_project_state,
-      read_ui_locale,
-      read_ui_paletteQuery,
-      read_ui_paletteFilter,
-      read_ui_paletteClosed,
-      read_ui_paletteParentChoices,
-      read_draft_page,
-      read_draft_selected,
-      read_palette_favourites,
-      read_palette_recent,
-      params
-    ]
-  )
-}
-const sharedDerive_palette = new SharedDeriveResult()
-export function useDerive_palette(params?: Readonly<Record<string, unknown>>) {
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_palette.read(
-            [read_project_state, read_ui_locale],
-            { project: { state: read_project_state }, ui: { locale: read_ui_locale } },
-            compute_palette as any
-          )
-        : (compute_palette as any)(
-            { project: { state: read_project_state }, ui: { locale: read_ui_locale } },
-            params
-          ),
-    [read_project_state, read_ui_locale, params]
-  )
-}
-const sharedDerive_selection = new SharedDeriveResult()
-export function useDerive_selection(params?: Readonly<Record<string, unknown>>) {
-  const read_draft_page = useSelect(store_draft, sel_draft_page)
-  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_project_projectId = useSelect(store_project, sel_project_projectId)
-  const read_project_projects = useSelect(store_project, sel_project_projects)
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  const read_ui_addedEvents = useSelect(store_ui, sel_ui_addedEvents)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_selection.read(
-            [
-              read_draft_page,
-              read_draft_selected,
-              read_project_state,
-              read_project_projectId,
-              read_project_projects,
-              read_ui_locale,
-              read_ui_addedEvents
-            ],
-            {
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              project: {
-                state: read_project_state,
-                projectId: read_project_projectId,
-                projects: read_project_projects
-              },
-              ui: { locale: read_ui_locale, addedEvents: read_ui_addedEvents }
-            },
-            compute_selection as any
-          )
-        : (compute_selection as any)(
-            {
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              project: {
-                state: read_project_state,
-                projectId: read_project_projectId,
-                projects: read_project_projects
-              },
-              ui: { locale: read_ui_locale, addedEvents: read_ui_addedEvents }
-            },
-            params
-          ),
-    [
-      read_draft_page,
-      read_draft_selected,
-      read_project_state,
-      read_project_projectId,
-      read_project_projects,
-      read_ui_locale,
-      read_ui_addedEvents,
-      params
-    ]
-  )
-}
-const sharedDerive_prop_field_view = new SharedDeriveResult()
-export function useDerive_prop_field_view(params?: Readonly<Record<string, unknown>>) {
-  const read_draft_page = useSelect(store_draft, sel_draft_page)
-  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
-  const read_project_projectId = useSelect(store_project, sel_project_projectId)
-  const read_project_projects = useSelect(store_project, sel_project_projects)
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  const read_ui_propTextDraft = useSelect(store_ui, sel_ui_propTextDraft)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_prop_field_view.read(
-            [
-              read_draft_page,
-              read_draft_selected,
-              read_project_projectId,
-              read_project_projects,
-              read_project_state,
-              read_ui_locale,
-              read_ui_propTextDraft
-            ],
-            {
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: { locale: read_ui_locale, propTextDraft: read_ui_propTextDraft }
-            },
-            compute_prop_field_view as any
-          )
-        : (compute_prop_field_view as any)(
-            {
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: { locale: read_ui_locale, propTextDraft: read_ui_propTextDraft }
-            },
-            params
-          ),
-    [
-      read_draft_page,
-      read_draft_selected,
-      read_project_projectId,
-      read_project_projects,
-      read_project_state,
-      read_ui_locale,
-      read_ui_propTextDraft,
-      params
-    ]
-  )
-}
-const sharedDerive_fragment_param_view = new SharedDeriveResult()
-export function useDerive_fragment_param_view(params?: Readonly<Record<string, unknown>>) {
-  const read_draft_page = useSelect(store_draft, sel_draft_page)
-  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  const read_ui_fragmentParamDrafts = useSelect(store_ui, sel_ui_fragmentParamDrafts)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_fragment_param_view.read(
-            [
-              read_draft_page,
-              read_draft_selected,
-              read_project_state,
-              read_ui_locale,
-              read_ui_fragmentParamDrafts
-            ],
-            {
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              project: { state: read_project_state },
-              ui: { locale: read_ui_locale, fragmentParamDrafts: read_ui_fragmentParamDrafts }
-            },
-            compute_fragment_param_view as any
-          )
-        : (compute_fragment_param_view as any)(
-            {
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              project: { state: read_project_state },
-              ui: { locale: read_ui_locale, fragmentParamDrafts: read_ui_fragmentParamDrafts }
-            },
-            params
-          ),
-    [
-      read_draft_page,
-      read_draft_selected,
-      read_project_state,
-      read_ui_locale,
-      read_ui_fragmentParamDrafts,
-      params
-    ]
-  )
-}
-const sharedDerive_layout_editor_view = new SharedDeriveResult()
-export function useDerive_layout_editor_view(params?: Readonly<Record<string, unknown>>) {
-  const read_draft_page = useSelect(store_draft, sel_draft_page)
-  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
-  const read_project_projectId = useSelect(store_project, sel_project_projectId)
-  const read_project_projects = useSelect(store_project, sel_project_projects)
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_ui_deviceWidth = useSelect(store_ui, sel_ui_deviceWidth)
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_layout_editor_view.read(
-            [
-              read_draft_page,
-              read_draft_selected,
-              read_project_projectId,
-              read_project_projects,
-              read_project_state,
-              read_ui_deviceWidth,
-              read_ui_locale
-            ],
-            {
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: { deviceWidth: read_ui_deviceWidth, locale: read_ui_locale }
-            },
-            compute_layout_editor_view as any
-          )
-        : (compute_layout_editor_view as any)(
-            {
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: { deviceWidth: read_ui_deviceWidth, locale: read_ui_locale }
-            },
-            params
-          ),
-    [
-      read_draft_page,
-      read_draft_selected,
-      read_project_projectId,
-      read_project_projects,
-      read_project_state,
-      read_ui_deviceWidth,
-      read_ui_locale,
-      params
-    ]
-  )
-}
-const sharedDerive_column_view = new SharedDeriveResult()
-export function useDerive_column_view(params?: Readonly<Record<string, unknown>>) {
-  const read_draft_page = useSelect(store_draft, sel_draft_page)
-  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
-  const read_project_projectId = useSelect(store_project, sel_project_projectId)
-  const read_project_projects = useSelect(store_project, sel_project_projects)
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  const read_ui_columnCellDraft = useSelect(store_ui, sel_ui_columnCellDraft)
-  const read_ui_columnHeaderDraft = useSelect(store_ui, sel_ui_columnHeaderDraft)
-  const read_ui_columnLabelDraft = useSelect(store_ui, sel_ui_columnLabelDraft)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_column_view.read(
-            [
-              read_draft_page,
-              read_draft_selected,
-              read_project_projectId,
-              read_project_projects,
-              read_project_state,
-              read_ui_locale,
-              read_ui_columnCellDraft,
-              read_ui_columnHeaderDraft,
-              read_ui_columnLabelDraft
-            ],
-            {
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: {
-                locale: read_ui_locale,
-                columnCellDraft: read_ui_columnCellDraft,
-                columnHeaderDraft: read_ui_columnHeaderDraft,
-                columnLabelDraft: read_ui_columnLabelDraft
-              }
-            },
-            compute_column_view as any
-          )
-        : (compute_column_view as any)(
-            {
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: {
-                locale: read_ui_locale,
-                columnCellDraft: read_ui_columnCellDraft,
-                columnHeaderDraft: read_ui_columnHeaderDraft,
-                columnLabelDraft: read_ui_columnLabelDraft
-              }
-            },
-            params
-          ),
-    [
-      read_draft_page,
-      read_draft_selected,
-      read_project_projectId,
-      read_project_projects,
-      read_project_state,
-      read_ui_locale,
-      read_ui_columnCellDraft,
-      read_ui_columnHeaderDraft,
-      read_ui_columnLabelDraft,
-      params
-    ]
-  )
-}
-const sharedDerive_data_builder_view = new SharedDeriveResult()
-export function useDerive_data_builder_view(params?: Readonly<Record<string, unknown>>) {
-  const read_draft_page = useSelect(store_draft, sel_draft_page)
-  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  const read_ui_formModel = useSelect(store_ui, sel_ui_formModel)
-  const read_ui_formSubmitEffect = useSelect(store_ui, sel_ui_formSubmitEffect)
-  const read_ui_formSkipped = useSelect(store_ui, sel_ui_formSkipped)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_data_builder_view.read(
-            [
-              read_draft_page,
-              read_draft_selected,
-              read_project_state,
-              read_ui_locale,
-              read_ui_formModel,
-              read_ui_formSubmitEffect,
-              read_ui_formSkipped
-            ],
-            {
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              project: { state: read_project_state },
-              ui: {
-                locale: read_ui_locale,
-                formModel: read_ui_formModel,
-                formSubmitEffect: read_ui_formSubmitEffect,
-                formSkipped: read_ui_formSkipped
-              }
-            },
-            compute_data_builder_view as any
-          )
-        : (compute_data_builder_view as any)(
-            {
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              project: { state: read_project_state },
-              ui: {
-                locale: read_ui_locale,
-                formModel: read_ui_formModel,
-                formSubmitEffect: read_ui_formSubmitEffect,
-                formSkipped: read_ui_formSkipped
-              }
-            },
-            params
-          ),
-    [
-      read_draft_page,
-      read_draft_selected,
-      read_project_state,
-      read_ui_locale,
-      read_ui_formModel,
-      read_ui_formSubmitEffect,
-      read_ui_formSkipped,
-      params
-    ]
-  )
-}
-const sharedDerive_event_chains_view = new SharedDeriveResult()
-export function useDerive_event_chains_view(params?: Readonly<Record<string, unknown>>) {
-  const read_draft_page = useSelect(store_draft, sel_draft_page)
-  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
-  const read_project_projectId = useSelect(store_project, sel_project_projectId)
-  const read_project_projects = useSelect(store_project, sel_project_projects)
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  const read_ui_addedEvents = useSelect(store_ui, sel_ui_addedEvents)
-  const read_ui_stepMore = useSelect(store_ui, sel_ui_stepMore)
-  const read_ui_stepPalette = useSelect(store_ui, sel_ui_stepPalette)
-  const read_ui_stepTextDraft = useSelect(store_ui, sel_ui_stepTextDraft)
-  const read_ui_stepInputDraft = useSelect(store_ui, sel_ui_stepInputDraft)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_event_chains_view.read(
-            [
-              read_draft_page,
-              read_draft_selected,
-              read_project_projectId,
-              read_project_projects,
-              read_project_state,
-              read_ui_locale,
-              read_ui_addedEvents,
-              read_ui_stepMore,
-              read_ui_stepPalette,
-              read_ui_stepTextDraft,
-              read_ui_stepInputDraft
-            ],
-            {
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: {
-                locale: read_ui_locale,
-                addedEvents: read_ui_addedEvents,
-                stepMore: read_ui_stepMore,
-                stepPalette: read_ui_stepPalette,
-                stepTextDraft: read_ui_stepTextDraft,
-                stepInputDraft: read_ui_stepInputDraft
-              }
-            },
-            compute_event_chains_view as any
-          )
-        : (compute_event_chains_view as any)(
-            {
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: {
-                locale: read_ui_locale,
-                addedEvents: read_ui_addedEvents,
-                stepMore: read_ui_stepMore,
-                stepPalette: read_ui_stepPalette,
-                stepTextDraft: read_ui_stepTextDraft,
-                stepInputDraft: read_ui_stepInputDraft
-              }
-            },
-            params
-          ),
-    [
-      read_draft_page,
-      read_draft_selected,
-      read_project_projectId,
-      read_project_projects,
-      read_project_state,
-      read_ui_locale,
-      read_ui_addedEvents,
-      read_ui_stepMore,
-      read_ui_stepPalette,
-      read_ui_stepTextDraft,
-      read_ui_stepInputDraft,
-      params
-    ]
-  )
-}
-const sharedDerive_surface_view = new SharedDeriveResult()
-export function useDerive_surface_view(params?: Readonly<Record<string, unknown>>) {
-  const read_draft_page = useSelect(store_draft, sel_draft_page)
-  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_surface_view.read(
-            [read_draft_page, read_draft_selected, read_ui_locale],
-            {
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              ui: { locale: read_ui_locale }
-            },
-            compute_surface_view as any
-          )
-        : (compute_surface_view as any)(
-            {
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              ui: { locale: read_ui_locale }
-            },
-            params
-          ),
-    [read_draft_page, read_draft_selected, read_ui_locale, params]
-  )
-}
-const sharedDerive_state_view = new SharedDeriveResult()
-export function useDerive_state_view(params?: Readonly<Record<string, unknown>>) {
-  const read_draft_page = useSelect(store_draft, sel_draft_page)
-  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
-  const read_project_projectId = useSelect(store_project, sel_project_projectId)
-  const read_project_projects = useSelect(store_project, sel_project_projects)
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  const read_ui_previewState = useSelect(store_ui, sel_ui_previewState)
-  const read_ui_stateTab = useSelect(store_ui, sel_ui_stateTab)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_state_view.read(
-            [
-              read_draft_page,
-              read_draft_selected,
-              read_project_projectId,
-              read_project_projects,
-              read_project_state,
-              read_ui_locale,
-              read_ui_previewState,
-              read_ui_stateTab
-            ],
-            {
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: {
-                locale: read_ui_locale,
-                previewState: read_ui_previewState,
-                stateTab: read_ui_stateTab
-              }
-            },
-            compute_state_view as any
-          )
-        : (compute_state_view as any)(
-            {
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: {
-                locale: read_ui_locale,
-                previewState: read_ui_previewState,
-                stateTab: read_ui_stateTab
-              }
-            },
-            params
-          ),
-    [
-      read_draft_page,
-      read_draft_selected,
-      read_project_projectId,
-      read_project_projects,
-      read_project_state,
-      read_ui_locale,
-      read_ui_previewState,
-      read_ui_stateTab,
-      params
-    ]
-  )
-}
-const sharedDerive_theme_token_view = new SharedDeriveResult()
-export function useDerive_theme_token_view(params?: Readonly<Record<string, unknown>>) {
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  const read_ui_themeTokens = useSelect(store_ui, sel_ui_themeTokens)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_theme_token_view.read(
-            [read_ui_locale, read_ui_themeTokens],
-            { ui: { locale: read_ui_locale, themeTokens: read_ui_themeTokens } },
-            compute_theme_token_view as any
-          )
-        : (compute_theme_token_view as any)(
-            { ui: { locale: read_ui_locale, themeTokens: read_ui_themeTokens } },
-            params
-          ),
-    [read_ui_locale, read_ui_themeTokens, params]
-  )
-}
-const sharedDerive_selection_depth = new SharedDeriveResult()
-export function useDerive_selection_depth(params?: Readonly<Record<string, unknown>>) {
-  const read_draft_page = useSelect(store_draft, sel_draft_page)
-  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  const read_ui_ariaTextDraft = useSelect(store_ui, sel_ui_ariaTextDraft)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_selection_depth.read(
-            [
-              read_draft_page,
-              read_draft_selected,
-              read_project_state,
-              read_ui_locale,
-              read_ui_ariaTextDraft
-            ],
-            {
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              project: { state: read_project_state },
-              ui: { locale: read_ui_locale, ariaTextDraft: read_ui_ariaTextDraft }
-            },
-            compute_selection_depth as any
-          )
-        : (compute_selection_depth as any)(
-            {
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              project: { state: read_project_state },
-              ui: { locale: read_ui_locale, ariaTextDraft: read_ui_ariaTextDraft }
-            },
-            params
-          ),
-    [
-      read_draft_page,
-      read_draft_selected,
-      read_project_state,
-      read_ui_locale,
-      read_ui_ariaTextDraft,
-      params
-    ]
-  )
-}
-const sharedDerive_dataset_view = new SharedDeriveResult()
-export function useDerive_dataset_view(params?: Readonly<Record<string, unknown>>) {
-  const read_project_projectId = useSelect(store_project, sel_project_projectId)
-  const read_project_projects = useSelect(store_project, sel_project_projects)
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_ui_datasetDraftKey = useSelect(store_ui, sel_ui_datasetDraftKey)
-  const read_ui_datasetDraftValue = useSelect(store_ui, sel_ui_datasetDraftValue)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_dataset_view.read(
-            [
-              read_project_projectId,
-              read_project_projects,
-              read_project_state,
-              read_ui_datasetDraftKey,
-              read_ui_datasetDraftValue
-            ],
-            {
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: {
-                datasetDraftKey: read_ui_datasetDraftKey,
-                datasetDraftValue: read_ui_datasetDraftValue
-              }
-            },
-            compute_dataset_view as any
-          )
-        : (compute_dataset_view as any)(
-            {
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: {
-                datasetDraftKey: read_ui_datasetDraftKey,
-                datasetDraftValue: read_ui_datasetDraftValue
-              }
-            },
-            params
-          ),
-    [
-      read_project_projectId,
-      read_project_projects,
-      read_project_state,
-      read_ui_datasetDraftKey,
-      read_ui_datasetDraftValue,
-      params
-    ]
-  )
-}
-const sharedDerive_boundary_view = new SharedDeriveResult()
-export function useDerive_boundary_view(params?: Readonly<Record<string, unknown>>) {
-  const read_draft_page = useSelect(store_draft, sel_draft_page)
-  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_ui_boundaryDraft = useSelect(store_ui, sel_ui_boundaryDraft)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_boundary_view.read(
-            [read_draft_page, read_draft_selected, read_project_state, read_ui_boundaryDraft],
-            {
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              project: { state: read_project_state },
-              ui: { boundaryDraft: read_ui_boundaryDraft }
-            },
-            compute_boundary_view as any
-          )
-        : (compute_boundary_view as any)(
-            {
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              project: { state: read_project_state },
-              ui: { boundaryDraft: read_ui_boundaryDraft }
-            },
-            params
-          ),
-    [read_draft_page, read_draft_selected, read_project_state, read_ui_boundaryDraft, params]
-  )
-}
-const sharedDerive_layer_extras_view = new SharedDeriveResult()
-export function useDerive_layer_extras_view(params?: Readonly<Record<string, unknown>>) {
-  const read_draft_page = useSelect(store_draft, sel_draft_page)
-  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
-  const read_project_projectId = useSelect(store_project, sel_project_projectId)
-  const read_project_projects = useSelect(store_project, sel_project_projects)
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  const read_ui_extrasDraft = useSelect(store_ui, sel_ui_extrasDraft)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_layer_extras_view.read(
-            [
-              read_draft_page,
-              read_draft_selected,
-              read_project_projectId,
-              read_project_projects,
-              read_project_state,
-              read_ui_locale,
-              read_ui_extrasDraft
-            ],
-            {
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: { locale: read_ui_locale, extrasDraft: read_ui_extrasDraft }
-            },
-            compute_layer_extras_view as any
-          )
-        : (compute_layer_extras_view as any)(
-            {
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: { locale: read_ui_locale, extrasDraft: read_ui_extrasDraft }
-            },
-            params
-          ),
-    [
-      read_draft_page,
-      read_draft_selected,
-      read_project_projectId,
-      read_project_projects,
-      read_project_state,
-      read_ui_locale,
-      read_ui_extrasDraft,
-      params
-    ]
-  )
-}
-const sharedDerive_code_view = new SharedDeriveResult()
-export function useDerive_code_view(params?: Readonly<Record<string, unknown>>) {
-  const read_project_codeData = useSelect(store_project, sel_project_codeData)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_code_view.read(
-            [read_project_codeData],
-            { project: { codeData: read_project_codeData } },
-            compute_code_view as any
-          )
-        : (compute_code_view as any)({ project: { codeData: read_project_codeData } }, params),
-    [read_project_codeData, params]
-  )
-}
-const sharedDerive_page_settings_view = new SharedDeriveResult()
-export function useDerive_page_settings_view(params?: Readonly<Record<string, unknown>>) {
-  const read_draft_page = useSelect(store_draft, sel_draft_page)
-  const read_project_projectId = useSelect(store_project, sel_project_projectId)
-  const read_project_projects = useSelect(store_project, sel_project_projects)
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  const read_ui_pageRouteDraft = useSelect(store_ui, sel_ui_pageRouteDraft)
-  const read_ui_pageTextDraft = useSelect(store_ui, sel_ui_pageTextDraft)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_page_settings_view.read(
-            [
-              read_draft_page,
-              read_project_projectId,
-              read_project_projects,
-              read_project_state,
-              read_ui_locale,
-              read_ui_pageRouteDraft,
-              read_ui_pageTextDraft
-            ],
-            {
-              draft: { page: read_draft_page },
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: {
-                locale: read_ui_locale,
-                pageRouteDraft: read_ui_pageRouteDraft,
-                pageTextDraft: read_ui_pageTextDraft
-              }
-            },
-            compute_page_settings_view as any
-          )
-        : (compute_page_settings_view as any)(
-            {
-              draft: { page: read_draft_page },
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: {
-                locale: read_ui_locale,
-                pageRouteDraft: read_ui_pageRouteDraft,
-                pageTextDraft: read_ui_pageTextDraft
-              }
-            },
-            params
-          ),
-    [
-      read_draft_page,
-      read_project_projectId,
-      read_project_projects,
-      read_project_state,
-      read_ui_locale,
-      read_ui_pageRouteDraft,
-      read_ui_pageTextDraft,
-      params
-    ]
-  )
-}
-const sharedDerive_layout_params_view = new SharedDeriveResult()
-export function useDerive_layout_params_view(params?: Readonly<Record<string, unknown>>) {
-  const read_draft_page = useSelect(store_draft, sel_draft_page)
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  const read_ui_layoutParamDraft = useSelect(store_ui, sel_ui_layoutParamDraft)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_layout_params_view.read(
-            [read_draft_page, read_project_state, read_ui_locale, read_ui_layoutParamDraft],
-            {
-              draft: { page: read_draft_page },
-              project: { state: read_project_state },
-              ui: { locale: read_ui_locale, layoutParamDraft: read_ui_layoutParamDraft }
-            },
-            compute_layout_params_view as any
-          )
-        : (compute_layout_params_view as any)(
-            {
-              draft: { page: read_draft_page },
-              project: { state: read_project_state },
-              ui: { locale: read_ui_locale, layoutParamDraft: read_ui_layoutParamDraft }
-            },
-            params
-          ),
-    [read_draft_page, read_project_state, read_ui_locale, read_ui_layoutParamDraft, params]
-  )
-}
-const sharedDerive_behaviour_view = new SharedDeriveResult()
-export function useDerive_behaviour_view(params?: Readonly<Record<string, unknown>>) {
-  const read_behaviour = useSelect(store_behaviour, selectIdentity)
-  const read_project_projectId = useSelect(store_project, sel_project_projectId)
-  const read_project_projects = useSelect(store_project, sel_project_projects)
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_behaviour_view.read(
-            [
-              read_behaviour,
-              read_project_projectId,
-              read_project_projects,
-              read_project_state,
-              read_ui_locale
-            ],
-            {
-              behaviour: read_behaviour,
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: { locale: read_ui_locale }
-            },
-            compute_behaviour_view as any
-          )
-        : (compute_behaviour_view as any)(
-            {
-              behaviour: read_behaviour,
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: { locale: read_ui_locale }
-            },
-            params
-          ),
-    [
-      read_behaviour,
-      read_project_projectId,
-      read_project_projects,
-      read_project_state,
-      read_ui_locale,
-      params
-    ]
-  )
-}
-const sharedDerive_unit_config_view = new SharedDeriveResult()
-export function useDerive_unit_config_view(params?: Readonly<Record<string, unknown>>) {
-  const read_project_projectId = useSelect(store_project, sel_project_projectId)
-  const read_project_projects = useSelect(store_project, sel_project_projects)
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  const read_ui_unitConfigKind = useSelect(store_ui, sel_ui_unitConfigKind)
-  const read_ui_unitConfigId = useSelect(store_ui, sel_ui_unitConfigId)
-  const read_ui_unitConfigDraft = useSelect(store_ui, sel_ui_unitConfigDraft)
-  const read_ui_unitConfigMsg = useSelect(store_ui, sel_ui_unitConfigMsg)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_unit_config_view.read(
-            [
-              read_project_projectId,
-              read_project_projects,
-              read_project_state,
-              read_ui_locale,
-              read_ui_unitConfigKind,
-              read_ui_unitConfigId,
-              read_ui_unitConfigDraft,
-              read_ui_unitConfigMsg
-            ],
-            {
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: {
-                locale: read_ui_locale,
-                unitConfigKind: read_ui_unitConfigKind,
-                unitConfigId: read_ui_unitConfigId,
-                unitConfigDraft: read_ui_unitConfigDraft,
-                unitConfigMsg: read_ui_unitConfigMsg
-              }
-            },
-            compute_unit_config_view as any
-          )
-        : (compute_unit_config_view as any)(
-            {
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: {
-                locale: read_ui_locale,
-                unitConfigKind: read_ui_unitConfigKind,
-                unitConfigId: read_ui_unitConfigId,
-                unitConfigDraft: read_ui_unitConfigDraft,
-                unitConfigMsg: read_ui_unitConfigMsg
-              }
-            },
-            params
-          ),
-    [
-      read_project_projectId,
-      read_project_projects,
-      read_project_state,
-      read_ui_locale,
-      read_ui_unitConfigKind,
-      read_ui_unitConfigId,
-      read_ui_unitConfigDraft,
-      read_ui_unitConfigMsg,
       params
     ]
   )
@@ -1944,35 +1995,83 @@ export function useDerive_unit_form_view(params?: Readonly<Record<string, unknow
     ]
   )
 }
-const sharedDerive_messages_view = new SharedDeriveResult()
-export function useDerive_messages_view(params?: Readonly<Record<string, unknown>>) {
+const sharedDerive_behaviour_view = new SharedDeriveResult()
+export function useDerive_behaviour_view(params?: Readonly<Record<string, unknown>>) {
+  const read_behaviour = useSelect(store_behaviour, selectIdentity)
   const read_project_projectId = useSelect(store_project, sel_project_projectId)
   const read_project_projects = useSelect(store_project, sel_project_projects)
   const read_project_state = useSelect(store_project, sel_project_state)
   const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  const read_ui_unitConfigKind = useSelect(store_ui, sel_ui_unitConfigKind)
-  const read_ui_unitConfigId = useSelect(store_ui, sel_ui_unitConfigId)
-  const read_ui_messageFilter = useSelect(store_ui, sel_ui_messageFilter)
-  const read_ui_messageNewKey = useSelect(store_ui, sel_ui_messageNewKey)
-  const read_ui_messageError = useSelect(store_ui, sel_ui_messageError)
-  const read_ui_messageDraft = useSelect(store_ui, sel_ui_messageDraft)
   return useMemo(
     () =>
       params === undefined
-        ? sharedDerive_messages_view.read(
+        ? sharedDerive_behaviour_view.read(
             [
+              read_behaviour,
+              read_project_projectId,
+              read_project_projects,
+              read_project_state,
+              read_ui_locale
+            ],
+            {
+              behaviour: read_behaviour,
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: { locale: read_ui_locale }
+            },
+            compute_behaviour_view as any
+          )
+        : (compute_behaviour_view as any)(
+            {
+              behaviour: read_behaviour,
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: { locale: read_ui_locale }
+            },
+            params
+          ),
+    [
+      read_behaviour,
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_locale,
+      params
+    ]
+  )
+}
+const sharedDerive_state_view = new SharedDeriveResult()
+export function useDerive_state_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_previewState = useSelect(store_ui, sel_ui_previewState)
+  const read_ui_stateTab = useSelect(store_ui, sel_ui_stateTab)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_state_view.read(
+            [
+              read_draft_page,
+              read_draft_selected,
               read_project_projectId,
               read_project_projects,
               read_project_state,
               read_ui_locale,
-              read_ui_unitConfigKind,
-              read_ui_unitConfigId,
-              read_ui_messageFilter,
-              read_ui_messageNewKey,
-              read_ui_messageError,
-              read_ui_messageDraft
+              read_ui_previewState,
+              read_ui_stateTab
             ],
             {
+              draft: { page: read_draft_page, selected: read_draft_selected },
               project: {
                 projectId: read_project_projectId,
                 projects: read_project_projects,
@@ -1980,18 +2079,15 @@ export function useDerive_messages_view(params?: Readonly<Record<string, unknown
               },
               ui: {
                 locale: read_ui_locale,
-                unitConfigKind: read_ui_unitConfigKind,
-                unitConfigId: read_ui_unitConfigId,
-                messageFilter: read_ui_messageFilter,
-                messageNewKey: read_ui_messageNewKey,
-                messageError: read_ui_messageError,
-                messageDraft: read_ui_messageDraft
+                previewState: read_ui_previewState,
+                stateTab: read_ui_stateTab
               }
             },
-            compute_messages_view as any
+            compute_state_view as any
           )
-        : (compute_messages_view as any)(
+        : (compute_state_view as any)(
             {
+              draft: { page: read_draft_page, selected: read_draft_selected },
               project: {
                 projectId: read_project_projectId,
                 projects: read_project_projects,
@@ -1999,27 +2095,21 @@ export function useDerive_messages_view(params?: Readonly<Record<string, unknown
               },
               ui: {
                 locale: read_ui_locale,
-                unitConfigKind: read_ui_unitConfigKind,
-                unitConfigId: read_ui_unitConfigId,
-                messageFilter: read_ui_messageFilter,
-                messageNewKey: read_ui_messageNewKey,
-                messageError: read_ui_messageError,
-                messageDraft: read_ui_messageDraft
+                previewState: read_ui_previewState,
+                stateTab: read_ui_stateTab
               }
             },
             params
           ),
     [
+      read_draft_page,
+      read_draft_selected,
       read_project_projectId,
       read_project_projects,
       read_project_state,
       read_ui_locale,
-      read_ui_unitConfigKind,
-      read_ui_unitConfigId,
-      read_ui_messageFilter,
-      read_ui_messageNewKey,
-      read_ui_messageError,
-      read_ui_messageDraft,
+      read_ui_previewState,
+      read_ui_stateTab,
       params
     ]
   )
@@ -2068,178 +2158,6 @@ export function useDerive_unit_draft_view(params?: Readonly<Record<string, unkno
       read_project_projects,
       read_project_state,
       read_ui_unitDraftId,
-      read_ui_locale,
-      params
-    ]
-  )
-}
-const sharedDerive_asset_view = new SharedDeriveResult()
-export function useDerive_asset_view(params?: Readonly<Record<string, unknown>>) {
-  const read_ui_assetPropName = useSelect(store_ui, sel_ui_assetPropName)
-  const read_ui_assetHash = useSelect(store_ui, sel_ui_assetHash)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_asset_view.read(
-            [read_ui_assetPropName, read_ui_assetHash],
-            { ui: { assetPropName: read_ui_assetPropName, assetHash: read_ui_assetHash } },
-            compute_asset_view as any
-          )
-        : (compute_asset_view as any)(
-            { ui: { assetPropName: read_ui_assetPropName, assetHash: read_ui_assetHash } },
-            params
-          ),
-    [read_ui_assetPropName, read_ui_assetHash, params]
-  )
-}
-const sharedDerive_data_view = new SharedDeriveResult()
-export function useDerive_data_view(params?: Readonly<Record<string, unknown>>) {
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  const read_ui_storeActionsDraft = useSelect(store_ui, sel_ui_storeActionsDraft)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_data_view.read(
-            [read_project_state, read_ui_locale, read_ui_storeActionsDraft],
-            {
-              project: { state: read_project_state },
-              ui: { locale: read_ui_locale, storeActionsDraft: read_ui_storeActionsDraft }
-            },
-            compute_data_view as any
-          )
-        : (compute_data_view as any)(
-            {
-              project: { state: read_project_state },
-              ui: { locale: read_ui_locale, storeActionsDraft: read_ui_storeActionsDraft }
-            },
-            params
-          ),
-    [read_project_state, read_ui_locale, read_ui_storeActionsDraft, params]
-  )
-}
-const sharedDerive_request_form_view = new SharedDeriveResult()
-export function useDerive_request_form_view(params?: Readonly<Record<string, unknown>>) {
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  const read_ui_requestPick = useSelect(store_ui, sel_ui_requestPick)
-  const read_ui_requestResource = useSelect(store_ui, sel_ui_requestResource)
-  const read_ui_requestOp = useSelect(store_ui, sel_ui_requestOp)
-  const read_ui_requestMethod = useSelect(store_ui, sel_ui_requestMethod)
-  const read_ui_requestPath = useSelect(store_ui, sel_ui_requestPath)
-  const read_ui_requestParams = useSelect(store_ui, sel_ui_requestParams)
-  const read_ui_requestRead = useSelect(store_ui, sel_ui_requestRead)
-  const read_ui_requestError = useSelect(store_ui, sel_ui_requestError)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_request_form_view.read(
-            [
-              read_project_state,
-              read_ui_locale,
-              read_ui_requestPick,
-              read_ui_requestResource,
-              read_ui_requestOp,
-              read_ui_requestMethod,
-              read_ui_requestPath,
-              read_ui_requestParams,
-              read_ui_requestRead,
-              read_ui_requestError
-            ],
-            {
-              project: { state: read_project_state },
-              ui: {
-                locale: read_ui_locale,
-                requestPick: read_ui_requestPick,
-                requestResource: read_ui_requestResource,
-                requestOp: read_ui_requestOp,
-                requestMethod: read_ui_requestMethod,
-                requestPath: read_ui_requestPath,
-                requestParams: read_ui_requestParams,
-                requestRead: read_ui_requestRead,
-                requestError: read_ui_requestError
-              }
-            },
-            compute_request_form_view as any
-          )
-        : (compute_request_form_view as any)(
-            {
-              project: { state: read_project_state },
-              ui: {
-                locale: read_ui_locale,
-                requestPick: read_ui_requestPick,
-                requestResource: read_ui_requestResource,
-                requestOp: read_ui_requestOp,
-                requestMethod: read_ui_requestMethod,
-                requestPath: read_ui_requestPath,
-                requestParams: read_ui_requestParams,
-                requestRead: read_ui_requestRead,
-                requestError: read_ui_requestError
-              }
-            },
-            params
-          ),
-    [
-      read_project_state,
-      read_ui_locale,
-      read_ui_requestPick,
-      read_ui_requestResource,
-      read_ui_requestOp,
-      read_ui_requestMethod,
-      read_ui_requestPath,
-      read_ui_requestParams,
-      read_ui_requestRead,
-      read_ui_requestError,
-      params
-    ]
-  )
-}
-const sharedDerive_integrations_view = new SharedDeriveResult()
-export function useDerive_integrations_view(params?: Readonly<Record<string, unknown>>) {
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_project_integrations = useSelect(store_project, sel_project_integrations)
-  const read_project_derivedPackageJson = useSelect(store_project, sel_project_derivedPackageJson)
-  const read_project_integrationsError = useSelect(store_project, sel_project_integrationsError)
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_integrations_view.read(
-            [
-              read_project_state,
-              read_project_integrations,
-              read_project_derivedPackageJson,
-              read_project_integrationsError,
-              read_ui_locale
-            ],
-            {
-              project: {
-                state: read_project_state,
-                integrations: read_project_integrations,
-                derivedPackageJson: read_project_derivedPackageJson,
-                integrationsError: read_project_integrationsError
-              },
-              ui: { locale: read_ui_locale }
-            },
-            compute_integrations_view as any
-          )
-        : (compute_integrations_view as any)(
-            {
-              project: {
-                state: read_project_state,
-                integrations: read_project_integrations,
-                derivedPackageJson: read_project_derivedPackageJson,
-                integrationsError: read_project_integrationsError
-              },
-              ui: { locale: read_ui_locale }
-            },
-            params
-          ),
-    [
-      read_project_state,
-      read_project_integrations,
-      read_project_derivedPackageJson,
-      read_project_integrationsError,
       read_ui_locale,
       params
     ]
@@ -2344,94 +2262,176 @@ export function useDerive_graph_view(params?: Readonly<Record<string, unknown>>)
     ]
   )
 }
-const sharedDerive_agent_map_view = new SharedDeriveResult()
-export function useDerive_agent_map_view(params?: Readonly<Record<string, unknown>>) {
-  const read_ui_agentFocus = useSelect(store_ui, sel_ui_agentFocus)
-  const read_ui_agentActivity = useSelect(store_ui, sel_ui_agentActivity)
-  const read_ui_changes = useSelect(store_ui, sel_ui_changes)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_agent_map_view.read(
-            [read_ui_agentFocus, read_ui_agentActivity, read_ui_changes],
-            {
-              ui: {
-                agentFocus: read_ui_agentFocus,
-                agentActivity: read_ui_agentActivity,
-                changes: read_ui_changes
-              }
-            },
-            compute_agent_map_view as any
-          )
-        : (compute_agent_map_view as any)(
-            {
-              ui: {
-                agentFocus: read_ui_agentFocus,
-                agentActivity: read_ui_agentActivity,
-                changes: read_ui_changes
-              }
-            },
-            params
-          ),
-    [read_ui_agentFocus, read_ui_agentActivity, read_ui_changes, params]
-  )
-}
-const sharedDerive_binding_picker_view = new SharedDeriveResult()
-export function useDerive_binding_picker_view(params?: Readonly<Record<string, unknown>>) {
+const sharedDerive_layout_editor_view = new SharedDeriveResult()
+export function useDerive_layout_editor_view(params?: Readonly<Record<string, unknown>>) {
   const read_draft_page = useSelect(store_draft, sel_draft_page)
   const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
   const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_deviceWidth = useSelect(store_ui, sel_ui_deviceWidth)
   const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  const read_ui_bindingPicker = useSelect(store_ui, sel_ui_bindingPicker)
   return useMemo(
     () =>
       params === undefined
-        ? sharedDerive_binding_picker_view.read(
+        ? sharedDerive_layout_editor_view.read(
             [
               read_draft_page,
               read_draft_selected,
+              read_project_projectId,
+              read_project_projects,
               read_project_state,
-              read_ui_locale,
-              read_ui_bindingPicker
+              read_ui_deviceWidth,
+              read_ui_locale
             ],
             {
               draft: { page: read_draft_page, selected: read_draft_selected },
-              project: { state: read_project_state },
-              ui: { locale: read_ui_locale, bindingPicker: read_ui_bindingPicker }
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: { deviceWidth: read_ui_deviceWidth, locale: read_ui_locale }
             },
-            compute_binding_picker_view as any
+            compute_layout_editor_view as any
           )
-        : (compute_binding_picker_view as any)(
+        : (compute_layout_editor_view as any)(
             {
               draft: { page: read_draft_page, selected: read_draft_selected },
-              project: { state: read_project_state },
-              ui: { locale: read_ui_locale, bindingPicker: read_ui_bindingPicker }
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: { deviceWidth: read_ui_deviceWidth, locale: read_ui_locale }
             },
             params
           ),
     [
       read_draft_page,
       read_draft_selected,
+      read_project_projectId,
+      read_project_projects,
       read_project_state,
+      read_ui_deviceWidth,
       read_ui_locale,
-      read_ui_bindingPicker,
       params
     ]
   )
 }
-const sharedDerive_toast_view = new SharedDeriveResult()
-export function useDerive_toast_view(params?: Readonly<Record<string, unknown>>) {
-  const read_ui_toast = useSelect(store_ui, sel_ui_toast)
+const sharedDerive_toolbar_view = new SharedDeriveResult()
+export function useDerive_toolbar_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_past = useSelect(store_draft, sel_draft_past)
+  const read_draft_future = useSelect(store_draft, sel_draft_future)
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_writeStatus = useSelect(store_ui, sel_ui_writeStatus)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
   return useMemo(
     () =>
       params === undefined
-        ? sharedDerive_toast_view.read(
-            [read_ui_toast],
-            { ui: { toast: read_ui_toast } },
-            compute_toast_view as any
+        ? sharedDerive_toolbar_view.read(
+            [
+              read_draft_page,
+              read_draft_past,
+              read_draft_future,
+              read_project_projectId,
+              read_project_projects,
+              read_project_state,
+              read_ui_writeStatus,
+              read_ui_locale
+            ],
+            {
+              draft: { page: read_draft_page, past: read_draft_past, future: read_draft_future },
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: { writeStatus: read_ui_writeStatus, locale: read_ui_locale }
+            },
+            compute_toolbar_view as any
           )
-        : (compute_toast_view as any)({ ui: { toast: read_ui_toast } }, params),
-    [read_ui_toast, params]
+        : (compute_toolbar_view as any)(
+            {
+              draft: { page: read_draft_page, past: read_draft_past, future: read_draft_future },
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: { writeStatus: read_ui_writeStatus, locale: read_ui_locale }
+            },
+            params
+          ),
+    [
+      read_draft_page,
+      read_draft_past,
+      read_draft_future,
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_writeStatus,
+      read_ui_locale,
+      params
+    ]
+  )
+}
+const sharedDerive_dataset_view = new SharedDeriveResult()
+export function useDerive_dataset_view(params?: Readonly<Record<string, unknown>>) {
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_datasetDraftKey = useSelect(store_ui, sel_ui_datasetDraftKey)
+  const read_ui_datasetDraftValue = useSelect(store_ui, sel_ui_datasetDraftValue)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_dataset_view.read(
+            [
+              read_project_projectId,
+              read_project_projects,
+              read_project_state,
+              read_ui_datasetDraftKey,
+              read_ui_datasetDraftValue
+            ],
+            {
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: {
+                datasetDraftKey: read_ui_datasetDraftKey,
+                datasetDraftValue: read_ui_datasetDraftValue
+              }
+            },
+            compute_dataset_view as any
+          )
+        : (compute_dataset_view as any)(
+            {
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: {
+                datasetDraftKey: read_ui_datasetDraftKey,
+                datasetDraftValue: read_ui_datasetDraftValue
+              }
+            },
+            params
+          ),
+    [
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_datasetDraftKey,
+      read_ui_datasetDraftValue,
+      params
+    ]
   )
 }
 
@@ -2617,8 +2617,8 @@ export const run_pull_changes = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
-export const run_switch_target = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_switch_target({
+export const run_apply_i18n_text = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_apply_i18n_text({
     detail: detail as never,
     stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
@@ -2626,17 +2626,8 @@ export const run_switch_target = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
-export const run_switch_page = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_switch_page({
-    detail: detail as never,
-    stores: { draft: store_draft, project: store_project, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_switch_router = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_switch_router({
+export const run_graph_point_agent = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_graph_point_agent({
     detail: detail as never,
     stores: { project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
@@ -2644,8 +2635,26 @@ export const run_switch_router = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
-export const run_switch_http = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_switch_http({
+export const run_integrations_action = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_integrations_action({
+    detail: detail as never,
+    stores: { project: store_project },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_graph_agent_event = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_graph_agent_event({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_undo_change = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_undo_change({
     detail: detail as never,
     stores: { project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
@@ -2653,46 +2662,10 @@ export const run_switch_http = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
-export const run_toggle_add_page = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_toggle_add_page({
+export const run_hover_node = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_hover_node({
     detail: detail as never,
-    stores: { project: store_project, ui: store_ui },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_edit_add_page = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_edit_add_page({
-    detail: detail as never,
-    stores: { ui: store_ui },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_create_page = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_create_page({
-    detail: detail as never,
-    stores: { ui: store_ui, draft: store_draft, project: store_project },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_reload_frame = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_reload_frame({
-    detail: detail as never,
-    stores: { ui: store_ui },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_publish_build = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_publish_build({
-    detail: detail as never,
-    stores: { ui: store_ui },
+    stores: { draft: store_draft },
     resources: {} as never,
     raise: raiseAppError,
     signal
@@ -2707,38 +2680,11 @@ export const run_set_theme = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
-export const run_set_locale = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_set_locale({
+export const run_binding_picker = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_binding_picker({
     detail: detail as never,
-    stores: { ui: store_ui },
+    stores: { draft: store_draft, ui: store_ui },
     resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_sign_out = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_sign_out({
-    detail: detail as never,
-    stores: { ui: store_ui },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_insert_node = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_insert_node({
-    detail: detail as never,
-    stores: { draft: store_draft, project: store_project, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_open_layout_designer = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_open_layout_designer({
-    detail: detail as never,
-    stores: { designer: store_designer, draft: store_draft, project: store_project, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal
   })
@@ -2752,17 +2698,26 @@ export const run_open_fragment_editor = (detail?: unknown, signal?: AbortSignal)
     signal
   })
 }
-export const run_record_palette_drag = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_record_palette_drag({
+export const run_create_unit = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_create_unit({
     detail: detail as never,
-    stores: { palette: store_palette },
-    resources: {} as never,
+    stores: { project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal
   })
 }
-export const run_toggle_palette_parent = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_toggle_palette_parent({
+export const run_graph_clear_focus = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_graph_clear_focus({
+    detail: detail as never,
+    stores: { project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_set_graph_query = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_set_graph_query({
     detail: detail as never,
     stores: { ui: store_ui },
     resources: {} as never,
@@ -2770,197 +2725,17 @@ export const run_toggle_palette_parent = (detail?: unknown, signal?: AbortSignal
     signal
   })
 }
-export const run_toggle_palette_favourite = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_toggle_palette_favourite({
+export const run_switch_router = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_switch_router({
     detail: detail as never,
-    stores: { palette: store_palette },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_hover_node = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_hover_node({
-    detail: detail as never,
-    stores: { draft: store_draft },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_move_free_node = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_move_free_node({
-    detail: detail as never,
-    stores: { draft: store_draft, project: store_project, ui: store_ui },
+    stores: { project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_record_paint = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_record_paint({
-    detail: detail as never,
-    stores: { ui: store_ui },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_designer_close = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_designer_close({
-    detail: detail as never,
-    stores: { project: store_project, designer: store_designer, draft: store_draft },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_designer_field = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_designer_field({
-    detail: detail as never,
-    stores: { designer: store_designer },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_designer_write = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_designer_write({
-    detail: detail as never,
-    stores: { draft: store_draft, project: store_project, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_designer_save = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_designer_save({
-    detail: detail as never,
-    stores: { designer: store_designer, draft: store_draft, project: store_project, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_designer_select = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_designer_select({
-    detail: detail as never,
-    stores: { designer: store_designer, draft: store_draft },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_designer_apply = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_designer_apply({
-    detail: detail as never,
-    stores: { designer: store_designer, project: store_project, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_binding_picker = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_binding_picker({
-    detail: detail as never,
-    stores: { draft: store_draft, ui: store_ui },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_patch_node = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_patch_node({
-    detail: detail as never,
-    stores: { draft: store_draft, project: store_project, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_fragment_param_draft = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_fragment_param_draft({
-    detail: detail as never,
-    stores: { draft: store_draft, ui: store_ui },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_set_fragment_param = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_set_fragment_param({
-    detail: detail as never,
-    stores: { draft: store_draft, project: store_project, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_apply_layout = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_apply_layout({
-    detail: detail as never,
-    stores: { draft: store_draft, project: store_project, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_data_generate = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_data_generate({
-    detail: detail as never,
-    stores: { draft: store_draft, project: store_project, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_open_behaviour_code = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_open_behaviour_code({
-    detail: detail as never,
-    stores: { project: store_project, behaviour: store_behaviour, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_toggle_step_more = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_toggle_step_more({
-    detail: detail as never,
-    stores: { ui: store_ui },
-    resources: {} as never,
     raise: raiseAppError,
     signal
   })
 }
 export const run_add_event = (detail?: unknown, signal?: AbortSignal) => {
   return effect_add_event({
-    detail: detail as never,
-    stores: { draft: store_draft, ui: store_ui },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_apply_state = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_apply_state({
-    detail: detail as never,
-    stores: { draft: store_draft, project: store_project, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_set_theme_token = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_set_theme_token({
-    detail: detail as never,
-    stores: { ui: store_ui },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_edit_extras = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_edit_extras({
     detail: detail as never,
     stores: { draft: store_draft, ui: store_ui },
     resources: {} as never,
@@ -2977,10 +2752,307 @@ export const run_apply_page_settings = (detail?: unknown, signal?: AbortSignal) 
     signal
   })
 }
+export const run_graph_toggle_kind = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_graph_toggle_kind({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_unit_form_edit = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_unit_form_edit({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_designer_select = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_designer_select({
+    detail: detail as never,
+    stores: { designer: store_designer, draft: store_draft },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_unit_draft_change = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_unit_draft_change({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_switch_target = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_switch_target({
+    detail: detail as never,
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_designer_field = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_designer_field({
+    detail: detail as never,
+    stores: { designer: store_designer },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_graph_open_editor = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_graph_open_editor({
+    detail: detail as never,
+    stores: { draft: store_draft, ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_patch_node = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_patch_node({
+    detail: detail as never,
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_open_layout_designer = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_open_layout_designer({
+    detail: detail as never,
+    stores: { designer: store_designer, draft: store_draft, project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_graph_copy_address = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_graph_copy_address({
+    detail: detail as never,
+    stores: {},
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_set_locale = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_set_locale({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_save_behaviour_code = (detail?: unknown, signal?: AbortSignal) => {
   return effect_save_behaviour_code({
     detail: detail as never,
     stores: { project: store_project, behaviour: store_behaviour, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_sign_out = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_sign_out({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_save_resource_request = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_save_resource_request({
+    detail: detail as never,
+    stores: { project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_toggle_add_page = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_toggle_add_page({
+    detail: detail as never,
+    stores: { project: store_project, ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_set_theme_token = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_set_theme_token({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_fragment_param_draft = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_fragment_param_draft({
+    detail: detail as never,
+    stores: { draft: store_draft, ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_apply_layout = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_apply_layout({
+    detail: detail as never,
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_insert_node = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_insert_node({
+    detail: detail as never,
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_designer_close = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_designer_close({
+    detail: detail as never,
+    stores: { project: store_project, designer: store_designer, draft: store_draft },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_switch_http = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_switch_http({
+    detail: detail as never,
+    stores: { project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_record_paint = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_record_paint({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_publish_build = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_publish_build({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_graph_depth_change = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_graph_depth_change({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_designer_write = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_designer_write({
+    detail: detail as never,
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_edit_add_page = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_edit_add_page({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_toggle_palette_parent = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_toggle_palette_parent({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_set_fragment_param = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_set_fragment_param({
+    detail: detail as never,
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_save_store = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_save_store({
+    detail: detail as never,
+    stores: { project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_data_generate = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_data_generate({
+    detail: detail as never,
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_apply_state = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_apply_state({
+    detail: detail as never,
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_toggle_step_more = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_toggle_step_more({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_designer_save = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_designer_save({
+    detail: detail as never,
+    stores: { designer: store_designer, draft: store_draft, project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_switch_page = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_switch_page({
+    detail: detail as never,
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal
@@ -3004,19 +3076,10 @@ export const run_open_source = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
-export const run_unit_form_edit = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_unit_form_edit({
+export const run_designer_apply = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_designer_apply({
     detail: detail as never,
-    stores: { ui: store_ui },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_message_edit = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_message_edit({
-    detail: detail as never,
-    stores: { project: store_project, ui: store_ui },
+    stores: { designer: store_designer, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal
@@ -3031,55 +3094,10 @@ export const run_save_unit_config = (detail?: unknown, signal?: AbortSignal) => 
     signal
   })
 }
-export const run_unit_draft_change = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_unit_draft_change({
+export const run_record_palette_drag = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_record_palette_drag({
     detail: detail as never,
-    stores: { ui: store_ui },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_create_unit = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_create_unit({
-    detail: detail as never,
-    stores: { project: store_project, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_save_store = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_save_store({
-    detail: detail as never,
-    stores: { project: store_project, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_save_resource_request = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_save_resource_request({
-    detail: detail as never,
-    stores: { project: store_project, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_integrations_action = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_integrations_action({
-    detail: detail as never,
-    stores: { project: store_project },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_graph_toggle_kind = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_graph_toggle_kind({
-    detail: detail as never,
-    stores: { ui: store_ui },
+    stores: { palette: store_palette },
     resources: {} as never,
     raise: raiseAppError,
     signal
@@ -3094,8 +3112,26 @@ export const run_graph_select = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
-export const run_graph_open_editor = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_graph_open_editor({
+export const run_message_edit = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_message_edit({
+    detail: detail as never,
+    stores: { project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_reload_frame = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_reload_frame({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_edit_extras = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_edit_extras({
     detail: detail as never,
     stores: { draft: store_draft, ui: store_ui },
     resources: {} as never,
@@ -3103,71 +3139,35 @@ export const run_graph_open_editor = (detail?: unknown, signal?: AbortSignal) =>
     signal
   })
 }
-export const run_graph_copy_address = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_graph_copy_address({
+export const run_open_behaviour_code = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_open_behaviour_code({
     detail: detail as never,
-    stores: {},
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_graph_depth_change = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_graph_depth_change({
-    detail: detail as never,
-    stores: { ui: store_ui },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_graph_point_agent = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_graph_point_agent({
-    detail: detail as never,
-    stores: { project: store_project, ui: store_ui },
+    stores: { project: store_project, behaviour: store_behaviour, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal
   })
 }
-export const run_graph_clear_focus = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_graph_clear_focus({
+export const run_create_page = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_create_page({
     detail: detail as never,
-    stores: { project: store_project, ui: store_ui },
+    stores: { ui: store_ui, draft: store_draft, project: store_project },
     resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal
   })
 }
-export const run_undo_change = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_undo_change({
+export const run_toggle_palette_favourite = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_toggle_palette_favourite({
     detail: detail as never,
-    stores: { project: store_project, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_graph_agent_event = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_graph_agent_event({
-    detail: detail as never,
-    stores: { ui: store_ui },
+    stores: { palette: store_palette },
     resources: {} as never,
     raise: raiseAppError,
     signal
   })
 }
-export const run_set_graph_query = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_set_graph_query({
-    detail: detail as never,
-    stores: { ui: store_ui },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_apply_i18n_text = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_apply_i18n_text({
+export const run_move_free_node = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_move_free_node({
     detail: detail as never,
     stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,

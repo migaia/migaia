@@ -1,0 +1,240 @@
+{
+  "id": "section-appearance",
+  "title": {
+    "zh": "外观设置",
+    "en": "Section appearance"
+  },
+  "root": {
+    "id": "section-appearance",
+    "when": {
+      "derive": "selection",
+      "select": "hasSelection"
+    },
+    "part": "shadcn:collapsible",
+    "className": "flex min-w-0 max-w-full flex-col gap-2 rounded-lg border border-border bg-card p-2.5 text-xs",
+    "props": {
+      "defaultOpen": true,
+      "testId": "inspector-section-appearance"
+    },
+    "children": [
+      {
+        "id": "section-appearance-title",
+        "part": "shadcn:collapsible-trigger",
+        "className": "px-0 py-0.5 text-[11px] font-semibold text-foreground hover:bg-transparent",
+        "props": {
+          "text": {
+            "$t": "studio:sectionAppearance"
+          },
+          "testId": "section-title"
+        }
+      },
+      {
+        "id": "section-appearance-body",
+        "part": "shadcn:collapsible-content",
+        "className": "flex min-w-0 max-w-full flex-col gap-2",
+        "children": [
+          {
+            "id": "surface-tokens",
+            "part": "",
+            "fragment": "surface-tokens"
+          },
+          {
+            "id": "state-editor",
+            "part": "",
+            "fragment": "state-editor"
+          },
+          {
+            "id": "style-add-select",
+            "part": "shadcn:select",
+            "bind": {
+              "disabled": {
+                "derive": "toolbar-view",
+                "select": "readOnly"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "effect": "patch-node",
+                    "args": {
+                      "op": "style",
+                      "name": {
+                        "$event": true
+                      },
+                      "value": "inherit",
+                      "immediate": true
+                    }
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "style-add-select-trigger",
+                "part": "shadcn:select-trigger",
+                "className": "h-6 w-32 text-[10px]",
+                "props": {
+                  "placeholder": {
+                    "$t": "studio:addStylePlaceholder"
+                  },
+                  "size": "sm"
+                },
+                "aria": {
+                  "label": {
+                    "$t": "studio:addStylePlaceholder"
+                  }
+                }
+              },
+              {
+                "id": "style-add-select-content",
+                "part": "shadcn:select-content",
+                "template": {
+                  "rows": {
+                    "derive": "selection",
+                    "select": "styleAddOptions"
+                  },
+                  "itemKey": "value"
+                },
+                "children": [
+                  {
+                    "id": "style-add-select-item",
+                    "part": "shadcn:select-item",
+                    "props": {
+                      "value": {
+                        "$item": "value"
+                      },
+                      "text": {
+                        "$item": "label"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "style-list",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "1"
+            },
+            "template": {
+              "rows": {
+                "derive": "selection",
+                "select": "styleRows"
+              },
+              "itemKey": "key"
+            },
+            "children": [
+              {
+                "id": "style-row",
+                "part": "studio:layer-kv-row",
+                "props": {
+                  "item": {
+                    "$item": true
+                  }
+                },
+                "on": {
+                  "patch": "patch-node"
+                },
+                "bind": {
+                  "readOnly": {
+                    "derive": "toolbar-view",
+                    "select": "readOnly"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "theme-token-editor",
+            "part": "shadcn:stack",
+            "props": {
+              "testId": "theme-token-editor"
+            },
+            "children": [
+              {
+                "id": "theme-token-rows",
+                "part": "shadcn:stack",
+                "className": "grid gap-1.5",
+                "template": {
+                  "rows": {
+                    "derive": "theme-token-view",
+                    "select": "rows"
+                  },
+                  "itemKey": "token"
+                },
+                "children": [
+                  {
+                    "id": "theme-token-row",
+                    "part": "shadcn:stack",
+                    "className": "grid min-w-0 grid-cols-[96px_minmax(0,1fr)] items-center gap-2 text-[11px]",
+                    "children": [
+                      {
+                        "id": "theme-token-name",
+                        "part": "shadcn:text",
+                        "className": "truncate font-mono text-muted-foreground",
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$item": "label"
+                          }
+                        }
+                      },
+                      {
+                        "id": "theme-token-input",
+                        "part": "shadcn:input",
+                        "className": "h-6 min-w-0 font-mono text-[11px]",
+                        "props": {
+                          "value": {
+                            "$item": "value"
+                          },
+                          "testId": {
+                            "$item": "testId"
+                          }
+                        },
+                        "aria": {
+                          "label": {
+                            "$item": "label"
+                          }
+                        },
+                        "bind": {
+                          "disabled": {
+                            "derive": "toolbar-view",
+                            "select": "readOnly"
+                          },
+                          "readOnly": {
+                            "derive": "toolbar-view",
+                            "select": "readOnly"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "effect": "set-theme-token",
+                                "args": {
+                                  "token": {
+                                    "$item": "token"
+                                  },
+                                  "value": {
+                                    "$event": true
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

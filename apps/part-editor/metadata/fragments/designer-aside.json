@@ -1,0 +1,250 @@
+{
+  "id": "designer-aside",
+  "title": {
+    "zh": "布局设计侧栏",
+    "en": "Designer aside"
+  },
+  "root": {
+    "id": "designer-aside",
+    "part": "shadcn:stack",
+    "props": {
+      "testId": "layout-designer-aside"
+    },
+    "bind": {
+      "className": {
+        "derive": "designer-view",
+        "select": "asideClass"
+      }
+    },
+    "children": [
+      {
+        "id": "layout-region-inspector",
+        "part": "",
+        "fragment": "layout-region-inspector"
+      },
+      {
+        "id": "inspect-panel",
+        "part": "shadcn:stack",
+        "data": {
+          "testid": "studio-expressive-inspector"
+        },
+        "props": {
+          "gap": "3"
+        },
+        "when": {
+          "$eq": [
+            {
+              "store": "ui",
+              "select": "tab"
+            },
+            "inspect"
+          ]
+        },
+        "children": [
+          {
+            "id": "inspect-readonly-notice",
+            "part": "shadcn:text",
+            "data": {
+              "testid": "inspect-readonly-notice"
+            },
+            "className": "rounded-[6px] border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] font-medium text-amber-700 dark:text-amber-300",
+            "when": {
+              "derive": "toolbar-view",
+              "select": "readOnly"
+            },
+            "props": {
+              "text": {
+                "$t": "studio:readOnlyNotice"
+              }
+            }
+          },
+          {
+            "id": "empty-selection-hint",
+            "part": "shadcn:text",
+            "data": {
+              "testid": "empty-selection-hint"
+            },
+            "className": "rounded-[6px] border border-dashed border-border p-4 text-xs text-muted-foreground",
+            "when": {
+              "$not": {
+                "derive": "selection",
+                "select": "hasSelection"
+              }
+            },
+            "props": {
+              "text": {
+                "$t": "studio:emptySelectionHint"
+              },
+              "variant": "muted"
+            }
+          },
+          {
+            "id": "inspect-header",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "row",
+              "justify": "between"
+            },
+            "when": {
+              "derive": "selection",
+              "select": "hasSelection"
+            },
+            "children": [
+              {
+                "id": "selected-meta",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "row",
+                  "gap": "1.5"
+                },
+                "children": [
+                  {
+                    "id": "selected-id-badge",
+                    "part": "shadcn:badge",
+                    "props": {
+                      "variant": "secondary"
+                    },
+                    "className": "font-mono text-[11px]",
+                    "bind": {
+                      "text": {
+                        "derive": "selection",
+                        "select": "nodeId"
+                      }
+                    }
+                  },
+                  {
+                    "id": "selected-part-name",
+                    "part": "shadcn:text",
+                    "bind": {
+                      "text": {
+                        "derive": "selection",
+                        "select": "partDisplayName"
+                      },
+                      "variant": {
+                        "derive": "selection",
+                        "select": "partNameVariant"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "template-banner",
+            "part": "studio:template-banner",
+            "when": {
+              "derive": "selection",
+              "select": "isTemplateNode"
+            },
+            "props": {
+              "hintLabel": {
+                "$t": "studio:templateHint"
+              },
+              "backLabel": {
+                "$t": "studio:backToTable"
+              }
+            },
+            "bind": {
+              "ownerTableId": {
+                "derive": "selection",
+                "select": "ownerTableId"
+              }
+            },
+            "on": {
+              "selectNode": "select-node"
+            }
+          },
+          {
+            "id": "section-content",
+            "part": "",
+            "fragment": "section-content"
+          },
+          {
+            "id": "section-layout",
+            "part": "",
+            "fragment": "section-layout"
+          },
+          {
+            "id": "section-data",
+            "part": "",
+            "fragment": "section-data"
+          },
+          {
+            "id": "section-interactions",
+            "when": {
+              "derive": "selection",
+              "select": "hasSelection"
+            },
+            "part": "shadcn:collapsible",
+            "className": "flex min-w-0 max-w-full flex-col gap-2 rounded-lg border border-border bg-card p-2.5 text-xs",
+            "props": {
+              "defaultOpen": true,
+              "testId": "inspector-section-interactions"
+            },
+            "children": [
+              {
+                "id": "section-interactions-title",
+                "part": "shadcn:collapsible-trigger",
+                "className": "px-0 py-0.5 text-[11px] font-semibold text-foreground hover:bg-transparent",
+                "props": {
+                  "text": {
+                    "$t": "studio:sectionInteractions"
+                  },
+                  "testId": "section-title"
+                }
+              },
+              {
+                "id": "section-interactions-body",
+                "part": "",
+                "fragment": "section-interactions-body"
+              }
+            ]
+          },
+          {
+            "id": "section-appearance",
+            "part": "",
+            "fragment": "section-appearance"
+          },
+          {
+            "id": "section-accessibility",
+            "part": "",
+            "fragment": "section-accessibility"
+          },
+          {
+            "id": "section-advanced",
+            "when": {
+              "derive": "selection",
+              "select": "hasSelection"
+            },
+            "part": "shadcn:collapsible",
+            "className": "flex min-w-0 max-w-full flex-col gap-2 rounded-lg border border-border bg-card p-2.5 text-xs",
+            "props": {
+              "defaultOpen": true,
+              "testId": "inspector-section-advanced"
+            },
+            "children": [
+              {
+                "id": "section-advanced-title",
+                "part": "shadcn:collapsible-trigger",
+                "className": "px-0 py-0.5 text-[11px] font-semibold text-foreground hover:bg-transparent",
+                "props": {
+                  "text": {
+                    "$t": "studio:sectionAdvanced"
+                  },
+                  "testId": "section-title"
+                }
+              },
+              {
+                "id": "section-advanced-body",
+                "part": "",
+                "fragment": "section-advanced-body"
+              }
+            ]
+          }
+        ],
+        "className": "min-w-0 max-w-full"
+      }
+    ]
+  }
+}
