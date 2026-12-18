@@ -25,7 +25,7 @@
       {
         "id": "workspace-create-proj-dialog-content",
         "part": "shadcn:dialog-content",
-        "className": "ts-dialog sm:!w-[760px] !max-w-[calc(100vw-2rem)]",
+        "className": "ts-dialog ts-dialog-lg",
         "children": [
           {
             "id": "workspace-create-proj-dialog-header",

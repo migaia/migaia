@@ -633,7 +633,10 @@ const ATTRS_builds_log_dialog_content = { 'data-testid': 'build-log-dialog' } as
 /** Node "builds-log-dialog-content" · part shadcn:dialog-content · pages/builds-envs.json */
 const Node_builds_log_dialog_content = memo(function Node_builds_log_dialog_content() {
   return (
-    <Part_shadcn_dialog_content attrs={ATTRS_builds_log_dialog_content} className={'ts-dialog'}>
+    <Part_shadcn_dialog_content
+      attrs={ATTRS_builds_log_dialog_content}
+      className={'ts-dialog ts-dialog-lg'}
+    >
       <Node_builds_log_dialog_header />
       <Node_builds_log_dialog_body />
     </Part_shadcn_dialog_content>

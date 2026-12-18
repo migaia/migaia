@@ -518,7 +518,7 @@
           {
             "id": "builds-log-dialog-content",
             "part": "shadcn:dialog-content",
-            "className": "ts-dialog",
+            "className": "ts-dialog ts-dialog-lg",
             "children": [
               {
                 "id": "builds-log-dialog-header",

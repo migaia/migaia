@@ -407,7 +407,7 @@
           {
             "id": "history-save-dialog-content",
             "part": "shadcn:dialog-content",
-            "className": "ts-dialog",
+            "className": "ts-dialog ts-dialog-sm",
             "data": {
               "testid": "history-save-dialog"
             },
@@ -694,7 +694,7 @@
           {
             "id": "history-restore-dialog-content",
             "part": "shadcn:dialog-content",
-            "className": "ts-dialog",
+            "className": "ts-dialog ts-dialog-sm",
             "data": {
               "testid": "history-restore-dialog"
             },

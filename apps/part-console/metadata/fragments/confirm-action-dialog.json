@@ -29,7 +29,7 @@
       {
         "id": "confirm-action-content",
         "part": "shadcn:dialog-content",
-        "className": "ts-dialog",
+        "className": "ts-dialog ts-dialog-sm",
         "data": {
           "testid": "confirm-action-dialog"
         },

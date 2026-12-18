@@ -1788,7 +1788,7 @@
           {
             "id": "shell-create-ws-dialog-content",
             "part": "shadcn:dialog-content",
-            "className": "ts-dialog",
+            "className": "ts-dialog ts-dialog-lg",
             "children": [
               {
                 "id": "shell-create-ws-dialog-header",
@@ -1998,7 +1998,7 @@
                                 "part": "console-action-btn",
                                 "props": {
                                   "label": {
-                                    "$t": "console:common.id"
+                                    "$t": "console:dialog.customizeId"
                                   },
                                   "variant": "disclosure"
                                 },

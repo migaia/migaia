@@ -2145,7 +2145,10 @@ const ATTRS_project_copy_dialog_content = { 'data-testid': 'copy-project-dialog'
 /** Node "project-copy-dialog-content" · part shadcn:dialog-content · pages/workspaces-projects.json */
 const Node_project_copy_dialog_content = memo(function Node_project_copy_dialog_content() {
   return (
-    <Part_shadcn_dialog_content attrs={ATTRS_project_copy_dialog_content} className={'ts-dialog'}>
+    <Part_shadcn_dialog_content
+      attrs={ATTRS_project_copy_dialog_content}
+      className={'ts-dialog ts-dialog-lg'}
+    >
       <Node_project_copy_dialog_header />
       <Node_project_copy_dialog_body />
     </Part_shadcn_dialog_content>
@@ -2875,7 +2878,7 @@ const Node_project_sync_conflict_dialog_content = memo(
     return (
       <Part_shadcn_dialog_content
         attrs={ATTRS_project_sync_conflict_dialog_content}
-        className={'ts-dialog'}
+        className={'ts-dialog ts-dialog-sm'}
       >
         <Node_project_sync_conflict_dialog_header />
         <Node_project_sync_conflict_dialog_body />

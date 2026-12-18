@@ -474,7 +474,7 @@
           {
             "id": "settings-danger-dialog-content",
             "part": "shadcn:dialog-content",
-            "className": "ts-dialog",
+            "className": "ts-dialog ts-dialog-sm",
             "children": [
               {
                 "id": "settings-danger-dialog-header",

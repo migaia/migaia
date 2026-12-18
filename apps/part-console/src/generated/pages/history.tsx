@@ -664,7 +664,10 @@ const ATTRS_history_save_dialog_content = { 'data-testid': 'history-save-dialog'
 /** Node "history-save-dialog-content" · part shadcn:dialog-content · pages/history.json */
 const Node_history_save_dialog_content = memo(function Node_history_save_dialog_content() {
   return (
-    <Part_shadcn_dialog_content attrs={ATTRS_history_save_dialog_content} className={'ts-dialog'}>
+    <Part_shadcn_dialog_content
+      attrs={ATTRS_history_save_dialog_content}
+      className={'ts-dialog ts-dialog-sm'}
+    >
       <Node_history_save_dialog_header />
       <Node_history_save_dialog_body />
     </Part_shadcn_dialog_content>
@@ -847,7 +850,7 @@ const Node_history_restore_dialog_content = memo(function Node_history_restore_d
   return (
     <Part_shadcn_dialog_content
       attrs={ATTRS_history_restore_dialog_content}
-      className={'ts-dialog'}
+      className={'ts-dialog ts-dialog-sm'}
     >
       <Node_history_restore_dialog_header />
       <Node_history_restore_dialog_body />

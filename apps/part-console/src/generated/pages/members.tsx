@@ -219,7 +219,7 @@ const Node_members_toolbar = memo(function Node_members_toolbar() {
     <Part_shadcn_stack
       direction={'row'}
       align={'center'}
-      justify={'between'}
+      justify={'start'}
       gap={'3'}
       className={'member-toolbar'}
     >

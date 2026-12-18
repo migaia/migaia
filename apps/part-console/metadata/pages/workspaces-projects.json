@@ -1482,7 +1482,7 @@
           {
             "id": "project-copy-dialog-content",
             "part": "shadcn:dialog-content",
-            "className": "ts-dialog",
+            "className": "ts-dialog ts-dialog-lg",
             "children": [
               {
                 "id": "project-copy-dialog-header",
@@ -2284,7 +2284,7 @@
           {
             "id": "project-sync-conflict-dialog-content",
             "part": "shadcn:dialog-content",
-            "className": "ts-dialog",
+            "className": "ts-dialog ts-dialog-sm",
             "children": [
               {
                 "id": "project-sync-conflict-dialog-header",

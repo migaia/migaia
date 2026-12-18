@@ -621,7 +621,7 @@ const Node_settings_danger_dialog_body = memo(function Node_settings_danger_dial
 /** Node "settings-danger-dialog-content" · part shadcn:dialog-content · pages/tenant-settings.json */
 const Node_settings_danger_dialog_content = memo(function Node_settings_danger_dialog_content() {
   return (
-    <Part_shadcn_dialog_content className={'ts-dialog'}>
+    <Part_shadcn_dialog_content className={'ts-dialog ts-dialog-sm'}>
       <Node_settings_danger_dialog_header />
       <Node_settings_danger_dialog_body />
     </Part_shadcn_dialog_content>

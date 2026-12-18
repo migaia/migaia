@@ -2349,7 +2349,7 @@ const Node_workspace_governance_body_ref__governance_editor_dialog_body = memo(
 const Node_workspace_governance_body_ref__governance_editor_dialog_content = memo(
   function Node_workspace_governance_body_ref__governance_editor_dialog_content() {
     return (
-      <Part_shadcn_dialog_content className={'ts-dialog'}>
+      <Part_shadcn_dialog_content className={'ts-dialog ts-dialog-lg'}>
         <Node_workspace_governance_body_ref__governance_editor_dialog_header />
         <Node_workspace_governance_body_ref__governance_editor_dialog_body />
       </Part_shadcn_dialog_content>
@@ -2496,7 +2496,7 @@ const Node_workspace_governance_body_ref__governance_preview_dialog_body = memo(
 const Node_workspace_governance_body_ref__governance_preview_dialog_content = memo(
   function Node_workspace_governance_body_ref__governance_preview_dialog_content() {
     return (
-      <Part_shadcn_dialog_content className={'ts-dialog'}>
+      <Part_shadcn_dialog_content className={'ts-dialog ts-dialog-lg'}>
         <Node_workspace_governance_body_ref__governance_preview_dialog_header />
         <Node_workspace_governance_body_ref__governance_preview_dialog_body />
       </Part_shadcn_dialog_content>

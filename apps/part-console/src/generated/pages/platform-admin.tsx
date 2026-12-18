@@ -3750,7 +3750,7 @@ const Node_platform_admin_shell__shell_create_ws_adv_btn = memo(
     }, [])
     return (
       <Part_console_action_btn
-        label={t('console:common.id')}
+        label={t('console:dialog.customizeId')}
         variant={'disclosure'}
         onPress={onPress}
       />
@@ -6383,7 +6383,7 @@ const Node_platform_admin_shell__shell_create_ws_dialog_content = memo(
     return (
       <Part_shadcn_dialog_content
         attrs={ATTRS_platform_admin_shell__shell_create_ws_dialog_content}
-        className={'ts-dialog'}
+        className={'ts-dialog ts-dialog-lg'}
       >
         <Node_platform_admin_shell__shell_create_ws_dialog_header />
         <Node_platform_admin_shell__shell_create_ws_dialog_body />
@@ -10447,7 +10447,7 @@ const Node_platform_admin_shell__shell_create_project_dialog__workspace_create_p
           attrs={
             ATTRS_platform_admin_shell__shell_create_project_dialog__workspace_create_proj_dialog_content
           }
-          className={'ts-dialog sm:!w-[760px] !max-w-[calc(100vw-2rem)]'}
+          className={'ts-dialog ts-dialog-lg'}
         >
           <Node_platform_admin_shell__shell_create_project_dialog__workspace_create_proj_dialog_header />
           <Node_platform_admin_shell__shell_create_project_dialog__workspace_create_proj_dialog_body />
@@ -10702,7 +10702,7 @@ const Node_platform_admin_shell__shell_confirm_dialog__confirm_action_content = 
     return (
       <Part_shadcn_dialog_content
         attrs={ATTRS_platform_admin_shell__shell_confirm_dialog__confirm_action_content}
-        className={'ts-dialog'}
+        className={'ts-dialog ts-dialog-sm'}
       >
         <Node_platform_admin_shell__shell_confirm_dialog__confirm_action_header />
         <Node_platform_admin_shell__shell_confirm_dialog__confirm_action_body />

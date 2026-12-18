@@ -1006,7 +1006,7 @@ const Node_workspace_manage_dialog_content = memo(function Node_workspace_manage
   return (
     <Part_shadcn_dialog_content
       attrs={ATTRS_workspace_manage_dialog_content}
-      className={'ts-dialog'}
+      className={'ts-dialog ts-dialog-lg'}
     >
       <Node_workspace_manage_dialog_header />
       <Node_workspace_manage_dialog_body />

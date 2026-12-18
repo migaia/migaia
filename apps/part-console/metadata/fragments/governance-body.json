@@ -554,7 +554,7 @@
           {
             "id": "governance-editor-dialog-content",
             "part": "shadcn:dialog-content",
-            "className": "ts-dialog",
+            "className": "ts-dialog ts-dialog-lg",
             "children": [
               {
                 "id": "governance-editor-dialog-header",
@@ -1557,7 +1557,7 @@
           {
             "id": "governance-preview-dialog-content",
             "part": "shadcn:dialog-content",
-            "className": "ts-dialog",
+            "className": "ts-dialog ts-dialog-lg",
             "children": [
               {
                 "id": "governance-preview-dialog-header",

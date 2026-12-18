@@ -722,7 +722,7 @@
           {
             "id": "assets-delete-dialog-content",
             "part": "shadcn:dialog-content",
-            "className": "ts-dialog",
+            "className": "ts-dialog ts-dialog-sm",
             "data": {
               "testid": "assets-delete-dialog"
             },

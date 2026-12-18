@@ -692,7 +692,7 @@
           {
             "id": "workspace-manage-dialog-content",
             "part": "shadcn:dialog-content",
-            "className": "ts-dialog",
+            "className": "ts-dialog ts-dialog-lg",
             "data": {
               "testid": "workspace-manage-dialog"
             },

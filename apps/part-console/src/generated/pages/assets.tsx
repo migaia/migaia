@@ -939,7 +939,10 @@ const ATTRS_assets_delete_dialog_content = { 'data-testid': 'assets-delete-dialo
 /** Node "assets-delete-dialog-content" · part shadcn:dialog-content · pages/assets.json */
 const Node_assets_delete_dialog_content = memo(function Node_assets_delete_dialog_content() {
   return (
-    <Part_shadcn_dialog_content attrs={ATTRS_assets_delete_dialog_content} className={'ts-dialog'}>
+    <Part_shadcn_dialog_content
+      attrs={ATTRS_assets_delete_dialog_content}
+      className={'ts-dialog ts-dialog-sm'}
+    >
       <Node_assets_delete_dialog_header />
       <Node_assets_delete_dialog_body />
     </Part_shadcn_dialog_content>
