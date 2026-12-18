@@ -146,6 +146,15 @@ export const OPENING_EDITOR_TEXT: Readonly<Record<'en' | 'zh', string>> = {
   zh: '正在打开编辑器…'
 }
 
+/**
+ * JSON `error` returned with HTTP 409 to a tab still open on a project other than the session's.
+ * The editor shows it in its status line, so it is localized by the page's `lang`.
+ */
+export const OTHER_PROJECT_TEXT: Readonly<Record<'en' | 'zh', string>> = {
+  en: 'Another project is open in another tab; open this one again from the console',
+  zh: '已在其他标签页打开另一个项目，请从控制台重新打开此项目'
+}
+
 /** Localized fallback labels embedded in the single-part hover preview runtime. */
 export const PreviewFallbackText = {
   en: { sample: 'Example content', empty: 'No preview' },
@@ -206,6 +215,28 @@ const STUDIO_BASE = '/studio'
  */
 export function isEditorPagePath(path: string): boolean {
   return path === '/' || PROJECT_EDITOR_PATH.test(path)
+}
+
+/**
+ * True when `path` names a project editor page of a project other than `project`'s. The root and
+ * paths outside the project pages name no project, so they never mismatch.
+ */
+export function namesOtherProject(
+  path: string,
+  project: { readonly tenant: string; readonly workspace: string; readonly project: string }
+): boolean {
+  /** Project page path named by `path`. */
+  const named = PROJECT_EDITOR_PATH.exec(path)?.[1]
+  return named !== undefined && named !== projectEditorPath(project)
+}
+
+/** Editor page path of a project; every id is encoded. */
+export function projectEditorPath(project: {
+  readonly tenant: string
+  readonly workspace: string
+  readonly project: string
+}): string {
+  return `/t/${encodeURIComponent(project.tenant)}/w/${encodeURIComponent(project.workspace)}/p/${encodeURIComponent(project.project)}/e`
 }
 
 /**

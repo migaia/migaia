@@ -41,6 +41,9 @@ import {
   EDITOR_DEV_HMR_WS_PATH,
   EndingCode,
   isEditorPagePath,
+  namesOtherProject,
+  OTHER_PROJECT_TEXT,
+  projectEditorPath,
   LAUNCH_HTML,
   LAUNCH_PATH,
   LOCALE_STORAGE_KEY,
@@ -490,6 +493,16 @@ function rewritePreviewUrls(payload: unknown, devOrigin?: string): unknown {
   return copy
 }
 
+/**
+ * Address of the page that sent `request`, or undefined without a usable `Referer`. All tabs share
+ * one session cookie, so this is how a tab still open on another project is recognized.
+ */
+function senderPage(request: Request): URL | undefined {
+  /** `Referer` header. */
+  const referer = request.headers.get('referer')
+  return referer !== null && URL.canParse(referer) ? new URL(referer) : undefined
+}
+
 /** Copy of a catalog answer for the browser without the hidden `TS-` headers and cookie headers. */
 function toBrowser(answer: ICatalogAnswer, extra: Readonly<Record<string, string>>): Response {
   /** Browser headers. */
@@ -734,6 +747,13 @@ export class EditorServer {
     /** Session, when valid. */
     const session = await this.#session(request, address)
     if (session instanceof Response) return session
+    if (namesOtherProject(path, session.binding)) return notFound()
+    /** Page the request comes from; opening a page itself is decided by its own address. */
+    const sender = isEditorPagePath(path) ? undefined : senderPage(request)
+    if (sender !== undefined && namesOtherProject(sender.pathname, session.binding)) {
+      const locale = normalizeUiLocale(sender.searchParams.get('lang') ?? '')
+      return Response.json({ ok: false, error: OTHER_PROJECT_TEXT[locale] }, { status: 409 })
+    }
     if (request.headers.get('upgrade')?.toLowerCase() === 'websocket') {
       if (path === EDITOR_DEV_HMR_WS_PATH && this.#devUi !== undefined) {
         return this.#upgradeDevUiWs(request, url, server)
@@ -1215,7 +1235,7 @@ export class EditorServer {
     }
     return json(
       {
-        url: `/t/${encodeURIComponent(scope.tenant)}/w/${encodeURIComponent(scope.workspace)}/p/${encodeURIComponent(scope.project)}/e${langQuery}`,
+        url: `${projectEditorPath(scope)}${langQuery}`,
         mode: validatedLocalOrigin !== undefined ? 'local' : 'cloud'
       },
       { 'set-cookie': setCookie(id, maxAge) }
