@@ -1,7 +1,7 @@
 /**
- * Live Chromium flow of a workspace's own materials and presets. Inside a workspace the rail opens
- * the workspace's presets page and its materials page, both under the workspace's route; a preset
- * saved there shows in that workspace and never in the organization's preset list.
+ * Live Chromium flow of a workspace's own materials and presets. Inside a workspace the navigation
+ * opens the workspace's presets page and its materials page, both under the workspace's route; a
+ * preset saved there shows in that workspace and never in the organization's preset list.
  */
 import type { BrowserContext } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -51,11 +51,11 @@ describe('workspace materials and presets', () => {
     const user = await signUp(page, stack.consoleUrl, 'ws-assets')
     /** Workspace path. */
     const wsPath = await createWorkspace(page, 'Asset Space')
-    /** Rail of the console shell. */
-    const rail = page.locator('.console-rail')
+    /** Page links of the open scope in the top bar. */
+    const nav = page.locator('[data-console-region="nav"]')
 
-    // The workspace rail opens the workspace's own presets page.
-    await rail.getByRole('link', { name: en('nav.presets'), exact: true }).click()
+    // The workspace navigation opens the workspace's own presets page.
+    await nav.getByRole('link', { name: en('nav.presets'), exact: true }).click()
     await expect.poll(() => new URL(page.url()).pathname, POLL).toBe(`${wsPath}/presets`)
     await page.locator('[data-testid="console-presets-view"]').waitFor({ state: 'visible' })
     await page
@@ -79,10 +79,13 @@ describe('workspace materials and presets', () => {
     await page.locator('[data-testid="console-presets-view"]').waitFor({ state: 'visible' })
     expect(await view.innerText()).not.toContain('Shop Brand')
 
-    // A materials domain in the workspace rail opens the workspace's materials page.
+    // The workspace's materials page lists its domains in the sidebar.
     await page.goto(`${stack.consoleUrl}${wsPath}`, { waitUntil: 'networkidle' })
+    await nav.getByRole('link', { name: en('nav.materials'), exact: true }).click()
+    /** Sidebar of the materials page. */
+    const rail = page.locator('[data-testid="shell-rail"]')
     await rail.getByRole('button', { name: new RegExp(en('gov.domainThemePreset')) }).click()
-    // The expanded domain lists its kinds; a kind opens the workspace's materials page.
+    // The expanded domain lists its kinds; a kind keeps the workspace's materials page.
     await rail.locator('[data-slot="nav-item"][data-depth="1"]').first().click()
     await expect.poll(() => new URL(page.url()).pathname, POLL).toBe(`${wsPath}/governance`)
     await page.locator('[data-testid="console-governance-view"]').waitFor({ state: 'visible' })

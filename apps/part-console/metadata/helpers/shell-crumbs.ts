@@ -3,7 +3,10 @@ import { defineHelper } from '@migaia/part-host'
 import type { ITianshuCrumb } from '@migaia/part-plugin-shadcn'
 import { leafCrumb } from './shell-parse.ts'
 
-/** Builds top-bar breadcrumbs from active tenant/workspace/project and current path. */
+/**
+ * Builds the top bar trail from the active tenant, workspace and project. Pages listed in the top
+ * navigation are marked there, so the trail ends in a page only where the navigation has none.
+ */
 export function buildShellCrumbs(
   tenant: string,
   tenantName: string,
@@ -16,14 +19,14 @@ export function buildShellCrumbs(
   locale: string
 ): readonly ITianshuCrumb[] {
   const crumbs: ITianshuCrumb[] = []
-  /** Page of the tenant or workspace the path ends in (none on project pages). */
+  /** Page the path ends in that the top navigation does not list. */
   const leaf = project === '' ? leafCrumb(currentPath, locale) : undefined
   if (tenant !== '') {
     crumbs.push({
       id: 'tenant',
-      label: `${tenantName} ▾`,
+      label: tenantName,
       href: tPrefix,
-      current: workspace === '' && project === '' && leaf === undefined
+      current: currentPath === tPrefix
     })
   }
   if (leaf !== undefined && workspace === '') {
@@ -34,9 +37,9 @@ export function buildShellCrumbs(
     const wsHref = `${tPrefix}/w/${encodeURIComponent(workspace)}`
     crumbs.push({
       id: 'workspace',
-      label: `${wsTitle} ▾`,
+      label: wsTitle,
       href: wsHref,
-      current: project === '' && leaf === undefined
+      current: currentPath === wsHref
     })
     if (leaf !== undefined) crumbs.push({ id: leaf.id, label: leaf.label, current: true })
   }
@@ -44,9 +47,9 @@ export function buildShellCrumbs(
     const pHref = `${tPrefix}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(project)}`
     crumbs.push({
       id: 'project',
-      label: `${projTitle} ▾`,
+      label: projTitle,
       href: pHref,
-      current: true
+      current: currentPath === pHref
     })
   }
   return crumbs

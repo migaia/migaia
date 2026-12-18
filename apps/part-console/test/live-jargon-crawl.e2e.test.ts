@@ -278,14 +278,13 @@ describe('Live Console jargon & localized title crawl (zh + en)', () => {
     expect(demoTenantId).not.toBe('')
     expect(ownTenantId).not.toBe('')
 
-    /** Assert Item 1: left-rail first nav button sits directly under scope switcher (`top < 220`). */
+    /** The first page link sits in the single-row top bar. */
     await page.goto(`${consoleUrl}/t/${demoTenantId}`, { waitUntil: 'networkidle' })
     const firstRailBtnTop = await page
-      .locator('[data-testid="rail-scoped-primary"] [data-slot="nav-item"]')
+      .locator('[data-testid="shell-nav"] [data-slot="nav-item"]')
       .first()
       .evaluate((el) => el.getBoundingClientRect().top)
-    expect(firstRailBtnTop).toBeGreaterThan(80)
-    expect(firstRailBtnTop).toBeLessThan(220)
+    expect(firstRailBtnTop).toBeLessThan(52)
 
     const routes: readonly string[] = [
       '/forgot-reset',

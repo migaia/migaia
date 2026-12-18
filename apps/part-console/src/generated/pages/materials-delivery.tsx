@@ -1224,7 +1224,7 @@ const Node_materials_fx_blur = memo(function Node_materials_fx_blur() {
 /** Node "materials-fx-bar" · part shadcn:stack · pages/materials-delivery.json */
 const Node_materials_fx_bar = memo(function Node_materials_fx_bar() {
   return (
-    <Part_shadcn_stack className={'grid grid-cols-4 gap-2 opacity-85'}>
+    <Part_shadcn_stack className={'grid grid-cols-4 gap-2 opacity-85 min-w-0 overflow-hidden'}>
       <Node_materials_fx_transition />
       <Node_materials_fx_focus />
       <Node_materials_fx_ripple />

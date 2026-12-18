@@ -135,7 +135,7 @@ function normalizeCssValue(raw: string): string {
 
 /**
  * Asserts normative tokens, zero-gap sibling check, control heights >= 30px, whole-viewport single
- * primary rule (`visible .ts-btn-primary <= 1`, `0` in `.ts-rail`), and rail SVG icons.
+ * primary rule (`visible .ts-btn-primary <= 1`, none in the top bar or sidebar).
  */
 async function assertMechanicalDesignGates(
   page: Page,
@@ -158,7 +158,9 @@ async function assertMechanicalDesignGates(
         return rect.width > 0 && rect.height > 0
       }
     ).length
-    const railPrimaries = document.querySelectorAll('.ts-rail .ts-btn-primary').length
+    const railPrimaries = document.querySelectorAll(
+      '.ts-topbar .ts-btn-primary, .ts-side .ts-btn-primary'
+    ).length
     const railBottomNav = document.querySelectorAll('.ts-rail-nav').length
 
     const mainCol = document.querySelector('[data-console-region="main"]')
@@ -286,9 +288,8 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     await page.locator('[data-testid="console-tenant-home"]').waitFor({ state: 'visible' })
     await assertMechanicalDesignGates(page, 'dark')
 
-    const railTextZh = await page.locator('[data-console-region="rail"]').innerText()
+    const railTextZh = await page.locator('[data-console-region="nav"]').innerText()
     const headerTextZh = await page.locator('[data-console-region="topbar"]').innerText()
-    expect(railTextZh).toContain('Tianshu Operator 的空间')
     expect(railTextZh).not.toContain(rawTenantId)
     expect(headerTextZh).toContain('Tianshu Operator 的空间')
     expect(headerTextZh).not.toContain(rawTenantId)
@@ -375,11 +376,12 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
       .click()
     await page.keyboard.press('Escape')
     await expect
-      .poll(() => page.locator('[data-console-region="rail"]').innerText(), { timeout: 5_000 })
+      .poll(() => page.locator('[data-console-region="nav"]').innerText(), { timeout: 5_000 })
       .toContain('Overview')
-    const railTextEn = await page.locator('[data-console-region="rail"]').innerText()
-    expect(railTextEn).toContain("Tianshu Operator's space")
-    expect(railTextEn).not.toContain('的空间')
+    const railTextEn = await page.locator('[data-console-region="nav"]').innerText()
+    const headerTextEn = await page.locator('[data-console-region="topbar"]').innerText()
+    expect(headerTextEn).toContain("Tianshu Operator's space")
+    expect(headerTextEn).not.toContain('的空间')
     expect(railTextEn).toContain('Overview')
     await maybeCapture(page, 'report-26-console-home-light-en.png')
 
@@ -395,7 +397,7 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
       'dark'
     )
     await expect
-      .poll(() => page.locator('[data-console-region="rail"]').innerText(), { timeout: 5_000 })
+      .poll(() => page.locator('[data-console-region="nav"]').innerText(), { timeout: 5_000 })
       .toContain('Overview')
 
     /** Switch back to zh for remaining navigation checks. */
@@ -404,7 +406,7 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     await page.keyboard.press('Escape')
 
     /** 6. Click-only navigation across org screens via v2 scoped left rail. */
-    const rail = page.locator('[data-console-region="rail"]')
+    const rail = page.locator('[data-console-region="nav"]')
     await rail.getByRole('link', { name: '审计日志' }).click()
     await page.locator('[data-testid="console-audit-view"]').waitFor({ state: 'visible' })
     expect(new URL(page.url()).pathname.endsWith('/audit')).toBe(true)
@@ -472,26 +474,23 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     await page.setViewportSize({ width: 1440, height: 900 })
 
     /** 9. Click-only navigation across project tabs (Materials, Builds, History, Data, Assets). */
-    await page
-      .locator('[data-console-region="rail"]')
-      .getByRole('link', { name: /项目物料/ })
-      .click()
+    await page.locator('[data-console-region="nav"]').getByRole('link', { name: '物料' }).click()
     await page.locator('[data-testid="console-materials-view"]').waitFor({ state: 'visible' })
     await maybeCapture(page, 'report-26-console-materials-dark-zh.png')
     await maybeCapture(page, 'report-26-delivery-flow.png')
 
-    await page.locator('[data-console-region="rail"]').getByRole('link', { name: /构建/ }).click()
+    await page.locator('[data-console-region="nav"]').getByRole('link', { name: /构建/ }).click()
     await page.locator('[data-testid="console-builds-view"]').waitFor({ state: 'visible' })
 
-    await page.locator('[data-console-region="rail"]').getByRole('link', { name: /历史/ }).click()
+    await page.locator('[data-console-region="nav"]').getByRole('link', { name: /历史/ }).click()
     await page.locator('[data-testid="console-history-view"]').waitFor({ state: 'visible' })
 
-    await page.locator('[data-console-region="rail"]').getByRole('link', { name: /数据/ }).click()
+    await page.locator('[data-console-region="nav"]').getByRole('link', { name: /数据/ }).click()
     await page.locator('[data-testid="console-data-view"]').waitFor({ state: 'visible' })
     await page.getByRole('tab', { name: '模型' }).click()
     expect(new URL(page.url()).searchParams.get('tab')).toBe('models')
 
-    await page.locator('[data-console-region="rail"]').getByRole('link', { name: /素材/ }).click()
+    await page.locator('[data-console-region="nav"]').getByRole('link', { name: /素材/ }).click()
     await page.locator('[data-testid="console-assets-view"]').waitFor({ state: 'visible' })
 
     /** 10. Unknown route renders styled localized Not-Found page with working home button. */

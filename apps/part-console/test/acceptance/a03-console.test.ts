@@ -185,14 +185,15 @@ describe('A03 shell controls', () => {
     const page = await context.newPage()
     const problems = watchProblems(page)
 
-    // Rail "← parent" goes one level up: project -> workspace -> org.
+    // The trail goes up: project -> workspace -> org.
     await page.goto(`${stack.consoleUrl}${ownProject}/builds`, { waitUntil: 'networkidle' })
-    await page.locator('[data-testid="rail-up-link"]').click()
+    await page.locator('[data-slot="breadcrumb-link"] a').nth(1).click()
     await page.waitForURL((u) => u.pathname === ownWorkspace, { timeout: 10_000 })
-    await page.locator('[data-testid="rail-up-link"]').click()
+    await page.locator('[data-slot="breadcrumb-link"] a').nth(0).click()
     await page.waitForURL((u) => u.pathname === `/t/${user.orgId}`, { timeout: 10_000 })
 
-    // ☰ hides the rail and brings it back.
+    // The fold button hides the materials sidebar and brings it back.
+    await page.goto(`${stack.consoleUrl}/t/${user.orgId}/governance`, { waitUntil: 'networkidle' })
     const rail = page.locator('[data-testid="shell-rail"]')
     const before = (await rail.boundingBox())?.width ?? 0
     expect(before).toBeGreaterThan(150)
@@ -235,7 +236,7 @@ describe('A03 shell controls', () => {
     await menu.getByText('英文', { exact: true }).click()
     await page.waitForTimeout(600)
     expect(await page.evaluate(() => document.documentElement.lang)).toMatch(/^en/)
-    expect(HAN.test(await page.locator('[data-testid="shell-rail"]').innerText())).toBe(false)
+    expect(HAN.test(await page.locator('[data-testid="shell-nav"]').innerText())).toBe(false)
 
     // Platform admin is its own area, not the org materials page.
     await trigger.click()

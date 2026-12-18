@@ -1667,7 +1667,7 @@
 }
 .ts-wizard-steps {
   position: sticky;
-  top: calc(var(--header-h) + var(--s6));
+  top: calc(var(--topbar-h, var(--header-h)) + var(--s6));
   flex: 0 0 200px;
   padding-top: var(--s4);
 }
@@ -2212,16 +2212,6 @@
  * edge; group rows turn their chevron when open; nested rows indent without a glyph.
  */
 @layer components {
-  .ts-rail-scroll {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: var(--s1) var(--s3) var(--s5);
-    display: grid;
-    align-content: start;
-    gap: 2px;
-  }
   .ts-nav {
     display: grid;
     gap: 2px;
@@ -2338,12 +2328,6 @@
   }
   [data-slot='nav-item'][data-depth='1'] [data-slot='nav-item-icon'] {
     display: none;
-  }
-  /* The back row above a workspace or project rail: quiet, one step smaller. */
-  .ts-nav-back[data-slot='nav-item'] {
-    min-height: 30px;
-    color: var(--text-3);
-    font-size: 12.5px;
   }
 }
 
@@ -2467,4 +2451,275 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 2px var(--s4);
+}
+
+/*
+ * Console shell: one sticky row with the brand, the open scope and its pages, above the page. A
+ * page with a second navigation level puts it in a sidebar that folds away; every other page uses
+ * the full width.
+ */
+.ts-shell {
+  --topbar-h: var(--header-h);
+  min-height: 100dvh;
+  max-width: 100%;
+}
+.ts-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: var(--topbar-h);
+  padding: 0 var(--s8);
+  background: var(--bg-rail);
+  box-shadow: 0 1px 0 var(--line-soft);
+}
+.ts-topbar-scope {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.ts-topbar-actions {
+  flex: none;
+  margin-inline-start: auto;
+}
+/* The bar also holds the page links, so the search box stays short. */
+.ts-topbar .ts-search {
+  width: 220px;
+}
+.ts-topbar .ts-brand {
+  height: auto;
+  padding: 0;
+  border: 0;
+  gap: var(--s2);
+}
+.ts-topbar .ts-crumbs {
+  padding-inline-start: var(--s3);
+  border-inline-start: 1px solid var(--line);
+  font-size: 14px;
+}
+.ts-topbar .ts-crumbs [data-slot='breadcrumb-link'] > a::before,
+.ts-topbar .ts-crumbs [data-slot='breadcrumb-page'] > span::before {
+  content: none;
+}
+.ts-topbar .ts-crumbs li:not(.ts-crumb-sep) {
+  min-width: 0;
+}
+.ts-topbar .ts-crumbs li > a,
+.ts-topbar .ts-crumbs li > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The innermost scope, last in the list whether or not its entry has a wrapper. */
+.ts-topbar .ts-crumbs ol > :last-child {
+  color: var(--text);
+  font-weight: 600;
+}
+/* Its template row may wrap the separator, which then opens the wrapper but not the list. */
+.ts-topbar .ts-crumb-sep {
+  display: block;
+  color: var(--text-3);
+}
+.ts-scope-switch.ts-scope-switch {
+  width: 28px;
+  min-width: 28px;
+  height: 30px;
+  margin-inline-start: calc(-1 * var(--s2));
+  padding: 0;
+  color: var(--text-3);
+}
+.ts-scope-switch:hover {
+  color: var(--text);
+}
+.ts-avatar-btn.ts-avatar-btn {
+  flex: none;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  justify-content: center;
+  padding: 0;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+/* Pages of the open scope: text links, the shown one underlined on the bar's lower edge. */
+.ts-topnav {
+  flex: 0 1 auto;
+  min-width: 0;
+  height: 100%;
+  margin-inline-start: var(--s2);
+  gap: var(--s1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ts-topnav::-webkit-scrollbar {
+  display: none;
+}
+.ts-topnav [data-slot='nav-item'] {
+  flex: none;
+  width: auto;
+  gap: 6px;
+  min-height: 0;
+  height: 32px;
+  margin: auto 0;
+}
+.ts-topnav [data-slot='nav-item'] [data-slot='nav-item-icon'] {
+  display: none;
+}
+.ts-topnav [data-slot='nav-item'][aria-current='page'] {
+  background: transparent;
+}
+.ts-topnav [data-slot='nav-item'][aria-current='page']::before {
+  top: auto;
+  bottom: calc((32px - var(--header-h)) / 2);
+  left: 10px;
+  right: 10px;
+  width: auto;
+  height: 2px;
+  margin: 0;
+  border-radius: 2px 2px 0 0;
+}
+.ts-shell-body {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: row;
+  align-items: stretch;
+  min-width: 0;
+}
+.ts-side {
+  position: sticky;
+  top: var(--topbar-h);
+  flex: 0 0 var(--rail-w);
+  align-self: flex-start;
+  height: calc(100dvh - var(--topbar-h));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s2) var(--s4) var(--s6);
+  box-shadow: 1px 0 0 var(--line-soft);
+}
+/* The fold button rides on the sidebar's edge and stays at the page's edge while it is folded. */
+.ts-side-toggle.ts-side-toggle {
+  position: absolute;
+  top: var(--s5);
+  left: calc(var(--rail-w) - 14px);
+  z-index: 10;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--surface-2);
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--text-2);
+}
+.ts-side-toggle > span {
+  display: none;
+}
+.ts-shell[data-rail-hidden] .ts-side {
+  display: none;
+}
+.ts-shell[data-rail-hidden] .ts-side-toggle {
+  left: 2px;
+  width: 22px;
+  min-width: 22px;
+}
+.ts-shell[data-rail-hidden] .ts-side-toggle svg {
+  transform: rotate(180deg);
+}
+/* Less room: the search box shrinks to its icon before the page links have to scroll. */
+@media (max-width: 1279px) {
+  .ts-topbar .ts-search {
+    width: auto;
+  }
+  .ts-topbar .ts-search span,
+  .ts-topbar .ts-search .ts-kbd,
+  .ts-topbar .ts-brand-title {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  /* A phone cannot hold the links beside the scope: they take a scrolling line of their own. */
+  .ts-shell:has(.ts-topnav) {
+    --topbar-h: calc(var(--header-h) + 44px);
+  }
+  .ts-topbar {
+    flex-wrap: wrap;
+    align-content: flex-start;
+    row-gap: 0;
+    padding: 0 var(--s4);
+  }
+  .ts-topbar-scope,
+  .ts-topbar-actions {
+    height: var(--header-h);
+  }
+  .ts-topbar-scope {
+    flex: 1 1 0;
+  }
+  .ts-topnav {
+    order: 1;
+    flex: 0 0 calc(100% + 2 * var(--s4));
+    height: 44px;
+    margin: 0 calc(-1 * var(--s4));
+    padding: 0 calc(var(--s4) - 10px);
+  }
+  .ts-topnav [data-slot='nav-item'][aria-current='page']::before {
+    bottom: -6px;
+  }
+  /* Keep the two innermost scopes; the outer one is a step up from them. */
+  .ts-topbar .ts-crumbs ol > :nth-last-child(n + 4) {
+    display: none !important;
+  }
+  /* The sidebar folds out under its own button, above the page, and starts folded. */
+  .ts-shell-body {
+    flex-direction: column;
+  }
+  .ts-side {
+    position: static;
+    flex: none;
+    display: none;
+    align-self: stretch;
+    height: auto;
+    padding: 0 var(--s4) var(--s3);
+    box-shadow: none;
+  }
+  .ts-side-toggle.ts-side-toggle,
+  .ts-shell[data-rail-hidden] .ts-side-toggle {
+    position: static;
+    align-self: flex-start;
+    width: auto;
+    height: 34px;
+    margin: var(--s4) var(--s4) 0;
+    padding: 0 var(--s3);
+    border-radius: var(--r-ctl);
+  }
+  .ts-side-toggle > span {
+    display: inline;
+  }
+  /* The button above already names the sidebar. */
+  .ts-side > * > .ts-nav-sec:first-child,
+  .ts-side > .ts-nav-sec:first-child {
+    display: none;
+  }
+  .ts-side-toggle svg {
+    transform: rotate(-90deg);
+  }
+  .ts-shell[data-rail-hidden] .ts-side {
+    display: flex;
+  }
+  .ts-shell[data-rail-hidden] .ts-side-toggle svg {
+    transform: rotate(90deg);
+  }
+}
+@media (max-width: 767px) {
+  /* A settings section puts its intro above its fields, and a list row its actions under its text. */
+  .ts-set-sec {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .member-row {
+    flex-wrap: wrap;
+  }
 }

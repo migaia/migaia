@@ -257,12 +257,14 @@ async function assertInventoryMechanicalChecks(
     const primaries = Array.from(
       document.querySelectorAll('.ts-btn-primary, button[data-variant="default"]')
     ).filter(isVisible).length
-    const railPrimaries = document.querySelectorAll('.ts-rail .ts-btn-primary').length
+    const railPrimaries = document.querySelectorAll(
+      '.ts-topbar .ts-btn-primary, .ts-side .ts-btn-primary'
+    ).length
     const railBottomNavCount = document.querySelectorAll('.ts-rail-nav').length
     const railBrandVisible =
       opts.expectRail === true
         ? (() => {
-            const brand = document.querySelector('.ts-rail .ts-brand')
+            const brand = document.querySelector('.ts-topbar .ts-brand')
             return brand !== null && isVisible(brand)
           })()
         : true
@@ -772,7 +774,8 @@ describe('console inventory audit (C-01..C-18 + D-01..D-08 across dark/light x z
     await page.keyboard.press('Escape')
 
     /** Capture Tenant Menu + Avatar Menu pair (`report-26-console-menus-{dark,light}.png`). */
-    await page.locator('.ts-tenant-switch').click()
+    await spaNavigate(page, `${personalTenantPath}/w/acme`)
+    await page.locator('[data-testid="workspace-switch-btn"]').click()
     await page.locator('[data-testid="workspace-switcher-menu"]').waitFor({ state: 'visible' })
     for (const theme of ['dark', 'light'] as const) {
       await setTheme(page, theme)

@@ -422,7 +422,7 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
 
     /** 6. Return to console -> click Builds project tab -> build -> promote -> rollback (confirm). */
     await page.goto(`${consoleUrl}${tenantPath}/w/shop/p/orders`, { waitUntil: 'networkidle' })
-    await page.locator('[data-console-region="rail"]').getByRole('link', { name: /构建/ }).click()
+    await page.locator('[data-console-region="nav"]').getByRole('link', { name: /构建/ }).click()
     await page.locator('[data-testid="builds-trigger-btn"]').click()
     await page.getByText('已触发隔离构建').first().waitFor({ timeout: 15_000 })
 

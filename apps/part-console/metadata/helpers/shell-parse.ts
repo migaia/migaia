@@ -72,7 +72,7 @@ export function resolveTenantLabel(
   return tConsole(locale, 'tenant.personalKind')
 }
 
-/** Returns the leaf breadcrumb entry for tenant-level subpages when applicable. */
+/** Breadcrumb entry of a page the top navigation does not list: a creation page or the profile. */
 export function leafCrumb(
   path: string,
   locale: string
@@ -81,13 +81,6 @@ export function leafCrumb(
     return { id: 'create-workspace', label: tConsole(locale, 'workspace.createBtn') }
   if (/^\/t\/[^/]+\/w\/[^/]+\/new$/.test(path))
     return { id: 'create-project', label: tConsole(locale, 'project.title') }
-  if (path.endsWith('/members')) return { id: 'members', label: tConsole(locale, 'nav.members') }
-  if (path.endsWith('/presets')) return { id: 'presets', label: tConsole(locale, 'nav.presets') }
-  if (path.endsWith('/governance'))
-    return { id: 'governance', label: tConsole(locale, 'gov.title') }
-  if (path.endsWith('/audit')) return { id: 'audit', label: tConsole(locale, 'nav.audit') }
-  if (path.endsWith('/settings'))
-    return { id: 'settings', label: tConsole(locale, 'nav.tenantSettings') }
   if (path === '/me') return { id: 'profile', label: tConsole(locale, 'nav.profile') }
   return undefined
 }

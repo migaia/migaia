@@ -235,7 +235,7 @@ async function buildToStaging(page: Page, projectPath: string): Promise<string> 
   return (await envState(page, projectPath)).staging
 }
 
-/** Opens the Material Center on the Policy kind of the Contract & i18n domain from the rail. */
+/** Opens the Material Center on the Policy kind of the Contract & i18n domain from its sidebar. */
 async function openPolicies(page: Page, user: IUser): Promise<void> {
   await page.goto(`${stack.consoleUrl}/t/${user.orgId}/governance`, { waitUntil: 'networkidle' })
   await page

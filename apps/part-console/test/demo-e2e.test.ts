@@ -271,7 +271,7 @@ describe('Demo space end-to-end journey for pre-existing users', () => {
 
     /** 6. Verify Builds view has >= 1 successful build (via v2 scoped project rail). */
     await page
-      .locator('[data-console-region="rail"]')
+      .locator('[data-console-region="nav"]')
       .getByRole('link', { name: /构建|Builds/ })
       .click()
     await page.locator('[data-testid="console-builds-view"]').waitFor({ state: 'visible' })

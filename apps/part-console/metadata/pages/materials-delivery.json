@@ -932,7 +932,7 @@
       {
         "id": "materials-fx-bar",
         "part": "shadcn:stack",
-        "className": "grid grid-cols-4 gap-2 opacity-85",
+        "className": "grid grid-cols-4 gap-2 opacity-85 min-w-0 overflow-hidden",
         "children": [
           {
             "id": "materials-fx-transition",

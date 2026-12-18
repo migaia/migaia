@@ -159,6 +159,12 @@ describe('shell layout', () => {
     expect(['shell-brand', 'shell-crumbs', 'shell-nav'].map((id) => findNode(bar, id)?.id)).toEqual(
       ['shell-brand', 'shell-crumbs', 'shell-nav']
     )
+    /** One row: scope, page links, actions. */
+    expect(bar.children?.map((child) => child.id)).toEqual([
+      'shell-header-left',
+      'shell-nav',
+      'shell-header-actions'
+    ])
     expect(findNode(bar, 'shell-nav')?.aria?.role).toBe('navigation')
     expect(findNode(bar, 'shell-nav')?.template?.rows).toEqual({
       derive: 'shell-nav-view',

@@ -1,21 +1,15 @@
-/** Reactive derivation for scoped rail navigation, breadcrumbs, and cross-level command palette. */
+/** Reactive derivation for the top bar navigation, the breadcrumb and the materials sidebar. */
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import type { ITianshuTenantMenuItem } from '@migaia/part-plugin-shadcn'
 import { navigateTo } from '../helpers/nav.ts'
-import { buildScopedRail } from '../helpers/rail-scope.ts'
-import { scopePagePath } from '../helpers/scope-paths.ts'
+import { buildScopeNav, shownMaterialsPath } from '../helpers/scope-nav.ts'
 import { buildShellCrumbs } from '../helpers/shell-crumbs.ts'
 import { buildDomainNavItems } from '../helpers/shell-nav-helpers.ts'
 import { parseMe, resolveTenantLabel } from '../helpers/shell-parse.ts'
 import { tConsole } from '../messages/console.ts'
 
-/** Computes per-level scoped rail, breadcrumbs, tenant/workspace switchers, and `⌘K` palette rows. */
-/** Letter shown in the rail avatar: the first letter of the switch title, `T` when it is blank. */
-function railAvatarLetter(title: string): string {
-  return title.trim().slice(0, 1) || 'T'
-}
-
+/** Computes the open scope's pages, its trail, the workspace and tenant rows, and the sidebar. */
 export function computeShellNavView(stores: {
   readonly session: Record<string, unknown>
   readonly ui: Record<string, unknown>
@@ -59,7 +53,6 @@ export function computeShellNavView(stores: {
   const tPrefix = tenant !== '' ? `/t/${encodeURIComponent(tenant)}` : ''
   const wsTitle = wsList.find((w) => w.id === workspace)?.title ?? workspace
   const projTitle = projList.find((p) => p.id === project)?.title ?? project
-  const activeWsItem = wsList.find((w) => w.id === workspace) ?? wsList[0]
   const workspaceMenuItems = wsList.map((ws) => ({
     id: ws.id,
     name: ws.title,
@@ -84,36 +77,28 @@ export function computeShellNavView(stores: {
     }
   })
 
-  const scoped = buildScopedRail({
-    tenant,
-    tenantName,
-    workspace,
-    wsTitle,
-    project,
-    projTitle,
-    currentPath,
-    isReadOnlyDemo,
+  /** Open scope. */
+  const place = { tenant, workspace, project, currentPath }
+  const navItems = buildScopeNav({
+    ...place,
+    readOnly: isReadOnlyDemo,
     locale,
-    wsCount: wsList.length,
-    projCount: projList.filter((p) => !p.workspace || p.workspace === workspace || workspace === '')
-      .length,
+    projectCount: projList.filter((p) => !p.workspace || p.workspace === workspace).length,
     memberCount: Array.isArray(c.members) ? c.members.length : 0,
     buildCount: Array.isArray(c.builds) ? c.builds.length : 0
   })
-  const domainNavItems =
-    scoped.scopeLevel === 'project'
-      ? []
-      : buildDomainNavItems(
-          {
-            governanceHref: tenant === '' ? '' : scopePagePath(tenant, workspace, 'governance'),
-            onGovernance:
-              tenant !== '' && currentPath === scopePagePath(tenant, workspace, 'governance'),
-            domain: String(u.assetDomain ?? ''),
-            kind: String(u.assetKindFilter ?? '')
-          },
-          String(u.expandedRailDomain ?? ''),
-          locale
-        )
+  /** Materials page, when it is the page shown. */
+  const materialsPath = shownMaterialsPath(place)
+  const domainNavItems = buildDomainNavItems(
+    {
+      governanceHref: materialsPath,
+      onGovernance: materialsPath !== '',
+      domain: String(u.assetDomain ?? ''),
+      kind: String(u.assetKindFilter ?? '')
+    },
+    String(u.expandedRailDomain ?? ''),
+    locale
+  )
   const crumbs = buildShellCrumbs(
     tenant,
     tenantName,
@@ -126,22 +111,19 @@ export function computeShellNavView(stores: {
     locale
   )
 
-  /** Title of the rail tenant switch: the scope card, the active workspace, or a none hint. */
-  const workspaceSwitcherTitle =
-    scoped.scopeCardTitle || activeWsItem?.title || tConsole(locale, 'workspace.noneSelected')
   return {
-    ...scoped,
-    showDomainNav: scoped.scopeLevel !== 'project' && domainNavItems.length > 0,
-    hasSecondaryNav: scoped.secondaryNavItems.length > 0,
-    hasFooterNav: scoped.footerNavItems.length > 0,
-    crumbs,
-    workspaceSwitcherTitle,
-    railTenantAvatar: railAvatarLetter(workspaceSwitcherTitle),
-    workspaceSwitcherMeta: scoped.scopeCardMeta || tenantName,
+    navItems,
+    hasNav: navItems.length > 0,
+    hasSideNav: materialsPath !== '',
+    sideNavTitle: tConsole(locale, workspace === '' ? 'nav.orgMaterials' : 'nav.wsMaterials'),
+    domainNavItems,
+    // A crumb below the first one is drawn after a separator.
+    crumbs: crumbs.map((crumb, index) => ({ ...crumb, nested: index > 0 })),
+    // The switch names no workspace, so it only shows right after the workspace in the trail.
+    showWorkspaceSwitch: crumbs.at(-1)?.id === 'workspace',
     workspaceMenuItems,
     hasNoWorkspaces: workspaceMenuItems.length === 0,
-    tenantMenuItems,
-    domainNavItems
+    tenantMenuItems
   }
 }
 

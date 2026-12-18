@@ -157,14 +157,15 @@ describe('Console layout regression (1440x900 & 390x844, dark & light)', () => {
     expect(demoTenantId).not.toBe('')
 
     /**
-     * 2b. The org switcher opens its menu as a floating panel right under the switcher button,
-     * drawn over the rail navigation, not appended at the bottom of the rail.
+     * 2b. The workspace switch beside the trail opens its menu as a floating panel right under the
+     * button, drawn over the page navigation.
      */
-    await page.goto(`${consoleUrl}/t/${demoTenantId}`, { waitUntil: 'networkidle' })
-    await page.locator('.ts-tenant-switch').click()
+    await page.goto(`${consoleUrl}/t/${demoTenantId}/w/acme`, { waitUntil: 'networkidle' })
+    const switchButton = page.locator('[data-testid="workspace-switch-btn"]')
+    await switchButton.click()
     const switcherMenu = page.locator('[data-testid="workspace-switcher-menu"]')
     await switcherMenu.waitFor({ state: 'visible' })
-    const switchBox = await page.locator('.ts-tenant-switch').boundingBox()
+    const switchBox = await switchButton.boundingBox()
     const menuBox = await switcherMenu.boundingBox()
     expect(switchBox).toBeTruthy()
     expect(menuBox).toBeTruthy()
@@ -189,7 +190,7 @@ describe('Console layout regression (1440x900 & 390x844, dark & light)', () => {
     ).toBe(true)
     /**
      * The switcher switches workspaces only: organizations are switched from the user menu, and the
-     * org pages already sit in the rail, so the menu repeats neither.
+     * org pages already sit in the navigation, so the menu repeats neither.
      */
     expect(await switcherMenu.innerText()).not.toContain('切换组织')
     expect(await switcherMenu.innerText()).not.toContain('组织设置')
@@ -239,19 +240,19 @@ describe('Console layout regression (1440x900 & 390x844, dark & light)', () => {
       expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe(theme)
 
       await page
-        .locator('[data-testid="rail-scoped-primary"] [data-slot="nav-item"]')
+        .locator('[data-testid="shell-nav"] [data-slot="nav-item"]')
         .first()
         .waitFor({ state: 'visible' })
 
-      /** Rail nav items MUST stack vertically (not on one horizontal line), first item < 220px. */
-      const railTops = await page
-        .locator('[data-testid="rail-scoped-primary"] [data-slot="nav-item"]')
+      /** The scope's pages sit on one line of the single-row top bar. */
+      const navTops = await page
+        .locator('[data-testid="shell-nav"] [data-slot="nav-item"]')
         .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)))
-      expect(railTops.length).toBeGreaterThanOrEqual(2)
-      expect(railTops[0]!).toBeLessThan(220)
-      for (let i = 1; i < railTops.length; i += 1) {
-        expect(railTops[i]!).toBeGreaterThan(railTops[i - 1]!)
-      }
+      expect(navTops.length).toBeGreaterThanOrEqual(2)
+      expect(new Set(navTops).size).toBe(1)
+      expect(navTops[0]!).toBeLessThan(52)
+      /** A page without a second level has no sidebar. */
+      expect(await page.locator('[data-testid="shell-rail"]').count()).toBe(0)
 
       /** Header search + avatar sit in one horizontal row without clipping. */
       const headerMetrics = await page.evaluate(() => {
@@ -310,9 +311,9 @@ describe('Console layout regression (1440x900 & 390x844, dark & light)', () => {
       expect(sepCheck.separated).toBe(true)
     }
 
-    /** 4. Addendum 29 Item 11: rail toggle (`☰`) collapses and restores the desktop rail. */
+    /** 4. The fold button hides and restores the sidebar of the materials page. */
     await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto(`${consoleUrl}/t/${demoTenantId}`, { waitUntil: 'networkidle' })
+    await page.goto(`${consoleUrl}/t/${demoTenantId}/governance`, { waitUntil: 'networkidle' })
     const railExpandedBox = await page.locator('[data-testid="shell-rail"]').boundingBox()
     expect(railExpandedBox).toBeTruthy()
     expect(railExpandedBox!.width).toBeGreaterThan(180)
@@ -338,19 +339,14 @@ describe('Console layout regression (1440x900 & 390x844, dark & light)', () => {
     expect(railRestoredBox).toBeTruthy()
     expect(railRestoredBox!.width).toBeGreaterThan(180)
 
-    /** 5. Addendum 29 Item 10: `← parent` rail link navigates Project -> Workspace -> Org. */
+    /** 5. The trail leads from the project to its workspace and organization. */
     await page.goto(`${consoleUrl}/t/${demoTenantId}/w/acme/p/orders-app`, {
       waitUntil: 'networkidle'
     })
-    await page
-      .locator('[data-testid="rail-up-link"]')
-      .waitFor({ state: 'visible', timeout: 10_000 })
-    await page.locator('[data-testid="rail-up-link"]').click()
+    const trail = page.locator('[data-slot="breadcrumb-link"] a')
+    await trail.nth(1).click()
     await page.waitForURL((u) => u.pathname === `/t/${demoTenantId}/w/acme`, { timeout: 10_000 })
-    await page
-      .locator('[data-testid="rail-up-link"]')
-      .waitFor({ state: 'visible', timeout: 10_000 })
-    await page.locator('[data-testid="rail-up-link"]').click()
+    await trail.nth(0).click()
     await page.waitForURL((u) => u.pathname === `/t/${demoTenantId}`, { timeout: 10_000 })
   }, 120_000)
 })
