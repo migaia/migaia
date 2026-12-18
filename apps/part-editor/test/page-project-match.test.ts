@@ -62,17 +62,24 @@ describe('editor page address and session project', () => {
 
     expect(statuses).toEqual([200, 200, 200, 404, 404, 404])
 
-    /** Status of a session read sent by an open page of `project`. */
-    const readFrom: number[] = []
-    for (const project of ['orders-admin', 'other-project'])
-      readFrom.push(
-        (
-          await fetch(`${origin}/api/session`, {
-            headers: { cookie, referer: `${origin}/t/acme/w/main/p/${project}/e?lang=zh` }
-          })
-        ).status
-      )
-    // A tab left open on another project must not read or write the one opened last.
-    expect(readFrom).toEqual([200, 404])
+    /** Status and error text of a session read sent by an open page. */
+    const readFrom: (readonly [number, unknown])[] = []
+    for (const page of [
+      'orders-admin/e?lang=zh',
+      'other-project/e?lang=zh',
+      'other-project/e?lang=en'
+    ]) {
+      const answer = await fetch(`${origin}/api/session`, {
+        headers: { cookie, referer: `${origin}/t/acme/w/main/p/${page}` }
+      })
+      readFrom.push([answer.status, ((await answer.json()) as { error?: unknown }).error])
+    }
+    // A tab left open on another project must not read or write the one opened last; its status
+    // line tells the user what to do, in the language of the page.
+    expect(readFrom).toEqual([
+      [200, undefined],
+      [409, '已在其他标签页打开另一个项目，请从控制台重新打开此项目'],
+      [409, 'Another project is open in another tab; open this one again from the console']
+    ])
   })
 })
