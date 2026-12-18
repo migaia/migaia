@@ -72,6 +72,14 @@ export async function open(ctx: ICtx) { await ctx.resources.orders.remove({}) }`
     ).toHaveLength(1)
   })
 
+  it('accepts stopping the running reads, which every resource with reads can do', async () => {
+    expect(
+      await unknownOperations(
+        'export async function open(ctx) { await ctx.resources.orders.abort() }'
+      )
+    ).toEqual([])
+  })
+
   it('accepts operations the resource has', async () => {
     expect(
       await unknownOperations(

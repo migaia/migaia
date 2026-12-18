@@ -27,6 +27,27 @@ export function resourceStepProblem(project: IProject, reference: string): strin
   return `[${HostErrorCode.RESOURCE_OP_UNKNOWN}] ${hostErrorText.resourceOpUnknown(resId, op, Object.keys(config.operations))}`
 }
 
+/** Operation codegen adds to every resource with reads: it stops the reads that are running. */
+const ABORT_OPERATION = 'abort'
+
+/**
+ * Problem text when an effect calls `reference` (`<resource>.<operation>`) and the resource has no
+ * such operation. Beside the declared ones, a resource with reads can be told to `abort` them.
+ */
+export function effectOperationProblem(project: IProject, reference: string): string | undefined {
+  /** Separator between resource id and operation. */
+  const dot = reference.indexOf('.')
+  /** Resource config, when the unit exists. */
+  const config = project.units.get(unitKey('resource', reference.slice(0, dot)))?.config
+  if (
+    config?.kind === 'resource' &&
+    (config.reads?.length ?? 0) > 0 &&
+    reference.slice(dot + 1) === ABORT_OPERATION
+  )
+    return undefined
+  return resourceStepProblem(project, reference)
+}
+
 /**
  * Problem text when a `dispatch` of action `type` to `store` cannot run: the store has no reducer,
  * or it declares `actions` without `type`. Undefined when the action is accepted or the store is

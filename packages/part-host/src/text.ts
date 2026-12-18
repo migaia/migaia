@@ -351,7 +351,7 @@ export const hostErrorText = {
    * does not declare; `declared` lists the operations it has.
    */
   resourceOpUnknown(resource: string, op: string, declared: readonly string[]): string {
-    return `resource step "${op === '' ? resource : `${resource}.${op}`}" must name one operation of the resource: ${declared.map((name) => `${resource}.${name}`).join(', ')}`
+    return `resource operation "${op === '' ? resource : `${resource}.${op}`}" must name one operation of the resource: ${declared.map((name) => `${resource}.${name}`).join(', ')}`
   },
   /**
    * Reported when a `dispatch` step targets store `store`, which has no reducer; a step without an

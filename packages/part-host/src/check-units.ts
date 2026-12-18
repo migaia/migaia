@@ -16,6 +16,7 @@ import { checkModelSchemaContract } from './check-fragments.ts'
 import { checkResourceStreams } from './check-streams.ts'
 import { isStreamOp } from './define.ts'
 export { checkPageTransactionStores }
+import { effectOperationProblem } from './check-step-targets.ts'
 import { HostErrorCode } from './error-code.ts'
 import { toRepoRelativePath, type ILocation } from './loc.ts'
 import {
@@ -159,6 +160,8 @@ function effectUsage(program: any, names: IHandleNames) {
     reads: new Set<string>(),
     writes: new Set<string>(),
     resources: new Set<string>(),
+    /** Operations called, each as `<resource>.<operation>`. */
+    operations: new Set<string>(),
     features: new Set<string>(),
     unknown: [] as string[]
   }
@@ -174,14 +177,49 @@ function effectUsage(program: any, names: IHandleNames) {
     /** Store or resource the member is read from. */
     const handle = handleOf(n.object, names)
     if (handle?.name === undefined) return
-    if (handle.group === 'resources') used.resources.add(handle.name)
-    else if (directProp !== undefined) {
+    if (handle.group === 'resources') {
+      used.resources.add(handle.name)
+      if (directProp !== undefined) used.operations.add(`${handle.name}.${directProp}`)
+    } else if (directProp !== undefined) {
       if (READ_METHODS.has(directProp)) used.reads.add(handle.name)
       else if (WRITE_METHODS.has(directProp)) used.writes.add(handle.name)
       else used.unknown.push(`${handle.name}.${directProp}`)
     }
   })
   return used
+}
+
+/** Object type behind member `name` of object type `type`; undefined when it has none inline. */
+function memberType(type: any, name: string): any {
+  if (type?.type !== 'TSTypeLiteral') return undefined
+  for (const member of type.members)
+    if (member.type === 'TSPropertySignature' && member.key?.name === name)
+      return member.typeAnnotation?.typeAnnotation
+  return undefined
+}
+
+/**
+ * Operations the context type of an effect names in its `resources`, each as
+ * `<resource>.<operation>`. A resource passed on to a helper is called there, so this type is the
+ * only place in the effect that says which operations are used.
+ */
+function typedOperations(program: any): Set<string> {
+  /** Operations found. */
+  const found = new Set<string>()
+  walkAst(program, (n) => {
+    /** Type of the context's `resources`. */
+    const resources = memberType(n, 'resources')
+    if (resources?.type !== 'TSTypeLiteral') return
+    for (const resource of resources.members) {
+      /** Type of one resource. */
+      const operations = memberType(resources, resource.key?.name)
+      if (operations?.type !== 'TSTypeLiteral') continue
+      for (const operation of operations.members)
+        if (operation.key?.name !== undefined)
+          found.add(`${resource.key.name}.${operation.key.name}`)
+    }
+  })
+  return found
 }
 
 /** Store and resource handles an effect passes on to helpers, which act through them. */
@@ -890,6 +928,20 @@ export function checkUnit(
         message: `calls resource "${r}" but does not declare it`
       })
     }
+  }
+  for (const reference of new Set([...used.operations, ...typedOperations(program)])) {
+    /** Problem of an operation the resource does not have. */
+    const problem = effectOperationProblem(project, reference)
+    if (problem === undefined) continue
+    findings.push({
+      level: 'error',
+      path: unit.path,
+      code: HostErrorCode.RESOURCE_OP_UNKNOWN,
+      address: effectAddress,
+      loc: effectLoc,
+      related: [unitKey('resource', reference.slice(0, reference.indexOf('.')))],
+      message: problem
+    })
   }
   for (const f of used.features) {
     if (!featureSet.has(f)) {

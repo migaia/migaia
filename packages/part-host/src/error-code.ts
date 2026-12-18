@@ -101,8 +101,9 @@ export const HostErrorCode = {
    */
   STREAM_OP_INVALID: 'STREAM_OP_INVALID',
   /**
-   * A page `resource` step names no operation, or one its resource does not declare. Write the step
-   * as `<resource>.<operation>` with a declared operation.
+   * A page `resource` step names no operation, or a step or an effect names one its resource does
+   * not declare. Write the step as `<resource>.<operation>`, and in the effect call the resource
+   * that has the operation.
    */
   RESOURCE_OP_UNKNOWN: 'RESOURCE_OP_UNKNOWN',
   /**
