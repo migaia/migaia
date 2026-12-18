@@ -5,6 +5,7 @@
  */
 import { act, createElement, type ReactElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
+import * as THREE from 'three'
 import { afterEach, describe, expect, it } from 'vitest'
 import { GraphicsGraphMap3d, type IGraph3dData } from '../src/index.ts'
 
@@ -168,6 +169,47 @@ describe('3D graph map framing in Chromium', () => {
       return canvas.width / canvas.height
     }
     await expect.poll(shape).toBeCloseTo(300 / 360, 2)
+  })
+
+  it('selects the node drawn under the pointer', () => {
+    const mount = mountNode(
+      createElement(GraphicsGraphMap3d, {
+        graph: WIDE_GRAPH,
+        width: 720,
+        height: 360,
+        testId: 'map-pick'
+      })
+    )
+    /** Map host. */
+    const host = mount.container.querySelector<HTMLElement>('[data-testid="map-pick"]')!
+    /** Camera as the scene sets it up: 45° field, opening orbit angles, looking at the middle. */
+    const camera = new THREE.PerspectiveCamera(45, 2, 0.1, 4000)
+    const [yaw, pitch, dist] = [0.45, 0.28, distOf(mount, 'map-pick')]
+    camera.position.set(
+      Math.sin(yaw) * Math.cos(pitch) * dist,
+      Math.sin(pitch) * dist,
+      Math.cos(yaw) * Math.cos(pitch) * dist
+    )
+    camera.lookAt(0, 0, 0)
+    camera.updateMatrixWorld()
+    /** Canvas the pointer acts on. */
+    const canvas = host.querySelector('canvas')!
+    const rect = canvas.getBoundingClientRect()
+    /** Node selected after a click on each drawn node. */
+    const picked = WIDE_GRAPH.nodes.map((node) => {
+      const at = new THREE.Vector3(node.x, node.y, node.z).project(camera)
+      const pointer = {
+        clientX: rect.left + ((at.x + 1) / 2) * rect.width,
+        clientY: rect.top + ((1 - at.y) / 2) * rect.height,
+        button: 0,
+        pointerId: 1,
+        bubbles: true
+      }
+      canvas.dispatchEvent(new PointerEvent('pointerdown', pointer))
+      canvas.dispatchEvent(new PointerEvent('pointerup', pointer))
+      return host.dataset.graph3dSelected
+    })
+    expect(picked).toEqual(['page:mid', 'store:east', 'store:west'])
   })
 
   it('keeps the zoom across a re-render with the same filters', async () => {
