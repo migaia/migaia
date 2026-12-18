@@ -68,15 +68,6 @@ export function computeProjectMapView(stores: {
       active: isActive
     })
   }
-  const rawProj = Array.isArray(stores.catalog.projects)
-    ? (stores.catalog.projects as readonly Record<string, unknown>[])
-    : []
-  const activeProjectId = String(stores.session.activeProject ?? '')
-  const projRec = rawProj.find((p) => p.id === activeProjectId)
-  const projectTitle =
-    typeof projRec?.title === 'string' && projRec.title.trim() !== ''
-      ? projRec.title.trim()
-      : activeProjectId
   const selectedNodeId = String(stores.ui.selectedNodeId ?? '')
   const matchedNode =
     selectedNodeId !== ''
@@ -85,6 +76,7 @@ export function computeProjectMapView(stores: {
   const resolvedSelectedId = matchedNode?.id ?? ''
   const hasSelection = resolvedSelectedId !== ''
   const localGraphDepth = Number(stores.ui.localGraphDepth ?? 0)
+  /** Details of the selected item; undefined while nothing is selected and the panel is hidden. */
   const inspector = hasSelection
     ? buildMapInspector(
         fullGraph,
@@ -92,10 +84,9 @@ export function computeProjectMapView(stores: {
         stores.catalog.nodeDetail,
         localGraphDepth,
         locale,
-        projectTitle,
         metaById
       )
-    : buildMapInspector(fullGraph, '', null, 0, locale, projectTitle, metaById)
+    : undefined
   const mapStatsLabel = formatMessage(tConsole(locale, 'map.showingCounts'), {
     visible: graph.nodes.length,
     total: fullGraph.nodes.length,
@@ -116,22 +107,20 @@ export function computeProjectMapView(stores: {
     nextShowUnused: !showUnused,
     unusedToggleLabel: `${showUnused ? '☑' : '☐'} ${tConsole(locale, 'map.unusedParts')} (${unusedCount})`,
     mapStatsLabel,
-    inspectorKindLabel: inspector.kindLabel,
-    inspectorTitle: inspector.title,
-    inspectorTitleMono: inspector.titleMono,
-    inspectorAddress: inspector.address,
-    inspectorLocation: inspector.location,
-    inspectorDescription: inspector.description,
-    inspectorContractRows: inspector.contractRows,
-    inspectorIncoming: inspector.incoming,
-    inspectorOutgoing: inspector.outgoing,
-    inspectorUsedBy: inspector.usedBy,
-    inspectorDepth: inspector.depth,
-    inspectorDepthOptions: inspector.depthOptions,
-    inspectorHasContract: inspector.contractRows.length > 0,
-    inspectorHasIncoming: inspector.incoming.length > 0,
-    inspectorHasOutgoing: inspector.outgoing.length > 0,
-    inspectorHasUsedBy: inspector.usedBy.length > 0,
+    inspectorKindLabel: inspector?.kindLabel,
+    inspectorTitle: inspector?.title,
+    inspectorTitleMono: inspector?.titleMono === true,
+    inspectorAddress: inspector?.address,
+    inspectorLocation: inspector?.location,
+    inspectorDescription: inspector?.description,
+    inspectorContractRows: inspector?.contractRows ?? [],
+    inspectorIncoming: inspector?.incoming ?? [],
+    inspectorOutgoing: inspector?.outgoing ?? [],
+    inspectorDepth: inspector?.depth,
+    inspectorDepthOptions: inspector?.depthOptions ?? [],
+    inspectorHasContract: (inspector?.contractRows.length ?? 0) > 0,
+    inspectorHasIncoming: (inspector?.incoming.length ?? 0) > 0,
+    inspectorHasOutgoing: (inspector?.outgoing.length ?? 0) > 0,
     inspector
   }
 }

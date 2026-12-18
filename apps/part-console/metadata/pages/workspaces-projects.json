@@ -315,7 +315,7 @@
       {
         "id": "project-map-split",
         "part": "shadcn:stack",
-        "className": "max-md:!flex-col max-w-full min-w-0 overflow-x-clip grid grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[200px_minmax(0,1fr)_320px] gap-3 items-start w-full xl:max-h-[calc(100vh-220px)] xl:overflow-hidden",
+        "className": "max-md:!flex-col max-w-full min-w-0 grid grid-cols-[200px_minmax(0,1fr)] gap-5 items-start w-full",
         "data": {
           "testid": "project-map-split"
         },
@@ -441,156 +441,140 @@
             },
             "children": [
               {
-                "id": "project-graph-map-3d",
-                "part": "graphics:graph-map-3d",
+                "id": "project-graph-stage-row",
+                "part": "shadcn:stack",
+                "className": "w-full h-[calc(100vh-300px)] min-h-[480px] max-md:!flex-col max-md:h-auto",
                 "props": {
-                  "height": 460,
-                  "testId": "project-graph-map-3d",
-                  "ariaLabel": {
-                    "$t": "console:map.graphAria"
-                  }
+                  "direction": "row",
+                  "align": "stretch",
+                  "gap": "5"
                 },
                 "children": [
                   {
-                    "id": "project-graph-controls",
+                    "id": "project-graph-canvas",
                     "part": "shadcn:stack",
+                    "className": "flex-1 min-w-0 h-full max-md:h-[420px] max-md:flex-none max-md:w-full",
                     "props": {
-                      "direction": "row",
-                      "gap": "1",
-                      "className": "absolute right-[10px] bottom-[10px] rounded-[6px] border border-[var(--line)] bg-[color-mix(in_oklch,var(--bg)_86%,transparent)] p-[3px]",
-                      "testId": "graph3d-controls"
+                      "gap": "0"
                     },
                     "children": [
                       {
-                        "id": "project-graph-zoom-in",
-                        "part": "graphics:graph-control",
+                        "id": "project-graph-map-3d",
+                        "part": "graphics:graph-map-3d",
                         "props": {
-                          "action": "zoom-in",
-                          "label": {
-                            "$t": "console:map.zoomIn"
+                          "testId": "project-graph-map-3d",
+                          "ariaLabel": {
+                            "$t": "console:map.graphAria"
+                          }
+                        },
+                        "children": [
+                          {
+                            "id": "project-graph-controls",
+                            "part": "shadcn:stack",
+                            "props": {
+                              "direction": "row",
+                              "gap": "1",
+                              "className": "absolute left-[10px] top-[10px] rounded-[6px] border border-[var(--line)] bg-[color-mix(in_oklch,var(--bg)_86%,transparent)] p-1",
+                              "testId": "graph3d-controls"
+                            },
+                            "children": [
+                              {
+                                "id": "project-graph-zoom-in",
+                                "part": "graphics:graph-control",
+                                "props": {
+                                  "action": "zoom-in",
+                                  "label": {
+                                    "$t": "console:map.zoomIn"
+                                  },
+                                  "glyph": "+",
+                                  "className": "rounded-[6px] min-w-8 h-8 px-2.5 text-[13px] text-[var(--text)] hover:bg-[var(--surface)]",
+                                  "testId": "graph3d-zoom-in"
+                                }
+                              },
+                              {
+                                "id": "project-graph-zoom-out",
+                                "part": "graphics:graph-control",
+                                "props": {
+                                  "action": "zoom-out",
+                                  "label": {
+                                    "$t": "console:map.zoomOut"
+                                  },
+                                  "glyph": "−",
+                                  "className": "rounded-[6px] min-w-8 h-8 px-2.5 text-[13px] text-[var(--text)] hover:bg-[var(--surface)]",
+                                  "testId": "graph3d-zoom-out"
+                                }
+                              },
+                              {
+                                "id": "project-graph-reset",
+                                "part": "graphics:graph-control",
+                                "props": {
+                                  "action": "reset",
+                                  "label": {
+                                    "$t": "console:map.resetView"
+                                  },
+                                  "className": "rounded-[6px] min-w-8 h-8 px-2.5 text-[13px] text-[var(--text)] hover:bg-[var(--surface)]",
+                                  "testId": "graph3d-reset"
+                                }
+                              }
+                            ]
+                          }
+                        ],
+                        "bind": {
+                          "graph": {
+                            "derive": "project-map-view",
+                            "select": "graph"
                           },
-                          "glyph": "+",
-                          "className": "rounded px-[7px] py-[2px] text-[12px] text-[var(--text)] hover:bg-[var(--surface)]",
-                          "testId": "graph3d-zoom-in"
-                        }
-                      },
-                      {
-                        "id": "project-graph-zoom-out",
-                        "part": "graphics:graph-control",
-                        "props": {
-                          "action": "zoom-out",
-                          "label": {
-                            "$t": "console:map.zoomOut"
+                          "selection": {
+                            "derive": "project-map-view",
+                            "select": "selectedNodeId"
                           },
-                          "glyph": "−",
-                          "className": "rounded px-[7px] py-[2px] text-[12px] text-[var(--text)] hover:bg-[var(--surface)]",
-                          "testId": "graph3d-zoom-out"
-                        }
-                      },
-                      {
-                        "id": "project-graph-reset",
-                        "part": "graphics:graph-control",
-                        "props": {
-                          "action": "reset",
-                          "label": {
-                            "$t": "console:map.resetView"
+                          "localGraphDepth": {
+                            "derive": "project-map-view",
+                            "select": "localGraphDepth"
                           },
-                          "className": "rounded px-[7px] py-[2px] text-[12px] text-[var(--text)] hover:bg-[var(--surface)]",
-                          "testId": "graph3d-reset"
-                        }
-                      }
-                    ]
-                  }
-                ],
-                "bind": {
-                  "graph": {
-                    "derive": "project-map-view",
-                    "select": "graph"
-                  },
-                  "selection": {
-                    "derive": "project-map-view",
-                    "select": "selectedNodeId"
-                  },
-                  "localGraphDepth": {
-                    "derive": "project-map-view",
-                    "select": "localGraphDepth"
-                  },
-                  "searchQuery": {
-                    "store": "ui",
-                    "select": "mapSearch"
-                  },
-                  "kindFilters": {
-                    "derive": "project-map-view",
-                    "select": "kindFilters"
-                  }
-                },
-                "on": {
-                  "select": {
-                    "steps": [
-                      {
-                        "effect": "select-map-node",
-                        "args": {
-                          "value": {
-                            "$event": "id"
+                          "searchQuery": {
+                            "store": "ui",
+                            "select": "mapSearch"
+                          },
+                          "kindFilters": {
+                            "derive": "project-map-view",
+                            "select": "kindFilters"
+                          }
+                        },
+                        "on": {
+                          "select": {
+                            "steps": [
+                              {
+                                "effect": "select-map-node",
+                                "args": {
+                                  "value": {
+                                    "$event": "id"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          "hover": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "hoveredNodeId"
+                                },
+                                "value": {
+                                  "$event": "id"
+                                }
+                              }
+                            ]
                           }
                         }
                       }
                     ]
                   },
-                  "hover": {
-                    "steps": [
-                      {
-                        "set": {
-                          "store": "ui",
-                          "select": "hoveredNodeId"
-                        },
-                        "value": {
-                          "$event": "id"
-                        }
-                      }
-                    ]
-                  }
-                }
-              },
-              {
-                "id": "project-map-stats-footer",
-                "part": "shadcn:text",
-                "className": "ts-mono",
-                "data": {
-                  "testid": "project-map-stats"
-                },
-                "bind": {
-                  "text": {
-                    "derive": "project-map-view",
-                    "select": "mapStatsLabel"
-                  }
-                }
-              }
-            ]
-          },
-          {
-            "id": "project-side-column",
-            "part": "shadcn:stack",
-            "className": "ts-stack col-span-2 xl:col-span-1",
-            "data": {
-              "testid": "project-side-column"
-            },
-            "children": [
-              {
-                "id": "project-graph-inspector-wrap",
-                "part": "shadcn:stack",
-                "className": "v2-map-inspector",
-                "props": {
-                  "gap": "0"
-                },
-                "data": {
-                  "testid": "tianshu-graph-inspector"
-                },
-                "children": [
                   {
                     "id": "project-graph-inspector",
                     "part": "shadcn:stack",
-                    "className": "ts-panel content-start",
+                    "className": "content-start shrink-0 w-[300px] xl:w-[360px] h-full overflow-y-auto border-l border-[var(--line-soft)] pl-5 max-md:w-full max-md:h-auto max-md:border-l-0 max-md:pl-0",
                     "aria": {
                       "role": "complementary"
                     },
@@ -719,7 +703,7 @@
                           {
                             "id": "project-graph-inspector-address",
                             "part": "shadcn:text",
-                            "className": "ts-mono truncate flex-1",
+                            "className": "ts-mono break-all flex-1",
                             "props": {
                               "variant": "inherit"
                             },
@@ -761,7 +745,7 @@
                       {
                         "id": "project-graph-inspector-location",
                         "part": "shadcn:text",
-                        "className": "ts-mono truncate ts-muted",
+                        "className": "ts-mono ts-muted shrink-0 break-all",
                         "when": {
                           "derive": "project-map-view",
                           "select": "inspectorLocation"
@@ -980,7 +964,7 @@
                               {
                                 "id": "project-graph-inspector-incoming-item",
                                 "part": "shadcn:button",
-                                "className": "ts-menu-item justify-start font-normal",
+                                "className": "ts-menu-item h-auto min-h-8 justify-start whitespace-normal text-left font-normal",
                                 "props": {
                                   "variant": "ghost"
                                 },
@@ -1002,7 +986,7 @@
                                   {
                                     "id": "project-graph-inspector-incoming-item-mono",
                                     "part": "shadcn:text",
-                                    "className": "ts-mono truncate",
+                                    "className": "ts-mono min-w-0 break-all",
                                     "when": {
                                       "$item": "mono"
                                     },
@@ -1016,7 +1000,7 @@
                                   {
                                     "id": "project-graph-inspector-incoming-item-label",
                                     "part": "shadcn:text",
-                                    "className": "truncate",
+                                    "className": "min-w-0 break-words",
                                     "when": {
                                       "$not": {
                                         "$item": "mono"
@@ -1032,7 +1016,7 @@
                                   {
                                     "id": "project-graph-inspector-incoming-item-edge",
                                     "part": "shadcn:text",
-                                    "className": "ts-menu-end ts-mono",
+                                    "className": "ts-menu-end shrink-0",
                                     "props": {
                                       "variant": "inherit",
                                       "text": {
@@ -1085,7 +1069,7 @@
                               {
                                 "id": "project-graph-inspector-outgoing-item",
                                 "part": "shadcn:button",
-                                "className": "ts-menu-item justify-start font-normal",
+                                "className": "ts-menu-item h-auto min-h-8 justify-start whitespace-normal text-left font-normal",
                                 "props": {
                                   "variant": "ghost"
                                 },
@@ -1107,7 +1091,7 @@
                                   {
                                     "id": "project-graph-inspector-outgoing-item-mono",
                                     "part": "shadcn:text",
-                                    "className": "ts-mono truncate",
+                                    "className": "ts-mono min-w-0 break-all",
                                     "when": {
                                       "$item": "mono"
                                     },
@@ -1121,7 +1105,7 @@
                                   {
                                     "id": "project-graph-inspector-outgoing-item-label",
                                     "part": "shadcn:text",
-                                    "className": "truncate",
+                                    "className": "min-w-0 break-words",
                                     "when": {
                                       "$not": {
                                         "$item": "mono"
@@ -1137,7 +1121,7 @@
                                   {
                                     "id": "project-graph-inspector-outgoing-item-edge",
                                     "part": "shadcn:text",
-                                    "className": "ts-menu-end ts-mono",
+                                    "className": "ts-menu-end shrink-0",
                                     "props": {
                                       "variant": "inherit",
                                       "text": {
@@ -1148,170 +1132,61 @@
                                 ]
                               }
                             ]
-                          }
-                        ]
-                      },
-                      {
-                        "id": "project-graph-inspector-used-by",
-                        "part": "shadcn:stack",
-                        "when": {
-                          "derive": "project-map-view",
-                          "select": "inspectorHasUsedBy"
-                        },
-                        "props": {
-                          "gap": "2"
-                        },
-                        "children": [
-                          {
-                            "id": "project-graph-inspector-used-by-label",
-                            "part": "shadcn:text",
-                            "className": "ts-label",
-                            "props": {
-                              "variant": "inherit",
-                              "text": {
-                                "$t": "console:map.usedByLabel"
-                              }
-                            }
-                          },
-                          {
-                            "id": "project-graph-inspector-used-by-list",
-                            "part": "shadcn:stack",
-                            "props": {
-                              "gap": "1"
-                            },
-                            "template": {
-                              "rows": {
-                                "derive": "project-map-view",
-                                "select": "inspectorUsedBy"
-                              },
-                              "itemKey": "key"
-                            },
-                            "children": [
-                              {
-                                "id": "project-graph-inspector-used-by-item",
-                                "part": "shadcn:button",
-                                "className": "ts-menu-item justify-start font-normal",
-                                "props": {
-                                  "variant": "ghost"
-                                },
-                                "on": {
-                                  "press": {
-                                    "steps": [
-                                      {
-                                        "effect": "select-map-node",
-                                        "args": {
-                                          "value": {
-                                            "$item": "id"
-                                          }
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "children": [
-                                  {
-                                    "id": "project-graph-inspector-used-by-item-mono",
-                                    "part": "shadcn:text",
-                                    "className": "ts-mono truncate",
-                                    "when": {
-                                      "$item": "mono"
-                                    },
-                                    "props": {
-                                      "variant": "inherit",
-                                      "text": {
-                                        "$item": "label"
-                                      }
-                                    }
-                                  },
-                                  {
-                                    "id": "project-graph-inspector-used-by-item-label",
-                                    "part": "shadcn:text",
-                                    "className": "truncate",
-                                    "when": {
-                                      "$not": {
-                                        "$item": "mono"
-                                      }
-                                    },
-                                    "props": {
-                                      "variant": "inherit",
-                                      "text": {
-                                        "$item": "label"
-                                      }
-                                    }
-                                  },
-                                  {
-                                    "id": "project-graph-inspector-used-by-item-edge",
-                                    "part": "shadcn:text",
-                                    "className": "ts-menu-end ts-mono",
-                                    "props": {
-                                      "variant": "inherit",
-                                      "text": {
-                                        "$item": "edgeKind"
-                                      }
-                                    }
-                                  }
-                                ]
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "id": "project-graph-inspector-foot",
-                        "part": "shadcn:stack",
-                        "className": "ts-form-foot",
-                        "props": {
-                          "direction": "row"
-                        },
-                        "children": [
-                          {
-                            "id": "project-graph-inspector-point-agent",
-                            "part": "shadcn:button",
-                            "className": "ts-btn ts-btn-sm ts-btn-ghost",
-                            "props": {
-                              "variant": "ghost",
-                              "label": {
-                                "$t": "console:map.pointAgentBtn"
-                              }
-                            },
-                            "on": {
-                              "press": {
-                                "steps": [
-                                  {
-                                    "effect": "copy-address",
-                                    "args": {
-                                      "value": {
-                                        "derive": "project-map-view",
-                                        "select": "inspectorAddress"
-                                      }
-                                    }
-                                  }
-                                ]
-                              }
-                            }
-                          },
-                          {
-                            "id": "project-graph-inspector-open-editor",
-                            "part": "shadcn:button",
-                            "className": "ts-btn ts-btn-sm",
-                            "props": {
-                              "label": {
-                                "$t": "console:project.openEditorBtn"
-                              }
-                            },
-                            "on": {
-                              "press": {
-                                "steps": [
-                                  {
-                                    "effect": "open-editor"
-                                  }
-                                ]
-                              }
-                            }
                           }
                         ]
                       }
-                    ]
+                    ],
+                    "when": {
+                      "derive": "project-map-view",
+                      "select": "hasSelection"
+                    },
+                    "data": {
+                      "testid": "tianshu-graph-inspector"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "project-graph-foot",
+                "part": "shadcn:stack",
+                "className": "pt-3 flex-wrap",
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "justify": "between",
+                  "gap": "3"
+                },
+                "children": [
+                  {
+                    "id": "project-map-stats-footer",
+                    "part": "shadcn:text",
+                    "className": "ts-mono",
+                    "data": {
+                      "testid": "project-map-stats"
+                    },
+                    "bind": {
+                      "text": {
+                        "derive": "project-map-view",
+                        "select": "mapStatsLabel"
+                      }
+                    }
+                  },
+                  {
+                    "id": "project-graph-select-hint",
+                    "part": "shadcn:text",
+                    "className": "text-[13px] ts-muted",
+                    "when": {
+                      "$not": {
+                        "derive": "project-map-view",
+                        "select": "hasSelection"
+                      }
+                    },
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$t": "console:map.selectNodeHint"
+                      }
+                    }
                   }
                 ]
               }

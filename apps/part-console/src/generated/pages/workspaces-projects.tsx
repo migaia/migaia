@@ -496,7 +496,7 @@ const Node_project_graph_zoom_in = memo(function Node_project_graph_zoom_in() {
       glyph={'+'}
       testId={'graph3d-zoom-in'}
       className={
-        'rounded px-[7px] py-[2px] text-[12px] text-[var(--text)] hover:bg-[var(--surface)]'
+        'rounded-[6px] min-w-8 h-8 px-2.5 text-[13px] text-[var(--text)] hover:bg-[var(--surface)]'
       }
     />
   )
@@ -512,7 +512,7 @@ const Node_project_graph_zoom_out = memo(function Node_project_graph_zoom_out() 
       glyph={'−'}
       testId={'graph3d-zoom-out'}
       className={
-        'rounded px-[7px] py-[2px] text-[12px] text-[var(--text)] hover:bg-[var(--surface)]'
+        'rounded-[6px] min-w-8 h-8 px-2.5 text-[13px] text-[var(--text)] hover:bg-[var(--surface)]'
       }
     />
   )
@@ -527,7 +527,7 @@ const Node_project_graph_reset = memo(function Node_project_graph_reset() {
       label={t('console:map.resetView')}
       testId={'graph3d-reset'}
       className={
-        'rounded px-[7px] py-[2px] text-[12px] text-[var(--text)] hover:bg-[var(--surface)]'
+        'rounded-[6px] min-w-8 h-8 px-2.5 text-[13px] text-[var(--text)] hover:bg-[var(--surface)]'
       }
     />
   )
@@ -541,7 +541,7 @@ const Node_project_graph_controls = memo(function Node_project_graph_controls() 
       gap={'1'}
       testId={'graph3d-controls'}
       className={
-        'absolute right-[10px] bottom-[10px] rounded-[6px] border border-[var(--line)] bg-[color-mix(in_oklch,var(--bg)_86%,transparent)] p-[3px]'
+        'absolute left-[10px] top-[10px] rounded-[6px] border border-[var(--line)] bg-[color-mix(in_oklch,var(--bg)_86%,transparent)] p-1'
       }
     >
       <Node_project_graph_zoom_in />
@@ -586,7 +586,6 @@ const Node_project_graph_map_3d = memo(function Node_project_graph_map_3d() {
   }, [])
   return (
     <Part_graphics_graph_map_3d
-      height={460}
       testId={'project-graph-map-3d'}
       ariaLabel={t('console:map.graphAria')}
       graph={bind_graph}
@@ -602,29 +601,14 @@ const Node_project_graph_map_3d = memo(function Node_project_graph_map_3d() {
   )
 })
 
-const ATTRS_project_map_stats_footer = { 'data-testid': 'project-map-stats' } as const
-/** Node "project-map-stats-footer" · part shadcn:text · pages/workspaces-projects.json */
-const Node_project_map_stats_footer = memo(function Node_project_map_stats_footer() {
-  const bind_text = (useDerive_project_map_view() as any)?.['mapStatsLabel']
-  return (
-    <Part_shadcn_text
-      text={bind_text}
-      attrs={ATTRS_project_map_stats_footer}
-      className={'ts-mono'}
-    />
-  )
-})
-
-const ATTRS_project_graph_3d_panel = { 'data-testid': 'project-map-stage' } as const
-/** Node "project-graph-3d-panel" · part shadcn:stack · pages/workspaces-projects.json */
-const Node_project_graph_3d_panel = memo(function Node_project_graph_3d_panel() {
+/** Node "project-graph-canvas" · part shadcn:stack · pages/workspaces-projects.json */
+const Node_project_graph_canvas = memo(function Node_project_graph_canvas() {
   return (
     <Part_shadcn_stack
-      attrs={ATTRS_project_graph_3d_panel}
-      className={'ts-panel min-w-0 overflow-hidden relative'}
+      gap={'0'}
+      className={'flex-1 min-w-0 h-full max-md:h-[420px] max-md:flex-none max-md:w-full'}
     >
       <Node_project_graph_map_3d />
-      <Node_project_map_stats_footer />
     </Part_shadcn_stack>
   )
 })
@@ -734,7 +718,7 @@ const Node_project_graph_inspector_head = memo(function Node_project_graph_inspe
 const Node_project_graph_inspector_address = memo(function Node_project_graph_inspector_address() {
   const bind_text = (useDerive_project_map_view() as any)?.['inspectorAddress']
   return (
-    <Part_shadcn_text variant={'inherit'} text={bind_text} className={'ts-mono truncate flex-1'} />
+    <Part_shadcn_text variant={'inherit'} text={bind_text} className={'ts-mono break-all flex-1'} />
   )
 })
 
@@ -795,7 +779,7 @@ const Node_project_graph_inspector_location = memo(
       <Part_shadcn_text
         variant={'inherit'}
         text={bind_text}
-        className={'ts-mono truncate ts-muted'}
+        className={'ts-mono ts-muted shrink-0 break-all'}
       />
     )
   }
@@ -1035,7 +1019,7 @@ const Node_project_graph_inspector_incoming_item_mono = memo(
       <Part_shadcn_text
         variant={'inherit'}
         text={(item as any)?.['label'] as any}
-        className={'ts-mono truncate'}
+        className={'ts-mono min-w-0 break-all'}
       />
     )
   }
@@ -1058,7 +1042,7 @@ const Node_project_graph_inspector_incoming_item_label = memo(
       <Part_shadcn_text
         variant={'inherit'}
         text={(item as any)?.['label'] as any}
-        className={'truncate'}
+        className={'min-w-0 break-words'}
       />
     )
   }
@@ -1080,7 +1064,7 @@ const Node_project_graph_inspector_incoming_item_edge = memo(
       <Part_shadcn_text
         variant={'inherit'}
         text={(item as any)?.['edgeKind'] as any}
-        className={'ts-menu-end ts-mono'}
+        className={'ts-menu-end shrink-0'}
       />
     )
   }
@@ -1122,7 +1106,9 @@ const Node_project_graph_inspector_incoming_item = memo(
     return (
       <Part_shadcn_button
         variant={'ghost'}
-        className={'ts-menu-item justify-start font-normal'}
+        className={
+          'ts-menu-item h-auto min-h-8 justify-start whitespace-normal text-left font-normal'
+        }
         onPress={onPress}
       >
         <Node_project_graph_inspector_incoming_item_mono item={item} itemIndex={itemIndex} />
@@ -1196,7 +1182,7 @@ const Node_project_graph_inspector_outgoing_item_mono = memo(
       <Part_shadcn_text
         variant={'inherit'}
         text={(item as any)?.['label'] as any}
-        className={'ts-mono truncate'}
+        className={'ts-mono min-w-0 break-all'}
       />
     )
   }
@@ -1219,7 +1205,7 @@ const Node_project_graph_inspector_outgoing_item_label = memo(
       <Part_shadcn_text
         variant={'inherit'}
         text={(item as any)?.['label'] as any}
-        className={'truncate'}
+        className={'min-w-0 break-words'}
       />
     )
   }
@@ -1241,7 +1227,7 @@ const Node_project_graph_inspector_outgoing_item_edge = memo(
       <Part_shadcn_text
         variant={'inherit'}
         text={(item as any)?.['edgeKind'] as any}
-        className={'ts-menu-end ts-mono'}
+        className={'ts-menu-end shrink-0'}
       />
     )
   }
@@ -1283,7 +1269,9 @@ const Node_project_graph_inspector_outgoing_item = memo(
     return (
       <Part_shadcn_button
         variant={'ghost'}
-        className={'ts-menu-item justify-start font-normal'}
+        className={
+          'ts-menu-item h-auto min-h-8 justify-start whitespace-normal text-left font-normal'
+        }
         onPress={onPress}
       >
         <Node_project_graph_inspector_outgoing_item_mono item={item} itemIndex={itemIndex} />
@@ -1326,249 +1314,21 @@ const Node_project_graph_inspector_outgoing = memo(
   }
 )
 
-/** Node "project-graph-inspector-used-by-label" · part shadcn:text · pages/workspaces-projects.json */
-const Node_project_graph_inspector_used_by_label = memo(
-  function Node_project_graph_inspector_used_by_label() {
-    const t = useT(i18n)
-    return (
-      <Part_shadcn_text
-        variant={'inherit'}
-        text={t('console:map.usedByLabel')}
-        className={'ts-label'}
-      />
-    )
-  }
-)
-
-/**
- * Node "project-graph-inspector-used-by-item-mono" · part shadcn:text ·
- * pages/workspaces-projects.json
- */
-const Node_project_graph_inspector_used_by_item_mono = memo(
-  function Node_project_graph_inspector_used_by_item_mono(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    if (!(item as any)?.['mono']) return null
-    return (
-      <Part_shadcn_text
-        variant={'inherit'}
-        text={(item as any)?.['label'] as any}
-        className={'ts-mono truncate'}
-      />
-    )
-  }
-)
-
-/**
- * Node "project-graph-inspector-used-by-item-label" · part shadcn:text ·
- * pages/workspaces-projects.json
- */
-const Node_project_graph_inspector_used_by_item_label = memo(
-  function Node_project_graph_inspector_used_by_item_label(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    if ((item as any)?.['mono']) return null
-    return (
-      <Part_shadcn_text
-        variant={'inherit'}
-        text={(item as any)?.['label'] as any}
-        className={'truncate'}
-      />
-    )
-  }
-)
-
-/**
- * Node "project-graph-inspector-used-by-item-edge" · part shadcn:text ·
- * pages/workspaces-projects.json
- */
-const Node_project_graph_inspector_used_by_item_edge = memo(
-  function Node_project_graph_inspector_used_by_item_edge(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    return (
-      <Part_shadcn_text
-        variant={'inherit'}
-        text={(item as any)?.['edgeKind'] as any}
-        className={'ts-menu-end ts-mono'}
-      />
-    )
-  }
-)
-
-/** Node "project-graph-inspector-used-by-item" · part shadcn:button · pages/workspaces-projects.json */
-const Node_project_graph_inspector_used_by_item = memo(
-  function Node_project_graph_inspector_used_by_item(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const genRef_press = useRef(0)
-    const onPress = useCallback(
-      async (_detail?: unknown) => {
-        const __gen = ++genRef_press.current
-        try {
-          await run_select_map_node({ value: (item as any)?.['id'] })
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_shadcn_button
-        variant={'ghost'}
-        className={'ts-menu-item justify-start font-normal'}
-        onPress={onPress}
-      >
-        <Node_project_graph_inspector_used_by_item_mono item={item} itemIndex={itemIndex} />
-        <Node_project_graph_inspector_used_by_item_label item={item} itemIndex={itemIndex} />
-        <Node_project_graph_inspector_used_by_item_edge item={item} itemIndex={itemIndex} />
-      </Part_shadcn_button>
-    )
-  }
-)
-
-/** Node "project-graph-inspector-used-by-list" · part shadcn:stack · pages/workspaces-projects.json */
-const Node_project_graph_inspector_used_by_list = memo(
-  function Node_project_graph_inspector_used_by_list() {
-    const tplRows = (useDerive_project_map_view() as any)?.['inspectorUsedBy']
-    return (
-      <Part_shadcn_stack gap={'1'}>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_project_graph_inspector_used_by_item
-            key={String((item as any)?.['key'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/** Node "project-graph-inspector-used-by" · part shadcn:stack · pages/workspaces-projects.json */
-const Node_project_graph_inspector_used_by = memo(function Node_project_graph_inspector_used_by() {
-  const cond_0 = (useDerive_project_map_view() as any)?.['inspectorHasUsedBy']
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_stack gap={'2'}>
-      <Node_project_graph_inspector_used_by_label />
-      <Node_project_graph_inspector_used_by_list />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "project-graph-inspector-point-agent" · part shadcn:button · pages/workspaces-projects.json */
-const Node_project_graph_inspector_point_agent = memo(
-  function Node_project_graph_inspector_point_agent() {
-    const t = useT(i18n)
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const genRef_press = useRef(0)
-    const stepVal_0 = (useDerive_project_map_view() as any)?.['inspectorAddress']
-    const onPress = useCallback(
-      async (_detail?: unknown) => {
-        const __gen = ++genRef_press.current
-        try {
-          await run_copy_address({ value: stepVal_0 })
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [stepVal_0]
-    )
-    return (
-      <Part_shadcn_button
-        variant={'ghost'}
-        label={t('console:map.pointAgentBtn')}
-        className={'ts-btn ts-btn-sm ts-btn-ghost'}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
-/** Node "project-graph-inspector-open-editor" · part shadcn:button · pages/workspaces-projects.json */
-const Node_project_graph_inspector_open_editor = memo(
-  function Node_project_graph_inspector_open_editor() {
-    const t = useT(i18n)
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const genRef_press = useRef(0)
-    const onPress = useCallback(async (detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_open_editor(detail)
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
-    return (
-      <Part_shadcn_button
-        label={t('console:project.openEditorBtn')}
-        className={'ts-btn ts-btn-sm'}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
-/** Node "project-graph-inspector-foot" · part shadcn:stack · pages/workspaces-projects.json */
-const Node_project_graph_inspector_foot = memo(function Node_project_graph_inspector_foot() {
-  return (
-    <Part_shadcn_stack direction={'row'} className={'ts-form-foot'}>
-      <Node_project_graph_inspector_point_agent />
-      <Node_project_graph_inspector_open_editor />
-    </Part_shadcn_stack>
-  )
-})
-
-const ATTRS_project_graph_inspector = { role: 'complementary' } as const
+const ATTRS_project_graph_inspector = {
+  role: 'complementary',
+  'data-testid': 'tianshu-graph-inspector'
+} as const
 /** Node "project-graph-inspector" · part shadcn:stack · pages/workspaces-projects.json */
 const Node_project_graph_inspector = memo(function Node_project_graph_inspector() {
+  const cond_0 = (useDerive_project_map_view() as any)?.['hasSelection']
+  if (!cond_0) return null
   return (
     <Part_shadcn_stack
       gap={'4'}
       attrs={ATTRS_project_graph_inspector}
-      className={'ts-panel content-start'}
+      className={
+        'content-start shrink-0 w-[300px] xl:w-[360px] h-full overflow-y-auto border-l border-[var(--line-soft)] pl-5 max-md:w-full max-md:h-auto max-md:border-l-0 max-md:pl-0'
+      }
     >
       <Node_project_graph_inspector_head />
       <Node_project_graph_inspector_address_row />
@@ -1578,35 +1338,78 @@ const Node_project_graph_inspector = memo(function Node_project_graph_inspector(
       <Node_project_graph_inspector_depth_row />
       <Node_project_graph_inspector_incoming />
       <Node_project_graph_inspector_outgoing />
-      <Node_project_graph_inspector_used_by />
-      <Node_project_graph_inspector_foot />
     </Part_shadcn_stack>
   )
 })
 
-const ATTRS_project_graph_inspector_wrap = { 'data-testid': 'tianshu-graph-inspector' } as const
-/** Node "project-graph-inspector-wrap" · part shadcn:stack · pages/workspaces-projects.json */
-const Node_project_graph_inspector_wrap = memo(function Node_project_graph_inspector_wrap() {
+/** Node "project-graph-stage-row" · part shadcn:stack · pages/workspaces-projects.json */
+const Node_project_graph_stage_row = memo(function Node_project_graph_stage_row() {
   return (
     <Part_shadcn_stack
-      gap={'0'}
-      attrs={ATTRS_project_graph_inspector_wrap}
-      className={'v2-map-inspector'}
+      direction={'row'}
+      align={'stretch'}
+      gap={'5'}
+      className={'w-full h-[calc(100vh-300px)] min-h-[480px] max-md:!flex-col max-md:h-auto'}
     >
+      <Node_project_graph_canvas />
       <Node_project_graph_inspector />
     </Part_shadcn_stack>
   )
 })
 
-const ATTRS_project_side_column = { 'data-testid': 'project-side-column' } as const
-/** Node "project-side-column" · part shadcn:stack · pages/workspaces-projects.json */
-const Node_project_side_column = memo(function Node_project_side_column() {
+const ATTRS_project_map_stats_footer = { 'data-testid': 'project-map-stats' } as const
+/** Node "project-map-stats-footer" · part shadcn:text · pages/workspaces-projects.json */
+const Node_project_map_stats_footer = memo(function Node_project_map_stats_footer() {
+  const bind_text = (useDerive_project_map_view() as any)?.['mapStatsLabel']
+  return (
+    <Part_shadcn_text
+      text={bind_text}
+      attrs={ATTRS_project_map_stats_footer}
+      className={'ts-mono'}
+    />
+  )
+})
+
+/** Node "project-graph-select-hint" · part shadcn:text · pages/workspaces-projects.json */
+const Node_project_graph_select_hint = memo(function Node_project_graph_select_hint() {
+  const t = useT(i18n)
+  const cond_0 = (useDerive_project_map_view() as any)?.['hasSelection']
+  if (cond_0) return null
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('console:map.selectNodeHint')}
+      className={'text-[13px] ts-muted'}
+    />
+  )
+})
+
+/** Node "project-graph-foot" · part shadcn:stack · pages/workspaces-projects.json */
+const Node_project_graph_foot = memo(function Node_project_graph_foot() {
   return (
     <Part_shadcn_stack
-      attrs={ATTRS_project_side_column}
-      className={'ts-stack col-span-2 xl:col-span-1'}
+      direction={'row'}
+      align={'center'}
+      justify={'between'}
+      gap={'3'}
+      className={'pt-3 flex-wrap'}
     >
-      <Node_project_graph_inspector_wrap />
+      <Node_project_map_stats_footer />
+      <Node_project_graph_select_hint />
+    </Part_shadcn_stack>
+  )
+})
+
+const ATTRS_project_graph_3d_panel = { 'data-testid': 'project-map-stage' } as const
+/** Node "project-graph-3d-panel" · part shadcn:stack · pages/workspaces-projects.json */
+const Node_project_graph_3d_panel = memo(function Node_project_graph_3d_panel() {
+  return (
+    <Part_shadcn_stack
+      attrs={ATTRS_project_graph_3d_panel}
+      className={'ts-panel min-w-0 overflow-hidden relative'}
+    >
+      <Node_project_graph_stage_row />
+      <Node_project_graph_foot />
     </Part_shadcn_stack>
   )
 })
@@ -1618,12 +1421,11 @@ const Node_project_map_split = memo(function Node_project_map_split() {
     <Part_shadcn_stack
       attrs={ATTRS_project_map_split}
       className={
-        'max-md:!flex-col max-w-full min-w-0 overflow-x-clip grid grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[200px_minmax(0,1fr)_320px] gap-3 items-start w-full xl:max-h-[calc(100vh-220px)] xl:overflow-hidden'
+        'max-md:!flex-col max-w-full min-w-0 grid grid-cols-[200px_minmax(0,1fr)] gap-5 items-start w-full'
       }
     >
       <Node_project_map_left_col />
       <Node_project_graph_3d_panel />
-      <Node_project_side_column />
     </Part_shadcn_stack>
   )
 })

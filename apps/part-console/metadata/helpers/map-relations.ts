@@ -9,6 +9,7 @@ import { tConsole, type IConsoleMessageKey } from '../messages/console.ts'
 
 /** Maps graph edge kinds to localized console message keys. */
 const EDGE_KIND_KEYS: Readonly<Record<string, IConsoleMessageKey>> = {
+  contains: 'map.edgeContains',
   reads: 'map.edgeReads',
   writes: 'map.edgeWrites',
   'instance-of': 'map.edgeUses',
@@ -25,19 +26,13 @@ const EDGE_KIND_KEYS: Readonly<Record<string, IConsoleMessageKey>> = {
  */
 export type IMapRelation = ITianshuGraphRelationItem & { readonly key: string }
 
-/** Edge kinds counted in the inspector's "Used by" section. */
-const USED_BY_EDGE_KINDS: ReadonlySet<string> = new Set(['uses', 'renders', 'reads', 'instance-of'])
-
 /** Localizes a graph edge kind via `messages/console.ts`. */
 function localizeEdgeKind(edgeKind: string, locale: string): string {
   const key = EDGE_KIND_KEYS[edgeKind]
   return key !== undefined ? tConsole(locale, key) : edgeKind
 }
 
-/**
- * Projects clean contract KV rows and localized incoming/outgoing/usedBy relations for
- * `selectedId`.
- */
+/** Projects clean contract KV rows and localized incoming/outgoing relations for `selectedId`. */
 export function buildMapRelations(
   graph: IGraph3dData,
   nodeById: ReadonlyMap<string, IGraph3dNode>,
@@ -49,23 +44,20 @@ export function buildMapRelations(
   const contractRows = buildContractRows(rawContract, locale)
   const incoming: IMapRelation[] = []
   const outgoing: IMapRelation[] = []
-  const usedBy: IMapRelation[] = []
   for (let index = 0; index < graph.edges.length; index++) {
     /** Edge at this position. */
     const edge = graph.edges[index]!
     if (edge.to === selectedId) {
       const sourceNode = nodeById.get(edge.from)
       const meta = metaById?.get(edge.from)
-      const item: IMapRelation = {
+      incoming.push({
         key: `${edge.kind}:${edge.from}:${index}`,
         id: edge.from,
         label: meta?.label ?? sourceNode?.label ?? edge.from,
         mono: meta ? !meta.hasTitle : true,
         edgeKind: localizeEdgeKind(edge.kind, locale),
         nodeKind: sourceNode?.kind
-      }
-      incoming.push(item)
-      if (USED_BY_EDGE_KINDS.has(edge.kind)) usedBy.push(item)
+      })
     }
     if (edge.from === selectedId) {
       const targetNode = nodeById.get(edge.to)
@@ -80,7 +72,7 @@ export function buildMapRelations(
       })
     }
   }
-  return { contractRows, incoming, outgoing, usedBy }
+  return { contractRows, incoming, outgoing }
 }
 
 export default defineHelper({})

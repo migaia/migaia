@@ -35,6 +35,14 @@ const GOV_KIND_KEYS: Readonly<Record<string, IConsoleKey>> = {
   policy: 'gov.kind.policy'
 }
 
+/** Names of the finer items the project map shows besides governed kinds. */
+const MAP_ITEM_KIND_KEYS: Readonly<Record<string, IConsoleKey>> = {
+  slot: 'map.kind.slot',
+  node: 'map.kind.node',
+  'resource-op': 'map.kind.resource-op',
+  'error-code': 'map.kind.error-code'
+}
+
 /** Static map from release channel id (the delivery environment names) to its message key. */
 const CHANNEL_KEYS: Readonly<Record<string, IConsoleKey>> = {
   dev: 'builds.envDev',
@@ -61,9 +69,9 @@ export function govScopeLabel(locale: string, scope: string): string {
   return key !== undefined ? tConsole(locale, key) : scope
 }
 
-/** Returns the localized label for any of the 19 governed `AssetKind` ids. */
+/** Returns the localized label of a governed `AssetKind` or of a finer project map item. */
 export function govKindLabel(locale: string, kind: string): string {
-  const key = GOV_KIND_KEYS[kind]
+  const key = GOV_KIND_KEYS[kind] ?? MAP_ITEM_KIND_KEYS[kind]
   return key !== undefined ? tConsole(locale, key) : kind
 }
 

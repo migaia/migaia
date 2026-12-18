@@ -8,28 +8,19 @@ import {
 import type { IGraph3dData, IGraph3dNode } from '@migaia/part-plugin-graphics'
 import { govKindLabel } from './gov-labels.ts'
 import type { IProjectMapNodeMeta } from './map-graph.ts'
-import {
-  buildMapDepthOptions,
-  buildProjectSummaryInspector,
-  resolveNodeLocation
-} from './map-inspector-summary.ts'
+import { buildMapDepthOptions, resolveNodeLocation } from './map-inspector-fields.ts'
 import { buildMapRelations } from './map-relations.ts'
 import { CONSOLE_DEFAULT_LOCALE } from './preferences.ts'
-import { tConsole } from '../messages/console.ts'
 
-/** Projects the Obsidian-style inspector model for any selected graph node or project summary. */
+/** Projects the details of the selected map item. */
 export function buildMapInspector(
   graph: IGraph3dData,
   selectedId: string,
   detailRaw: unknown,
   localDepth: number,
   locale: string,
-  projectTitle = '',
   metaById?: ReadonlyMap<string, IProjectMapNodeMeta>
 ) {
-  if (selectedId === '') {
-    return buildProjectSummaryInspector(graph, localDepth, locale, projectTitle, metaById)
-  }
   const nodeById = new Map<string, IGraph3dNode>(graph.nodes.map((node) => [node.id, node]))
   const node = nodeById.get(selectedId)
   const meta = metaById?.get(selectedId)
@@ -58,23 +49,20 @@ export function buildMapInspector(
     { id: rawUnitId, title: rawTitle, description: rawDesc },
     normalizeUiLocale(locale, CONSOLE_DEFAULT_LOCALE)
   )
-  const fallbackRows = [
-    { id: 'kind', label: tConsole(locale, 'common.kind'), value: govKindLabel(locale, rawKind) },
-    {
-      id: 'links',
-      label: tConsole(locale, 'map.incomingLabel'),
-      value: `${rels.incoming.length} / ${rels.outgoing.length}`
-    }
-  ]
+  /** Source file and line; the contract's own path rows would repeat it. */
+  const location = resolveNodeLocation(dn, matches)
   return {
     kindLabel: govKindLabel(locale, rawKind),
     title: resolved.label,
     titleMono: !resolved.hasTitle,
     address: (matches && typeof dn.address === 'string' ? dn.address : node?.address) ?? selectedId,
-    location: resolveNodeLocation(dn, matches),
+    location,
     description: resolved.description || undefined,
     ...rels,
-    contractRows: rels.contractRows.length > 0 ? rels.contractRows : fallbackRows,
+    contractRows:
+      location === undefined
+        ? rels.contractRows
+        : rels.contractRows.filter((row) => row.id !== 'path' && row.id !== 'file'),
     depth: String(localDepth),
     depthOptions: buildMapDepthOptions(locale)
   }

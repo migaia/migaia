@@ -2027,7 +2027,7 @@
       "path": "helpers/map-inspector.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/map-inspector.ts",
-        "line": 83,
+        "line": 71,
         "column": 16
       },
       "origin": "project"
@@ -2231,7 +2231,7 @@
       "path": "helpers/map-relations.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/map-relations.ts",
-        "line": 86,
+        "line": 78,
         "column": 16
       },
       "origin": "project"
@@ -2465,18 +2465,6 @@
       "origin": "project"
     },
     {
-      "key": "helper:map-inspector-summary",
-      "kind": "helper",
-      "id": "map-inspector-summary",
-      "path": "helpers/map-inspector-summary.ts",
-      "loc": {
-        "file": "apps/part-console/metadata/helpers/map-inspector-summary.ts",
-        "line": 80,
-        "column": 16
-      },
-      "origin": "project"
-    },
-    {
       "key": "helper:draft-version",
       "kind": "helper",
       "id": "draft-version",
@@ -2633,6 +2621,18 @@
       "origin": "project"
     },
     {
+      "key": "helper:map-inspector-fields",
+      "kind": "helper",
+      "id": "map-inspector-fields",
+      "path": "helpers/map-inspector-fields.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/helpers/map-inspector-fields.ts",
+        "line": 33,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
       "key": "helper:scope-paths",
       "kind": "helper",
       "id": "scope-paths",
@@ -2723,7 +2723,7 @@
       "path": "helpers/gov-labels.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/gov-labels.ts",
-        "line": 70,
+        "line": 78,
         "column": 16
       },
       "origin": "project"
@@ -19380,9 +19380,9 @@
       }
     },
     {
-      "key": "node:workspaces-projects/project-graph-map-3d",
+      "key": "node:workspaces-projects/project-graph-stage-row",
       "kind": "node",
-      "id": "workspaces-projects/project-graph-map-3d",
+      "id": "workspaces-projects/project-graph-stage-row",
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
@@ -19392,15 +19392,39 @@
       }
     },
     {
+      "key": "node:workspaces-projects/project-graph-canvas",
+      "kind": "node",
+      "id": "workspaces-projects/project-graph-canvas",
+      "path": "pages/workspaces-projects.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspaces-projects.json",
+        "line": 453,
+        "column": 19,
+        "pointer": "/root/children/2/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:workspaces-projects/project-graph-map-3d",
+      "kind": "node",
+      "id": "workspaces-projects/project-graph-map-3d",
+      "path": "pages/workspaces-projects.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspaces-projects.json",
+        "line": 461,
+        "column": 23,
+        "pointer": "/root/children/2/children/1/children/0/children/0/children/0"
+      }
+    },
+    {
       "key": "node:workspaces-projects/project-graph-controls",
       "kind": "node",
       "id": "workspaces-projects/project-graph-controls",
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 454,
-        "column": 19,
-        "pointer": "/root/children/2/children/1/children/0/children/0"
+        "line": 471,
+        "column": 27,
+        "pointer": "/root/children/2/children/1/children/0/children/0/children/0/children/0"
       }
     },
     {
@@ -19410,9 +19434,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 464,
-        "column": 23,
-        "pointer": "/root/children/2/children/1/children/0/children/0/children/0"
+        "line": 481,
+        "column": 31,
+        "pointer": "/root/children/2/children/1/children/0/children/0/children/0/children/0/children/0"
       }
     },
     {
@@ -19422,9 +19446,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 477,
-        "column": 23,
-        "pointer": "/root/children/2/children/1/children/0/children/0/children/1"
+        "line": 494,
+        "column": 31,
+        "pointer": "/root/children/2/children/1/children/0/children/0/children/0/children/0/children/1"
       }
     },
     {
@@ -19434,45 +19458,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 490,
-        "column": 23,
-        "pointer": "/root/children/2/children/1/children/0/children/0/children/2"
-      }
-    },
-    {
-      "key": "node:workspaces-projects/project-map-stats-footer",
-      "kind": "node",
-      "id": "workspaces-projects/project-map-stats-footer",
-      "path": "pages/workspaces-projects.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 555,
-        "column": 15,
-        "pointer": "/root/children/2/children/1/children/1"
-      }
-    },
-    {
-      "key": "node:workspaces-projects/project-side-column",
-      "kind": "node",
-      "id": "workspaces-projects/project-side-column",
-      "path": "pages/workspaces-projects.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 571,
-        "column": 11,
-        "pointer": "/root/children/2/children/2"
-      }
-    },
-    {
-      "key": "node:workspaces-projects/project-graph-inspector-wrap",
-      "kind": "node",
-      "id": "workspaces-projects/project-graph-inspector-wrap",
-      "path": "pages/workspaces-projects.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 579,
-        "column": 15,
-        "pointer": "/root/children/2/children/2/children/0"
+        "line": 507,
+        "column": 31,
+        "pointer": "/root/children/2/children/1/children/0/children/0/children/0/children/0/children/2"
       }
     },
     {
@@ -19482,9 +19470,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 590,
+        "line": 574,
         "column": 19,
-        "pointer": "/root/children/2/children/2/children/0/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/1"
       }
     },
     {
@@ -19494,9 +19482,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 601,
+        "line": 585,
         "column": 23,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/0"
       }
     },
     {
@@ -19506,9 +19494,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 611,
+        "line": 595,
         "column": 27,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/0/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/0/children/0"
       }
     },
     {
@@ -19518,9 +19506,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 619,
+        "line": 603,
         "column": 31,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/0/children/0/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/0/children/0/children/0"
       }
     },
     {
@@ -19530,9 +19518,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 633,
+        "line": 617,
         "column": 31,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/0/children/0/children/1"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/0/children/0/children/1"
       }
     },
     {
@@ -19542,9 +19530,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 653,
+        "line": 637,
         "column": 31,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/0/children/0/children/2"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/0/children/0/children/2"
       }
     },
     {
@@ -19554,9 +19542,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 673,
+        "line": 657,
         "column": 27,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/0/children/1"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/0/children/1"
       }
     },
     {
@@ -19566,9 +19554,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 698,
+        "line": 682,
         "column": 31,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/0/children/1/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/0/children/1/children/0"
       }
     },
     {
@@ -19578,9 +19566,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 710,
+        "line": 694,
         "column": 23,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/1"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/1"
       }
     },
     {
@@ -19590,9 +19578,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 719,
+        "line": 703,
         "column": 27,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/1/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/1/children/0"
       }
     },
     {
@@ -19602,9 +19590,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 733,
+        "line": 717,
         "column": 27,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/1/children/1"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/1/children/1"
       }
     },
     {
@@ -19614,9 +19602,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 761,
+        "line": 745,
         "column": 23,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/2"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/2"
       }
     },
     {
@@ -19626,9 +19614,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 779,
+        "line": 763,
         "column": 23,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/3"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/3"
       }
     },
     {
@@ -19638,9 +19626,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 797,
+        "line": 781,
         "column": 23,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/4"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/4"
       }
     },
     {
@@ -19650,9 +19638,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 808,
+        "line": 792,
         "column": 27,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/4/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/4/children/0"
       }
     },
     {
@@ -19662,9 +19650,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 819,
+        "line": 803,
         "column": 27,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/4/children/1"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/4/children/1"
       }
     },
     {
@@ -19674,9 +19662,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 831,
+        "line": 815,
         "column": 31,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/4/children/1/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/4/children/1/children/0"
       }
     },
     {
@@ -19686,9 +19674,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 842,
+        "line": 826,
         "column": 31,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/4/children/1/children/1"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/4/children/1/children/1"
       }
     },
     {
@@ -19698,9 +19686,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 857,
+        "line": 841,
         "column": 23,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/5"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/5"
       }
     },
     {
@@ -19710,9 +19698,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 867,
+        "line": 851,
         "column": 27,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/5/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/5/children/0"
       }
     },
     {
@@ -19722,9 +19710,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 878,
+        "line": 862,
         "column": 27,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/5/children/1"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/5/children/1"
       }
     },
     {
@@ -19734,9 +19722,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 902,
+        "line": 886,
         "column": 31,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/5/children/1/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/5/children/1/children/0"
       }
     },
     {
@@ -19746,9 +19734,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 912,
+        "line": 896,
         "column": 31,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/5/children/1/children/1"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/5/children/1/children/1"
       }
     },
     {
@@ -19758,9 +19746,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 923,
+        "line": 907,
         "column": 35,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/5/children/1/children/1/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/5/children/1/children/1/children/0"
       }
     },
     {
@@ -19770,9 +19758,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 944,
+        "line": 928,
         "column": 23,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/6"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/6"
       }
     },
     {
@@ -19782,9 +19770,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 955,
+        "line": 939,
         "column": 27,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/6/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/6/children/0"
       }
     },
     {
@@ -19794,9 +19782,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 966,
+        "line": 950,
         "column": 27,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/6/children/1"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/6/children/1"
       }
     },
     {
@@ -19806,9 +19794,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 980,
+        "line": 964,
         "column": 31,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/6/children/1/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/6/children/1/children/0"
       }
     },
     {
@@ -19818,9 +19806,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1002,
+        "line": 986,
         "column": 35,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/6/children/1/children/0/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/6/children/1/children/0/children/0"
       }
     },
     {
@@ -19830,9 +19818,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1016,
+        "line": 1000,
         "column": 35,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/6/children/1/children/0/children/1"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/6/children/1/children/0/children/1"
       }
     },
     {
@@ -19842,9 +19830,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1032,
+        "line": 1016,
         "column": 35,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/6/children/1/children/0/children/2"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/6/children/1/children/0/children/2"
       }
     },
     {
@@ -19854,9 +19842,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1049,
+        "line": 1033,
         "column": 23,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/7"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/7"
       }
     },
     {
@@ -19866,9 +19854,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1060,
+        "line": 1044,
         "column": 27,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/7/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/7/children/0"
       }
     },
     {
@@ -19878,9 +19866,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1071,
+        "line": 1055,
         "column": 27,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/7/children/1"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/7/children/1"
       }
     },
     {
@@ -19890,9 +19878,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1085,
+        "line": 1069,
         "column": 31,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/7/children/1/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/7/children/1/children/0"
       }
     },
     {
@@ -19902,9 +19890,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1107,
+        "line": 1091,
         "column": 35,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/7/children/1/children/0/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/7/children/1/children/0/children/0"
       }
     },
     {
@@ -19914,9 +19902,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1121,
+        "line": 1105,
         "column": 35,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/7/children/1/children/0/children/1"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/7/children/1/children/0/children/1"
       }
     },
     {
@@ -19926,129 +19914,45 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1137,
+        "line": 1121,
         "column": 35,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/7/children/1/children/0/children/2"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/7/children/1/children/0/children/2"
       }
     },
     {
-      "key": "node:workspaces-projects/project-graph-inspector-used-by",
+      "key": "node:workspaces-projects/project-graph-foot",
       "kind": "node",
-      "id": "workspaces-projects/project-graph-inspector-used-by",
+      "id": "workspaces-projects/project-graph-foot",
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1154,
-        "column": 23,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/8"
+        "line": 1149,
+        "column": 15,
+        "pointer": "/root/children/2/children/1/children/1"
       }
     },
     {
-      "key": "node:workspaces-projects/project-graph-inspector-used-by-label",
+      "key": "node:workspaces-projects/project-map-stats-footer",
       "kind": "node",
-      "id": "workspaces-projects/project-graph-inspector-used-by-label",
+      "id": "workspaces-projects/project-map-stats-footer",
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1165,
-        "column": 27,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/8/children/0"
+        "line": 1160,
+        "column": 19,
+        "pointer": "/root/children/2/children/1/children/1/children/0"
       }
     },
     {
-      "key": "node:workspaces-projects/project-graph-inspector-used-by-list",
+      "key": "node:workspaces-projects/project-graph-select-hint",
       "kind": "node",
-      "id": "workspaces-projects/project-graph-inspector-used-by-list",
+      "id": "workspaces-projects/project-graph-select-hint",
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1176,
-        "column": 27,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/8/children/1"
-      }
-    },
-    {
-      "key": "node:workspaces-projects/project-graph-inspector-used-by-item",
-      "kind": "node",
-      "id": "workspaces-projects/project-graph-inspector-used-by-item",
-      "path": "pages/workspaces-projects.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1190,
-        "column": 31,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/8/children/1/children/0"
-      }
-    },
-    {
-      "key": "node:workspaces-projects/project-graph-inspector-used-by-item-mono",
-      "kind": "node",
-      "id": "workspaces-projects/project-graph-inspector-used-by-item-mono",
-      "path": "pages/workspaces-projects.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1212,
-        "column": 35,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/8/children/1/children/0/children/0"
-      }
-    },
-    {
-      "key": "node:workspaces-projects/project-graph-inspector-used-by-item-label",
-      "kind": "node",
-      "id": "workspaces-projects/project-graph-inspector-used-by-item-label",
-      "path": "pages/workspaces-projects.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1226,
-        "column": 35,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/8/children/1/children/0/children/1"
-      }
-    },
-    {
-      "key": "node:workspaces-projects/project-graph-inspector-used-by-item-edge",
-      "kind": "node",
-      "id": "workspaces-projects/project-graph-inspector-used-by-item-edge",
-      "path": "pages/workspaces-projects.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1242,
-        "column": 35,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/8/children/1/children/0/children/2"
-      }
-    },
-    {
-      "key": "node:workspaces-projects/project-graph-inspector-foot",
-      "kind": "node",
-      "id": "workspaces-projects/project-graph-inspector-foot",
-      "path": "pages/workspaces-projects.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1259,
-        "column": 23,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/9"
-      }
-    },
-    {
-      "key": "node:workspaces-projects/project-graph-inspector-point-agent",
-      "kind": "node",
-      "id": "workspaces-projects/project-graph-inspector-point-agent",
-      "path": "pages/workspaces-projects.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1267,
-        "column": 27,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/9/children/0"
-      }
-    },
-    {
-      "key": "node:workspaces-projects/project-graph-inspector-open-editor",
-      "kind": "node",
-      "id": "workspaces-projects/project-graph-inspector-open-editor",
-      "path": "pages/workspaces-projects.json",
-      "loc": {
-        "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1293,
-        "column": 27,
-        "pointer": "/root/children/2/children/2/children/0/children/0/children/9/children/1"
+        "line": 1174,
+        "column": 19,
+        "pointer": "/root/children/2/children/1/children/1/children/1"
       }
     },
     {
@@ -20058,7 +19962,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1322,
+        "line": 1197,
         "column": 7,
         "pointer": "/root/children/3"
       }
@@ -20070,7 +19974,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1344,
+        "line": 1219,
         "column": 11,
         "pointer": "/root/children/3/children/0"
       }
@@ -20082,7 +19986,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1349,
+        "line": 1224,
         "column": 15,
         "pointer": "/root/children/3/children/0/children/0"
       }
@@ -20094,7 +19998,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1354,
+        "line": 1229,
         "column": 19,
         "pointer": "/root/children/3/children/0/children/0/children/0"
       }
@@ -20106,7 +20010,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1363,
+        "line": 1238,
         "column": 19,
         "pointer": "/root/children/3/children/0/children/0/children/1"
       }
@@ -20118,7 +20022,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1374,
+        "line": 1249,
         "column": 15,
         "pointer": "/root/children/3/children/0/children/1"
       }
@@ -20130,7 +20034,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1382,
+        "line": 1257,
         "column": 19,
         "pointer": "/root/children/3/children/0/children/1/children/0"
       }
@@ -20142,7 +20046,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1405,
+        "line": 1280,
         "column": 23,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/0"
       }
@@ -20154,7 +20058,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1415,
+        "line": 1290,
         "column": 23,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/1"
       }
@@ -20166,7 +20070,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1451,
+        "line": 1326,
         "column": 27,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/1/children/0"
       }
@@ -20178,7 +20082,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1461,
+        "line": 1336,
         "column": 27,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/1/children/1"
       }
@@ -20190,7 +20094,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1472,
+        "line": 1347,
         "column": 31,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/1/children/1/children/0"
       }
@@ -20202,7 +20106,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1491,
+        "line": 1366,
         "column": 23,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/2"
       }
@@ -20214,7 +20118,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1501,
+        "line": 1376,
         "column": 23,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/3"
       }
@@ -20226,7 +20130,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1539,
+        "line": 1414,
         "column": 27,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/0"
       }
@@ -20238,7 +20142,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1549,
+        "line": 1424,
         "column": 27,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/1"
       }
@@ -20250,7 +20154,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1560,
+        "line": 1435,
         "column": 31,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/1/children/0"
       }
@@ -20262,7 +20166,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1579,
+        "line": 1454,
         "column": 23,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/4"
       }
@@ -20274,7 +20178,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1597,
+        "line": 1472,
         "column": 23,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/5"
       }
@@ -20286,7 +20190,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1641,
+        "line": 1516,
         "column": 23,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/6"
       }
@@ -20298,7 +20202,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1693,
+        "line": 1568,
         "column": 23,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/7"
       }
@@ -20310,7 +20214,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1710,
+        "line": 1585,
         "column": 27,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/7/children/0"
       }
@@ -20322,7 +20226,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1720,
+        "line": 1595,
         "column": 27,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/7/children/1"
       }
@@ -20334,7 +20238,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1735,
+        "line": 1610,
         "column": 23,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/8"
       }
@@ -20346,7 +20250,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1772,
+        "line": 1647,
         "column": 7,
         "pointer": "/root/children/4"
       }
@@ -20358,7 +20262,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1794,
+        "line": 1669,
         "column": 11,
         "pointer": "/root/children/4/children/0"
       }
@@ -20370,7 +20274,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1799,
+        "line": 1674,
         "column": 15,
         "pointer": "/root/children/4/children/0/children/0"
       }
@@ -20382,7 +20286,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1804,
+        "line": 1679,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/0/children/0"
       }
@@ -20394,7 +20298,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1813,
+        "line": 1688,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/0/children/1"
       }
@@ -20406,7 +20310,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1824,
+        "line": 1699,
         "column": 15,
         "pointer": "/root/children/4/children/0/children/1"
       }
@@ -20418,7 +20322,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1832,
+        "line": 1707,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/1/children/0"
       }
@@ -20430,7 +20334,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1866,
+        "line": 1741,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/1/children/1"
       }
@@ -20442,7 +20346,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1900,
+        "line": 1775,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/1/children/2"
       }
@@ -20454,7 +20358,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1910,
+        "line": 1785,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/1/children/3"
       }
@@ -20466,7 +20370,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1951,
+        "line": 1826,
         "column": 23,
         "pointer": "/root/children/4/children/0/children/1/children/3/children/0"
       }
@@ -20478,7 +20382,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1964,
+        "line": 1839,
         "column": 27,
         "pointer": "/root/children/4/children/0/children/1/children/3/children/0/children/0"
       }
@@ -20490,7 +20394,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1980,
+        "line": 1855,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/1/children/4"
       }
@@ -20502,7 +20406,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1990,
+        "line": 1865,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/1/children/5"
       }
@@ -20514,7 +20418,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2008,
+        "line": 1883,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/1/children/6"
       }
@@ -20526,7 +20430,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2022,
+        "line": 1897,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/1/children/7"
       }
@@ -20538,7 +20442,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2032,
+        "line": 1907,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/1/children/8"
       }
@@ -20550,7 +20454,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2046,
+        "line": 1921,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/1/children/9"
       }
@@ -20562,7 +20466,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2054,
+        "line": 1929,
         "column": 23,
         "pointer": "/root/children/4/children/0/children/1/children/9/children/0"
       }
@@ -20574,7 +20478,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2080,
+        "line": 1955,
         "column": 23,
         "pointer": "/root/children/4/children/0/children/1/children/9/children/1"
       }
@@ -20586,7 +20490,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2124,
+        "line": 1999,
         "column": 7,
         "pointer": "/root/children/5"
       }
@@ -20598,7 +20502,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2146,
+        "line": 2021,
         "column": 11,
         "pointer": "/root/children/5/children/0"
       }
@@ -20610,7 +20514,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2151,
+        "line": 2026,
         "column": 15,
         "pointer": "/root/children/5/children/0/children/0"
       }
@@ -20622,7 +20526,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2156,
+        "line": 2031,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/0/children/0"
       }
@@ -20634,7 +20538,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2165,
+        "line": 2040,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/0/children/1"
       }
@@ -20646,7 +20550,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2176,
+        "line": 2051,
         "column": 15,
         "pointer": "/root/children/5/children/0/children/1"
       }
@@ -20658,7 +20562,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2184,
+        "line": 2059,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/1/children/0"
       }
@@ -20670,7 +20574,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2199,
+        "line": 2074,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/1/children/1"
       }
@@ -20682,7 +20586,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2213,
+        "line": 2088,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0"
       }
@@ -20694,7 +20598,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2223,
+        "line": 2098,
         "column": 27,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/0"
       }
@@ -20706,7 +20610,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2233,
+        "line": 2108,
         "column": 27,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/1"
       }
@@ -20718,7 +20622,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2241,
+        "line": 2116,
         "column": 31,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/1/children/0"
       }
@@ -20730,7 +20634,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2271,
+        "line": 2146,
         "column": 31,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/1/children/1"
       }
@@ -20742,7 +20646,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2307,
+        "line": 2182,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/1/children/2"
       }
@@ -20754,7 +20658,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2324,
+        "line": 2199,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/2/children/0"
       }
@@ -20766,7 +20670,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2334,
+        "line": 2209,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/2/children/1"
       }
@@ -20778,7 +20682,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2349,
+        "line": 2224,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/1/children/3"
       }
@@ -20790,7 +20694,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2358,
+        "line": 2233,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/3/children/0"
       }
@@ -20802,7 +20706,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2380,
+        "line": 2255,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/3/children/1"
       }
@@ -33902,7 +33806,7 @@
     },
     {
       "from": "helper:map-inspector",
-      "to": "helper:map-inspector-summary",
+      "to": "helper:map-inspector-fields",
       "type": "uses-helper"
     },
     {
@@ -34076,16 +33980,6 @@
       "type": "uses-helper"
     },
     {
-      "from": "helper:map-inspector-summary",
-      "to": "helper:gov-labels",
-      "type": "uses-helper"
-    },
-    {
-      "from": "helper:map-inspector-summary",
-      "to": "helper:map-contract",
-      "type": "uses-helper"
-    },
-    {
       "from": "helper:draft-version",
       "to": "helper:action-utils",
       "type": "uses-helper"
@@ -34158,6 +34052,11 @@
     {
       "from": "helper:gov-structured",
       "to": "helper:gov-json-draft",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:map-inspector-fields",
+      "to": "helper:map-contract",
       "type": "uses-helper"
     },
     {
@@ -42896,6 +42795,16 @@
       "type": "instance-of"
     },
     {
+      "from": "node:workspaces-projects/project-graph-stage-row",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspaces-projects/project-graph-canvas",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
       "from": "node:workspaces-projects/project-graph-map-3d",
       "to": "part:graphics:graph-map-3d",
       "type": "instance-of"
@@ -42987,30 +42896,15 @@
       "label": "label"
     },
     {
-      "from": "node:workspaces-projects/project-map-stats-footer",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspaces-projects/project-map-stats-footer",
-      "to": "derive:project-map-view",
-      "type": "reads",
-      "label": "text"
-    },
-    {
-      "from": "node:workspaces-projects/project-side-column",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspaces-projects/project-graph-inspector-wrap",
+      "from": "node:workspaces-projects/project-graph-inspector",
       "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
       "from": "node:workspaces-projects/project-graph-inspector",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
+      "to": "derive:project-map-view",
+      "type": "reads",
+      "label": "when"
     },
     {
       "from": "node:workspaces-projects/project-graph-inspector-head",
@@ -43378,102 +43272,37 @@
       "type": "instance-of"
     },
     {
-      "from": "node:workspaces-projects/project-graph-inspector-used-by",
+      "from": "node:workspaces-projects/project-graph-foot",
       "to": "part:shadcn:stack",
       "type": "instance-of"
     },
     {
-      "from": "node:workspaces-projects/project-graph-inspector-used-by",
+      "from": "node:workspaces-projects/project-map-stats-footer",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspaces-projects/project-map-stats-footer",
+      "to": "derive:project-map-view",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:workspaces-projects/project-graph-select-hint",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:workspaces-projects/project-graph-select-hint",
       "to": "derive:project-map-view",
       "type": "reads",
       "label": "when"
     },
     {
-      "from": "node:workspaces-projects/project-graph-inspector-used-by-label",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspaces-projects/project-graph-inspector-used-by-label",
+      "from": "node:workspaces-projects/project-graph-select-hint",
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "text"
-    },
-    {
-      "from": "node:workspaces-projects/project-graph-inspector-used-by-list",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspaces-projects/project-graph-inspector-used-by-list",
-      "to": "derive:project-map-view",
-      "type": "reads",
-      "label": "template.rows"
-    },
-    {
-      "from": "node:workspaces-projects/project-graph-inspector-used-by-item",
-      "to": "part:shadcn:button",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspaces-projects/project-graph-inspector-used-by-item",
-      "to": "effect:select-map-node",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:workspaces-projects/project-graph-inspector-used-by-item-mono",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspaces-projects/project-graph-inspector-used-by-item-label",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspaces-projects/project-graph-inspector-used-by-item-edge",
-      "to": "part:shadcn:text",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspaces-projects/project-graph-inspector-foot",
-      "to": "part:shadcn:stack",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspaces-projects/project-graph-inspector-point-agent",
-      "to": "part:shadcn:button",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspaces-projects/project-graph-inspector-point-agent",
-      "to": "effect:copy-address",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:workspaces-projects/project-graph-inspector-point-agent",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
-    },
-    {
-      "from": "node:workspaces-projects/project-graph-inspector-open-editor",
-      "to": "part:shadcn:button",
-      "type": "instance-of"
-    },
-    {
-      "from": "node:workspaces-projects/project-graph-inspector-open-editor",
-      "to": "effect:open-editor",
-      "type": "handled-by",
-      "label": "press"
-    },
-    {
-      "from": "node:workspaces-projects/project-graph-inspector-open-editor",
-      "to": "messages:console",
-      "type": "uses-i18n",
-      "label": "label"
     },
     {
       "from": "node:workspaces-projects/project-copy-dialog",
