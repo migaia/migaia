@@ -3,14 +3,15 @@
  * address, title and place in the source; long lists are cut and `omitted` says how many entries
  * are missing; a tried edit comes back as changed lines. `detail: 'full'` skips all of this.
  */
+import { MAX_TREE_NODES } from '@migaia/part-host'
 import { lineDiff } from './line-diff.ts'
 
 /** List entries a brief answer keeps per list unless the agent passes `limit`. */
 export const BRIEF_LIST_LIMIT = 20
 /** Project units per kind the brief overview names. */
 const OVERVIEW_LIMIT = 60
-/** Units a brief catalog or search page holds unless the agent passes `limit`. */
-export const BRIEF_PAGE_LIMIT = 25
+/** Units a brief catalog or search page holds, as many as a page tree may have nodes. */
+export const BRIEF_PAGE_LIMIT = MAX_TREE_NODES
 
 /** Plain answer object. */
 type IAnswer = Readonly<Record<string, unknown>>
@@ -73,8 +74,8 @@ function countBy<T>(items: readonly T[], groupOf: (item: T) => string): Record<s
   return counts
 }
 
-/** Page id of a node address (`node:<page>/<node>`). */
-function pageOfNode(key: string): string {
+/** Page id, or `fragment:<id>` / `layout:<id>`, of a node address (`node:<tree>/<node>`). */
+function treeOfNode(key: string): string {
   const path = key.slice(key.indexOf(':') + 1)
   return path.slice(0, path.lastIndexOf('/'))
 }
@@ -84,12 +85,15 @@ function kindOfKey(key: string): string {
   return key.slice(0, key.indexOf(':'))
 }
 
-/** Brief trace: effects and stores, then how many nodes react per page. */
+/**
+ * Brief trace: effects and stores, then which pages show a reaction and how many nodes react per
+ * tree.
+ */
 export function briefTrace(trace: IAnswer, limit: number): IAnswer {
   const nodes = trace.affectedNodes as readonly { readonly node: { readonly key: string } }[]
   return {
     ...briefFields(trace, limit),
-    affectedPages: countBy(nodes, (entry) => pageOfNode(entry.node.key))
+    affectedNodesIn: countBy(nodes, (entry) => treeOfNode(entry.node.key))
   }
 }
 
