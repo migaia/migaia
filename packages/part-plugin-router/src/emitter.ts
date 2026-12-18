@@ -457,8 +457,12 @@ export const routeLayerEmitter: ILayerEmitter = {
         }
         stepBody.push(emitNavigateStep(ctx, step))
       }
+      /** Handler statements. */
+      const body = stepBody.join('; ')
+      /** Parameter, marked unused when no step reads the event payload. */
+      const detailParam = /\bdetail\b/.test(body) ? 'detail?: unknown' : '_detail?: unknown'
       /** Async handler expression wrapped by any declared event modifiers. */
-      let handler = `async (detail?: unknown) => { ${stepBody.join('; ')} }`
+      let handler = `async (${detailParam}) => { ${body} }`
       for (const m of chain.modifiers ?? []) {
         /** Browser modifier helper function name. */
         const fnName = m.use === 'self' ? 'selfOnly' : m.use === 'key' ? 'keyFilter' : m.use
