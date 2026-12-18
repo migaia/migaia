@@ -61,5 +61,18 @@ describe('editor page address and session project', () => {
       statuses.push((await fetch(origin + path, { headers: { cookie } })).status)
 
     expect(statuses).toEqual([200, 200, 200, 404, 404, 404])
+
+    /** Status of a session read sent by an open page of `project`. */
+    const readFrom: number[] = []
+    for (const project of ['orders-admin', 'other-project'])
+      readFrom.push(
+        (
+          await fetch(`${origin}/api/session`, {
+            headers: { cookie, referer: `${origin}/t/acme/w/main/p/${project}/e?lang=zh` }
+          })
+        ).status
+      )
+    // A tab left open on another project must not read or write the one opened last.
+    expect(readFrom).toEqual([200, 404])
   })
 })
