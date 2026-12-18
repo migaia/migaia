@@ -150,6 +150,26 @@ describe('3D graph map framing in Chromium', () => {
     await expect.poll(() => distOf(mount, 'map-cell')).toBeGreaterThan(wide)
   })
 
+  it('redraws at the new size when the same update narrows the cell and frames again', async () => {
+    /** Cell of `width` pixels holding the map of the given kinds. */
+    const element = (width: number, kindFilters: readonly string[]): ReactElement =>
+      createElement(
+        'div',
+        { style: { width: `${width}px`, height: '360px' } },
+        createElement(GraphicsGraphMap3d, { graph: WIDE_GRAPH, kindFilters, testId: 'map-narrow' })
+      )
+    const mount = mountNode(element(720, ['page', 'store']))
+    act(() => {
+      mount.root.render(element(300, ['store']))
+    })
+    /** Width over height of the scene canvas's own pixels. */
+    const shape = (): number => {
+      const canvas = mount.container.querySelector('canvas')!
+      return canvas.width / canvas.height
+    }
+    await expect.poll(shape).toBeCloseTo(300 / 360, 2)
+  })
+
   it('keeps the zoom across a re-render with the same filters', async () => {
     /** Map element with a freshly built, equal filter list on every render. */
     const element = (): ReactElement =>

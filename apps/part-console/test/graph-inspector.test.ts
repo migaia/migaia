@@ -98,6 +98,19 @@ describe('project map inspector', () => {
     ]).toEqual([view('hasSelection'), { $not: view('hasSelection') }])
   })
 
+  it('names every kind of item that can be selected on the map in Chinese', () => {
+    expect(
+      ['slot', 'node', 'resource-op', 'error-code'].map(
+        (kind) =>
+          computeProjectMapView({
+            session: { locale: 'zh' },
+            ui: { selectedNodeId: 'x' },
+            catalog: { projectMap: { nodes: [{ id: 'x', kind, label: 'x' }], edges: [] } }
+          }).inspectorKindLabel
+      )
+    ).toEqual(['插槽', '页面节点', '数据操作', '错误码'])
+  })
+
   it('names the shown range in words and translates every link kind', () => {
     /** View with a page that contains a part. */
     const selected = computeProjectMapView({
