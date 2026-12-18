@@ -68,7 +68,7 @@
       "org": "acme",
       "project": "minimal-app",
       "title": "Minimal Part App",
-      "plugins": ["shadcn", "router", "router-react-router", "http-fetch"],
+      "plugins": ["shadcn", "router"],
       "router": "react-router",
       "http": "fetch"
     }

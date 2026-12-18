@@ -397,7 +397,13 @@ async function registerDemoPresets(
         defaultPlugins: spec.blocks?.partConfig?.plugins ?? ['shadcn', 'router']
       }
     )
-    if (res.status === 200 || res.status === 409) registered.push(spec.id)
+    // 409 is a preset of an earlier run; any other refusal means the shipped example is wrong.
+    if (res.status !== 200 && res.status !== 409)
+      throw createPartCliError(
+        PartCliErrorCode.syncRequestFailed,
+        PartCliText.syncRequestFailed(`POST presets (${spec.id})`, res.status)
+      )
+    registered.push(spec.id)
   }
   return registered
 }

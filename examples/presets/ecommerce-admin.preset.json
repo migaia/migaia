@@ -82,16 +82,10 @@
         "shell",
         "form-rhf",
         "chart-echarts",
-        "chart-recharts",
-        "chart-lightweight",
-        "chart-vega",
         "graphics",
         "motion",
-        "react-bits",
         "query-tanstack",
-        "query-ahooks",
-        "store-zustand",
-        "store-jotai"
+        "store-zustand"
       ],
       "router": "react-router",
       "http": "xhr"
