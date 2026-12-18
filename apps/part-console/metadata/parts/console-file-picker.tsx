@@ -34,7 +34,7 @@ export function ConsoleFilePicker(p: IFilePickerProps) {
   /** Whether the field shows an error. */
   const invalid = errorText !== ''
   return (
-    <div {...(p.attrs as object)} className={`mb-4 ${p.className ?? ''}`.trim()} style={p.style}>
+    <div {...(p.attrs as object)} className={p.className} style={p.style}>
       <TianshuFormField
         label={p.label ?? ''}
         help={p.help}

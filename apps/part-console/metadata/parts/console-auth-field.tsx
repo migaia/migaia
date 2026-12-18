@@ -49,7 +49,7 @@ export function ConsoleAuthField(p: IAuthFieldProps) {
     ...wrapperAttrs
   } = (p.attrs ?? {}) as Readonly<Record<string, unknown>>
   return (
-    <div {...wrapperAttrs} className={`mb-4 ${p.className ?? ''}`.trim()} style={p.style}>
+    <div {...wrapperAttrs} className={p.className} style={p.style}>
       <TianshuFormField
         label={p.label ?? ''}
         help={p.help}

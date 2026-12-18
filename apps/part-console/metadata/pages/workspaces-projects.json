@@ -1964,7 +1964,7 @@
                 "part": "shadcn:stack",
                 "className": "ts-dialog-b",
                 "props": {
-                  "gap": "0"
+                  "gap": "4"
                 },
                 "children": [
                   {

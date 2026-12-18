@@ -2493,7 +2493,7 @@ const Node_project_link_actions = memo(function Node_project_link_actions() {
 /** Node "project-link-local-dialog-body" · part shadcn:stack · pages/workspaces-projects.json */
 const Node_project_link_local_dialog_body = memo(function Node_project_link_local_dialog_body() {
   return (
-    <Part_shadcn_stack gap={'0'} className={'ts-dialog-b'}>
+    <Part_shadcn_stack gap={'4'} className={'ts-dialog-b'}>
       <Node_project_link_dir_field />
       <Node_project_link_meta_field />
       <Node_project_link_format_picker_label />
