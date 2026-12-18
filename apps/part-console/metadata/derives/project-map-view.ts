@@ -111,6 +111,7 @@ export function computeProjectMapView(stores: {
     inspectorTitle: inspector?.title,
     inspectorTitleMono: inspector?.titleMono === true,
     inspectorAddress: inspector?.address,
+    inspectorOpensInEditor: inspector?.opensInEditor === true,
     inspectorLocation: inspector?.location,
     inspectorDescription: inspector?.description,
     inspectorContractRows: inspector?.contractRows ?? [],

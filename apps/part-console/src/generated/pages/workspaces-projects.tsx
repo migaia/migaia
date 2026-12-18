@@ -880,6 +880,45 @@ const Node_project_graph_inspector_contract = memo(
   }
 )
 
+/** Node "project-graph-inspector-open-editor" · part shadcn:button · pages/workspaces-projects.json */
+const Node_project_graph_inspector_open_editor = memo(
+  function Node_project_graph_inspector_open_editor() {
+    const t = useT(i18n)
+    const mountedRef = useRef(true)
+    useEffect(() => {
+      mountedRef.current = true
+      return () => {
+        mountedRef.current = false
+      }
+    }, [])
+    const cond_0 = (useDerive_project_map_view() as any)?.['inspectorOpensInEditor']
+    const genRef_press = useRef(0)
+    const stepVal_0 = (useDerive_project_map_view() as any)?.['inspectorAddress']
+    const onPress = useCallback(
+      async (_detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_open_editor({ open: stepVal_0 })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [stepVal_0]
+    )
+    if (!cond_0) return null
+    return (
+      <Part_shadcn_button
+        variant={'secondary'}
+        label={t('console:map.openItemBtn')}
+        className={'ts-btn ts-btn-sm self-start shrink-0'}
+        onPress={onPress}
+      />
+    )
+  }
+)
+
 /** Node "project-graph-inspector-depth-label" · part shadcn:text · pages/workspaces-projects.json */
 const Node_project_graph_inspector_depth_label = memo(
   function Node_project_graph_inspector_depth_label() {
@@ -1335,6 +1374,7 @@ const Node_project_graph_inspector = memo(function Node_project_graph_inspector(
       <Node_project_graph_inspector_location />
       <Node_project_graph_inspector_description />
       <Node_project_graph_inspector_contract />
+      <Node_project_graph_inspector_open_editor />
       <Node_project_graph_inspector_depth_row />
       <Node_project_graph_inspector_incoming />
       <Node_project_graph_inspector_outgoing />

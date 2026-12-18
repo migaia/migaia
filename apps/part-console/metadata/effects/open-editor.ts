@@ -9,7 +9,12 @@ import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/err
 import { tConsole } from '../messages/console.ts'
 
 type ICtx = {
-  readonly detail?: { readonly project?: string; readonly mode?: 'local' | 'cloud' }
+  readonly detail?: {
+    readonly project?: string
+    readonly mode?: 'local' | 'cloud'
+    /** Address of the item the editor opens first. */
+    readonly open?: string
+  }
   readonly stores: { readonly session: IMutableStore; readonly catalog?: IMutableStore }
   readonly resources: {
     readonly catalog: {
@@ -51,6 +56,7 @@ export async function runOpenEditor(ctx: ICtx): Promise<void> {
   }
   const parsed = new URL(url, globalThis.location?.origin ?? 'http://127.0.0.1')
   parsed.searchParams.set('lang', locale)
+  if (ctx.detail?.open) parsed.searchParams.set('open', ctx.detail.open)
   if (ctx.detail?.mode === 'local') {
     const devSessions = ctx.stores.catalog?.get().devSessions as
       | { readonly mine?: { readonly origin?: string; readonly folderPath?: string } }

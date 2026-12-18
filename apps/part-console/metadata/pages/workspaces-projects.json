@@ -839,6 +839,36 @@
                         ]
                       },
                       {
+                        "id": "project-graph-inspector-open-editor",
+                        "part": "shadcn:button",
+                        "className": "ts-btn ts-btn-sm self-start shrink-0",
+                        "when": {
+                          "derive": "project-map-view",
+                          "select": "inspectorOpensInEditor"
+                        },
+                        "props": {
+                          "variant": "secondary",
+                          "label": {
+                            "$t": "console:map.openItemBtn"
+                          }
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "open-editor",
+                                "args": {
+                                  "open": {
+                                    "derive": "project-map-view",
+                                    "select": "inspectorAddress"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
                         "id": "project-graph-inspector-depth-row",
                         "part": "shadcn:stack",
                         "props": {

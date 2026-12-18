@@ -1,6 +1,7 @@
 /** Pure Obsidian-style selected-node inspector projector for `project-map-view`. */
 import {
   defineHelper,
+  editorTarget,
   normalizeUiLocale,
   resolvePartDisplayInfo,
   type ILocalizedText
@@ -51,11 +52,15 @@ export function buildMapInspector(
   )
   /** Source file and line; the contract's own path rows would repeat it. */
   const location = resolveNodeLocation(dn, matches)
+  /** Canonical address of the item. */
+  const address =
+    (matches && typeof dn.address === 'string' ? dn.address : node?.address) ?? selectedId
   return {
     kindLabel: govKindLabel(locale, rawKind),
     title: resolved.label,
     titleMono: !resolved.hasTitle,
-    address: (matches && typeof dn.address === 'string' ? dn.address : node?.address) ?? selectedId,
+    address,
+    opensInEditor: editorTarget(address) !== undefined,
     location,
     description: resolved.description || undefined,
     ...rels,
