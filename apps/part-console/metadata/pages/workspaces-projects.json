@@ -869,6 +869,10 @@
                         }
                       },
                       {
+                        "id": "project-graph-inspector-agent",
+                        "fragment": "agent-handoff"
+                      },
+                      {
                         "id": "project-graph-inspector-depth-row",
                         "part": "shadcn:stack",
                         "props": {

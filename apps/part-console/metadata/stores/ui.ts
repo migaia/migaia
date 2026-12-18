@@ -150,6 +150,22 @@ export const initialUi = {
   copiedAssetHash: '',
   selectedNodeId: '',
   hoveredNodeId: '',
+  /** Whether the map panel shows the hand-over to the agent. */
+  agentPanelOpen: false,
+  /** What the person asks the agent to do with the selected item. */
+  agentNote: '',
+  agentBusy: false,
+  /** Why the last hand-over was refused. */
+  agentError: '',
+  /** Address the agent is assigned to, and when; empty and 0 without an assignment. */
+  agentFocusAddress: '',
+  agentFocusTs: 0,
+  /** Feed position of the last agent call read. */
+  agentCursor: 0,
+  /** Agent calls since the hand-over (`IAgentCall`), newest first. */
+  agentActivity: [] as readonly unknown[],
+  /** Address an agent connects to. */
+  agentEndpoint: '',
   mapSearch: '',
   mapKindFilter: 'all',
   mapShowUnused: false,

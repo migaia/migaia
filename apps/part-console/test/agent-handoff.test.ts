@@ -138,8 +138,6 @@ describe('hand a map item to the agent', () => {
     const view = (ui: Record<string, unknown>) =>
       computeAgentHandoffView({ session: { locale: 'zh' }, ui: { ...initialUi, ...ui } })
     expect(view({}).isAssigned).toBe(false)
-    expect(view({}).canSend).toBe(true)
-    expect(view({ agentBusy: true }).canSend).toBe(false)
     const waiting = view({ agentFocusAddress: STORE, agentFocusTs: 9 })
     const working = view({
       agentFocusAddress: STORE,

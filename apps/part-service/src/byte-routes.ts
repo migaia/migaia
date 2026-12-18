@@ -387,12 +387,18 @@ export class ProjectBytes {
     })
   }
 
-  /** `GET …/agent/focus`: the focus a person pointed the project's agent at, or null. */
+  /**
+   * `GET …/agent/focus`: the focus a person pointed the project's agent at, or null, and the MCP
+   * address an agent connects to, on the origin this request reached.
+   */
   async #agentFocusRead(context: IByteContext): Promise<Response> {
     /** Project reference. */
     const ref = refOf(context)
     await this.#assertProjectActive(this.#options.store.kv, prefixOf(ref))
-    return jsonResponse({ focus: this.#presence.focus(ref) })
+    /** Address of this request. */
+    const url = new URL(context.request.url)
+    const endpoint = `${url.origin}${url.pathname.replace(/agent\/focus$/, 'mcp')}`
+    return jsonResponse({ focus: this.#presence.focus(ref), endpoint })
   }
 
   /**

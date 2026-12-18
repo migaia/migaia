@@ -1,0 +1,450 @@
+{
+  "id": "agent-handoff",
+  "root": {
+    "id": "agent-handoff-root",
+    "part": "shadcn:stack",
+    "className": "shrink-0",
+    "props": {
+      "gap": "3"
+    },
+    "children": [
+      {
+        "id": "agent-handoff-open",
+        "part": "shadcn:button",
+        "className": "ts-btn ts-btn-sm self-start",
+        "when": {
+          "$not": {
+            "derive": "agent-handoff-view",
+            "select": "isOpen"
+          }
+        },
+        "props": {
+          "variant": "secondary",
+          "label": {
+            "$t": "console:agent.openBtn"
+          }
+        },
+        "on": {
+          "press": {
+            "steps": [
+              {
+                "effect": "open-agent-handoff"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "agent-handoff-panel",
+        "part": "shadcn:stack",
+        "when": {
+          "derive": "agent-handoff-view",
+          "select": "isOpen"
+        },
+        "props": {
+          "gap": "3"
+        },
+        "data": {
+          "testid": "agent-handoff"
+        },
+        "children": [
+          {
+            "id": "agent-handoff-head",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "justify": "between",
+              "gap": "2"
+            },
+            "children": [
+              {
+                "id": "agent-handoff-title",
+                "part": "shadcn:text",
+                "className": "ts-label",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "console:agent.title"
+                  }
+                }
+              },
+              {
+                "id": "agent-handoff-close",
+                "part": "shadcn:button",
+                "className": "ts-btn ts-btn-sm ts-btn-ghost",
+                "props": {
+                  "variant": "ghost",
+                  "label": {
+                    "$t": "console:agent.closeBtn"
+                  }
+                },
+                "on": {
+                  "press": {
+                    "steps": [
+                      {
+                        "set": {
+                          "store": "ui",
+                          "select": "agentPanelOpen"
+                        },
+                        "value": false
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "agent-handoff-state",
+            "part": "shadcn:stack",
+            "when": {
+              "derive": "agent-handoff-view",
+              "select": "isAssigned"
+            },
+            "props": {
+              "gap": "2"
+            },
+            "aria": {
+              "live": "polite"
+            },
+            "children": [
+              {
+                "id": "agent-handoff-watch",
+                "part": "studio:remote-watch",
+                "props": {
+                  "intervalMs": 3000
+                },
+                "on": {
+                  "check": {
+                    "steps": [
+                      {
+                        "effect": "follow-agent"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "agent-handoff-assigned",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "row",
+                  "align": "center",
+                  "gap": "2"
+                },
+                "children": [
+                  {
+                    "id": "agent-handoff-assigned-label",
+                    "part": "shadcn:text",
+                    "className": "ts-tag shrink-0",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$t": "console:agent.assignedLabel"
+                      }
+                    }
+                  },
+                  {
+                    "id": "agent-handoff-assigned-address",
+                    "part": "shadcn:text",
+                    "className": "ts-mono break-all flex-1",
+                    "props": {
+                      "variant": "inherit"
+                    },
+                    "bind": {
+                      "text": {
+                        "derive": "agent-handoff-view",
+                        "select": "assignedAddress"
+                      }
+                    }
+                  },
+                  {
+                    "id": "agent-handoff-take-back",
+                    "part": "shadcn:button",
+                    "className": "ts-btn ts-btn-sm ts-btn-ghost",
+                    "props": {
+                      "variant": "ghost",
+                      "label": {
+                        "$t": "console:agent.takeBackBtn"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "hand-to-agent"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "agent-handoff-status",
+                "part": "shadcn:text",
+                "className": "text-[13px] ts-muted",
+                "props": {
+                  "variant": "inherit"
+                },
+                "bind": {
+                  "text": {
+                    "derive": "agent-handoff-view",
+                    "select": "statusText"
+                  }
+                }
+              },
+              {
+                "id": "agent-handoff-calls",
+                "part": "shadcn:stack",
+                "when": {
+                  "derive": "agent-handoff-view",
+                  "select": "hasActivity"
+                },
+                "className": "ts-kv",
+                "template": {
+                  "rows": {
+                    "derive": "agent-handoff-view",
+                    "select": "activityRows"
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "agent-handoff-call-action",
+                    "part": "shadcn:text",
+                    "className": "ts-muted",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "action"
+                      }
+                    }
+                  },
+                  {
+                    "id": "agent-handoff-call-target",
+                    "part": "shadcn:text",
+                    "className": "ts-mono truncate",
+                    "props": {
+                      "variant": "inherit",
+                      "text": {
+                        "$item": "target"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "agent-handoff-note-label",
+            "part": "shadcn:text",
+            "className": "ts-field-label",
+            "props": {
+              "text": {
+                "$t": "console:agent.noteLabel"
+              }
+            }
+          },
+          {
+            "id": "agent-handoff-note",
+            "part": "shadcn:textarea",
+            "props": {
+              "rows": 3,
+              "placeholder": {
+                "$t": "console:agent.notePlaceholder"
+              },
+              "testId": "agent-handoff-note"
+            },
+            "aria": {
+              "label": {
+                "$t": "console:agent.noteLabel"
+              }
+            },
+            "bind": {
+              "value": {
+                "store": "ui",
+                "select": "agentNote"
+              }
+            },
+            "on": {
+              "change": {
+                "steps": [
+                  {
+                    "set": {
+                      "store": "ui",
+                      "select": "agentNote"
+                    },
+                    "value": {
+                      "$event": true
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "agent-handoff-error",
+            "part": "shadcn:text",
+            "className": "text-[13px] text-destructive",
+            "when": {
+              "store": "ui",
+              "select": "agentError"
+            },
+            "aria": {
+              "role": "alert"
+            },
+            "props": {
+              "variant": "inherit"
+            },
+            "bind": {
+              "text": {
+                "store": "ui",
+                "select": "agentError"
+              }
+            }
+          },
+          {
+            "id": "agent-handoff-send",
+            "part": "shadcn:button",
+            "className": "ts-btn ts-btn-sm ts-btn-primary self-start",
+            "props": {
+              "variant": "default",
+              "label": {
+                "$t": "console:agent.sendBtn"
+              }
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "effect": "hand-to-agent",
+                    "args": {
+                      "address": {
+                        "derive": "project-map-view",
+                        "select": "inspectorAddress"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "bind": {
+              "disabled": {
+                "store": "ui",
+                "select": "agentBusy"
+              }
+            }
+          },
+          {
+            "id": "agent-handoff-connect",
+            "part": "shadcn:stack",
+            "when": {
+              "derive": "agent-handoff-view",
+              "select": "hasEndpoint"
+            },
+            "props": {
+              "gap": "2"
+            },
+            "children": [
+              {
+                "id": "agent-handoff-connect-title",
+                "part": "shadcn:text",
+                "className": "ts-label",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "console:agent.connectTitle"
+                  }
+                }
+              },
+              {
+                "id": "agent-handoff-connect-hint",
+                "part": "shadcn:text",
+                "className": "text-[13px] ts-muted",
+                "props": {
+                  "variant": "inherit",
+                  "text": {
+                    "$t": "console:agent.connectHint"
+                  }
+                }
+              },
+              {
+                "id": "agent-handoff-connect-command",
+                "part": "shadcn:text",
+                "className": "ts-mono break-all",
+                "props": {
+                  "variant": "inherit"
+                },
+                "bind": {
+                  "text": {
+                    "derive": "agent-handoff-view",
+                    "select": "connectCommand"
+                  }
+                }
+              },
+              {
+                "id": "agent-handoff-connect-actions",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "row",
+                  "gap": "2"
+                },
+                "children": [
+                  {
+                    "id": "agent-handoff-copy",
+                    "part": "shadcn:button",
+                    "className": "ts-btn ts-btn-sm",
+                    "props": {
+                      "variant": "secondary",
+                      "label": {
+                        "$t": "console:agent.copyCommand"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "copy-text",
+                            "args": {
+                              "value": {
+                                "derive": "agent-handoff-view",
+                                "select": "connectCommand"
+                              },
+                              "notice": "agent.commandCopied"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": "agent-handoff-token",
+                    "part": "shadcn:button",
+                    "className": "ts-btn ts-btn-sm ts-btn-ghost",
+                    "props": {
+                      "variant": "ghost",
+                      "label": {
+                        "$t": "console:agent.tokenLink"
+                      }
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "navigate": "/me"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

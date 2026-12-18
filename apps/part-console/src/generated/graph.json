@@ -31,7 +31,7 @@
       "path": "stores/ui.ts",
       "loc": {
         "file": "apps/part-console/metadata/stores/ui.ts",
-        "line": 203,
+        "line": 219,
         "column": 16
       },
       "origin": "project"
@@ -190,6 +190,19 @@
       },
       "origin": "project",
       "material": "computeWorkspaceCreateView"
+    },
+    {
+      "key": "derive:agent-handoff-view",
+      "kind": "derive",
+      "id": "agent-handoff-view",
+      "path": "derives/agent-handoff-view.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/derives/agent-handoff-view.ts",
+        "line": 21,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "computeAgentHandoffView"
     },
     {
       "key": "derive:shell-view",
@@ -458,7 +471,7 @@
       "path": "resources/catalog.ts",
       "loc": {
         "file": "apps/part-console/metadata/resources/catalog.ts",
-        "line": 884,
+        "line": 924,
         "column": 16
       },
       "origin": "project"
@@ -676,6 +689,33 @@
       "id": "catalog#upload",
       "path": "resources/catalog.ts",
       "material": "uploadAssetFile",
+      "origin": "project",
+      "opKind": "write"
+    },
+    {
+      "key": "resource:catalog#agentFocus",
+      "kind": "resource-op",
+      "id": "catalog#agentFocus",
+      "path": "resources/catalog.ts",
+      "material": "fetchAgentFocus",
+      "origin": "project",
+      "opKind": "write"
+    },
+    {
+      "key": "resource:catalog#pointAgent",
+      "kind": "resource-op",
+      "id": "catalog#pointAgent",
+      "path": "resources/catalog.ts",
+      "material": "pointProjectAgent",
+      "origin": "project",
+      "opKind": "write"
+    },
+    {
+      "key": "resource:catalog#agentActivity",
+      "kind": "resource-op",
+      "id": "catalog#agentActivity",
+      "path": "resources/catalog.ts",
+      "material": "fetchAgentActivity",
       "origin": "project",
       "opKind": "write"
     },
@@ -904,6 +944,19 @@
       },
       "origin": "project",
       "material": "runProjectRestore"
+    },
+    {
+      "key": "effect:follow-agent",
+      "kind": "effect",
+      "id": "follow-agent",
+      "path": "effects/follow-agent.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/effects/follow-agent.ts",
+        "line": 24,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "runFollowAgent"
     },
     {
       "key": "effect:open-palette",
@@ -1465,6 +1518,19 @@
       "material": "runSelectMapNode"
     },
     {
+      "key": "effect:open-agent-handoff",
+      "kind": "effect",
+      "id": "open-agent-handoff",
+      "path": "effects/open-agent-handoff.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/effects/open-agent-handoff.ts",
+        "line": 21,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "runOpenAgentHandoff"
+    },
+    {
       "key": "effect:set-sync-decision",
       "kind": "effect",
       "id": "set-sync-decision",
@@ -1699,6 +1765,19 @@
       "material": "runConfirmSyncGovernance"
     },
     {
+      "key": "effect:hand-to-agent",
+      "kind": "effect",
+      "id": "hand-to-agent",
+      "path": "effects/hand-to-agent.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/effects/hand-to-agent.ts",
+        "line": 24,
+        "column": 8
+      },
+      "origin": "project",
+      "material": "runHandToAgent"
+    },
+    {
       "key": "effect:auth-accept-invite",
       "kind": "effect",
       "id": "auth-accept-invite",
@@ -1841,6 +1920,30 @@
       "origin": "project"
     },
     {
+      "key": "model:agent-activity-result",
+      "kind": "model",
+      "id": "agent-activity-result",
+      "path": "models/agent-activity-result.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/models/agent-activity-result.ts",
+        "line": 4,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "model:agent-focus-result",
+      "kind": "model",
+      "id": "agent-focus-result",
+      "path": "models/agent-focus-result.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/models/agent-focus-result.ts",
+        "line": 4,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
       "key": "model:catalog-scope-query",
       "kind": "model",
       "id": "catalog-scope-query",
@@ -1859,6 +1962,18 @@
       "path": "models/new-project-submit.ts",
       "loc": {
         "file": "apps/part-console/metadata/models/new-project-submit.ts",
+        "line": 4,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "model:agent-activity-query",
+      "kind": "model",
+      "id": "agent-activity-query",
+      "path": "models/agent-activity-query.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/models/agent-activity-query.ts",
         "line": 4,
         "column": 16
       },
@@ -1979,6 +2094,18 @@
       "path": "models/catalog-draft-version-result.ts",
       "loc": {
         "file": "apps/part-console/metadata/models/catalog-draft-version-result.ts",
+        "line": 4,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "model:agent-focus-input",
+      "kind": "model",
+      "id": "agent-focus-input",
+      "path": "models/agent-focus-input.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/models/agent-focus-input.ts",
         "line": 4,
         "column": 16
       },
@@ -2784,6 +2911,18 @@
       "loc": {
         "file": "apps/part-console/metadata/helpers/shell-parse.ts",
         "line": 88,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:agent-handoff",
+      "kind": "helper",
+      "id": "agent-handoff",
+      "path": "helpers/agent-handoff.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/helpers/agent-handoff.ts",
+        "line": 30,
         "column": 16
       },
       "origin": "project"
@@ -9283,6 +9422,342 @@
       "material": "RemoteWatch",
       "propSpec": {
         "intervalMs": "number"
+      }
+    },
+    {
+      "key": "fragment:agent-handoff",
+      "kind": "fragment",
+      "id": "agent-handoff",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 1,
+        "pointer": "/"
+      },
+      "origin": "project"
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-root",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-root",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 3,
+        "column": 3,
+        "pointer": "/root"
+      }
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-open",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-open",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 11,
+        "column": 7,
+        "pointer": "/root/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-panel",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-panel",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 37,
+        "column": 7,
+        "pointer": "/root/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-head",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-head",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 51,
+        "column": 11,
+        "pointer": "/root/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-title",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-title",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 61,
+        "column": 15,
+        "pointer": "/root/children/1/children/0/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-close",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-close",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 72,
+        "column": 15,
+        "pointer": "/root/children/1/children/0/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-state",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-state",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 98,
+        "column": 11,
+        "pointer": "/root/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-watch",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-watch",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 112,
+        "column": 15,
+        "pointer": "/root/children/1/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-assigned",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-assigned",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 128,
+        "column": 15,
+        "pointer": "/root/children/1/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-assigned-label",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-assigned-label",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 137,
+        "column": 19,
+        "pointer": "/root/children/1/children/1/children/1/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-assigned-address",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-assigned-address",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 148,
+        "column": 19,
+        "pointer": "/root/children/1/children/1/children/1/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-take-back",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-take-back",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 162,
+        "column": 19,
+        "pointer": "/root/children/1/children/1/children/1/children/2"
+      }
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-status",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-status",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 184,
+        "column": 15,
+        "pointer": "/root/children/1/children/1/children/2"
+      }
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-calls",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-calls",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 198,
+        "column": 15,
+        "pointer": "/root/children/1/children/1/children/3"
+      }
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-call-action",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-call-action",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 214,
+        "column": 19,
+        "pointer": "/root/children/1/children/1/children/3/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-call-target",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-call-target",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 225,
+        "column": 19,
+        "pointer": "/root/children/1/children/1/children/3/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-note-label",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-note-label",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 240,
+        "column": 11,
+        "pointer": "/root/children/1/children/2"
+      }
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-note",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-note",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 250,
+        "column": 11,
+        "pointer": "/root/children/1/children/3"
+      }
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-error",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-error",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 287,
+        "column": 11,
+        "pointer": "/root/children/1/children/4"
+      }
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-send",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-send",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 308,
+        "column": 11,
+        "pointer": "/root/children/1/children/5"
+      }
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-connect",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-connect",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 340,
+        "column": 11,
+        "pointer": "/root/children/1/children/6"
+      }
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-connect-title",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-connect-title",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 351,
+        "column": 15,
+        "pointer": "/root/children/1/children/6/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-connect-hint",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-connect-hint",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 362,
+        "column": 15,
+        "pointer": "/root/children/1/children/6/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-connect-command",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-connect-command",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 373,
+        "column": 15,
+        "pointer": "/root/children/1/children/6/children/2"
+      }
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-connect-actions",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-connect-actions",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 387,
+        "column": 15,
+        "pointer": "/root/children/1/children/6/children/3"
+      }
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-copy",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-copy",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 395,
+        "column": 19,
+        "pointer": "/root/children/1/children/6/children/3/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:agent-handoff/agent-handoff-token",
+      "kind": "node",
+      "id": "fragment:agent-handoff/agent-handoff-token",
+      "path": "fragments/agent-handoff.json",
+      "loc": {
+        "file": "fragments/agent-handoff.json",
+        "line": 422,
+        "column": 19,
+        "pointer": "/root/children/1/children/6/children/3/children/1"
       }
     },
     {
@@ -19692,9 +20167,9 @@
       }
     },
     {
-      "key": "node:workspaces-projects/project-graph-inspector-depth-row",
+      "key": "node:workspaces-projects/project-graph-inspector-agent",
       "kind": "node",
-      "id": "workspaces-projects/project-graph-inspector-depth-row",
+      "id": "workspaces-projects/project-graph-inspector-agent",
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
@@ -19704,15 +20179,27 @@
       }
     },
     {
+      "key": "node:workspaces-projects/project-graph-inspector-depth-row",
+      "kind": "node",
+      "id": "workspaces-projects/project-graph-inspector-depth-row",
+      "path": "pages/workspaces-projects.json",
+      "loc": {
+        "file": "apps/part-console/metadata/pages/workspaces-projects.json",
+        "line": 875,
+        "column": 23,
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/7"
+      }
+    },
+    {
       "key": "node:workspaces-projects/project-graph-inspector-depth-label",
       "kind": "node",
       "id": "workspaces-projects/project-graph-inspector-depth-label",
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 881,
+        "line": 885,
         "column": 27,
-        "pointer": "/root/children/2/children/1/children/0/children/1/children/6/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/7/children/0"
       }
     },
     {
@@ -19722,9 +20209,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 892,
+        "line": 896,
         "column": 27,
-        "pointer": "/root/children/2/children/1/children/0/children/1/children/6/children/1"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/7/children/1"
       }
     },
     {
@@ -19734,9 +20221,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 916,
+        "line": 920,
         "column": 31,
-        "pointer": "/root/children/2/children/1/children/0/children/1/children/6/children/1/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/7/children/1/children/0"
       }
     },
     {
@@ -19746,9 +20233,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 926,
+        "line": 930,
         "column": 31,
-        "pointer": "/root/children/2/children/1/children/0/children/1/children/6/children/1/children/1"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/7/children/1/children/1"
       }
     },
     {
@@ -19758,9 +20245,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 937,
+        "line": 941,
         "column": 35,
-        "pointer": "/root/children/2/children/1/children/0/children/1/children/6/children/1/children/1/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/7/children/1/children/1/children/0"
       }
     },
     {
@@ -19770,9 +20257,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 958,
+        "line": 962,
         "column": 23,
-        "pointer": "/root/children/2/children/1/children/0/children/1/children/7"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/8"
       }
     },
     {
@@ -19782,9 +20269,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 969,
+        "line": 973,
         "column": 27,
-        "pointer": "/root/children/2/children/1/children/0/children/1/children/7/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/8/children/0"
       }
     },
     {
@@ -19794,9 +20281,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 980,
+        "line": 984,
         "column": 27,
-        "pointer": "/root/children/2/children/1/children/0/children/1/children/7/children/1"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/8/children/1"
       }
     },
     {
@@ -19806,9 +20293,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 994,
+        "line": 998,
         "column": 31,
-        "pointer": "/root/children/2/children/1/children/0/children/1/children/7/children/1/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/8/children/1/children/0"
       }
     },
     {
@@ -19818,9 +20305,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1016,
+        "line": 1020,
         "column": 35,
-        "pointer": "/root/children/2/children/1/children/0/children/1/children/7/children/1/children/0/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/8/children/1/children/0/children/0"
       }
     },
     {
@@ -19830,9 +20317,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1030,
+        "line": 1034,
         "column": 35,
-        "pointer": "/root/children/2/children/1/children/0/children/1/children/7/children/1/children/0/children/1"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/8/children/1/children/0/children/1"
       }
     },
     {
@@ -19842,9 +20329,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1046,
+        "line": 1050,
         "column": 35,
-        "pointer": "/root/children/2/children/1/children/0/children/1/children/7/children/1/children/0/children/2"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/8/children/1/children/0/children/2"
       }
     },
     {
@@ -19854,9 +20341,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1063,
+        "line": 1067,
         "column": 23,
-        "pointer": "/root/children/2/children/1/children/0/children/1/children/8"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/9"
       }
     },
     {
@@ -19866,9 +20353,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1074,
+        "line": 1078,
         "column": 27,
-        "pointer": "/root/children/2/children/1/children/0/children/1/children/8/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/9/children/0"
       }
     },
     {
@@ -19878,9 +20365,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1085,
+        "line": 1089,
         "column": 27,
-        "pointer": "/root/children/2/children/1/children/0/children/1/children/8/children/1"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/9/children/1"
       }
     },
     {
@@ -19890,9 +20377,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1099,
+        "line": 1103,
         "column": 31,
-        "pointer": "/root/children/2/children/1/children/0/children/1/children/8/children/1/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/9/children/1/children/0"
       }
     },
     {
@@ -19902,9 +20389,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1121,
+        "line": 1125,
         "column": 35,
-        "pointer": "/root/children/2/children/1/children/0/children/1/children/8/children/1/children/0/children/0"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/9/children/1/children/0/children/0"
       }
     },
     {
@@ -19914,9 +20401,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1135,
+        "line": 1139,
         "column": 35,
-        "pointer": "/root/children/2/children/1/children/0/children/1/children/8/children/1/children/0/children/1"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/9/children/1/children/0/children/1"
       }
     },
     {
@@ -19926,9 +20413,9 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1151,
+        "line": 1155,
         "column": 35,
-        "pointer": "/root/children/2/children/1/children/0/children/1/children/8/children/1/children/0/children/2"
+        "pointer": "/root/children/2/children/1/children/0/children/1/children/9/children/1/children/0/children/2"
       }
     },
     {
@@ -19938,7 +20425,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1179,
+        "line": 1183,
         "column": 15,
         "pointer": "/root/children/2/children/1/children/1"
       }
@@ -19950,7 +20437,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1190,
+        "line": 1194,
         "column": 19,
         "pointer": "/root/children/2/children/1/children/1/children/0"
       }
@@ -19962,7 +20449,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1204,
+        "line": 1208,
         "column": 19,
         "pointer": "/root/children/2/children/1/children/1/children/1"
       }
@@ -19974,7 +20461,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1227,
+        "line": 1231,
         "column": 7,
         "pointer": "/root/children/3"
       }
@@ -19986,7 +20473,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1249,
+        "line": 1253,
         "column": 11,
         "pointer": "/root/children/3/children/0"
       }
@@ -19998,7 +20485,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1254,
+        "line": 1258,
         "column": 15,
         "pointer": "/root/children/3/children/0/children/0"
       }
@@ -20010,7 +20497,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1259,
+        "line": 1263,
         "column": 19,
         "pointer": "/root/children/3/children/0/children/0/children/0"
       }
@@ -20022,7 +20509,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1268,
+        "line": 1272,
         "column": 19,
         "pointer": "/root/children/3/children/0/children/0/children/1"
       }
@@ -20034,7 +20521,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1279,
+        "line": 1283,
         "column": 15,
         "pointer": "/root/children/3/children/0/children/1"
       }
@@ -20046,7 +20533,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1287,
+        "line": 1291,
         "column": 19,
         "pointer": "/root/children/3/children/0/children/1/children/0"
       }
@@ -20058,7 +20545,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1310,
+        "line": 1314,
         "column": 23,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/0"
       }
@@ -20070,7 +20557,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1320,
+        "line": 1324,
         "column": 23,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/1"
       }
@@ -20082,7 +20569,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1356,
+        "line": 1360,
         "column": 27,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/1/children/0"
       }
@@ -20094,7 +20581,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1366,
+        "line": 1370,
         "column": 27,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/1/children/1"
       }
@@ -20106,7 +20593,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1377,
+        "line": 1381,
         "column": 31,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/1/children/1/children/0"
       }
@@ -20118,7 +20605,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1396,
+        "line": 1400,
         "column": 23,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/2"
       }
@@ -20130,7 +20617,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1406,
+        "line": 1410,
         "column": 23,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/3"
       }
@@ -20142,7 +20629,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1444,
+        "line": 1448,
         "column": 27,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/0"
       }
@@ -20154,7 +20641,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1454,
+        "line": 1458,
         "column": 27,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/1"
       }
@@ -20166,7 +20653,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1465,
+        "line": 1469,
         "column": 31,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/3/children/1/children/0"
       }
@@ -20178,7 +20665,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1484,
+        "line": 1488,
         "column": 23,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/4"
       }
@@ -20190,7 +20677,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1502,
+        "line": 1506,
         "column": 23,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/5"
       }
@@ -20202,7 +20689,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1546,
+        "line": 1550,
         "column": 23,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/6"
       }
@@ -20214,7 +20701,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1598,
+        "line": 1602,
         "column": 23,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/7"
       }
@@ -20226,7 +20713,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1615,
+        "line": 1619,
         "column": 27,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/7/children/0"
       }
@@ -20238,7 +20725,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1625,
+        "line": 1629,
         "column": 27,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/7/children/1"
       }
@@ -20250,7 +20737,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1640,
+        "line": 1644,
         "column": 23,
         "pointer": "/root/children/3/children/0/children/1/children/0/children/8"
       }
@@ -20262,7 +20749,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1677,
+        "line": 1681,
         "column": 7,
         "pointer": "/root/children/4"
       }
@@ -20274,7 +20761,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1699,
+        "line": 1703,
         "column": 11,
         "pointer": "/root/children/4/children/0"
       }
@@ -20286,7 +20773,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1704,
+        "line": 1708,
         "column": 15,
         "pointer": "/root/children/4/children/0/children/0"
       }
@@ -20298,7 +20785,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1709,
+        "line": 1713,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/0/children/0"
       }
@@ -20310,7 +20797,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1718,
+        "line": 1722,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/0/children/1"
       }
@@ -20322,7 +20809,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1729,
+        "line": 1733,
         "column": 15,
         "pointer": "/root/children/4/children/0/children/1"
       }
@@ -20334,7 +20821,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1737,
+        "line": 1741,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/1/children/0"
       }
@@ -20346,7 +20833,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1771,
+        "line": 1775,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/1/children/1"
       }
@@ -20358,7 +20845,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1805,
+        "line": 1809,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/1/children/2"
       }
@@ -20370,7 +20857,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1815,
+        "line": 1819,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/1/children/3"
       }
@@ -20382,7 +20869,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1856,
+        "line": 1860,
         "column": 23,
         "pointer": "/root/children/4/children/0/children/1/children/3/children/0"
       }
@@ -20394,7 +20881,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1869,
+        "line": 1873,
         "column": 27,
         "pointer": "/root/children/4/children/0/children/1/children/3/children/0/children/0"
       }
@@ -20406,7 +20893,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1885,
+        "line": 1889,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/1/children/4"
       }
@@ -20418,7 +20905,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1895,
+        "line": 1899,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/1/children/5"
       }
@@ -20430,7 +20917,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1913,
+        "line": 1917,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/1/children/6"
       }
@@ -20442,7 +20929,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1927,
+        "line": 1931,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/1/children/7"
       }
@@ -20454,7 +20941,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1937,
+        "line": 1941,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/1/children/8"
       }
@@ -20466,7 +20953,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1951,
+        "line": 1955,
         "column": 19,
         "pointer": "/root/children/4/children/0/children/1/children/9"
       }
@@ -20478,7 +20965,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1959,
+        "line": 1963,
         "column": 23,
         "pointer": "/root/children/4/children/0/children/1/children/9/children/0"
       }
@@ -20490,7 +20977,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 1985,
+        "line": 1989,
         "column": 23,
         "pointer": "/root/children/4/children/0/children/1/children/9/children/1"
       }
@@ -20502,7 +20989,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2029,
+        "line": 2033,
         "column": 7,
         "pointer": "/root/children/5"
       }
@@ -20514,7 +21001,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2051,
+        "line": 2055,
         "column": 11,
         "pointer": "/root/children/5/children/0"
       }
@@ -20526,7 +21013,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2056,
+        "line": 2060,
         "column": 15,
         "pointer": "/root/children/5/children/0/children/0"
       }
@@ -20538,7 +21025,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2061,
+        "line": 2065,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/0/children/0"
       }
@@ -20550,7 +21037,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2070,
+        "line": 2074,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/0/children/1"
       }
@@ -20562,7 +21049,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2081,
+        "line": 2085,
         "column": 15,
         "pointer": "/root/children/5/children/0/children/1"
       }
@@ -20574,7 +21061,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2089,
+        "line": 2093,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/1/children/0"
       }
@@ -20586,7 +21073,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2104,
+        "line": 2108,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/1/children/1"
       }
@@ -20598,7 +21085,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2118,
+        "line": 2122,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0"
       }
@@ -20610,7 +21097,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2128,
+        "line": 2132,
         "column": 27,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/0"
       }
@@ -20622,7 +21109,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2138,
+        "line": 2142,
         "column": 27,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/1"
       }
@@ -20634,7 +21121,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2146,
+        "line": 2150,
         "column": 31,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/1/children/0"
       }
@@ -20646,7 +21133,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2176,
+        "line": 2180,
         "column": 31,
         "pointer": "/root/children/5/children/0/children/1/children/1/children/0/children/1/children/1"
       }
@@ -20658,7 +21145,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2212,
+        "line": 2216,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/1/children/2"
       }
@@ -20670,7 +21157,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2229,
+        "line": 2233,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/2/children/0"
       }
@@ -20682,7 +21169,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2239,
+        "line": 2243,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/2/children/1"
       }
@@ -20694,7 +21181,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2254,
+        "line": 2258,
         "column": 19,
         "pointer": "/root/children/5/children/0/children/1/children/3"
       }
@@ -20706,7 +21193,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2263,
+        "line": 2267,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/3/children/0"
       }
@@ -20718,7 +21205,7 @@
       "path": "pages/workspaces-projects.json",
       "loc": {
         "file": "apps/part-console/metadata/pages/workspaces-projects.json",
-        "line": 2285,
+        "line": 2289,
         "column": 23,
         "pointer": "/root/children/5/children/0/children/1/children/3/children/1"
       }
@@ -30816,6 +31303,21 @@
       "type": "uses-helper"
     },
     {
+      "from": "derive:agent-handoff-view",
+      "to": "store:session",
+      "type": "reads"
+    },
+    {
+      "from": "derive:agent-handoff-view",
+      "to": "store:ui",
+      "type": "reads"
+    },
+    {
+      "from": "derive:agent-handoff-view",
+      "to": "helper:preferences",
+      "type": "uses-helper"
+    },
+    {
       "from": "derive:shell-view",
       "to": "store:session",
       "type": "reads"
@@ -31496,6 +31998,24 @@
     },
     {
       "from": "resource:catalog",
+      "to": "resource:catalog#agentFocus",
+      "type": "has-operation",
+      "label": "agentFocus"
+    },
+    {
+      "from": "resource:catalog",
+      "to": "resource:catalog#pointAgent",
+      "type": "has-operation",
+      "label": "pointAgent"
+    },
+    {
+      "from": "resource:catalog",
+      "to": "resource:catalog#agentActivity",
+      "type": "has-operation",
+      "label": "agentActivity"
+    },
+    {
+      "from": "resource:catalog",
       "to": "resource:catalog#mutate",
       "type": "has-operation",
       "label": "mutate"
@@ -31974,6 +32494,31 @@
     {
       "from": "effect:project-restore",
       "to": "helper:project-shelf",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:follow-agent",
+      "to": "store:ui",
+      "type": "reads"
+    },
+    {
+      "from": "effect:follow-agent",
+      "to": "store:session",
+      "type": "reads"
+    },
+    {
+      "from": "effect:follow-agent",
+      "to": "store:ui",
+      "type": "writes"
+    },
+    {
+      "from": "effect:follow-agent",
+      "to": "resource:catalog",
+      "type": "calls"
+    },
+    {
+      "from": "effect:follow-agent",
+      "to": "helper:agent-handoff",
       "type": "uses-helper"
     },
     {
@@ -33072,6 +33617,26 @@
       "type": "writes"
     },
     {
+      "from": "effect:open-agent-handoff",
+      "to": "store:session",
+      "type": "reads"
+    },
+    {
+      "from": "effect:open-agent-handoff",
+      "to": "store:ui",
+      "type": "writes"
+    },
+    {
+      "from": "effect:open-agent-handoff",
+      "to": "resource:catalog",
+      "type": "calls"
+    },
+    {
+      "from": "effect:open-agent-handoff",
+      "to": "helper:agent-handoff",
+      "type": "uses-helper"
+    },
+    {
       "from": "effect:set-sync-decision",
       "to": "store:ui",
       "type": "reads"
@@ -33499,6 +34064,41 @@
     {
       "from": "effect:confirm-sync-governance",
       "to": "helper:dialog-send",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:hand-to-agent",
+      "to": "store:ui",
+      "type": "reads"
+    },
+    {
+      "from": "effect:hand-to-agent",
+      "to": "store:session",
+      "type": "reads"
+    },
+    {
+      "from": "effect:hand-to-agent",
+      "to": "store:ui",
+      "type": "writes"
+    },
+    {
+      "from": "effect:hand-to-agent",
+      "to": "resource:catalog",
+      "type": "calls"
+    },
+    {
+      "from": "effect:hand-to-agent",
+      "to": "helper:agent-handoff",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:hand-to-agent",
+      "to": "helper:error-messages",
+      "type": "uses-helper"
+    },
+    {
+      "from": "effect:hand-to-agent",
+      "to": "helper:preferences",
       "type": "uses-helper"
     },
     {
@@ -34132,6 +34732,11 @@
       "type": "uses-helper"
     },
     {
+      "from": "helper:agent-handoff",
+      "to": "helper:action-utils",
+      "type": "uses-helper"
+    },
+    {
       "from": "messages:console",
       "to": "helper:preferences",
       "type": "uses-helper"
@@ -34155,6 +34760,344 @@
       "from": "part:console-theme-preview",
       "to": "helper:theme-palette",
       "type": "uses-helper"
+    },
+    {
+      "from": "fragment:agent-handoff",
+      "to": "node:fragment:agent-handoff/agent-handoff-root",
+      "type": "contains"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-root",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-open",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-open",
+      "to": "derive:agent-handoff-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-open",
+      "to": "effect:open-agent-handoff",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-open",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-panel",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-panel",
+      "to": "derive:agent-handoff-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-head",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-title",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-title",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-close",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-close",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "press → agentPanelOpen"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-close",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-state",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-state",
+      "to": "derive:agent-handoff-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-watch",
+      "to": "part:studio:remote-watch",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-watch",
+      "to": "effect:follow-agent",
+      "type": "handled-by",
+      "label": "check"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-assigned",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-assigned-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-assigned-label",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-assigned-address",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-assigned-address",
+      "to": "derive:agent-handoff-view",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-take-back",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-take-back",
+      "to": "effect:hand-to-agent",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-take-back",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-status",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-status",
+      "to": "derive:agent-handoff-view",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-calls",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-calls",
+      "to": "derive:agent-handoff-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-calls",
+      "to": "derive:agent-handoff-view",
+      "type": "reads",
+      "label": "template.rows"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-call-action",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-call-target",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-note-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-note-label",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-note",
+      "to": "part:shadcn:textarea",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-note",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "value"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-note",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "aria-label"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-note",
+      "to": "store:ui",
+      "type": "writes",
+      "label": "change → agentNote"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-note",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "placeholder"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-error",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-error",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-error",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-send",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-send",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "disabled"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-send",
+      "to": "effect:hand-to-agent",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-send",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-connect",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-connect",
+      "to": "derive:agent-handoff-view",
+      "type": "reads",
+      "label": "when"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-connect-title",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-connect-title",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-connect-hint",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-connect-hint",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-connect-command",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-connect-command",
+      "to": "derive:agent-handoff-view",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-connect-actions",
+      "to": "part:shadcn:stack",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-copy",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-copy",
+      "to": "effect:copy-text",
+      "type": "handled-by",
+      "label": "press"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-copy",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-token",
+      "to": "part:shadcn:button",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:agent-handoff/agent-handoff-token",
+      "to": "messages:console",
+      "type": "uses-i18n",
+      "label": "label"
     },
     {
       "from": "fragment:governance-body",
@@ -43127,6 +44070,11 @@
       "to": "messages:console",
       "type": "uses-i18n",
       "label": "label"
+    },
+    {
+      "from": "node:workspaces-projects/project-graph-inspector-agent",
+      "to": "fragment:agent-handoff",
+      "type": "uses-fragment"
     },
     {
       "from": "node:workspaces-projects/project-graph-inspector-depth-row",

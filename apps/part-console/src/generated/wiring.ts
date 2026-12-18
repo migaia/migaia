@@ -44,6 +44,9 @@ import {
   fetchWorkspaceContents as op_catalog_workspaceContents,
   fetchDraftVersion as op_catalog_draftVersion,
   uploadAssetFile as op_catalog_upload,
+  fetchAgentFocus as op_catalog_agentFocus,
+  pointProjectAgent as op_catalog_pointAgent,
+  fetchAgentActivity as op_catalog_agentActivity,
   runCatalogMutation as op_catalog_mutate,
   runCatalogLogout as op_catalog_logout
 } from '../../metadata/resources/catalog.ts'
@@ -74,6 +77,7 @@ import { computeWorkspaceWizardView as compute_workspace_wizard_view } from '../
 import { computeNewProjectDraft as compute_new_project_draft } from '../../metadata/derives/new-project-draft.ts'
 import { computeShellNavView as compute_shell_nav_view } from '../../metadata/derives/shell-nav-view.ts'
 import { computeCommandPaletteView as compute_command_palette_view } from '../../metadata/derives/command-palette-view.ts'
+import { computeAgentHandoffView as compute_agent_handoff_view } from '../../metadata/derives/agent-handoff-view.ts'
 import { computeGovernanceView as compute_governance_view } from '../../metadata/derives/governance-view.ts'
 import { computeGovernanceEditorView as compute_governance_editor_view } from '../../metadata/derives/governance-editor-view.ts'
 import { computeConfirmView as compute_confirm_view } from '../../metadata/derives/confirm-view.ts'
@@ -148,6 +152,7 @@ import { runGovPreviewShip as effect_gov_preview_ship } from '../../metadata/eff
 import { runSetTheme as effect_set_theme } from '../../metadata/effects/set-theme.ts'
 import { runConfirmRun as effect_confirm_run } from '../../metadata/effects/confirm-run.ts'
 import { runGovConfirmShip as effect_gov_confirm_ship } from '../../metadata/effects/gov-confirm-ship.ts'
+import { runFollowAgent as effect_follow_agent } from '../../metadata/effects/follow-agent.ts'
 import { runOpenPalette as effect_open_palette } from '../../metadata/effects/open-palette.ts'
 import { runToggleRailDomain as effect_toggle_rail_domain } from '../../metadata/effects/toggle-rail-domain.ts'
 import { runGovSaveAsset as effect_gov_save_asset } from '../../metadata/effects/gov-save-asset.ts'
@@ -158,6 +163,7 @@ import { runCreatePreset as effect_create_preset } from '../../metadata/effects/
 import { runGovOpenEdit as effect_gov_open_edit } from '../../metadata/effects/gov-open-edit.ts'
 import { runToggleMenu as effect_toggle_menu } from '../../metadata/effects/toggle-menu.ts'
 import { runDismissToast as effect_dismiss_toast } from '../../metadata/effects/dismiss-toast.ts'
+import { runOpenAgentHandoff as effect_open_agent_handoff } from '../../metadata/effects/open-agent-handoff.ts'
 import { runToggleTenantMenu as effect_toggle_tenant_menu } from '../../metadata/effects/toggle-tenant-menu.ts'
 import { runToggleRail as effect_toggle_rail } from '../../metadata/effects/toggle-rail.ts'
 import { runGovOpenShip as effect_gov_open_ship } from '../../metadata/effects/gov-open-ship.ts'
@@ -165,6 +171,7 @@ import { runClosePalette as effect_close_palette } from '../../metadata/effects/
 import { runGovInspectDraft as effect_gov_inspect_draft } from '../../metadata/effects/gov-inspect-draft.ts'
 import { runGovEditStructuredText as effect_gov_edit_structured_text } from '../../metadata/effects/gov-edit-structured-text.ts'
 import { runNavigateProjectTab as effect_navigate_project_tab } from '../../metadata/effects/navigate-project-tab.ts'
+import { runHandToAgent as effect_hand_to_agent } from '../../metadata/effects/hand-to-agent.ts'
 import { runGovOpenPreview as effect_gov_open_preview } from '../../metadata/effects/gov-open-preview.ts'
 
 // stores
@@ -370,6 +377,90 @@ export const resource_catalog = {
     void read_catalog_assets.refetch()
     return result
   },
+  agentFocus: (args?: unknown) =>
+    runResourceWrite(
+      [
+        read_catalog_me,
+        read_catalog_workspaces,
+        read_catalog_deletedWorkspaces,
+        read_catalog_projects,
+        read_catalog_shelvedProjects,
+        read_catalog_members,
+        read_catalog_invites,
+        read_catalog_presets,
+        read_catalog_governance,
+        read_catalog_materials,
+        read_catalog_monorepoFiles,
+        read_catalog_builds,
+        read_catalog_outbox,
+        read_catalog_sessions,
+        read_catalog_personalTokens,
+        read_catalog_audit,
+        read_catalog_weekBuilds,
+        read_catalog_weekActivity,
+        read_catalog_projectMap,
+        read_catalog_assets,
+        read_catalog_history
+      ],
+      op_catalog_agentFocus,
+      args
+    ),
+  pointAgent: (args?: unknown) =>
+    runResourceWrite(
+      [
+        read_catalog_me,
+        read_catalog_workspaces,
+        read_catalog_deletedWorkspaces,
+        read_catalog_projects,
+        read_catalog_shelvedProjects,
+        read_catalog_members,
+        read_catalog_invites,
+        read_catalog_presets,
+        read_catalog_governance,
+        read_catalog_materials,
+        read_catalog_monorepoFiles,
+        read_catalog_builds,
+        read_catalog_outbox,
+        read_catalog_sessions,
+        read_catalog_personalTokens,
+        read_catalog_audit,
+        read_catalog_weekBuilds,
+        read_catalog_weekActivity,
+        read_catalog_projectMap,
+        read_catalog_assets,
+        read_catalog_history
+      ],
+      op_catalog_pointAgent,
+      args
+    ),
+  agentActivity: (args?: unknown) =>
+    runResourceWrite(
+      [
+        read_catalog_me,
+        read_catalog_workspaces,
+        read_catalog_deletedWorkspaces,
+        read_catalog_projects,
+        read_catalog_shelvedProjects,
+        read_catalog_members,
+        read_catalog_invites,
+        read_catalog_presets,
+        read_catalog_governance,
+        read_catalog_materials,
+        read_catalog_monorepoFiles,
+        read_catalog_builds,
+        read_catalog_outbox,
+        read_catalog_sessions,
+        read_catalog_personalTokens,
+        read_catalog_audit,
+        read_catalog_weekBuilds,
+        read_catalog_weekActivity,
+        read_catalog_projectMap,
+        read_catalog_assets,
+        read_catalog_history
+      ],
+      op_catalog_agentActivity,
+      args
+    ),
   mutate: async (args?: unknown) => {
     const result = await runResourceWrite(
       [
@@ -976,6 +1067,22 @@ export function useDerive_command_palette_view(params?: Readonly<Record<string, 
     [read_session, read_ui, read_catalog, params]
   )
 }
+const sharedDerive_agent_handoff_view = new SharedDeriveResult()
+export function useDerive_agent_handoff_view(params?: Readonly<Record<string, unknown>>) {
+  const read_session = useSelect(store_session, selectIdentity)
+  const read_ui = useSelect(store_ui, selectIdentity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_agent_handoff_view.read(
+            [read_session, read_ui],
+            { session: read_session, ui: read_ui },
+            compute_agent_handoff_view as any
+          )
+        : (compute_agent_handoff_view as any)({ session: read_session, ui: read_ui }, params),
+    [read_session, read_ui, params]
+  )
+}
 const sharedDerive_governance_view = new SharedDeriveResult()
 export function useDerive_governance_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
@@ -1237,6 +1344,38 @@ export function createForm_console_action_input<
     ...options
   } as any)
 }
+export const model_agent_activity_result = {
+  kind: 'model',
+  fields: {
+    cursor: { type: 'number', label: 'Cursor to ask from next', required: true },
+    items: { type: 'array', label: 'Agent calls after the asked cursor', required: true }
+  }
+} as const
+export const modelOptions_agent_activity_result = {} as const
+export function createForm_agent_activity_result<
+  T extends Readonly<Record<string, unknown>> = Record<string, unknown>
+>(options?: Record<string, unknown>): FormRuntime<T> {
+  return new FormRuntime<T>('agent-activity-result', model_agent_activity_result, {
+    ...modelOptions_agent_activity_result,
+    ...options
+  } as any)
+}
+export const model_agent_focus_result = {
+  kind: 'model',
+  fields: {
+    focus: { type: 'object', label: 'Current assignment, or null' },
+    endpoint: { type: 'string', label: 'Address an agent connects to' }
+  }
+} as const
+export const modelOptions_agent_focus_result = {} as const
+export function createForm_agent_focus_result<
+  T extends Readonly<Record<string, unknown>> = Record<string, unknown>
+>(options?: Record<string, unknown>): FormRuntime<T> {
+  return new FormRuntime<T>('agent-focus-result', model_agent_focus_result, {
+    ...modelOptions_agent_focus_result,
+    ...options
+  } as any)
+}
 export const model_catalog_scope_query = {
   kind: 'model',
   fields: {
@@ -1264,6 +1403,24 @@ export function createForm_new_project_submit<
 >(options?: Record<string, unknown>): FormRuntime<T> {
   return new FormRuntime<T>('new-project-submit', model_new_project_submit, {
     ...modelOptions_new_project_submit,
+    ...options
+  } as any)
+}
+export const model_agent_activity_query = {
+  kind: 'model',
+  fields: {
+    tenant: { type: 'string', label: 'Tenant id' },
+    workspace: { type: 'string', label: 'Workspace id' },
+    project: { type: 'string', label: 'Project id' },
+    after: { type: 'number', label: 'Cursor last read' }
+  }
+} as const
+export const modelOptions_agent_activity_query = {} as const
+export function createForm_agent_activity_query<
+  T extends Readonly<Record<string, unknown>> = Record<string, unknown>
+>(options?: Record<string, unknown>): FormRuntime<T> {
+  return new FormRuntime<T>('agent-activity-query', model_agent_activity_query, {
+    ...modelOptions_agent_activity_query,
     ...options
   } as any)
 }
@@ -1381,6 +1538,25 @@ export function createForm_catalog_draft_version_result<
 >(options?: Record<string, unknown>): FormRuntime<T> {
   return new FormRuntime<T>('catalog-draft-version-result', model_catalog_draft_version_result, {
     ...modelOptions_catalog_draft_version_result,
+    ...options
+  } as any)
+}
+export const model_agent_focus_input = {
+  kind: 'model',
+  fields: {
+    tenant: { type: 'string', label: 'Tenant id' },
+    workspace: { type: 'string', label: 'Workspace id' },
+    project: { type: 'string', label: 'Project id' },
+    address: { type: 'string', label: 'Address handed to the agent; empty takes it back' },
+    note: { type: 'string', label: 'What the agent should do' }
+  }
+} as const
+export const modelOptions_agent_focus_input = {} as const
+export function createForm_agent_focus_input<
+  T extends Readonly<Record<string, unknown>> = Record<string, unknown>
+>(options?: Record<string, unknown>): FormRuntime<T> {
+  return new FormRuntime<T>('agent-focus-input', model_agent_focus_input, {
+    ...modelOptions_agent_focus_input,
     ...options
   } as any)
 }
@@ -2106,6 +2282,15 @@ export const run_gov_confirm_ship = (detail?: unknown, signal?: AbortSignal) => 
     signal
   })
 }
+export const run_follow_agent = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_follow_agent({
+    detail: detail as never,
+    stores: { ui: store_ui, session: store_session },
+    resources: { catalog: resource_catalog } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_open_palette = (detail?: unknown, signal?: AbortSignal) => {
   return effect_open_palette({
     detail: detail as never,
@@ -2200,6 +2385,15 @@ export const run_dismiss_toast = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
+export const run_open_agent_handoff = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_open_agent_handoff({
+    detail: detail as never,
+    stores: { session: store_session, ui: store_ui },
+    resources: { catalog: resource_catalog } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_toggle_tenant_menu = (detail?: unknown, signal?: AbortSignal) => {
   return effect_toggle_tenant_menu({
     detail: detail as never,
@@ -2259,6 +2453,15 @@ export const run_navigate_project_tab = (detail?: unknown, signal?: AbortSignal)
     detail: detail as never,
     stores: { session: store_session },
     resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_hand_to_agent = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_hand_to_agent({
+    detail: detail as never,
+    stores: { ui: store_ui, session: store_session },
+    resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal
   })

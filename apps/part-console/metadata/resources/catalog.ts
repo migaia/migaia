@@ -2,6 +2,7 @@ import { hashBytes, readTsFailure, TsHeader } from '@migaia/part-contract'
 import { presetScopePath } from '../helpers/scope-paths.ts'
 import { TenantRole } from '@migaia/part-contract/commands'
 import { defineResource } from '@migaia/part-host'
+import type { IAgentPlace } from '../helpers/agent-handoff.ts'
 import { navigateTo, readLastTenant } from '../helpers/nav.ts'
 import { WEEK_BUILDS_PAGE } from '../helpers/org-summary.ts'
 import { ProjectShelf } from '../helpers/project-shelf.ts'
@@ -868,6 +869,45 @@ export async function uploadAssetFile(args: {
   return readRelayAnswer(path, res)
 }
 
+/** Path of the project's agent endpoint `name`. */
+function agentPath(place: IAgentPlace, name: 'focus' | 'activity'): string {
+  return `/api/t/${encodeURIComponent(place.tenant)}/w/${encodeURIComponent(place.workspace)}/p/${encodeURIComponent(place.project)}/agent/${name}`
+}
+
+/** Sends one request to the agent endpoint at `path` and reads its answer. */
+async function askAgentEndpoint(path: string, init?: RequestInit): Promise<unknown> {
+  let res: Response
+  try {
+    res = await fetch(path, init)
+  } catch (err) {
+    return networkFailure(err)
+  }
+  return readRelayAnswer(path, res)
+}
+
+/** Reads the assignment of the project's agent and the address it connects to. */
+export function fetchAgentFocus(place: IAgentPlace): Promise<unknown> {
+  return askAgentEndpoint(agentPath(place, 'focus'))
+}
+
+/** Hands `address` to the project's agent; without an address the assignment is taken back. */
+export function pointProjectAgent(
+  input: IAgentPlace & { readonly address?: string; readonly note?: string }
+): Promise<unknown> {
+  return askAgentEndpoint(agentPath(input, 'focus'), {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ address: input.address, note: input.note })
+  })
+}
+
+/** Reads the calls the project's agent made after cursor `after`. */
+export function fetchAgentActivity(
+  query: IAgentPlace & { readonly after: number }
+): Promise<unknown> {
+  return askAgentEndpoint(`${agentPath(query, 'activity')}?after=${query.after}`)
+}
+
 /** Executes any catalog mutation command through `/api`. */
 export function runCatalogMutation(args: {
   readonly path: string
@@ -907,6 +947,9 @@ export default defineResource({
     history: 'fetchHistory',
     draftVersion: 'fetchDraftVersion',
     upload: 'uploadAssetFile',
+    agentFocus: 'fetchAgentFocus',
+    pointAgent: 'pointProjectAgent',
+    agentActivity: 'fetchAgentActivity',
     mutate: 'runCatalogMutation',
     logout: 'runCatalogLogout'
   },
@@ -935,6 +978,9 @@ export default defineResource({
     history: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     draftVersion: { input: 'catalog-scope-query', output: 'catalog-draft-version-result' },
     upload: { input: 'catalog-upload-input', output: 'catalog-mutation-result' },
+    agentFocus: { input: 'catalog-scope-query', output: 'agent-focus-result' },
+    pointAgent: { input: 'agent-focus-input', output: 'agent-focus-result' },
+    agentActivity: { input: 'agent-activity-query', output: 'agent-activity-result' },
     mutate: { input: 'catalog-mutation-input', output: 'catalog-mutation-result' },
     logout: { input: 'catalog-scope-query', output: 'catalog-mutation-result' }
   },
