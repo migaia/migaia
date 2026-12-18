@@ -2,6 +2,7 @@
  * Opening the editor at one item: the launch answer keeps the address the console passed, and
  * loading the project shows that page, node, fragment or unit instead of the first page.
  */
+import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { loadStudio } from '../metadata/effects/load-studio.ts'
 import { initial as DRAFT, type IDraftState } from '../metadata/stores/draft.ts'
@@ -56,10 +57,13 @@ const STATE = {
 /** Loads the studio with `open` in the page address; returns what ended up open. */
 async function loadWith(open: string) {
   vi.stubGlobal('fetch', undefined)
-  vi.stubGlobal('location', {
+  /** Address of the editor page. */
+  const location = {
     search: `?lang=zh&open=${encodeURIComponent(open)}`,
     href: 'http://editor.test/'
-  })
+  }
+  vi.stubGlobal('location', location)
+  vi.stubGlobal('window', { location })
   const draft = new FakeStore<IDraftState>(DRAFT)
   const fragment = new FakeStore<IFragmentState>(FRAGMENT)
   const ui = new FakeStore<IUiState>(UI)
@@ -97,6 +101,14 @@ describe('opening the editor at one item', () => {
       expect.objectContaining({ page: 'home', fragment: 'currency-switch', tab: 'fragment' }),
       expect.objectContaining({ page: 'home', tab: 'data', unit: 'store:orders' })
     ])
+  })
+
+  it('shows the unit settings first in the data tab, so an opened unit needs no scrolling', () => {
+    /** Data tab of the editor page: its first section id. */
+    const first = /"id":\s*"data-panel"[\s\S]*?"children":\s*\[\s*\{\s*"id":\s*"([^"]+)"/.exec(
+      readFileSync(new URL('../metadata/pages/editor.json', import.meta.url), 'utf8')
+    )?.[1]
+    expect(first).toBe('unit-config-section')
   })
 
   it('opens the first page and says so when the item no longer exists', async () => {
