@@ -6,15 +6,18 @@
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 import { detectInitialLocale, detectInitialThemeMode } from '../helpers/boot.ts'
+import { withToast } from '../helpers/editor-toast.ts'
+import { openView, readOpenAddress } from '../helpers/open-target.ts'
 import { loadTicketSession } from '../helpers/session.ts'
 import { partApiUrl, setPartApiOrigin } from '../helpers/api-origin.ts'
+import { studioMessages } from '../messages/studio.ts'
 import type { IProjectState } from '../stores/project.ts'
 import type { IProjectsResponse, IState } from '../types.ts'
 import { applyThemeToDocument, resolveThemeMode } from './set-theme.ts'
 
 export default defineEffect({
   run: 'loadStudio',
-  writes: ['draft', 'project', 'ui'],
+  writes: ['draft', 'fragment', 'project', 'ui'],
   resources: ['dev-server'],
   input: 'studio-void',
   result: 'studio-void'
@@ -104,8 +107,9 @@ export async function loadStudio(ctx: IProjectEffectContext<'load-studio'>): Pro
     listing.projects[0]?.id ||
     (ctx.stores.project.get() as IProjectState).projectId
   const state = (await ctx.resources['dev-server'].getState({ project: projectId })) as IState
-  const firstPage = pickInitialPage(state.pages)
-  const rootId = firstPage?.root.children?.[0]?.id ?? firstPage?.root.id
+  /** Item named by the editor address, or the landing page. */
+  const view = openView(state, pickInitialPage(state.pages), readOpenAddress())
+  const { page: firstPage, selected: rootId } = view
   const firstUnit =
     state.graph.nodes.find((n) => n.kind === 'store') ??
     state.graph.nodes.find((n) => n.kind !== 'node')
@@ -124,6 +128,12 @@ export async function loadStudio(ctx: IProjectEffectContext<'load-studio'>): Pro
     selected: rootId,
     hovered: undefined
   }))
+  if (view.fragmentId !== undefined) ctx.stores.fragment.update(() => ({ id: view.fragmentId }))
+  ctx.stores.ui.update((u) => ({ ...u, ...view.ui }))
+  if (view.missing)
+    ctx.stores.ui.update((u) =>
+      withToast(u, 'danger', studioMessages[initialLocale].toastOpenTargetMissing)
+    )
   if (firstUnit) {
     ctx.stores.ui.update((u) => ({
       ...u,

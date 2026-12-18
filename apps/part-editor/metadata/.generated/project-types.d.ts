@@ -684,11 +684,7 @@ export type IProjectUnitExports = {
   readonly 'helper:graph-relations': 'mapInspectorRelations' | 'formatGraphSummary'
   readonly 'helper:designer-steps': 'commitStep' | 'withCommits'
   readonly 'helper:step-edit': 'normalizeStepEdit'
-  readonly 'helper:unit-kinds':
-    | 'UNIT_KINDS'
-    | 'EDITABLE_UNIT_KINDS'
-    | 'unitConfigTarget'
-    | 'draftTemplateId'
+  readonly 'helper:unit-kinds': 'UNIT_KINDS' | 'unitConfigTarget' | 'draftTemplateId'
   readonly 'helper:unit-form': 'unitFormRows'
   readonly 'helper:palette-item-rows': 'PALETTE_MARKS' | 'itemRow'
   readonly 'helper:canvas-geometry':
@@ -744,7 +740,7 @@ export type IProjectUnitExports = {
     | 'submittedRoute'
   readonly 'helper:unit-form-values': 'flowTransitionsText' | 'storedColumnValue'
   readonly 'helper:http-controller': 'HttpController' | 'httpLabel'
-  readonly 'helper:canvas-path': 'breadcrumbRows' | 'partsOnPath'
+  readonly 'helper:canvas-path': 'pathTo' | 'breadcrumbRows' | 'partsOnPath'
   readonly 'helper:extras-section-specs': 'SECTIONS'
   readonly 'helper:step-arg-items': 'argItem'
   readonly 'helper:step-text': 'pageWithStepText'
@@ -818,6 +814,7 @@ export type IProjectUnitExports = {
     | 'justifyChoices'
     | 'spacingChoices'
     | 'countChoices'
+  readonly 'helper:open-target': 'readOpenAddress' | 'openView'
   readonly 'helper:designer-region-edit': 'wholeOf' | 'regionAction'
   readonly 'helper:condition-text': 'DERIVE_PREFIX' | 'conditionRef' | 'conditionText'
   readonly 'helper:layout-params': 'layoutParamRows' | 'layoutParamChange'
@@ -1024,7 +1021,7 @@ export type IProjectUnitExports = {
   readonly 'part:shadcn:badge': 'ShadcnBadge'
   readonly 'part:studio:code-editor': 'StudioCodeEditor'
   readonly 'part:studio:code-block': 'StudioCodeBlock'
-  readonly 'part:studio:shell': 'shellShortcutOf' | 'StudioShell'
+  readonly 'part:studio:shell': 'StudioShell'
   readonly 'part:studio:agent-map-bridge': 'AgentMapBridge'
   readonly 'part:studio:toolbar': 'StudioToolbar'
   readonly 'part:studio:layer-kv-row': 'StudioLayerKvRow'
@@ -1420,6 +1417,7 @@ export type IProjectEffectContextMap = {
     readonly detail: IProjectModel_studio_void
     readonly stores: {
       readonly draft: IStoreHandle<IProjectStoreState_draft>
+      readonly fragment: IStoreHandle<IProjectStoreState_fragment>
       readonly project: IStoreHandle<IProjectStoreState_project>
       readonly ui: IStoreHandle<IProjectStoreState_ui>
     }

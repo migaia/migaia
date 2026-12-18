@@ -1,5 +1,5 @@
 /** Unit kinds the Data tab unit creator can create through `POST /__part/unit`. */
-import { defineHelper } from '@migaia/part-host'
+import { defineHelper, EDITABLE_UNIT_KINDS } from '@migaia/part-host'
 
 /** Every `defineXXX` metadata unit kind the dev server's unit endpoint accepts, in menu order. */
 export const UNIT_KINDS = [
@@ -17,21 +17,6 @@ export const UNIT_KINDS = [
   'messages',
   'flow',
   'part'
-] as const
-
-/** Unit kinds the Data tab unit config editor edits, in picker order. */
-export const EDITABLE_UNIT_KINDS = [
-  'store',
-  'derive',
-  'resource',
-  'effect',
-  'errors',
-  'context',
-  'model',
-  'hook',
-  'layout',
-  'flow',
-  'messages'
 ] as const
 
 /** UI fields that open unit `kind`:`id` in the unit config editor; none for a kind it does not edit. */

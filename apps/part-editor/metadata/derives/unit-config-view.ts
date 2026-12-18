@@ -2,12 +2,16 @@
  * Data tab unit config editor projection: the editable unit kinds, the units of the chosen kind,
  * the chosen unit's config or the text typed for it, and the config the save button writes.
  */
-import { defineDerive, normalizeUiLocale, resolvePartDisplayInfo } from '@migaia/part-host'
+import {
+  EDITABLE_UNIT_KINDS,
+  defineDerive,
+  normalizeUiLocale,
+  resolvePartDisplayInfo
+} from '@migaia/part-host'
 import { localizeGraphKind } from '../helpers/graph-projection.ts'
 import { readJsonObject } from '../helpers/json-object.ts'
 import { isProjectReadOnly } from '../helpers/project-access.ts'
 import { chooseUnitConfig, unitTextFor } from '../helpers/unit-config-text.ts'
-import { EDITABLE_UNIT_KINDS } from '../helpers/unit-kinds.ts'
 import { studioMessages } from '../messages/studio.ts'
 import type { IUnitConfigDraft, IUnitText } from '../stores/ui.ts'
 import type { IProjectSummary, IState } from '../types.ts'

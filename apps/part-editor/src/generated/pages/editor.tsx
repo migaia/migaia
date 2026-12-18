@@ -91,10 +91,6 @@ import {
   useDerive_behaviour_view,
   run_save_behaviour_code,
   run_set_fragment_params,
-  useDerive_unit_draft_view,
-  run_unit_draft_change,
-  run_create_unit,
-  useDerive_asset_view,
   useDerive_unit_config_view,
   run_open_source,
   useDerive_unit_form_view,
@@ -102,6 +98,10 @@ import {
   useDerive_messages_view,
   run_message_edit,
   run_save_unit_config,
+  useDerive_unit_draft_view,
+  run_unit_draft_change,
+  run_create_unit,
+  useDerive_asset_view,
   run_save_store,
   useDerive_data_view,
   store_project,
@@ -18273,426 +18273,6 @@ const Node_fragment_editor_panel = memo(function Node_fragment_editor_panel() {
   )
 })
 
-/** Node "create-unit-section-title" · part shadcn:section-title · pages/editor.json */
-const Node_create_unit_section_title = memo(function Node_create_unit_section_title() {
-  const t = useT(i18n)
-  return <Part_shadcn_section_title text={t('studio:sectionCreateUnit')} />
-})
-
-/** Node "create-unit-kind-trigger" · part shadcn:select-trigger · pages/editor.json */
-const Node_create_unit_kind_trigger = memo(function Node_create_unit_kind_trigger() {
-  const t = useT(i18n)
-  const attr_aria_label = t('studio:ariaUnitKind')
-  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-  return (
-    <Part_shadcn_select_trigger
-      size={'sm'}
-      testId={'create-unit-kind'}
-      attrs={attrs}
-      className={'h-8 w-28 shrink-0 text-xs'}
-    />
-  )
-})
-
-/** Node "create-unit-kind-item" · part shadcn:select-item · pages/editor.json */
-const Node_create_unit_kind_item = memo(function Node_create_unit_kind_item(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  const bind_value = (item as any)?.['id']
-  const bind_text = (item as any)?.['label']
-  return <Part_shadcn_select_item value={bind_value} text={bind_text} className={'text-xs'} />
-})
-
-/** Node "create-unit-kind-list" · part shadcn:select-content · pages/editor.json */
-const Node_create_unit_kind_list = memo(function Node_create_unit_kind_list() {
-  const tplRows = (useDerive_unit_draft_view() as any)?.['unitKindOptions']
-  return (
-    <Part_shadcn_select_content>
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_create_unit_kind_item
-          key={String((item as any)?.['id'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_select_content>
-  )
-})
-
-/** Node "create-unit-kind" · part shadcn:select · pages/editor.json */
-const Node_create_unit_kind = memo(function Node_create_unit_kind() {
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const bind_value = useSelect(store_ui, sel_ui_unitDraftKind)
-  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
-  const genRef_change = useRef(0)
-  const onChange = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_change.current
-    try {
-      await run_unit_draft_change({ kind: detail })
-      if (!mountedRef.current || genRef_change.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_change.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_shadcn_select value={bind_value} disabled={bind_disabled} onChange={onChange}>
-      <Node_create_unit_kind_trigger />
-      <Node_create_unit_kind_list />
-    </Part_shadcn_select>
-  )
-})
-
-/** Node "create-unit-id" · part shadcn:input · pages/editor.json */
-const Node_create_unit_id = memo(function Node_create_unit_id() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const bind_value = useSelect(store_ui, sel_ui_unitDraftId)
-  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
-  const bind_readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
-  const attr_aria_label = t('studio:unitIdPlaceholder')
-  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-  const genRef_change = useRef(0)
-  const onChange = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_change.current
-    try {
-      await run_unit_draft_change({ id: detail })
-      if (!mountedRef.current || genRef_change.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_change.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_shadcn_input
-      placeholder={t('studio:unitIdPlaceholder')}
-      testId={'create-unit-id'}
-      value={bind_value}
-      disabled={bind_disabled}
-      readOnly={bind_readOnly}
-      attrs={attrs}
-      className={'h-8 min-w-0 flex-1 font-mono text-xs'}
-      onChange={onChange}
-    />
-  )
-})
-
-/** Node "create-unit-row" · part shadcn:stack · pages/editor.json */
-const Node_create_unit_row = memo(function Node_create_unit_row() {
-  return (
-    <Part_shadcn_stack direction={'row'} align={'center'} gap={'1.5'} className={'min-w-0'}>
-      <Node_create_unit_kind />
-      <Node_create_unit_id />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "create-unit-source" · part shadcn:textarea · pages/editor.json */
-const Node_create_unit_source = memo(function Node_create_unit_source() {
-  const t = useT(i18n)
-  const bind_value = useSelect(store_ui, sel_ui_unitDraftSource)
-  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
-  const bind_readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
-  const attr_aria_label = t('studio:unitSourceAria')
-  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-  const onChange = useCallback(async (detail?: unknown) => {
-    try {
-      store_ui.setField('unitDraftSource', detail)
-    } catch (__unhandled) {
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_shadcn_textarea
-      rows={4}
-      testId={'create-unit-source'}
-      value={bind_value}
-      disabled={bind_disabled}
-      readOnly={bind_readOnly}
-      attrs={attrs}
-      className={
-        'w-full min-w-0 rounded border border-border bg-background p-2 font-mono text-[11px] text-foreground'
-      }
-      onChange={onChange}
-    />
-  )
-})
-
-/** Node "create-unit-submit" · part shadcn:button · pages/editor.json */
-const Node_create_unit_submit = memo(function Node_create_unit_submit() {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const bind_disabled = (useDerive_unit_draft_view() as any)?.['unitCreateDisabled']
-  const bind_title = (useDerive_unit_draft_view() as any)?.['unitCreateTitle']
-  const genRef_press = useRef(0)
-  const onPress = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_press.current
-    try {
-      await run_create_unit(detail)
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_press.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_shadcn_button
-      variant={'outline'}
-      size={'sm'}
-      label={t('studio:createUnitBtn')}
-      testId={'create-unit-submit'}
-      disabled={bind_disabled}
-      title={bind_title}
-      onPress={onPress}
-    />
-  )
-})
-
-const ATTRS_create_unit_error = { 'data-testid': 'create-unit-error' } as const
-/** Node "create-unit-error" · part shadcn:text · pages/editor.json */
-const Node_create_unit_error = memo(function Node_create_unit_error() {
-  const cond_0 = useSelect(store_ui, sel_ui_unitDraftError)
-  const bind_text = useSelect(store_ui, sel_ui_unitDraftError)
-  if (!cond_0) return null
-  return (
-    <Part_shadcn_text
-      text={bind_text}
-      attrs={ATTRS_create_unit_error}
-      className={'text-[11px] text-destructive'}
-    />
-  )
-})
-
-/** Node "create-unit-form" · part shadcn:stack · pages/editor.json */
-const Node_create_unit_form = memo(function Node_create_unit_form() {
-  return (
-    <Part_shadcn_stack
-      gap={'2'}
-      testId={'editor-create-unit-form'}
-      className={'w-full min-w-0 rounded-lg border border-border bg-card p-3 text-xs'}
-    >
-      <Node_create_unit_row />
-      <Node_create_unit_source />
-      <Node_create_unit_submit />
-      <Node_create_unit_error />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "create-unit-section" · part shadcn:section · pages/editor.json */
-const Node_create_unit_section = memo(function Node_create_unit_section() {
-  return (
-    <Part_shadcn_section>
-      <Node_create_unit_section_title />
-      <Node_create_unit_form />
-    </Part_shadcn_section>
-  )
-})
-
-/** Node "assets-section-title" · part shadcn:section-title · pages/editor.json */
-const Node_assets_section_title = memo(function Node_assets_section_title() {
-  const t = useT(i18n)
-  return <Part_shadcn_section_title text={t('studio:sectionAssets')} />
-})
-
-/** Node "asset-prop-label" · part shadcn:text · pages/editor.json */
-const Node_asset_prop_label = memo(function Node_asset_prop_label() {
-  const t = useT(i18n)
-  return <Part_shadcn_text variant={'inherit'} text={t('studio:assetPropPlaceholder')} />
-})
-
-/** Node "asset-prop-input" · part shadcn:input · pages/editor.json */
-const Node_asset_prop_input = memo(function Node_asset_prop_input() {
-  const t = useT(i18n)
-  const bind_value = useSelect(store_ui, sel_ui_assetPropName)
-  const attr_aria_label = t('studio:assetPropPlaceholder')
-  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-  const onChange = useCallback(async (detail?: unknown) => {
-    try {
-      store_ui.setField('assetPropName', detail)
-    } catch (__unhandled) {
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_shadcn_input
-      testId={'asset-prop-input'}
-      value={bind_value}
-      attrs={attrs}
-      className={'h-8 text-xs text-foreground'}
-      onChange={onChange}
-    />
-  )
-})
-
-/** Node "asset-prop" · part shadcn:stack · pages/editor.json */
-const Node_asset_prop = memo(function Node_asset_prop() {
-  return (
-    <Part_shadcn_stack className={'gap-2 text-xs text-muted-foreground'}>
-      <Node_asset_prop_label />
-      <Node_asset_prop_input />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "asset-hash-label" · part shadcn:text · pages/editor.json */
-const Node_asset_hash_label = memo(function Node_asset_hash_label() {
-  const t = useT(i18n)
-  return <Part_shadcn_text variant={'inherit'} text={t('studio:assetHashLabel')} />
-})
-
-/** Node "asset-hash-input" · part shadcn:input · pages/editor.json */
-const Node_asset_hash_input = memo(function Node_asset_hash_input() {
-  const t = useT(i18n)
-  const bind_value = useSelect(store_ui, sel_ui_assetHash)
-  const attr_aria_label = t('studio:assetHashLabel')
-  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-  const onChange = useCallback(async (detail?: unknown) => {
-    try {
-      store_ui.setField('assetHash', detail)
-    } catch (__unhandled) {
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_shadcn_input
-      testId={'asset-hash-input'}
-      value={bind_value}
-      attrs={attrs}
-      className={'h-8 font-mono text-xs text-foreground'}
-      onChange={onChange}
-    />
-  )
-})
-
-/** Node "asset-hash" · part shadcn:stack · pages/editor.json */
-const Node_asset_hash = memo(function Node_asset_hash() {
-  return (
-    <Part_shadcn_stack className={'gap-2 text-xs text-muted-foreground'}>
-      <Node_asset_hash_label />
-      <Node_asset_hash_input />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "asset-bind" · part shadcn:button · pages/editor.json */
-const Node_asset_bind = memo(function Node_asset_bind(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const t = useT(i18n)
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  const genRef_press = useRef(0)
-  const onPress = useCallback(
-    async (_detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_patch_node({
-          op: 'bind',
-          name: (item as any)?.['name'],
-          binding: (item as any)?.['binding'],
-          immediate: true
-        })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    },
-    [item, itemIndex]
-  )
-  return (
-    <Part_shadcn_button
-      variant={'outline'}
-      testId={'asset-bind-btn'}
-      label={t('studio:assetApplyProp')}
-      disabled={(item as any)?.['bindDisabled'] as any}
-      onPress={onPress}
-    />
-  )
-})
-
-/** Node "asset-bind-rows" · part shadcn:stack · pages/editor.json */
-const Node_asset_bind_rows = memo(function Node_asset_bind_rows() {
-  const tplRows = (useDerive_asset_view() as any)?.['bindRows']
-  return (
-    <Part_shadcn_stack>
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_asset_bind
-          key={String((item as any)?.['name'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "asset-empty" · part shadcn:text · pages/editor.json */
-const Node_asset_empty = memo(function Node_asset_empty() {
-  const t = useT(i18n)
-  return (
-    <Part_shadcn_text
-      variant={'inherit'}
-      text={t('studio:assetEmpty')}
-      className={'text-[11px] text-muted-foreground'}
-    />
-  )
-})
-
-/** Node "asset-picker" · part shadcn:stack · pages/editor.json */
-const Node_asset_picker = memo(function Node_asset_picker() {
-  return (
-    <Part_shadcn_stack testId={'asset-picker'} className={'grid gap-4'}>
-      <Node_asset_prop />
-      <Node_asset_hash />
-      <Node_asset_bind_rows />
-      <Node_asset_empty />
-    </Part_shadcn_stack>
-  )
-})
-
-/** Node "assets-section" · part shadcn:section · pages/editor.json */
-const Node_assets_section = memo(function Node_assets_section() {
-  return (
-    <Part_shadcn_section>
-      <Node_assets_section_title />
-      <Node_asset_picker />
-    </Part_shadcn_section>
-  )
-})
-
 /** Node "unit-config-section-title" · part shadcn:section-title · pages/editor.json */
 const Node_unit_config_section_title = memo(function Node_unit_config_section_title() {
   const t = useT(i18n)
@@ -20165,6 +19745,426 @@ const Node_unit_config_section = memo(function Node_unit_config_section() {
     <Part_shadcn_section>
       <Node_unit_config_section_title />
       <Node_unit_config_editor />
+    </Part_shadcn_section>
+  )
+})
+
+/** Node "create-unit-section-title" · part shadcn:section-title · pages/editor.json */
+const Node_create_unit_section_title = memo(function Node_create_unit_section_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_section_title text={t('studio:sectionCreateUnit')} />
+})
+
+/** Node "create-unit-kind-trigger" · part shadcn:select-trigger · pages/editor.json */
+const Node_create_unit_kind_trigger = memo(function Node_create_unit_kind_trigger() {
+  const t = useT(i18n)
+  const attr_aria_label = t('studio:ariaUnitKind')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return (
+    <Part_shadcn_select_trigger
+      size={'sm'}
+      testId={'create-unit-kind'}
+      attrs={attrs}
+      className={'h-8 w-28 shrink-0 text-xs'}
+    />
+  )
+})
+
+/** Node "create-unit-kind-item" · part shadcn:select-item · pages/editor.json */
+const Node_create_unit_kind_item = memo(function Node_create_unit_kind_item(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const bind_value = (item as any)?.['id']
+  const bind_text = (item as any)?.['label']
+  return <Part_shadcn_select_item value={bind_value} text={bind_text} className={'text-xs'} />
+})
+
+/** Node "create-unit-kind-list" · part shadcn:select-content · pages/editor.json */
+const Node_create_unit_kind_list = memo(function Node_create_unit_kind_list() {
+  const tplRows = (useDerive_unit_draft_view() as any)?.['unitKindOptions']
+  return (
+    <Part_shadcn_select_content>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_create_unit_kind_item
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_select_content>
+  )
+})
+
+/** Node "create-unit-kind" · part shadcn:select · pages/editor.json */
+const Node_create_unit_kind = memo(function Node_create_unit_kind() {
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const bind_value = useSelect(store_ui, sel_ui_unitDraftKind)
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const genRef_change = useRef(0)
+  const onChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_change.current
+    try {
+      await run_unit_draft_change({ kind: detail })
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_select value={bind_value} disabled={bind_disabled} onChange={onChange}>
+      <Node_create_unit_kind_trigger />
+      <Node_create_unit_kind_list />
+    </Part_shadcn_select>
+  )
+})
+
+/** Node "create-unit-id" · part shadcn:input · pages/editor.json */
+const Node_create_unit_id = memo(function Node_create_unit_id() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const bind_value = useSelect(store_ui, sel_ui_unitDraftId)
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:unitIdPlaceholder')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const genRef_change = useRef(0)
+  const onChange = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_change.current
+    try {
+      await run_unit_draft_change({ id: detail })
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_change.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_input
+      placeholder={t('studio:unitIdPlaceholder')}
+      testId={'create-unit-id'}
+      value={bind_value}
+      disabled={bind_disabled}
+      readOnly={bind_readOnly}
+      attrs={attrs}
+      className={'h-8 min-w-0 flex-1 font-mono text-xs'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "create-unit-row" · part shadcn:stack · pages/editor.json */
+const Node_create_unit_row = memo(function Node_create_unit_row() {
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} gap={'1.5'} className={'min-w-0'}>
+      <Node_create_unit_kind />
+      <Node_create_unit_id />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "create-unit-source" · part shadcn:textarea · pages/editor.json */
+const Node_create_unit_source = memo(function Node_create_unit_source() {
+  const t = useT(i18n)
+  const bind_value = useSelect(store_ui, sel_ui_unitDraftSource)
+  const bind_disabled = (useDerive_toolbar_view() as any)?.['readOnly']
+  const bind_readOnly = (useDerive_toolbar_view() as any)?.['readOnly']
+  const attr_aria_label = t('studio:unitSourceAria')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('unitDraftSource', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_textarea
+      rows={4}
+      testId={'create-unit-source'}
+      value={bind_value}
+      disabled={bind_disabled}
+      readOnly={bind_readOnly}
+      attrs={attrs}
+      className={
+        'w-full min-w-0 rounded border border-border bg-background p-2 font-mono text-[11px] text-foreground'
+      }
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "create-unit-submit" · part shadcn:button · pages/editor.json */
+const Node_create_unit_submit = memo(function Node_create_unit_submit() {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const bind_disabled = (useDerive_unit_draft_view() as any)?.['unitCreateDisabled']
+  const bind_title = (useDerive_unit_draft_view() as any)?.['unitCreateTitle']
+  const genRef_press = useRef(0)
+  const onPress = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_press.current
+    try {
+      await run_create_unit(detail)
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_press.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_button
+      variant={'outline'}
+      size={'sm'}
+      label={t('studio:createUnitBtn')}
+      testId={'create-unit-submit'}
+      disabled={bind_disabled}
+      title={bind_title}
+      onPress={onPress}
+    />
+  )
+})
+
+const ATTRS_create_unit_error = { 'data-testid': 'create-unit-error' } as const
+/** Node "create-unit-error" · part shadcn:text · pages/editor.json */
+const Node_create_unit_error = memo(function Node_create_unit_error() {
+  const cond_0 = useSelect(store_ui, sel_ui_unitDraftError)
+  const bind_text = useSelect(store_ui, sel_ui_unitDraftError)
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_text
+      text={bind_text}
+      attrs={ATTRS_create_unit_error}
+      className={'text-[11px] text-destructive'}
+    />
+  )
+})
+
+/** Node "create-unit-form" · part shadcn:stack · pages/editor.json */
+const Node_create_unit_form = memo(function Node_create_unit_form() {
+  return (
+    <Part_shadcn_stack
+      gap={'2'}
+      testId={'editor-create-unit-form'}
+      className={'w-full min-w-0 rounded-lg border border-border bg-card p-3 text-xs'}
+    >
+      <Node_create_unit_row />
+      <Node_create_unit_source />
+      <Node_create_unit_submit />
+      <Node_create_unit_error />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "create-unit-section" · part shadcn:section · pages/editor.json */
+const Node_create_unit_section = memo(function Node_create_unit_section() {
+  return (
+    <Part_shadcn_section>
+      <Node_create_unit_section_title />
+      <Node_create_unit_form />
+    </Part_shadcn_section>
+  )
+})
+
+/** Node "assets-section-title" · part shadcn:section-title · pages/editor.json */
+const Node_assets_section_title = memo(function Node_assets_section_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_section_title text={t('studio:sectionAssets')} />
+})
+
+/** Node "asset-prop-label" · part shadcn:text · pages/editor.json */
+const Node_asset_prop_label = memo(function Node_asset_prop_label() {
+  const t = useT(i18n)
+  return <Part_shadcn_text variant={'inherit'} text={t('studio:assetPropPlaceholder')} />
+})
+
+/** Node "asset-prop-input" · part shadcn:input · pages/editor.json */
+const Node_asset_prop_input = memo(function Node_asset_prop_input() {
+  const t = useT(i18n)
+  const bind_value = useSelect(store_ui, sel_ui_assetPropName)
+  const attr_aria_label = t('studio:assetPropPlaceholder')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('assetPropName', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_input
+      testId={'asset-prop-input'}
+      value={bind_value}
+      attrs={attrs}
+      className={'h-8 text-xs text-foreground'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "asset-prop" · part shadcn:stack · pages/editor.json */
+const Node_asset_prop = memo(function Node_asset_prop() {
+  return (
+    <Part_shadcn_stack className={'gap-2 text-xs text-muted-foreground'}>
+      <Node_asset_prop_label />
+      <Node_asset_prop_input />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "asset-hash-label" · part shadcn:text · pages/editor.json */
+const Node_asset_hash_label = memo(function Node_asset_hash_label() {
+  const t = useT(i18n)
+  return <Part_shadcn_text variant={'inherit'} text={t('studio:assetHashLabel')} />
+})
+
+/** Node "asset-hash-input" · part shadcn:input · pages/editor.json */
+const Node_asset_hash_input = memo(function Node_asset_hash_input() {
+  const t = useT(i18n)
+  const bind_value = useSelect(store_ui, sel_ui_assetHash)
+  const attr_aria_label = t('studio:assetHashLabel')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  const onChange = useCallback(async (detail?: unknown) => {
+    try {
+      store_ui.setField('assetHash', detail)
+    } catch (__unhandled) {
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  return (
+    <Part_shadcn_input
+      testId={'asset-hash-input'}
+      value={bind_value}
+      attrs={attrs}
+      className={'h-8 font-mono text-xs text-foreground'}
+      onChange={onChange}
+    />
+  )
+})
+
+/** Node "asset-hash" · part shadcn:stack · pages/editor.json */
+const Node_asset_hash = memo(function Node_asset_hash() {
+  return (
+    <Part_shadcn_stack className={'gap-2 text-xs text-muted-foreground'}>
+      <Node_asset_hash_label />
+      <Node_asset_hash_input />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "asset-bind" · part shadcn:button · pages/editor.json */
+const Node_asset_bind = memo(function Node_asset_bind(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_patch_node({
+          op: 'bind',
+          name: (item as any)?.['name'],
+          binding: (item as any)?.['binding'],
+          immediate: true
+        })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_shadcn_button
+      variant={'outline'}
+      testId={'asset-bind-btn'}
+      label={t('studio:assetApplyProp')}
+      disabled={(item as any)?.['bindDisabled'] as any}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "asset-bind-rows" · part shadcn:stack · pages/editor.json */
+const Node_asset_bind_rows = memo(function Node_asset_bind_rows() {
+  const tplRows = (useDerive_asset_view() as any)?.['bindRows']
+  return (
+    <Part_shadcn_stack>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_asset_bind
+          key={String((item as any)?.['name'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "asset-empty" · part shadcn:text · pages/editor.json */
+const Node_asset_empty = memo(function Node_asset_empty() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={t('studio:assetEmpty')}
+      className={'text-[11px] text-muted-foreground'}
+    />
+  )
+})
+
+/** Node "asset-picker" · part shadcn:stack · pages/editor.json */
+const Node_asset_picker = memo(function Node_asset_picker() {
+  return (
+    <Part_shadcn_stack testId={'asset-picker'} className={'grid gap-4'}>
+      <Node_asset_prop />
+      <Node_asset_hash />
+      <Node_asset_bind_rows />
+      <Node_asset_empty />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "assets-section" · part shadcn:section · pages/editor.json */
+const Node_assets_section = memo(function Node_assets_section() {
+  return (
+    <Part_shadcn_section>
+      <Node_assets_section_title />
+      <Node_asset_picker />
     </Part_shadcn_section>
   )
 })
@@ -21861,9 +21861,9 @@ const Node_data_panel = memo(function Node_data_panel() {
   if (!(cond_0 === 'data')) return null
   return (
     <Part_shadcn_stack className={'min-w-0 max-w-full'}>
+      <Node_unit_config_section />
       <Node_create_unit_section />
       <Node_assets_section />
-      <Node_unit_config_section />
       <Node_stores_section />
       <Node_sources_section />
       <Node_derives_section />

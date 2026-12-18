@@ -17210,435 +17210,6 @@
                     },
                     "children": [
                       {
-                        "id": "create-unit-section",
-                        "part": "shadcn:section",
-                        "children": [
-                          {
-                            "id": "create-unit-section-title",
-                            "part": "shadcn:section-title",
-                            "props": {
-                              "text": {
-                                "$t": "studio:sectionCreateUnit"
-                              }
-                            }
-                          },
-                          {
-                            "id": "create-unit-form",
-                            "part": "shadcn:stack",
-                            "className": "w-full min-w-0 rounded-lg border border-border bg-card p-3 text-xs",
-                            "props": {
-                              "gap": "2",
-                              "testId": "editor-create-unit-form"
-                            },
-                            "children": [
-                              {
-                                "id": "create-unit-row",
-                                "part": "shadcn:stack",
-                                "className": "min-w-0",
-                                "props": {
-                                  "direction": "row",
-                                  "align": "center",
-                                  "gap": "1.5"
-                                },
-                                "children": [
-                                  {
-                                    "id": "create-unit-kind",
-                                    "part": "shadcn:select",
-                                    "bind": {
-                                      "value": {
-                                        "store": "ui",
-                                        "select": "unitDraftKind"
-                                      },
-                                      "disabled": {
-                                        "derive": "toolbar-view",
-                                        "select": "readOnly"
-                                      }
-                                    },
-                                    "on": {
-                                      "change": {
-                                        "steps": [
-                                          {
-                                            "effect": "unit-draft-change",
-                                            "args": {
-                                              "kind": {
-                                                "$event": true
-                                              }
-                                            }
-                                          }
-                                        ]
-                                      }
-                                    },
-                                    "children": [
-                                      {
-                                        "id": "create-unit-kind-trigger",
-                                        "part": "shadcn:select-trigger",
-                                        "className": "h-8 w-28 shrink-0 text-xs",
-                                        "props": {
-                                          "size": "sm",
-                                          "testId": "create-unit-kind"
-                                        },
-                                        "aria": {
-                                          "label": {
-                                            "$t": "studio:ariaUnitKind"
-                                          }
-                                        }
-                                      },
-                                      {
-                                        "id": "create-unit-kind-list",
-                                        "part": "shadcn:select-content",
-                                        "template": {
-                                          "rows": {
-                                            "derive": "unit-draft-view",
-                                            "select": "unitKindOptions"
-                                          },
-                                          "itemKey": "id"
-                                        },
-                                        "children": [
-                                          {
-                                            "id": "create-unit-kind-item",
-                                            "part": "shadcn:select-item",
-                                            "className": "text-xs",
-                                            "bind": {
-                                              "value": {
-                                                "$item": "id"
-                                              },
-                                              "text": {
-                                                "$item": "label"
-                                              }
-                                            }
-                                          }
-                                        ]
-                                      }
-                                    ]
-                                  },
-                                  {
-                                    "id": "create-unit-id",
-                                    "part": "shadcn:input",
-                                    "className": "h-8 min-w-0 flex-1 font-mono text-xs",
-                                    "aria": {
-                                      "label": {
-                                        "$t": "studio:unitIdPlaceholder"
-                                      }
-                                    },
-                                    "props": {
-                                      "placeholder": {
-                                        "$t": "studio:unitIdPlaceholder"
-                                      },
-                                      "testId": "create-unit-id"
-                                    },
-                                    "bind": {
-                                      "value": {
-                                        "store": "ui",
-                                        "select": "unitDraftId"
-                                      },
-                                      "disabled": {
-                                        "derive": "toolbar-view",
-                                        "select": "readOnly"
-                                      },
-                                      "readOnly": {
-                                        "derive": "toolbar-view",
-                                        "select": "readOnly"
-                                      }
-                                    },
-                                    "on": {
-                                      "change": {
-                                        "steps": [
-                                          {
-                                            "effect": "unit-draft-change",
-                                            "args": {
-                                              "id": {
-                                                "$event": true
-                                              }
-                                            }
-                                          }
-                                        ]
-                                      }
-                                    }
-                                  }
-                                ]
-                              },
-                              {
-                                "id": "create-unit-source",
-                                "part": "shadcn:textarea",
-                                "className": "w-full min-w-0 rounded border border-border bg-background p-2 font-mono text-[11px] text-foreground",
-                                "aria": {
-                                  "label": {
-                                    "$t": "studio:unitSourceAria"
-                                  }
-                                },
-                                "props": {
-                                  "rows": 4,
-                                  "testId": "create-unit-source"
-                                },
-                                "bind": {
-                                  "value": {
-                                    "store": "ui",
-                                    "select": "unitDraftSource"
-                                  },
-                                  "disabled": {
-                                    "derive": "toolbar-view",
-                                    "select": "readOnly"
-                                  },
-                                  "readOnly": {
-                                    "derive": "toolbar-view",
-                                    "select": "readOnly"
-                                  }
-                                },
-                                "on": {
-                                  "change": {
-                                    "steps": [
-                                      {
-                                        "set": {
-                                          "store": "ui",
-                                          "select": "unitDraftSource"
-                                        },
-                                        "value": {
-                                          "$event": true
-                                        }
-                                      }
-                                    ]
-                                  }
-                                }
-                              },
-                              {
-                                "id": "create-unit-submit",
-                                "part": "shadcn:button",
-                                "props": {
-                                  "variant": "outline",
-                                  "size": "sm",
-                                  "label": {
-                                    "$t": "studio:createUnitBtn"
-                                  },
-                                  "testId": "create-unit-submit"
-                                },
-                                "bind": {
-                                  "disabled": {
-                                    "derive": "unit-draft-view",
-                                    "select": "unitCreateDisabled"
-                                  },
-                                  "title": {
-                                    "derive": "unit-draft-view",
-                                    "select": "unitCreateTitle"
-                                  }
-                                },
-                                "on": {
-                                  "press": {
-                                    "steps": [
-                                      {
-                                        "effect": "create-unit"
-                                      }
-                                    ]
-                                  }
-                                }
-                              },
-                              {
-                                "id": "create-unit-error",
-                                "part": "shadcn:text",
-                                "className": "text-[11px] text-destructive",
-                                "when": {
-                                  "store": "ui",
-                                  "select": "unitDraftError"
-                                },
-                                "data": {
-                                  "testid": "create-unit-error"
-                                },
-                                "props": {},
-                                "bind": {
-                                  "text": {
-                                    "store": "ui",
-                                    "select": "unitDraftError"
-                                  }
-                                }
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "id": "assets-section",
-                        "part": "shadcn:section",
-                        "children": [
-                          {
-                            "id": "assets-section-title",
-                            "part": "shadcn:section-title",
-                            "props": {
-                              "text": {
-                                "$t": "studio:sectionAssets"
-                              }
-                            }
-                          },
-                          {
-                            "id": "asset-picker",
-                            "part": "shadcn:stack",
-                            "className": "grid gap-4",
-                            "props": {
-                              "testId": "asset-picker"
-                            },
-                            "children": [
-                              {
-                                "id": "asset-prop",
-                                "part": "shadcn:stack",
-                                "className": "gap-2 text-xs text-muted-foreground",
-                                "children": [
-                                  {
-                                    "id": "asset-prop-label",
-                                    "part": "shadcn:text",
-                                    "props": {
-                                      "variant": "inherit",
-                                      "text": {
-                                        "$t": "studio:assetPropPlaceholder"
-                                      }
-                                    }
-                                  },
-                                  {
-                                    "id": "asset-prop-input",
-                                    "part": "shadcn:input",
-                                    "className": "h-8 text-xs text-foreground",
-                                    "aria": {
-                                      "label": {
-                                        "$t": "studio:assetPropPlaceholder"
-                                      }
-                                    },
-                                    "props": {
-                                      "testId": "asset-prop-input"
-                                    },
-                                    "bind": {
-                                      "value": {
-                                        "store": "ui",
-                                        "select": "assetPropName"
-                                      }
-                                    },
-                                    "on": {
-                                      "change": {
-                                        "steps": [
-                                          {
-                                            "set": {
-                                              "store": "ui",
-                                              "select": "assetPropName"
-                                            },
-                                            "value": {
-                                              "$event": true
-                                            }
-                                          }
-                                        ]
-                                      }
-                                    }
-                                  }
-                                ]
-                              },
-                              {
-                                "id": "asset-hash",
-                                "part": "shadcn:stack",
-                                "className": "gap-2 text-xs text-muted-foreground",
-                                "children": [
-                                  {
-                                    "id": "asset-hash-label",
-                                    "part": "shadcn:text",
-                                    "props": {
-                                      "variant": "inherit",
-                                      "text": {
-                                        "$t": "studio:assetHashLabel"
-                                      }
-                                    }
-                                  },
-                                  {
-                                    "id": "asset-hash-input",
-                                    "part": "shadcn:input",
-                                    "className": "h-8 font-mono text-xs text-foreground",
-                                    "aria": {
-                                      "label": {
-                                        "$t": "studio:assetHashLabel"
-                                      }
-                                    },
-                                    "props": {
-                                      "testId": "asset-hash-input"
-                                    },
-                                    "bind": {
-                                      "value": {
-                                        "store": "ui",
-                                        "select": "assetHash"
-                                      }
-                                    },
-                                    "on": {
-                                      "change": {
-                                        "steps": [
-                                          {
-                                            "set": {
-                                              "store": "ui",
-                                              "select": "assetHash"
-                                            },
-                                            "value": {
-                                              "$event": true
-                                            }
-                                          }
-                                        ]
-                                      }
-                                    }
-                                  }
-                                ]
-                              },
-                              {
-                                "id": "asset-bind-rows",
-                                "part": "shadcn:stack",
-                                "template": {
-                                  "rows": {
-                                    "derive": "asset-view",
-                                    "select": "bindRows"
-                                  },
-                                  "itemKey": "name"
-                                },
-                                "children": [
-                                  {
-                                    "id": "asset-bind",
-                                    "part": "shadcn:button",
-                                    "props": {
-                                      "variant": "outline",
-                                      "testId": "asset-bind-btn",
-                                      "label": {
-                                        "$t": "studio:assetApplyProp"
-                                      },
-                                      "disabled": {
-                                        "$item": "bindDisabled"
-                                      }
-                                    },
-                                    "on": {
-                                      "press": {
-                                        "steps": [
-                                          {
-                                            "effect": "patch-node",
-                                            "args": {
-                                              "op": "bind",
-                                              "name": {
-                                                "$item": "name"
-                                              },
-                                              "binding": {
-                                                "$item": "binding"
-                                              },
-                                              "immediate": true
-                                            }
-                                          }
-                                        ]
-                                      }
-                                    }
-                                  }
-                                ]
-                              },
-                              {
-                                "id": "asset-empty",
-                                "part": "shadcn:text",
-                                "className": "text-[11px] text-muted-foreground",
-                                "props": {
-                                  "variant": "inherit",
-                                  "text": {
-                                    "$t": "studio:assetEmpty"
-                                  }
-                                }
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
                         "id": "unit-config-section",
                         "part": "shadcn:section",
                         "children": [
@@ -19203,6 +18774,435 @@
                                   "text": {
                                     "derive": "unit-config-view",
                                     "select": "emptyText"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "create-unit-section",
+                        "part": "shadcn:section",
+                        "children": [
+                          {
+                            "id": "create-unit-section-title",
+                            "part": "shadcn:section-title",
+                            "props": {
+                              "text": {
+                                "$t": "studio:sectionCreateUnit"
+                              }
+                            }
+                          },
+                          {
+                            "id": "create-unit-form",
+                            "part": "shadcn:stack",
+                            "className": "w-full min-w-0 rounded-lg border border-border bg-card p-3 text-xs",
+                            "props": {
+                              "gap": "2",
+                              "testId": "editor-create-unit-form"
+                            },
+                            "children": [
+                              {
+                                "id": "create-unit-row",
+                                "part": "shadcn:stack",
+                                "className": "min-w-0",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center",
+                                  "gap": "1.5"
+                                },
+                                "children": [
+                                  {
+                                    "id": "create-unit-kind",
+                                    "part": "shadcn:select",
+                                    "bind": {
+                                      "value": {
+                                        "store": "ui",
+                                        "select": "unitDraftKind"
+                                      },
+                                      "disabled": {
+                                        "derive": "toolbar-view",
+                                        "select": "readOnly"
+                                      }
+                                    },
+                                    "on": {
+                                      "change": {
+                                        "steps": [
+                                          {
+                                            "effect": "unit-draft-change",
+                                            "args": {
+                                              "kind": {
+                                                "$event": true
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "create-unit-kind-trigger",
+                                        "part": "shadcn:select-trigger",
+                                        "className": "h-8 w-28 shrink-0 text-xs",
+                                        "props": {
+                                          "size": "sm",
+                                          "testId": "create-unit-kind"
+                                        },
+                                        "aria": {
+                                          "label": {
+                                            "$t": "studio:ariaUnitKind"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "id": "create-unit-kind-list",
+                                        "part": "shadcn:select-content",
+                                        "template": {
+                                          "rows": {
+                                            "derive": "unit-draft-view",
+                                            "select": "unitKindOptions"
+                                          },
+                                          "itemKey": "id"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "create-unit-kind-item",
+                                            "part": "shadcn:select-item",
+                                            "className": "text-xs",
+                                            "bind": {
+                                              "value": {
+                                                "$item": "id"
+                                              },
+                                              "text": {
+                                                "$item": "label"
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": "create-unit-id",
+                                    "part": "shadcn:input",
+                                    "className": "h-8 min-w-0 flex-1 font-mono text-xs",
+                                    "aria": {
+                                      "label": {
+                                        "$t": "studio:unitIdPlaceholder"
+                                      }
+                                    },
+                                    "props": {
+                                      "placeholder": {
+                                        "$t": "studio:unitIdPlaceholder"
+                                      },
+                                      "testId": "create-unit-id"
+                                    },
+                                    "bind": {
+                                      "value": {
+                                        "store": "ui",
+                                        "select": "unitDraftId"
+                                      },
+                                      "disabled": {
+                                        "derive": "toolbar-view",
+                                        "select": "readOnly"
+                                      },
+                                      "readOnly": {
+                                        "derive": "toolbar-view",
+                                        "select": "readOnly"
+                                      }
+                                    },
+                                    "on": {
+                                      "change": {
+                                        "steps": [
+                                          {
+                                            "effect": "unit-draft-change",
+                                            "args": {
+                                              "id": {
+                                                "$event": true
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "create-unit-source",
+                                "part": "shadcn:textarea",
+                                "className": "w-full min-w-0 rounded border border-border bg-background p-2 font-mono text-[11px] text-foreground",
+                                "aria": {
+                                  "label": {
+                                    "$t": "studio:unitSourceAria"
+                                  }
+                                },
+                                "props": {
+                                  "rows": 4,
+                                  "testId": "create-unit-source"
+                                },
+                                "bind": {
+                                  "value": {
+                                    "store": "ui",
+                                    "select": "unitDraftSource"
+                                  },
+                                  "disabled": {
+                                    "derive": "toolbar-view",
+                                    "select": "readOnly"
+                                  },
+                                  "readOnly": {
+                                    "derive": "toolbar-view",
+                                    "select": "readOnly"
+                                  }
+                                },
+                                "on": {
+                                  "change": {
+                                    "steps": [
+                                      {
+                                        "set": {
+                                          "store": "ui",
+                                          "select": "unitDraftSource"
+                                        },
+                                        "value": {
+                                          "$event": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "id": "create-unit-submit",
+                                "part": "shadcn:button",
+                                "props": {
+                                  "variant": "outline",
+                                  "size": "sm",
+                                  "label": {
+                                    "$t": "studio:createUnitBtn"
+                                  },
+                                  "testId": "create-unit-submit"
+                                },
+                                "bind": {
+                                  "disabled": {
+                                    "derive": "unit-draft-view",
+                                    "select": "unitCreateDisabled"
+                                  },
+                                  "title": {
+                                    "derive": "unit-draft-view",
+                                    "select": "unitCreateTitle"
+                                  }
+                                },
+                                "on": {
+                                  "press": {
+                                    "steps": [
+                                      {
+                                        "effect": "create-unit"
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "id": "create-unit-error",
+                                "part": "shadcn:text",
+                                "className": "text-[11px] text-destructive",
+                                "when": {
+                                  "store": "ui",
+                                  "select": "unitDraftError"
+                                },
+                                "data": {
+                                  "testid": "create-unit-error"
+                                },
+                                "props": {},
+                                "bind": {
+                                  "text": {
+                                    "store": "ui",
+                                    "select": "unitDraftError"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "assets-section",
+                        "part": "shadcn:section",
+                        "children": [
+                          {
+                            "id": "assets-section-title",
+                            "part": "shadcn:section-title",
+                            "props": {
+                              "text": {
+                                "$t": "studio:sectionAssets"
+                              }
+                            }
+                          },
+                          {
+                            "id": "asset-picker",
+                            "part": "shadcn:stack",
+                            "className": "grid gap-4",
+                            "props": {
+                              "testId": "asset-picker"
+                            },
+                            "children": [
+                              {
+                                "id": "asset-prop",
+                                "part": "shadcn:stack",
+                                "className": "gap-2 text-xs text-muted-foreground",
+                                "children": [
+                                  {
+                                    "id": "asset-prop-label",
+                                    "part": "shadcn:text",
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$t": "studio:assetPropPlaceholder"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "asset-prop-input",
+                                    "part": "shadcn:input",
+                                    "className": "h-8 text-xs text-foreground",
+                                    "aria": {
+                                      "label": {
+                                        "$t": "studio:assetPropPlaceholder"
+                                      }
+                                    },
+                                    "props": {
+                                      "testId": "asset-prop-input"
+                                    },
+                                    "bind": {
+                                      "value": {
+                                        "store": "ui",
+                                        "select": "assetPropName"
+                                      }
+                                    },
+                                    "on": {
+                                      "change": {
+                                        "steps": [
+                                          {
+                                            "set": {
+                                              "store": "ui",
+                                              "select": "assetPropName"
+                                            },
+                                            "value": {
+                                              "$event": true
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "asset-hash",
+                                "part": "shadcn:stack",
+                                "className": "gap-2 text-xs text-muted-foreground",
+                                "children": [
+                                  {
+                                    "id": "asset-hash-label",
+                                    "part": "shadcn:text",
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$t": "studio:assetHashLabel"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "asset-hash-input",
+                                    "part": "shadcn:input",
+                                    "className": "h-8 font-mono text-xs text-foreground",
+                                    "aria": {
+                                      "label": {
+                                        "$t": "studio:assetHashLabel"
+                                      }
+                                    },
+                                    "props": {
+                                      "testId": "asset-hash-input"
+                                    },
+                                    "bind": {
+                                      "value": {
+                                        "store": "ui",
+                                        "select": "assetHash"
+                                      }
+                                    },
+                                    "on": {
+                                      "change": {
+                                        "steps": [
+                                          {
+                                            "set": {
+                                              "store": "ui",
+                                              "select": "assetHash"
+                                            },
+                                            "value": {
+                                              "$event": true
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "asset-bind-rows",
+                                "part": "shadcn:stack",
+                                "template": {
+                                  "rows": {
+                                    "derive": "asset-view",
+                                    "select": "bindRows"
+                                  },
+                                  "itemKey": "name"
+                                },
+                                "children": [
+                                  {
+                                    "id": "asset-bind",
+                                    "part": "shadcn:button",
+                                    "props": {
+                                      "variant": "outline",
+                                      "testId": "asset-bind-btn",
+                                      "label": {
+                                        "$t": "studio:assetApplyProp"
+                                      },
+                                      "disabled": {
+                                        "$item": "bindDisabled"
+                                      }
+                                    },
+                                    "on": {
+                                      "press": {
+                                        "steps": [
+                                          {
+                                            "effect": "patch-node",
+                                            "args": {
+                                              "op": "bind",
+                                              "name": {
+                                                "$item": "name"
+                                              },
+                                              "binding": {
+                                                "$item": "binding"
+                                              },
+                                              "immediate": true
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "asset-empty",
+                                "part": "shadcn:text",
+                                "className": "text-[11px] text-muted-foreground",
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$t": "studio:assetEmpty"
                                   }
                                 }
                               }

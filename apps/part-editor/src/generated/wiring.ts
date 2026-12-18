@@ -7,10 +7,10 @@ import {
   createMergedErrorRaiser
 } from '@migaia/part-runtime'
 import { initial as initial_draft } from '../../metadata/stores/draft.ts'
+import { initial as initial_fragment } from '../../metadata/stores/fragment.ts'
 import { initial as initial_project } from '../../metadata/stores/project.ts'
 import { initial as initial_ui } from '../../metadata/stores/ui.ts'
 import { initial as initial_designer } from '../../metadata/stores/designer.ts'
-import { initial as initial_fragment } from '../../metadata/stores/fragment.ts'
 import { initial as initial_palette } from '../../metadata/stores/palette.ts'
 import { initial as initial_behaviour } from '../../metadata/stores/behaviour.ts'
 import { I18nRuntime } from '@migaia/part-runtime/shell'
@@ -68,11 +68,11 @@ import { computeCodeView as compute_code_view } from '../../metadata/derives/cod
 import { computePageSettingsView as compute_page_settings_view } from '../../metadata/derives/page-settings-view.ts'
 import { computeLayoutParamsView as compute_layout_params_view } from '../../metadata/derives/layout-params-view.ts'
 import { computeBehaviourView as compute_behaviour_view } from '../../metadata/derives/behaviour-view.ts'
-import { computeUnitDraftView as compute_unit_draft_view } from '../../metadata/derives/unit-draft-view.ts'
-import { computeAssetView as compute_asset_view } from '../../metadata/derives/asset-view.ts'
 import { computeUnitConfigView as compute_unit_config_view } from '../../metadata/derives/unit-config-view.ts'
 import { computeUnitFormView as compute_unit_form_view } from '../../metadata/derives/unit-form-view.ts'
 import { computeMessagesView as compute_messages_view } from '../../metadata/derives/messages-view.ts'
+import { computeUnitDraftView as compute_unit_draft_view } from '../../metadata/derives/unit-draft-view.ts'
+import { computeAssetView as compute_asset_view } from '../../metadata/derives/asset-view.ts'
 import { computeDataView as compute_data_view } from '../../metadata/derives/data-view.ts'
 import { computeRequestFormView as compute_request_form_view } from '../../metadata/derives/request-form-view.ts'
 import { computeIntegrationsView as compute_integrations_view } from '../../metadata/derives/integrations-view.ts'
@@ -133,12 +133,12 @@ import { editExtras as effect_edit_extras } from '../../metadata/effects/edit-ex
 import { applyPageSettings as effect_apply_page_settings } from '../../metadata/effects/apply-page-settings.ts'
 import { saveBehaviourCode as effect_save_behaviour_code } from '../../metadata/effects/save-behaviour-code.ts'
 import { setFragmentParams as effect_set_fragment_params } from '../../metadata/effects/set-fragment-params.ts'
-import { unitDraftChange as effect_unit_draft_change } from '../../metadata/effects/unit-draft-change.ts'
-import { createUnit as effect_create_unit } from '../../metadata/effects/create-unit.ts'
 import { openSource as effect_open_source } from '../../metadata/effects/open-source.ts'
 import { unitFormEdit as effect_unit_form_edit } from '../../metadata/effects/unit-form-edit.ts'
 import { messageEdit as effect_message_edit } from '../../metadata/effects/message-edit.ts'
 import { saveUnitConfig as effect_save_unit_config } from '../../metadata/effects/save-unit-config.ts'
+import { unitDraftChange as effect_unit_draft_change } from '../../metadata/effects/unit-draft-change.ts'
+import { createUnit as effect_create_unit } from '../../metadata/effects/create-unit.ts'
 import { saveStore as effect_save_store } from '../../metadata/effects/save-store.ts'
 import { saveResourceRequest as effect_save_resource_request } from '../../metadata/effects/save-resource-request.ts'
 import { toggleProjectIntegration as effect_integrations_action } from '../../metadata/effects/integrations-action.ts'
@@ -157,14 +157,14 @@ import { applyI18nText as effect_apply_i18n_text } from '../../metadata/effects/
 // stores
 export type IState_draft = typeof initial_draft
 export const store_draft = new Store(initial_draft)
+export type IState_fragment = typeof initial_fragment
+export const store_fragment = new Store(initial_fragment)
 export type IState_project = typeof initial_project
 export const store_project = new Store(initial_project)
 export type IState_ui = typeof initial_ui
 export const store_ui = new Store(initial_ui)
 export type IState_designer = typeof initial_designer
 export const store_designer = new Store(initial_designer)
-export type IState_fragment = typeof initial_fragment
-export const store_fragment = new Store(initial_fragment)
 export type IState_palette = typeof initial_palette
 export const store_palette = new Store(initial_palette, {
   storage: 'local',
@@ -264,9 +264,6 @@ const sel_ui_extrasDraft = (s: IState_ui) => s.extrasDraft
 const sel_ui_pageRouteDraft = (s: IState_ui) => s.pageRouteDraft
 const sel_ui_pageTextDraft = (s: IState_ui) => s.pageTextDraft
 const sel_ui_layoutParamDraft = (s: IState_ui) => s.layoutParamDraft
-const sel_ui_unitDraftId = (s: IState_ui) => s.unitDraftId
-const sel_ui_assetPropName = (s: IState_ui) => s.assetPropName
-const sel_ui_assetHash = (s: IState_ui) => s.assetHash
 const sel_ui_unitConfigKind = (s: IState_ui) => s.unitConfigKind
 const sel_ui_unitConfigId = (s: IState_ui) => s.unitConfigId
 const sel_ui_unitConfigDraft = (s: IState_ui) => s.unitConfigDraft
@@ -278,6 +275,9 @@ const sel_ui_messageFilter = (s: IState_ui) => s.messageFilter
 const sel_ui_messageNewKey = (s: IState_ui) => s.messageNewKey
 const sel_ui_messageError = (s: IState_ui) => s.messageError
 const sel_ui_messageDraft = (s: IState_ui) => s.messageDraft
+const sel_ui_unitDraftId = (s: IState_ui) => s.unitDraftId
+const sel_ui_assetPropName = (s: IState_ui) => s.assetPropName
+const sel_ui_assetHash = (s: IState_ui) => s.assetHash
 const sel_ui_storeActionsDraft = (s: IState_ui) => s.storeActionsDraft
 const sel_ui_requestPick = (s: IState_ui) => s.requestPick
 const sel_ui_requestResource = (s: IState_ui) => s.requestResource
@@ -1794,74 +1794,6 @@ export function useDerive_behaviour_view(params?: Readonly<Record<string, unknow
     ]
   )
 }
-const sharedDerive_unit_draft_view = new SharedDeriveResult()
-export function useDerive_unit_draft_view(params?: Readonly<Record<string, unknown>>) {
-  const read_project_projectId = useSelect(store_project, sel_project_projectId)
-  const read_project_projects = useSelect(store_project, sel_project_projects)
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_ui_unitDraftId = useSelect(store_ui, sel_ui_unitDraftId)
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_unit_draft_view.read(
-            [
-              read_project_projectId,
-              read_project_projects,
-              read_project_state,
-              read_ui_unitDraftId,
-              read_ui_locale
-            ],
-            {
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: { unitDraftId: read_ui_unitDraftId, locale: read_ui_locale }
-            },
-            compute_unit_draft_view as any
-          )
-        : (compute_unit_draft_view as any)(
-            {
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: { unitDraftId: read_ui_unitDraftId, locale: read_ui_locale }
-            },
-            params
-          ),
-    [
-      read_project_projectId,
-      read_project_projects,
-      read_project_state,
-      read_ui_unitDraftId,
-      read_ui_locale,
-      params
-    ]
-  )
-}
-const sharedDerive_asset_view = new SharedDeriveResult()
-export function useDerive_asset_view(params?: Readonly<Record<string, unknown>>) {
-  const read_ui_assetPropName = useSelect(store_ui, sel_ui_assetPropName)
-  const read_ui_assetHash = useSelect(store_ui, sel_ui_assetHash)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_asset_view.read(
-            [read_ui_assetPropName, read_ui_assetHash],
-            { ui: { assetPropName: read_ui_assetPropName, assetHash: read_ui_assetHash } },
-            compute_asset_view as any
-          )
-        : (compute_asset_view as any)(
-            { ui: { assetPropName: read_ui_assetPropName, assetHash: read_ui_assetHash } },
-            params
-          ),
-    [read_ui_assetPropName, read_ui_assetHash, params]
-  )
-}
 const sharedDerive_unit_config_view = new SharedDeriveResult()
 export function useDerive_unit_config_view(params?: Readonly<Record<string, unknown>>) {
   const read_project_projectId = useSelect(store_project, sel_project_projectId)
@@ -2090,6 +2022,74 @@ export function useDerive_messages_view(params?: Readonly<Record<string, unknown
       read_ui_messageDraft,
       params
     ]
+  )
+}
+const sharedDerive_unit_draft_view = new SharedDeriveResult()
+export function useDerive_unit_draft_view(params?: Readonly<Record<string, unknown>>) {
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_unitDraftId = useSelect(store_ui, sel_ui_unitDraftId)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_unit_draft_view.read(
+            [
+              read_project_projectId,
+              read_project_projects,
+              read_project_state,
+              read_ui_unitDraftId,
+              read_ui_locale
+            ],
+            {
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: { unitDraftId: read_ui_unitDraftId, locale: read_ui_locale }
+            },
+            compute_unit_draft_view as any
+          )
+        : (compute_unit_draft_view as any)(
+            {
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: { unitDraftId: read_ui_unitDraftId, locale: read_ui_locale }
+            },
+            params
+          ),
+    [
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_unitDraftId,
+      read_ui_locale,
+      params
+    ]
+  )
+}
+const sharedDerive_asset_view = new SharedDeriveResult()
+export function useDerive_asset_view(params?: Readonly<Record<string, unknown>>) {
+  const read_ui_assetPropName = useSelect(store_ui, sel_ui_assetPropName)
+  const read_ui_assetHash = useSelect(store_ui, sel_ui_assetHash)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_asset_view.read(
+            [read_ui_assetPropName, read_ui_assetHash],
+            { ui: { assetPropName: read_ui_assetPropName, assetHash: read_ui_assetHash } },
+            compute_asset_view as any
+          )
+        : (compute_asset_view as any)(
+            { ui: { assetPropName: read_ui_assetPropName, assetHash: read_ui_assetHash } },
+            params
+          ),
+    [read_ui_assetPropName, read_ui_assetHash, params]
   )
 }
 const sharedDerive_data_view = new SharedDeriveResult()
@@ -2521,7 +2521,7 @@ const raiseAppError = createMergedErrorRaiser([])
 export const run_load_studio = (detail?: unknown, signal?: AbortSignal) => {
   return effect_load_studio({
     detail: detail as never,
-    stores: { draft: store_draft, project: store_project, ui: store_ui },
+    stores: { draft: store_draft, fragment: store_fragment, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,
     raise: raiseAppError,
     signal
@@ -2995,24 +2995,6 @@ export const run_set_fragment_params = (detail?: unknown, signal?: AbortSignal) 
     signal
   })
 }
-export const run_unit_draft_change = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_unit_draft_change({
-    detail: detail as never,
-    stores: { ui: store_ui },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_create_unit = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_create_unit({
-    detail: detail as never,
-    stores: { project: store_project, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
 export const run_open_source = (detail?: unknown, signal?: AbortSignal) => {
   return effect_open_source({
     detail: detail as never,
@@ -3042,6 +3024,24 @@ export const run_message_edit = (detail?: unknown, signal?: AbortSignal) => {
 }
 export const run_save_unit_config = (detail?: unknown, signal?: AbortSignal) => {
   return effect_save_unit_config({
+    detail: detail as never,
+    stores: { project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_unit_draft_change = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_unit_draft_change({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_create_unit = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_create_unit({
     detail: detail as never,
     stores: { project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,

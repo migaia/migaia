@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url'
 import type { Server, ServerWebSocket } from 'bun'
 import { TS_BROWSER_RESPONSE_HEADERS, TsHeader } from '@migaia/part-contract'
 import type { IEditorBinding } from '@migaia/part-contract/commands'
-import { buildAppClientBundle, normalizeUiLocale } from '@migaia/part-host'
+import { buildAppClientBundle, editorTarget, normalizeUiLocale } from '@migaia/part-host'
 import {
   startProjectViteDevServer,
   type IRunningProjectViteDevServer
@@ -1176,6 +1176,12 @@ export class EditorServer {
     const rawLang = typeof body.lang === 'string' ? body.lang : (url.searchParams.get('lang') ?? '')
     const trimmedLang = rawLang.trim()
     const langQuery = trimmedLang.length > 0 ? `?lang=${normalizeUiLocale(trimmedLang)}` : ''
+    /** Address of the item the editor opens first; only one the editor can show is passed on. */
+    const open = url.searchParams.get('open') ?? ''
+    const openQuery =
+      editorTarget(open) === undefined
+        ? ''
+        : `${langQuery === '' ? '?' : '&'}open=${encodeURIComponent(open)}`
     const mode =
       typeof body.mode === 'string' ? body.mode : (url.searchParams.get('mode') ?? 'cloud')
     const rawDevOrigin =
@@ -1235,7 +1241,7 @@ export class EditorServer {
     }
     return json(
       {
-        url: `${projectEditorPath(scope)}${langQuery}`,
+        url: `${projectEditorPath(scope)}${langQuery}${openQuery}`,
         mode: validatedLocalOrigin !== undefined ? 'local' : 'cloud'
       },
       { 'set-cookie': setCookie(id, maxAge) }

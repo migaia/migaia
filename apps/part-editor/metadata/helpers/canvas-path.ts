@@ -41,7 +41,7 @@ function parentsOf(root: INode, nodes?: Map<string, INode>): Map<string, INode> 
  * Ids from `root` down to `targetId`, or empty when it is not on the page. When `nodes` is given,
  * every node of the page is indexed there by id.
  */
-function pathTo(root: INode, targetId: string, nodes?: Map<string, INode>): string[] {
+export function pathTo(root: INode, targetId: string, nodes?: Map<string, INode>): string[] {
   /** Parent of every node. */
   const parents = parentsOf(root, nodes)
   if (targetId !== root.id && !parents.has(targetId)) return []
