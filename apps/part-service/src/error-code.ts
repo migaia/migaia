@@ -139,6 +139,11 @@ export const PartCatalogErrorCode = {
    */
   tenantNotEmpty: 'TENANT_NOT_EMPTY',
   /**
+   * `org.deleteWorkspace` found projects that are not deleted (HTTP 409); the body's `projects`
+   * counts them. Delete or copy the projects elsewhere first.
+   */
+  workspaceNotEmpty: 'WORKSPACE_NOT_EMPTY',
+  /**
    * The command needs to send mail but the service has no mailer (not `--dev` and no real adapter)
    * (HTTP 503). Configure a mailer or run in development mode.
    */

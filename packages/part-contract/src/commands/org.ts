@@ -328,6 +328,21 @@ export const orgTenantCommands = {
     agent: false,
     invalidates: ['org.listWorkspaces']
   }),
+  'org.deleteWorkspace': defineCommand({
+    name: 'org.deleteWorkspace',
+    kind: 'write',
+    level: 'workspace',
+    title: 'Delete workspace',
+    description:
+      'Deletes a workspace that has no projects left, with its grants and materials; projects waiting for purge are purged now. `confirm` must equal the workspace id.',
+    input: obj({ confirm: NAME80 }, ['confirm']),
+    output: OK,
+    requires: WS_ADMIN,
+    agent: false,
+    // The workspace is gone afterwards, so a repeat finds no scope to answer from.
+    idempotency: 'none',
+    invalidates: ['org.listWorkspaces', 'org.listProjects', 'org.members']
+  }),
   'org.setRuleSeverity': defineCommand({
     name: 'org.setRuleSeverity',
     kind: 'write',

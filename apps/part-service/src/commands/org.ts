@@ -46,7 +46,14 @@ import type {
   IWorkspaceRecord
 } from '../identity/types.ts'
 import type { ICatalogKv } from '../store.ts'
-import { purgeDeletedProjects, removeTenantData, tenantProjects } from '../tenant-delete.ts'
+import {
+  liveCount,
+  purgeDeletedProjects,
+  removeTenantData,
+  removeWorkspaceData,
+  tenantProjects,
+  workspaceProjects
+} from '../tenant-delete.ts'
 import { IdentityText, StoreKey } from '../text.ts'
 import type {
   ICommandContext,
@@ -157,6 +164,9 @@ export class OrgCommands {
       'org.revoke': { run: (c, i: ICommandInput<'org.revoke'>) => this.revoke(c, i) },
       'org.updateWorkspace': {
         run: (c, i: ICommandInput<'org.updateWorkspace'>) => this.updateWorkspace(c, i)
+      },
+      'org.deleteWorkspace': {
+        run: (c, i: ICommandInput<'org.deleteWorkspace'>) => this.deleteWorkspace(c, i)
       }
     }
   }
@@ -337,8 +347,7 @@ export class OrgCommands {
     /** Projects, live or waiting for purge. */
     const projects = await tenantProjects(context.tx, tenant.id)
     /** Live project count. */
-    let live = 0
-    for (const project of projects) if (project.record.deletedAt === undefined) live += 1
+    const live = liveCount(projects)
     if (live > 0) throw new CatalogFailure(Code.tenantNotEmpty, { extra: { projects: live } })
     await purgeDeletedProjects(context.tx, projects)
     for (const entry of await context.tx.scan(StoreKey.tenant.memberPrefix(tenant.id)))
@@ -1019,6 +1028,35 @@ export class OrgCommands {
       input.access
     )
     return { output: { removed }, targets: [{ address: input.principal }] }
+  }
+
+  /**
+   * `org.deleteWorkspace`: a workspace admin deletes the workspace after typing its id. Refused
+   * while any project is not deleted; projects waiting for purge are purged now. Audited on the
+   * tenant, whose log outlives the workspace.
+   */
+  async deleteWorkspace(
+    context: ICommandContext,
+    input: ICommandInput<'org.deleteWorkspace'>
+  ): Promise<ICommandOutcome> {
+    /** Scope. */
+    const scope = context.scope as ICommandScope & { tenant: string; workspace: string }
+    if (input.confirm !== scope.workspace)
+      throw new CatalogFailure(Code.commandInputInvalid, {
+        extra: { issues: [{ path: 'confirm', message: IdentityText.workspaceConfirmMismatch }] }
+      })
+    /** Projects, live or waiting for purge. */
+    const projects = await workspaceProjects(context.tx, scope.tenant, scope.workspace)
+    /** Live project count. */
+    const live = liveCount(projects)
+    if (live > 0) throw new CatalogFailure(Code.workspaceNotEmpty, { extra: { projects: live } })
+    await purgeDeletedProjects(context.tx, projects)
+    await removeWorkspaceData(context.tx, scope.tenant, scope.workspace)
+    return {
+      output: { ok: true },
+      targets: [{ module: scope.workspace }],
+      audit: { tenant: scope.tenant }
+    }
   }
 
   /** `org.updateWorkspace`: title and description only. */

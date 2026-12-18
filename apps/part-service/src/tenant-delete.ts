@@ -1,5 +1,7 @@
 import { PrincipalKind } from '@migaia/part-contract/commands'
+import { removeWorkspaceAssets } from './governance.ts'
 import { removeAgentTokens } from './identity/agents.ts'
+import { removeWorkspaceGrants } from './identity/grants.ts'
 import type { IInviteRecord } from './identity/types.ts'
 import { type IProjectRef, prefixOf } from './project-core.ts'
 import { purgeProject } from './purge.ts'
@@ -22,6 +24,26 @@ async function workspacesOf(tx: ICatalogKv, tenant: string): Promise<string[]> {
   return (await tx.scan(prefix)).map((entry) => segmentAfter(entry.key, prefix))
 }
 
+/** Every project of a workspace (live or waiting for purge) with its record. */
+export async function workspaceProjects(
+  tx: ICatalogKv,
+  tenant: string,
+  workspace: string
+): Promise<ITenantProject[]> {
+  /** Collected projects. */
+  const projects: ITenantProject[] = []
+  /** Index prefix. */
+  const prefix = StoreKey.projectIndexPrefix(tenant, workspace)
+  for (const entry of await tx.scan(prefix)) {
+    /** Reference. */
+    const ref: IProjectRef = { tenant, workspace, project: segmentAfter(entry.key, prefix) }
+    /** Record; an index entry without one has nothing left to purge. */
+    const record = await tx.json<IProjectRecord>(StoreKey.p.record(prefixOf(ref)))
+    if (record !== undefined) projects.push({ ref, record })
+  }
+  return projects
+}
+
 /**
  * Every project of a tenant (live or waiting for purge) with its record: one scan of the workspace
  * records, one scan of each workspace's project index and one read per project.
@@ -29,18 +51,17 @@ async function workspacesOf(tx: ICatalogKv, tenant: string): Promise<string[]> {
 export async function tenantProjects(tx: ICatalogKv, tenant: string): Promise<ITenantProject[]> {
   /** Collected projects. */
   const projects: ITenantProject[] = []
-  for (const workspace of await workspacesOf(tx, tenant)) {
-    /** Index prefix. */
-    const prefix = StoreKey.projectIndexPrefix(tenant, workspace)
-    for (const entry of await tx.scan(prefix)) {
-      /** Reference. */
-      const ref: IProjectRef = { tenant, workspace, project: segmentAfter(entry.key, prefix) }
-      /** Record; an index entry without one has nothing left to purge. */
-      const record = await tx.json<IProjectRecord>(StoreKey.p.record(prefixOf(ref)))
-      if (record !== undefined) projects.push({ ref, record })
-    }
-  }
+  for (const workspace of await workspacesOf(tx, tenant))
+    for (const project of await workspaceProjects(tx, tenant, workspace)) projects.push(project)
   return projects
+}
+
+/** Projects of `projects` that are not deleted. */
+export function liveCount(projects: readonly ITenantProject[]): number {
+  /** Count. */
+  let live = 0
+  for (const project of projects) if (project.record.deletedAt === undefined) live += 1
+  return live
 }
 
 /** Purges projects waiting for purge now and drops their purge queue entries. */
@@ -92,8 +113,41 @@ async function removeTenantBytes(tx: ICatalogKv, tenant: string): Promise<void> 
     StoreKey.tenant.scope(tenant),
     ...(await workspacesOf(tx, tenant)).map((w) => StoreKey.workspaceScope(tenant, w))
   ])
-    for (const entry of await tx.scan<string>(StoreKey.p.byteIndexPrefix(scope)))
-      await tx.removeBytes(entry.value)
+    await removeIndexedBytes(tx, scope)
+}
+
+/** Removes the byte values indexed below `scope`. */
+async function removeIndexedBytes(tx: ICatalogKv, scope: string): Promise<void> {
+  for (const entry of await tx.scan<string>(StoreKey.p.byteIndexPrefix(scope)))
+    await tx.removeBytes(entry.value)
+}
+
+/**
+ * Removes a workspace whose projects are gone: its grants, governance assets, materials with their
+ * bytes, its place in the dev Demo registry and its record. The organization's audit log keeps its
+ * entries.
+ */
+export async function removeWorkspaceData(
+  tx: ICatalogKv,
+  tenant: string,
+  workspace: string
+): Promise<void> {
+  /** Workspace key prefix. */
+  const scope = StoreKey.workspaceScope(tenant, workspace)
+  await removeWorkspaceGrants(tx, tenant, workspace)
+  await removeWorkspaceAssets(tx, tenant, workspace)
+  await removeIndexedBytes(tx, scope)
+  await tx.removePrefix(`${scope}/`)
+  await tx.remove(StoreKey.tenant.workspace(tenant, workspace))
+  /** Dev Demo registry, which lists the workspaces visitors may read. */
+  const demo = await tx.json<{ readonly tenantId: string; readonly workspaces: readonly string[] }>(
+    StoreKey.identity.demoTenant
+  )
+  if (demo?.tenantId === tenant)
+    await tx.put(StoreKey.identity.demoTenant, {
+      ...demo,
+      workspaces: demo.workspaces.filter((id) => id !== workspace)
+    })
 }
 
 /**

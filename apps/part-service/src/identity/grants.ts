@@ -154,6 +154,24 @@ export async function removeProjectGrants(
   return entries.length
 }
 
+/** Deletes every grant on a workspace and on its projects, linear in the deleted grants. */
+export async function removeWorkspaceGrants(
+  tx: ICatalogKv,
+  tenant: string,
+  workspace: string
+): Promise<void> {
+  for (const prefix of [
+    StoreKey.tenant.grantScopeWorkspacePrefix(tenant, workspace),
+    StoreKey.tenant.grantScopeProjectsPrefix(tenant, workspace)
+  ])
+    for (const entry of await tx.scan<IScopeShape>(prefix)) {
+      /** The key ends in `<kind>/<principal>`; the value is the scope. */
+      const [kind, principal] = entry.key.split('/').slice(-2).map(decodeURIComponent)
+      await tx.remove(grantKey(tenant, kind as IGrantHolder, principal as string, entry.value))
+      await tx.remove(entry.key)
+    }
+}
+
 /** Holders of grants on one scope, in key order (`org.members` with a scope). */
 export async function holdersOf(
   tx: ICatalogKv,

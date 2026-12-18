@@ -194,6 +194,16 @@ function govAssetKey(
   return `${tenantGovPrefix(tenant)}${scope}/${seg(ws)}/${seg(proj)}/${seg(kind)}/${seg(id)}`
 }
 
+/** Removes the governance assets of `workspace` and of every project in it. */
+export async function removeWorkspaceAssets(
+  kv: ICatalogKv,
+  tenant: string,
+  workspace: string
+): Promise<void> {
+  for (const scope of ['workspace', 'project'])
+    await kv.removePrefix(`${tenantGovPrefix(tenant)}${scope}/${seg(workspace)}/`)
+}
+
 /** Computes a deterministic `sha256:<hex>` content digest of UTF-8 text. */
 function sha256Text(text: string): string {
   return `sha256:${createHash('sha256').update(text, 'utf8').digest('hex').slice(0, 16)}`

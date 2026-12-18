@@ -172,6 +172,9 @@ const TenantKey = {
     principal: string
   ): string =>
     `${tenantKey(tenant)}/grant-scope/p/${seg(workspace)}/${seg(project)}/${kind}/${seg(principal)}`,
+  /** Reverse grant keys of every project of a workspace. */
+  grantScopeProjectsPrefix: (tenant: string, workspace: string): string =>
+    `${tenantKey(tenant)}/grant-scope/p/${seg(workspace)}/`,
   grantScopeProjectPrefix: (tenant: string, workspace: string, project: string): string =>
     `${tenantKey(tenant)}/grant-scope/p/${seg(workspace)}/${seg(project)}/`,
   agentTokenBy: (tenant: string, agent: string, id: string): string =>
@@ -425,6 +428,8 @@ export const IdentityText = {
   roleInvalid: 'the role cannot be set by this caller',
   workspaceExists: 'a workspace with this id already exists',
   workspaceIdInvalid: 'the workspace id is not valid',
+  workspaceNotEmpty: 'the workspace still has projects; delete them first',
+  workspaceConfirmMismatch: 'confirm must equal the workspace id',
   principalIdExhausted: 'could not allocate a fresh principal id',
   emailInvalid: 'the email address is not valid',
   /** Derived name of a personal tenant before it is promoted. */

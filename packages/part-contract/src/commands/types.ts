@@ -560,6 +560,7 @@ export type ICommandTypes = {
     input: IKey & { readonly title?: string; readonly description?: string }
     output: { readonly workspace: IWorkspaceSummary }
   }
+  'org.deleteWorkspace': { input: { readonly confirm: string }; output: IOk }
   'org.setRuleSeverity': {
     input: IKey & {
       readonly rule: string
