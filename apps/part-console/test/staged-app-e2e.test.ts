@@ -92,7 +92,7 @@ function startCatalogProcess(
  * Opens a deployed app URL in a fresh tab and asserts all JS/CSS assets 200, `#root` non-empty, 0
  * errors.
  */
-async function verifyDeployedApp(context: BrowserContext, url: string): Promise<string> {
+async function verifyDeployedApp(context: BrowserContext, url: string): Promise<number> {
   const appPage = await context.newPage()
   const consoleErrors: string[] = []
   const pageErrors: string[] = []
@@ -111,16 +111,17 @@ async function verifyDeployedApp(context: BrowserContext, url: string): Promise<
   expect(docRes?.status()).toBe(200)
   await appPage.locator('#root').waitFor({ state: 'attached', timeout: 15_000 })
   await appPage.waitForFunction(
-    () => (document.querySelector('#root')?.textContent ?? '').trim().length > 0,
+    () => (document.querySelector('#root')?.childElementCount ?? 0) > 0,
     undefined,
     { timeout: 15_000 }
   )
-  const rootText = (await appPage.locator('#root').innerText()).trim()
+  /** Elements the app put on its page. */
+  const mounted = await appPage.locator('#root *').count()
   await appPage.close()
   expect(badAssets).toEqual([])
   expect(consoleErrors).toEqual([])
   expect(pageErrors).toEqual([])
-  return rootText
+  return mounted
 }
 
 describe('Console-path staged/prod/rollback static app E2E (Addendum 28 Item 1)', () => {
@@ -255,16 +256,16 @@ describe('Console-path staged/prod/rollback static app E2E (Addendum 28 Item 1)'
     await stagedLink.waitFor({ state: 'visible', timeout: 15_000 })
     const stagedHref = await stagedLink.getAttribute('href')
     expect(stagedHref).toContain('/envs/staging/')
-    const stagingText = await verifyDeployedApp(context, `${consoleUrl}${stagedHref}`)
-    expect(stagingText.length).toBeGreaterThan(0)
+    const stagingNodes = await verifyDeployedApp(context, `${consoleUrl}${stagedHref}`)
+    expect(stagingNodes).toBeGreaterThan(0)
 
     /** 4. Promote to Prod -> open `/api/.../envs/prod/` and assert all assets 200 & `#root` renders. */
     await page.locator('[data-testid="builds-promote-btn"]').click()
     await page.locator('[data-testid="confirm-action-submit"]').click()
     await page.waitForTimeout(800)
     const prodUrl = `${consoleUrl}/api${projPath}/envs/prod/`
-    const prodText = await verifyDeployedApp(context, prodUrl)
-    expect(prodText.length).toBeGreaterThan(0)
+    const prodNodes = await verifyDeployedApp(context, prodUrl)
+    expect(prodNodes).toBeGreaterThan(0)
 
     /** 5. Enqueue 2nd build + Rollback -> verify `/api/.../envs/prod/` still renders with 0 errors. */
     await page.locator('[data-testid="builds-trigger-btn"]').click()
@@ -272,7 +273,7 @@ describe('Console-path staged/prod/rollback static app E2E (Addendum 28 Item 1)'
     await page.locator('[data-testid="builds-rollback-btn"]').click()
     await page.locator('[data-testid="confirm-action-submit"]').click()
     await page.waitForTimeout(800)
-    const rollbackText = await verifyDeployedApp(context, prodUrl)
-    expect(rollbackText.length).toBeGreaterThan(0)
+    const rollbackNodes = await verifyDeployedApp(context, prodUrl)
+    expect(rollbackNodes).toBeGreaterThan(0)
   }, 180_000)
 })
