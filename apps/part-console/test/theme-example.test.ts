@@ -2,10 +2,16 @@
  * Theme strategy choice of the new-project wizard:
  *
  * - It is a radio group, and one code block under it shows the code of the picked strategy;
- * - The stylesheet lines in that block and in the manifest preview are the ones the service writes.
+ * - That code is the sample card the project gets, and the manifest preview shows the stylesheet
+ *   lines the service writes.
  */
 import { readFileSync } from 'node:fs'
-import { deriveThemeCssEntries } from '@migaia/part-host'
+import {
+  deriveThemeCssEntries,
+  THEME_SAMPLE_PATH,
+  themeSampleNodes,
+  themeSampleSource
+} from '@migaia/part-host'
 import { describe, expect, it } from 'vitest'
 import { computeNewProjectDraft } from '../metadata/derives/new-project-draft.ts'
 
@@ -47,29 +53,26 @@ function find(node: INode, id: string): INode | undefined {
 }
 
 describe('theme strategy choice', () => {
-  it('shows the code of the picked strategy', () => {
-    const global = draft('global-style').themeExample
-    expect(global).toContain('background: var(--surface)')
-    expect(global).not.toContain('styleHooks')
-    const hooks = draft('style-hooks').themeExample
-    expect(hooks).toContain("styleHooks: { 'card-bg': 'token' }")
-    expect(hooks).toContain('"style": { "card-bg": "var(--accent)" }')
-    expect(hooks).toContain('background: var(--card-bg);')
-    const hybrid = draft('hybrid').themeExample
-    // Hybrid keeps the token as the default of the hook, in one rule.
-    expect(hybrid).toContain('background: var(--card-bg, var(--surface));')
-    expect(hybrid).toContain("styleHooks: { 'card-bg': 'token' }")
-    expect(draft(undefined).themeExample).toBe(hybrid)
+  it('shows the card the project gets with the picked strategy', () => {
+    for (const mode of ['global-style', 'style-hooks', 'hybrid'] as const) {
+      const example = draft(mode).themeExample
+      expect(example).toContain(`// ${THEME_SAMPLE_PATH}\n${themeSampleSource(mode).trim()}`)
+      for (const node of themeSampleNodes(mode))
+        for (const [hook, value] of Object.entries(node.style ?? {}))
+          expect(example).toContain(`"${hook}": "${value}"`)
+    }
+    expect(draft('global-style').themeExample).not.toContain('styleHooks')
+    expect(draft('hybrid').themeExample).not.toBe(draft('style-hooks').themeExample)
+    expect(draft(undefined).themeExample).toBe(draft('hybrid').themeExample)
   })
 
-  it('shows the entry stylesheet the service writes, under its chosen name', () => {
+  it('previews the entry stylesheet the service writes, under its chosen name', () => {
     for (const mode of ['global-style', 'style-hooks', 'hybrid'] as const)
       for (const entryCss of ['root.css', 'main.css'] as const) {
-        const view = draft(mode, entryCss)
-        expect(view.themeExample).toContain(`/* themes/${entryCss} */\n${entry(mode, entryCss)}`)
-        expect(view.derivedManifestPreview).toContain(entry(mode, entryCss))
-        // The service writes no such import, so neither text may promise it.
-        expect(view.themeExample + view.derivedManifestPreview).not.toContain("'tailwindcss'")
+        const preview = draft(mode, entryCss).derivedManifestPreview
+        expect(preview).toContain(entry(mode, entryCss))
+        // The service writes no such import, so the preview may not promise it.
+        expect(preview).not.toContain("'tailwindcss'")
       }
   })
 
