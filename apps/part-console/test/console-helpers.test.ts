@@ -16,7 +16,6 @@ import { runCopyTokenName } from '../metadata/effects/copy-token-name.ts'
 import { runValidateCopy } from '../metadata/effects/validate-copy.ts'
 import { computeMaterialsIntegrationsView } from '../metadata/derives/materials-integrations-view.ts'
 import { computeProjectMapView } from '../metadata/derives/project-map-view.ts'
-import { computeShellNavView } from '../metadata/derives/shell-nav-view.ts'
 import { computeMaterialsTokensView } from '../metadata/derives/materials-tokens-view.ts'
 import { computeProjectDialogsView } from '../metadata/derives/project-dialogs-view.ts'
 import { bcp47Locale } from '../metadata/helpers/format.ts'
@@ -317,24 +316,6 @@ describe('console metadata helper and derive regressions', () => {
     ])
   })
 
-  it('ends a workspace page breadcrumb with the page, not the workspace', () => {
-    for (const [path, label] of [
-      ['/t/acme/w/ws/presets', 'Presets'],
-      ['/t/acme/w/ws/governance', 'Material Center']
-    ] as const) {
-      /** Crumbs for the workspace page. */
-      const crumbs = buildShellCrumbs('acme', 'Acme', '/t/acme', 'ws', '', path, 'WS', '', 'en')
-      expect(
-        crumbs.map((crumb) => [crumb.label, crumb.current === true]),
-        path
-      ).toEqual([
-        ['Acme ▾', false],
-        ['WS ▾', false],
-        [label, true]
-      ])
-    }
-  })
-
   it('flags labelled token rows and whether the message matrix shows Chinese', () => {
     /** Tokens view with one labelled and one bare token. */
     const view = computeMaterialsTokensView({
@@ -405,16 +386,6 @@ describe('console metadata helper and derive regressions', () => {
     /** Map view over an empty project map. */
     const view = computeProjectMapView({ session: { locale: 'en' }, ui: {}, catalog: {} })
     expect(['kindChips' in view, view.kindFilterRows[0]?.id]).toEqual([false, 'all'])
-  })
-
-  it('gives the rail tenant switch an avatar letter and no unused workspace tree', () => {
-    /** Shell nav over an empty session, which shows the no-workspace title. */
-    const view = computeShellNavView({ session: { locale: 'en' }, ui: {}, catalog: {} })
-    expect([
-      'railWorkspaces' in view,
-      view.railTenantAvatar,
-      view.railTenantAvatar === view.workspaceSwitcherTitle.trim().slice(0, 1)
-    ]).toEqual([false, view.workspaceSwitcherTitle.trim().slice(0, 1) || 'T', true])
   })
 
   it('tells apart builds made in the same second by their short ids', () => {

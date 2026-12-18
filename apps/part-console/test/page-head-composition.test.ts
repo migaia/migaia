@@ -655,31 +655,21 @@ describe('console page heads, empty states and alerts', () => {
     expect(offenders).toEqual([])
   })
 
-  it('compose the rail from a brand row and a tenant switch button', () => {
-    /** The shell rail. */
-    const rail = nodesOfPart('shadcn:stack').find((node) => node.id === 'shell-rail-tree')
-    /** Brand row and tenant wrapper. */
-    const [brand, tenant] = rail?.children ?? []
-    /** Tenant switch button. */
-    const button = tenant?.children?.[0]
-    /** Avatar, meta column and chevrons. */
-    const [avatar, meta, chevrons] = button?.children ?? []
+  it('compose the top bar from a brand row and an icon switch beside the trail', () => {
+    /** Nodes of the shell the bar is made of. */
+    const stacks = nodesOfPart('shadcn:stack')
+    /** Brand row. */
+    const brand = stacks.find((node) => node.id === 'shell-brand')
+    /** Workspace switch button. */
+    const button = stacks.find((node) => node.id === 'shell-ws-switch')?.children?.[0]
     expect([
-      [rail?.className, rail?.aria, (rail as { style?: unknown } | undefined)?.style],
       [
         brand?.className,
         brand?.children?.map((child) => [child.part, child.className, child.props])
       ],
-      [tenant?.className, button?.part, button?.className, button?.aria, button?.on],
-      [avatar?.className, avatar?.children?.[0]?.bind],
-      [meta?.className, meta?.children?.map((child) => [child.className, child.bind])],
-      [chevrons?.part, chevrons?.props]
+      [button?.part, button?.className, button?.aria, button?.on],
+      button?.children?.map((child) => [child.part, child.props])
     ]).toEqual([
-      [
-        'ts-rail ts-rail-compact !overflow-visible z-10',
-        { role: 'complementary', label: { $t: 'console:nav.railAria' } },
-        undefined
-      ],
       [
         'ts-brand',
         [
@@ -692,24 +682,16 @@ describe('console page heads, empty states and alerts', () => {
         ]
       ],
       [
-        'ts-tenant-wrap relative',
         'shadcn:button',
-        'ts-tenant-switch h-auto',
-        { haspopup: 'menu', expanded: { store: 'ui', select: 'tenantMenuOpen' } },
+        'ts-scope-switch',
+        {
+          label: { $t: 'console:workspace.switchLabel' },
+          haspopup: 'menu',
+          expanded: { store: 'ui', select: 'tenantMenuOpen' }
+        },
         { press: { steps: [{ effect: 'toggle-tenant-menu' }] } }
       ],
-      ['ts-avatar', { text: { derive: 'shell-nav-view', select: 'railTenantAvatar' } }],
-      [
-        'ts-meta',
-        [
-          [
-            'truncate font-medium',
-            { text: { derive: 'shell-nav-view', select: 'workspaceSwitcherTitle' } }
-          ],
-          ['ts-meta-sub', { text: { derive: 'shell-nav-view', select: 'workspaceSwitcherMeta' } }]
-        ]
-      ],
-      ['shadcn:icon', { name: 'chevrons' }]
+      [['shadcn:icon', { name: 'chevrons' }]]
     ])
   })
 })
