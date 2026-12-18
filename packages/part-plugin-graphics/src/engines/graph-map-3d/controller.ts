@@ -4,7 +4,14 @@
  * / zoom / fly-to, Obsidian-like hover & neighbour highlighting, and live CSS token reactivity.
  */
 import * as THREE from 'three'
-import { fitGraph3dFrame, graph3dLabelLeft, GRAPH3D_MAX_DIST } from './frame.ts'
+import {
+  along,
+  cameraAxes,
+  fitGraph3dFrame,
+  graph3dLabelLeft,
+  GRAPH3D_FOV_DEG,
+  GRAPH3D_MAX_DIST
+} from './frame.ts'
 import { frames, prefersReducedMotion } from '../../scheduler.ts'
 import {
   resolveTokenPalette,
@@ -41,7 +48,10 @@ export type IGraph3dControllerParams = {
   readonly onOpen?: (detail: IGraph3dEventDetail) => void
 }
 
-/** Projects a 3D world point onto 2D CSS canvas coordinates using spherical orbit camera state. */
+/**
+ * Projects a world point onto the canvas in CSS pixels, exactly where the scene camera draws it:
+ * same orbit axes and same vertical field. Labels, tooltip and clicks rely on this match.
+ */
 function projectPoint(
   px: number,
   py: number,
@@ -55,21 +65,21 @@ function projectPoint(
   width: number,
   height: number
 ): { readonly sx: number; readonly sy: number; readonly depth: number; readonly scale: number } {
-  const dx = px - tx
-  const dy = py - ty
-  const dz = pz - tz
-  const cosY = Math.cos(-yaw)
-  const sinY = Math.sin(-yaw)
-  const rx = dx * cosY - dz * sinY
-  const rz0 = dx * sinY + dz * cosY
-  const cosP = Math.cos(-pitch)
-  const sinP = Math.sin(-pitch)
-  const ry = dy * cosP - rz0 * sinP
-  const rz = dy * sinP + rz0 * cosP
-  const camZ = dist - rz
-  const fov = Math.min(width, height) * 0.95
-  const scale = camZ > 8 ? fov / camZ : 0
-  return { sx: width * 0.5 + rx * scale, sy: height * 0.5 - ry * scale, depth: camZ, scale }
+  /** Offset of the point from the look-at point. */
+  const [dx, dy, dz] = [px - tx, py - ty, pz - tz]
+  /** Camera axes at the current orbit angles. */
+  const axes = cameraAxes(yaw, pitch)
+  /** Distance from the camera along its view direction. */
+  const depth = dist - along(axes.back, dx, dy, dz)
+  /** Pixels per world unit at that depth; zero behind or right at the camera. */
+  const scale =
+    depth > 8 ? height / 2 / Math.tan((GRAPH3D_FOV_DEG / 2) * (Math.PI / 180)) / depth : 0
+  return {
+    sx: width * 0.5 + along(axes.right, dx, dy, dz) * scale,
+    sy: height * 0.5 - along(axes.up, dx, dy, dz) * scale,
+    depth,
+    scale
+  }
 }
 
 /** Vibrant per-kind RGB colors for dark theme so every metadata kind is visually distinct. */
@@ -292,6 +302,8 @@ export class GraphMap3dController {
   #goalTarget: [number, number, number] = [0, 0, 0]
   /** Desired fly-to distance. */
   #goalDist = 220
+  /** Cell size the canvases were last sized for; another size means they must be sized again. */
+  #drawnSize = { width: 0, height: 0 }
   /** Currently hovered node id. */
   #hoveredId: string | null = null
   /** Currently selected node id. */
@@ -375,11 +387,7 @@ export class GraphMap3dController {
     this.#initRenderer()
     this.#attachEvents()
     if (typeof ResizeObserver !== 'undefined') {
-      const ro = new ResizeObserver(() => {
-        if (this.#disposed) return
-        this.#syncSize()
-        this.#renderOnce()
-      })
+      const ro = new ResizeObserver(() => this.#handleResize())
       ro.observe(this.#host)
       this.#cleanups.push(() => ro.disconnect())
     }
@@ -396,6 +404,17 @@ export class GraphMap3dController {
     return () => this.dispose()
   }
 
+  /** Follows a new cell size: resizes the canvases and fits the visible nodes to the new shape. */
+  #handleResize(): void {
+    if (this.#disposed) return
+    /** Size of the cell now. */
+    const size = this.#measuredSize()
+    if (size.width === this.#drawnSize.width && size.height === this.#drawnSize.height) return
+    this.#syncSize()
+    this.#frameVisible(false)
+    this.#renderOnce()
+  }
+
   /** Updates props, recalculates layout/visibility, flies to new selection, and repaints. */
   update(next: IGraph3dControllerParams): void {
     if (this.#disposed) return
@@ -407,8 +426,11 @@ export class GraphMap3dController {
       next.localGraphDepth !== this.#params.localGraphDepth ||
       !sameKinds(next.kindFilters, this.#params.kindFilters) ||
       next.searchQuery !== this.#params.searchQuery
+    /** Whether the caller set or cleared the selection; a click inside the map keeps its own. */
+    const selectionGiven = next.selection !== this.#params.selection
     this.#params = next
-    if (next.selection !== undefined) this.#selectedId = next.selection
+    if (selectionGiven || next.selection !== undefined) this.#selectedId = next.selection
+    if (selectionGiven && next.selection === undefined) this.#localFocusDepth = undefined
     if (graphChanged) this.#layout = compute3dShellLayout(next.graph)
     this.#visibility = computeGraph3dVisibility(
       this.#layout,
@@ -469,7 +491,7 @@ export class GraphMap3dController {
         renderer.setSize(this.#params.width, this.#params.height, false)
         const scene = new THREE.Scene()
         const camera = new THREE.PerspectiveCamera(
-          45,
+          GRAPH3D_FOV_DEG,
           Math.max(1, this.#params.width) / Math.max(1, this.#params.height),
           1,
           2000
@@ -482,7 +504,7 @@ export class GraphMap3dController {
         scene.add(ambient, keyLight, rimLight)
         scene.fog = new THREE.FogExp2(
           new THREE.Color(this.#palette.bg[0], this.#palette.bg[1], this.#palette.bg[2]),
-          0.0018
+          0.0009
         )
         const refGroup = buildGroundReferenceGroup(this.#palette)
         scene.add(refGroup)
@@ -513,7 +535,8 @@ export class GraphMap3dController {
 
   /** Synchronizes renderer/canvas backing resolution strictly with the measured container cell. */
   #syncSize(): void {
-    const { width: w, height: h } = this.#measuredSize()
+    this.#drawnSize = this.#measuredSize()
+    const { width: w, height: h } = this.#drawnSize
     const dpr = Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1))
     if (this.#renderer !== null && this.#camera !== null) {
       this.#renderer.setPixelRatio(dpr)
@@ -643,7 +666,10 @@ export class GraphMap3dController {
     this.#renderOnce()
   }
 
-  /** Picks the nearest visible projected node within 16px in O(V). */
+  /**
+   * Picks the node under the pointer in O(V): the front one whose drawn disc covers the pointer,
+   * otherwise the closest one within 16px so small nodes stay easy to hit.
+   */
   #pickAt(clientX: number, clientY: number): IGraph3dLayoutNode | undefined {
     const rect = this.#canvas.getBoundingClientRect()
     const { width, height } = this.#measuredSize()
@@ -651,6 +677,8 @@ export class GraphMap3dController {
     const ly = clientY - rect.top
     let best: IGraph3dLayoutNode | undefined
     let bestDistSq = 16 * 16
+    /** Depth of the front disc under the pointer; infinite while none covers it. */
+    let coveredDepth = Infinity
     for (const node of this.#layout.nodes) {
       if (!this.#visibility.visibleNodeIds.has(node.id)) continue
       const p = projectPoint(
@@ -670,7 +698,14 @@ export class GraphMap3dController {
       const dx = p.sx - lx
       const dy = p.sy - ly
       const d2 = dx * dx + dy * dy
-      if (d2 <= bestDistSq) {
+      /** Drawn radius in pixels. */
+      const radius = node.radius * p.scale
+      if (d2 <= radius * radius) {
+        if (p.depth < coveredDepth) {
+          coveredDepth = p.depth
+          best = node
+        }
+      } else if (coveredDepth === Infinity && d2 <= bestDistSq) {
         bestDistSq = d2
         best = node
       }
@@ -719,13 +754,15 @@ export class GraphMap3dController {
   #frameVisible(animate: boolean): void {
     /** Size of the cell the map fills. */
     const size = this.#measuredSize()
-    /** Frame for the current visibility and view size, using the camera's 45° vertical field. */
+    /** Frame for the current visibility and view size, using the camera's vertical field. */
     const frame = fitGraph3dFrame(
       this.#layout,
       this.#visibility.visibleNodeIds,
       this.#effectiveDepth() !== undefined ? this.#selectedId : undefined,
-      45,
-      size.width / size.height
+      GRAPH3D_FOV_DEG,
+      size.width / size.height,
+      this.#yaw,
+      this.#pitch
     )
     this.#flyTo(frame.target, frame.dist, animate)
   }
@@ -897,7 +934,7 @@ export class GraphMap3dController {
         const isIncident = focalId !== undefined && (e.fromId === focalId || e.toId === focalId)
         const isHi = isIncident || (hi.has(e.fromId) && hi.has(e.toId))
         if (isIncident) directedEdges.push({ a, b })
-        const c = isHi ? this.#palette.accent : this.#palette.lineSoft
+        const c = isHi ? this.#palette.accent : this.#palette.line
         colors[off] = c[0]
         colors[off + 1] = c[1]
         colors[off + 2] = c[2]
@@ -911,7 +948,7 @@ export class GraphMap3dController {
       const lineMat = new THREE.LineBasicMaterial({
         vertexColors: true,
         transparent: true,
-        opacity: hasHi ? 0.65 : 0.45
+        opacity: hasHi ? 0.8 : 0.9
       })
       const lines = new THREE.LineSegments(lineGeo, lineMat)
       this.#scene.add(lines)
@@ -1143,7 +1180,7 @@ export class GraphMap3dController {
       )
       if (p.scale <= 0) continue
       const isHi = hi.has(node.id)
-      const r = Math.max(2, node.radius * p.scale * 0.45 * (isHi ? 1.35 : 1))
+      const r = Math.max(2, node.radius * p.scale * (isHi ? 1.35 : 1))
       ctx.fillStyle = rgbaCss(colorTupleForNode(node, this.#palette, isHi, hasHi && !isHi), 1)
       ctx.beginPath()
       ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2)

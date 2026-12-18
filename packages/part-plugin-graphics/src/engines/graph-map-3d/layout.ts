@@ -37,7 +37,16 @@ const SHELL_BY_KIND: Readonly<Record<string, number>> = {
 const SHELL_COUNT = 4
 
 /** Base concentric 3D shell radii in world units. */
-export const SHELL_RADII: readonly number[] = [0, 40, 74, 108]
+export const SHELL_RADII: readonly number[] = [0, 40, 52, 64]
+
+/**
+ * Gap between a shell and the one inside it, in world units. Small, so a few outer nodes stay near
+ * the main body instead of forcing the camera back.
+ */
+const SHELL_GAP = 12
+
+/** Height of a shell relative to its width; flat, because the map is shown in wide views. */
+const SHELL_FLATTEN = 0.5
 
 /** Golden angle in radians for uniform O(n) Fibonacci sphere distribution. */
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
@@ -162,6 +171,8 @@ export function compute3dShellLayout(graph: IGraph3dData | undefined): IGraph3dL
       if (list === undefined) byKind.set(item.kind, [item])
       else list.push(item)
     }
+    /** Radius of the shell placed last. */
+    let innerRadius = 0
     for (let shell = 0; shell < SHELL_COUNT; shell += 1) {
       const byKind = shellKinds[shell]
       let shellCount = 0
@@ -174,7 +185,8 @@ export function compute3dShellLayout(graph: IGraph3dData | undefined): IGraph3dL
           ? shellCount === 1
             ? 0
             : Math.max(14, minRadiusForSeparation * 0.5)
-          : Math.max(SHELL_RADII[shell], minRadiusForSeparation)
+          : Math.max(SHELL_RADII[shell], innerRadius + SHELL_GAP, minRadiusForSeparation)
+      innerRadius = baseR
       let globalIdx = 0
       for (const [kind, group] of byKind) {
         const sectorShift = kindSectorOffset(kind)
@@ -184,7 +196,7 @@ export function compute3dShellLayout(graph: IGraph3dData | undefined): IGraph3dL
           const radial = Math.sqrt(Math.max(0, 1 - yNorm * yNorm))
           const theta = GOLDEN_ANGLE * globalIdx + sectorShift * 0.25 + shell * 0.7
           const x = Math.cos(theta) * radial * baseR
-          const y = yNorm * baseR * 0.72
+          const y = yNorm * baseR * SHELL_FLATTEN
           const z = Math.sin(theta) * radial * baseR
           const degree = degreeById.get(item.id) ?? 0
           indexById.set(item.id, nodes.length)
