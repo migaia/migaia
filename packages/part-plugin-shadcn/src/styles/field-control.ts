@@ -33,6 +33,11 @@ export default defineStyle({
       'border-color': 'var(--accent)',
       'box-shadow': 'var(--accent-glow)'
     },
+    '.ts-input:disabled': {
+      background: 'var(--surface-2)',
+      color: 'var(--text-3)',
+      cursor: 'not-allowed'
+    },
     '.ts-kbd': {
       font: '11px var(--mono)',
       padding: '1px 5px',

@@ -11,6 +11,9 @@ export default defineStyle({
   },
   order: 395,
   rules: {
+    '.ts-check-group': {
+      'padding-inline': 'var(--s3)'
+    },
     '.ts-check': {
       display: 'grid',
       'grid-template-columns': '16px minmax(0, 1fr)',

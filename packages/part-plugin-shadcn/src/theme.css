@@ -357,6 +357,11 @@
   border-color: var(--accent);
   box-shadow: var(--accent-glow);
 }
+.ts-input:disabled {
+  background: var(--surface-2);
+  color: var(--text-3);
+  cursor: not-allowed;
+}
 .ts-kbd {
   font: 11px var(--mono);
   padding: 1px 5px;
@@ -2087,6 +2092,9 @@
 }
 
 /* Checkbox with a description (style:shadcn:check-item) */
+.ts-check-group {
+  padding-inline: var(--s3);
+}
 .ts-check {
   display: grid;
   grid-template-columns: 16px minmax(0, 1fr);
@@ -2132,10 +2140,10 @@
 }
 .ts-drawer-h {
   flex: none;
-  display: flex;
-  align-items: center;
-  gap: var(--s3);
+  display: grid;
+  gap: var(--s1);
   padding: var(--s4) var(--s5);
+  text-align: start;
   box-shadow: 0 1px 0 var(--line-soft);
 }
 .ts-drawer-h h2 {
@@ -2169,6 +2177,9 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
+}
+.ts-drawer-b [data-slot='tabs-list'] {
+  justify-content: flex-start;
 }
 .ts-drawer-b [data-slot='select-trigger'][data-size='default'] {
   width: 100%;
