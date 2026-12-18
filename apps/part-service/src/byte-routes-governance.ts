@@ -3,7 +3,8 @@ import type { AuditAction, IAuditTarget } from '@migaia/part-contract'
 import {
   extractDefineMetadataWithOxc,
   readModuleSource,
-  setDefineConfigText
+  setDefineConfigText,
+  THEME_SAMPLE_PATH
 } from '@migaia/part-host'
 import type { IByteContext } from './command-http.ts'
 import type { IPermissionGate } from './commands/engine.ts'
@@ -18,8 +19,18 @@ import {
 import { LinkCodeService } from './link-code.ts'
 import { findPreset } from './presets/index.ts'
 import { prefixOf, readProject, type IProjectRef } from './project-core.ts'
-import { buildScaffoldTreeChanges, type IProjectScaffoldInput } from './project-starter.ts'
-import { ProjectTreeStore, sha256Bytes, type ITreeChangeInput } from './project-tree/index.ts'
+import {
+  buildScaffoldTreeChanges,
+  buildThemeSampleChanges,
+  STARTER_HOME_PATH,
+  type IProjectScaffoldInput
+} from './project-starter.ts'
+import {
+  ProjectTreeStore,
+  sha256Bytes,
+  type IProjectTreeHead,
+  type ITreeChangeInput
+} from './project-tree/index.ts'
 import type { IProjectRecord } from './records.ts'
 import type { ScopeQueue } from './scope-queue.ts'
 import type { CatalogStore, ICatalogKv } from './store.ts'
@@ -799,11 +810,14 @@ export class GovernanceRoutes {
         ? undefined
         : await findPreset(this.#deps.store.kv, ref.tenant, ref.workspace, preset.id)
     /** Files to write. */
-    const changes = scaffoldChanges(ref, {
-      ...input,
-      ...(saved === undefined ? {} : { lightVars: saved.tailwind.lightVars }),
-      plugins: configBytes === undefined ? [] : configuredPlugins(DECODER.decode(configBytes))
-    })
+    const changes = [
+      ...scaffoldChanges(ref, {
+        ...input,
+        ...(saved === undefined ? {} : { lightVars: saved.tailwind.lightVars }),
+        plugins: configBytes === undefined ? [] : configuredPlugins(DECODER.decode(configBytes))
+      }),
+      ...(await this.#themeSample(prefix, head, input))
+    ]
     /** Committed tree. */
     const pushed = await this.#deps.store.transaction((tx) =>
       this.#deps.tree.putTree(tx, prefix, {
@@ -815,6 +829,24 @@ export class GovernanceRoutes {
       })
     )
     return { rev: pushed.rev, files: changes.map((c) => c.path) }
+  }
+
+  /**
+   * Sample card of the requested theme strategy, placed on the home page. Nothing when the request
+   * names no strategy, or the project already has the card: from then on it is the project's own.
+   */
+  async #themeSample(
+    prefix: string,
+    head: IProjectTreeHead,
+    input: IProjectScaffoldInput
+  ): Promise<readonly ITreeChangeInput[]> {
+    const mode = input.themeStrategy?.mode
+    const homeHash = head.files[STARTER_HOME_PATH]?.hash
+    if (mode === undefined || homeHash === undefined) return []
+    if (head.files[THEME_SAMPLE_PATH] !== undefined) return []
+    /** Home page bytes. */
+    const home = await this.#deps.tree.readBlob(this.#deps.store.kv, prefix, homeHash)
+    return home === null ? [] : buildThemeSampleChanges(mode, DECODER.decode(home))
   }
 
   /** `POST /t/:t/w/:w/p/:p/cmd/link.mintCode`: mints a 5-minute one-time CLI link code. */

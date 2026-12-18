@@ -10,7 +10,11 @@ import {
   deriveProjectPackageManifest,
   deriveThemeCssEntries,
   STARTER_PLUGINS,
-  starterConfigSource
+  starterConfigSource,
+  THEME_SAMPLE_PATH,
+  themeSampleNodes,
+  themeSampleSource,
+  type ThemeStrategyMode
 } from '@migaia/part-host'
 import type { IResolvedProjectAssetFile } from './governance.ts'
 import {
@@ -277,6 +281,31 @@ export function buildScaffoldTreeChanges(
     out.push(treeFile(`themes/${cssFile}`, `${cssContent}\n`))
   }
   return out
+}
+
+/** Path of the page the starters open on. */
+export const STARTER_HOME_PATH = 'pages/home.json'
+
+/**
+ * Sample card written in theme `mode` and the home page `home` (its JSON text) with the card placed
+ * at its end. Nothing when the page has no list of nodes to add to.
+ */
+export function buildThemeSampleChanges(
+  mode: ThemeStrategyMode,
+  home: string
+): readonly ITreeChangeInput[] {
+  /** Parsed page. */
+  const page = JSON.parse(home) as {
+    readonly root?: Readonly<Record<string, unknown>> & { readonly children?: unknown }
+  }
+  if (!Array.isArray(page.root?.children)) return []
+  return [
+    treeFile(THEME_SAMPLE_PATH, themeSampleSource(mode)),
+    jsonFile(STARTER_HOME_PATH, {
+      ...page,
+      root: { ...page.root, children: [...page.root.children, ...themeSampleNodes(mode)] }
+    })
+  ]
 }
 
 /**
