@@ -45,6 +45,12 @@ function readFragment(name: string): INode {
   ).root
 }
 
+/** Root node of one page file. */
+function readPage(name: string): INode {
+  return (JSON.parse(readFileSync(join(PAGES, `${name}.json`), 'utf8')) as { readonly root: INode })
+    .root
+}
+
 /** In-memory store with the `get`/`setField` surface the effect uses. */
 class FakeStore {
   /** Current fields. */
@@ -136,9 +142,11 @@ describe('material center preview', () => {
 describe('project wizard step 4', () => {
   it('labels the theme strategy control with visible text', () => {
     /** Step 4 pane. */
-    const pane = findNode(readFragment('create-project-dialog'), 'wizard-step-4-pane')
-    /** Ids of the pane's children, in order. */
-    const ids = (pane?.children ?? []).map((child) => child.id)
+    const pane = findNode(readPage('create-project'), 'wizard-step-4-pane')
+    /** Label and select of the theme strategy. */
+    const group = pane ? findNode(pane, 'create-proj-theme-mode-group') : undefined
+    /** Ids of the group's children, in order. */
+    const ids = (group?.children ?? []).map((child) => child.id)
     /** Label node, inside the heading that sits right above the select. */
     const label = pane ? findNode(pane, 'create-proj-theme-mode-label') : undefined
     expect(label?.props?.text).toEqual({ $t: 'console:project.themeModeLabel' })

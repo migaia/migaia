@@ -430,7 +430,7 @@ describe('organization builds this week', () => {
   it('counts accepted builds, and shows a full page as a lower bound', () => {
     /** Overview stat value for a list of week builds. */
     const stat = (weekBuilds: readonly unknown[]): string | number | undefined =>
-      computeHomeView({ session: {}, ui: {}, catalog: { weekBuilds }, forms: {} }).stats.find(
+      computeHomeView({ session: {}, catalog: { weekBuilds }, forms: {} }).stats.find(
         (item) => item.id === 'builds'
       )?.value
     expect(stat([{ outcome: 'ok' }, { outcome: 'rejected' }, { outcome: 'ok' }])).toBe('2')
@@ -459,8 +459,7 @@ describe('organization activity this week', () => {
   it('counts every shown activity of the week, not the length of the recent list', () => {
     /** Overview stats for a week of audit entries; the recent list shows at most six. */
     const stats = (weekActivity: readonly unknown[]) =>
-      computeHomeView({ session: { locale: 'en' }, ui: {}, catalog: { weekActivity }, forms: {} })
-        .stats
+      computeHomeView({ session: { locale: 'en' }, catalog: { weekActivity }, forms: {} }).stats
     /** Stat of the week's activity. */
     const stat = (weekActivity: readonly unknown[]) =>
       stats(weekActivity).find((item) => item.id === 'activity')

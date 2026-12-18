@@ -235,7 +235,7 @@ const DIALOGS = [
   { file: 'pages/members.json', form: 'members-grant-form', submit: 'members-grant-submit' },
   { file: 'fragments/presets-body.json', form: 'presets-create-form', submit: 'preset-submit-btn' },
   {
-    file: 'fragments/create-project-dialog.json',
+    file: 'pages/create-project.json',
     form: 'create-proj-form',
     submit: 'create-proj-submit'
   },
@@ -252,9 +252,9 @@ const DIALOGS = [
     submit: 'create-tenant-submit'
   },
   {
-    file: 'fragments/console-shell.json',
-    form: 'shell-create-ws-form',
-    submit: 'shell-create-ws-submit'
+    file: 'pages/create-workspace.json',
+    form: 'new-ws-form',
+    submit: 'new-ws-submit'
   }
 ] as const
 

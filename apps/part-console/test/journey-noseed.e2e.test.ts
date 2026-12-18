@@ -263,13 +263,13 @@ describe('no-seed click-only live journey (signup -> workspace -> project -> edi
     expect(await page.locator('[data-testid="tenant-new-project-btn"]').count()).toBe(0)
     await page.locator('[data-testid="tenant-home-primary-btn"]').click()
     await page.getByPlaceholder('例如：商城').fill('商城')
-    await page.locator('[data-testid="create-workspace-dialog"] .ts-disclosure-btn').click()
+    await page.locator('[data-testid="create-workspace-page"] .ts-disclosure-btn').click()
     await page.getByPlaceholder('例如：ws-01').fill('shop')
     await page.locator('[data-testid="create-workspace-submit-btn"]').click()
     await page.waitForURL((url) => url.pathname === `${tenantPath}/w/shop`, { timeout: 10_000 })
     await page.locator('[data-testid="workspace-create-project-btn"]').click()
     /** The project wizard. */
-    const wizard = page.locator('[data-testid="create-project-dialog"]')
+    const wizard = page.locator('[data-testid="create-project-page"]')
     await wizard.waitFor({ state: 'visible' })
     expect(await wizard.locator('[data-testid="create-proj-workspace-select"]').count()).toBe(0)
     /** An empty package scope leaves the name unscoped; the field offers an example scope. */

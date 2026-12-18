@@ -3,7 +3,7 @@
   "root": {
     "id": "toolchain-fields-root",
     "part": "shadcn:stack",
-    "className": "grid gap-5",
+    "className": "grid gap-6",
     "props": {
       "gap": "0"
     },
@@ -19,7 +19,7 @@
           {
             "id": "create-proj-pm-label",
             "part": "shadcn:text",
-            "className": "text-xs font-semibold text-[var(--text-2)]",
+            "className": "ts-field-label",
             "props": {
               "text": {
                 "$t": "console:project.packageManagerLabel"
@@ -98,629 +98,656 @@
         ]
       },
       {
-        "id": "create-proj-tools-heading",
+        "id": "create-proj-tools-section",
         "part": "shadcn:stack",
+        "className": "ts-form-section",
         "props": {
-          "direction": "row",
-          "gap": "1",
-          "align": "center"
+          "direction": "column",
+          "gap": "4",
+          "align": "stretch"
         },
         "children": [
           {
-            "id": "create-proj-tools-label",
-            "part": "shadcn:text",
-            "className": "text-xs font-semibold text-[var(--text-2)]",
+            "id": "create-proj-tools-heading",
+            "part": "shadcn:stack",
             "props": {
-              "text": {
-                "$t": "console:project.toolsLabel"
-              }
-            }
-          },
-          {
-            "id": "create-proj-tools-hint",
-            "part": "shadcn:tooltip",
-            "props": {
-              "delayDuration": 150
+              "direction": "row",
+              "gap": "1",
+              "align": "center"
             },
             "children": [
               {
-                "id": "create-proj-tools-hint-trigger",
-                "part": "shadcn:tooltip-trigger",
-                "props": {},
-                "children": [
-                  {
-                    "id": "create-proj-tools-hint-btn",
-                    "part": "shadcn:button",
-                    "props": {
-                      "variant": "ghost",
-                      "size": "icon",
-                      "icon": "info",
-                      "testId": "create-proj-tools-hint-btn"
-                    },
-                    "aria": {
-                      "label": {
-                        "$t": "console:wizard.toolsHint"
-                      }
-                    },
-                    "className": "size-6 text-[var(--text-3)] [&_svg]:size-3.5"
-                  }
-                ]
-              },
-              {
-                "id": "create-proj-tools-hint-content",
-                "part": "shadcn:tooltip-content",
+                "id": "create-proj-tools-label",
+                "part": "shadcn:text",
+                "className": "ts-form-section-title",
                 "props": {
-                  "side": "top"
-                },
-                "className": "max-w-xs leading-relaxed",
-                "bind": {
                   "text": {
-                    "derive": "wizard-config-view",
-                    "select": "toolsHintText"
+                    "$t": "console:project.toolsLabel"
                   }
                 }
+              },
+              {
+                "id": "create-proj-tools-hint",
+                "part": "shadcn:tooltip",
+                "props": {
+                  "delayDuration": 150
+                },
+                "children": [
+                  {
+                    "id": "create-proj-tools-hint-trigger",
+                    "part": "shadcn:tooltip-trigger",
+                    "props": {},
+                    "children": [
+                      {
+                        "id": "create-proj-tools-hint-btn",
+                        "part": "shadcn:button",
+                        "props": {
+                          "variant": "ghost",
+                          "size": "icon",
+                          "icon": "info",
+                          "testId": "create-proj-tools-hint-btn"
+                        },
+                        "aria": {
+                          "label": {
+                            "$t": "console:wizard.toolsHint"
+                          }
+                        },
+                        "className": "size-6 text-[var(--text-3)] [&_svg]:size-3.5"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "create-proj-tools-hint-content",
+                    "part": "shadcn:tooltip-content",
+                    "props": {
+                      "side": "top"
+                    },
+                    "className": "max-w-xs leading-relaxed",
+                    "bind": {
+                      "text": {
+                        "derive": "wizard-config-view",
+                        "select": "toolsHintText"
+                      }
+                    }
+                  }
+                ]
               }
             ]
-          }
-        ]
-      },
-      {
-        "id": "create-proj-lint-group",
-        "part": "shadcn:stack",
-        "props": {
-          "direction": "column",
-          "gap": "2"
-        },
-        "children": [
-          {
-            "id": "create-proj-lint-label",
-            "part": "shadcn:text",
-            "className": "text-xs font-semibold text-[var(--text-2)]",
-            "props": {
-              "text": {
-                "$t": "console:tool.lintLabel"
-              }
-            }
           },
           {
-            "id": "create-proj-lint",
-            "part": "shadcn:radio-group",
-            "className": "ts-choices",
-            "props": {
-              "orientation": "horizontal"
-            },
-            "aria": {
-              "label": {
-                "$t": "console:tool.lintLabel"
-              }
-            },
-            "template": {
-              "rows": {
-                "derive": "toolchain-choices",
-                "select": "lintChoices",
-                "params": {
-                  "packageManager": {
-                    "$field": "newProjectPackageManager"
-                  },
-                  "linter": {
-                    "$field": "newProjectLinter"
-                  }
-                }
-              },
-              "itemKey": "id"
-            },
-            "children": [
-              {
-                "id": "create-proj-lint-card",
-                "part": "shadcn:radio-card",
-                "className": "ts-choice",
-                "props": {
-                  "value": {
-                    "$item": "id"
-                  },
-                  "disabled": {
-                    "$item": "disabled"
-                  },
-                  "testId": {
-                    "$item": "testId"
-                  }
-                },
-                "children": [
-                  {
-                    "id": "create-proj-lint-card-title",
-                    "part": "shadcn:text",
-                    "props": {
-                      "variant": "inherit",
-                      "text": {
-                        "$item": "title"
-                      }
-                    }
-                  },
-                  {
-                    "id": "create-proj-lint-card-desc",
-                    "part": "shadcn:text",
-                    "props": {
-                      "variant": "inherit",
-                      "text": {
-                        "$item": "description"
-                      }
-                    }
-                  }
-                ]
-              }
-            ],
-            "field": "newProjectLinter"
-          }
-        ]
-      },
-      {
-        "id": "create-proj-fmt-group",
-        "part": "shadcn:stack",
-        "props": {
-          "direction": "column",
-          "gap": "2"
-        },
-        "children": [
-          {
-            "id": "create-proj-fmt-label",
-            "part": "shadcn:text",
-            "className": "text-xs font-semibold text-[var(--text-2)]",
-            "props": {
-              "text": {
-                "$t": "console:tool.formatLabel"
-              }
-            }
-          },
-          {
-            "id": "create-proj-fmt",
-            "part": "shadcn:radio-group",
-            "className": "ts-choices",
-            "props": {
-              "orientation": "horizontal"
-            },
-            "aria": {
-              "label": {
-                "$t": "console:tool.formatLabel"
-              }
-            },
-            "template": {
-              "rows": {
-                "derive": "toolchain-choices",
-                "select": "formatChoices",
-                "params": {
-                  "packageManager": {
-                    "$field": "newProjectPackageManager"
-                  },
-                  "linter": {
-                    "$field": "newProjectLinter"
-                  }
-                }
-              },
-              "itemKey": "id"
-            },
-            "children": [
-              {
-                "id": "create-proj-fmt-card",
-                "part": "shadcn:radio-card",
-                "className": "ts-choice",
-                "props": {
-                  "value": {
-                    "$item": "id"
-                  },
-                  "disabled": {
-                    "$item": "disabled"
-                  },
-                  "testId": {
-                    "$item": "testId"
-                  }
-                },
-                "children": [
-                  {
-                    "id": "create-proj-fmt-card-title",
-                    "part": "shadcn:text",
-                    "props": {
-                      "variant": "inherit",
-                      "text": {
-                        "$item": "title"
-                      }
-                    }
-                  },
-                  {
-                    "id": "create-proj-fmt-card-desc",
-                    "part": "shadcn:text",
-                    "props": {
-                      "variant": "inherit",
-                      "text": {
-                        "$item": "description"
-                      }
-                    }
-                  }
-                ]
-              }
-            ],
-            "field": "newProjectFormatter"
-          }
-        ]
-      },
-      {
-        "id": "create-proj-check-group",
-        "part": "shadcn:stack",
-        "props": {
-          "direction": "column",
-          "gap": "2"
-        },
-        "children": [
-          {
-            "id": "create-proj-check-label",
-            "part": "shadcn:text",
-            "className": "text-xs font-semibold text-[var(--text-2)]",
-            "props": {
-              "text": {
-                "$t": "console:tool.checkLabel"
-              }
-            }
-          },
-          {
-            "id": "create-proj-check",
-            "part": "shadcn:radio-group",
-            "className": "ts-choices",
-            "props": {
-              "orientation": "horizontal"
-            },
-            "aria": {
-              "label": {
-                "$t": "console:tool.checkLabel"
-              }
-            },
-            "template": {
-              "rows": {
-                "derive": "toolchain-choices",
-                "select": "checkChoices",
-                "params": {
-                  "packageManager": {
-                    "$field": "newProjectPackageManager"
-                  },
-                  "linter": {
-                    "$field": "newProjectLinter"
-                  }
-                }
-              },
-              "itemKey": "id"
-            },
-            "children": [
-              {
-                "id": "create-proj-check-card",
-                "part": "shadcn:radio-card",
-                "className": "ts-choice",
-                "props": {
-                  "value": {
-                    "$item": "id"
-                  },
-                  "disabled": {
-                    "$item": "disabled"
-                  },
-                  "testId": {
-                    "$item": "testId"
-                  }
-                },
-                "children": [
-                  {
-                    "id": "create-proj-check-card-title",
-                    "part": "shadcn:text",
-                    "props": {
-                      "variant": "inherit",
-                      "text": {
-                        "$item": "title"
-                      }
-                    }
-                  },
-                  {
-                    "id": "create-proj-check-card-desc",
-                    "part": "shadcn:text",
-                    "props": {
-                      "variant": "inherit",
-                      "text": {
-                        "$item": "description"
-                      }
-                    }
-                  }
-                ]
-              }
-            ],
-            "field": "newProjectTypeChecker"
-          }
-        ]
-      },
-      {
-        "id": "create-proj-alias-heading",
-        "part": "shadcn:stack",
-        "props": {
-          "direction": "row",
-          "gap": "1",
-          "align": "center"
-        },
-        "children": [
-          {
-            "id": "create-proj-alias-label",
-            "part": "shadcn:text",
-            "className": "text-xs font-semibold text-[var(--text-2)]",
-            "props": {},
-            "bind": {
-              "text": {
-                "derive": "wizard-config-view",
-                "select": "aliasLabelText"
-              }
-            }
-          },
-          {
-            "id": "create-proj-alias-hint",
-            "part": "shadcn:tooltip",
-            "props": {
-              "delayDuration": 150
-            },
-            "children": [
-              {
-                "id": "create-proj-alias-hint-trigger",
-                "part": "shadcn:tooltip-trigger",
-                "props": {},
-                "children": [
-                  {
-                    "id": "create-proj-alias-hint-btn",
-                    "part": "shadcn:button",
-                    "props": {
-                      "variant": "ghost",
-                      "size": "icon",
-                      "icon": "info",
-                      "testId": "create-proj-alias-hint-btn"
-                    },
-                    "aria": {
-                      "label": {
-                        "$t": "console:wizard.aliasHint"
-                      }
-                    },
-                    "className": "size-6 text-[var(--text-3)] [&_svg]:size-3.5"
-                  }
-                ]
-              },
-              {
-                "id": "create-proj-alias-hint-content",
-                "part": "shadcn:tooltip-content",
-                "props": {
-                  "side": "top"
-                },
-                "className": "max-w-xs leading-relaxed",
-                "bind": {
-                  "text": {
-                    "derive": "wizard-config-view",
-                    "select": "aliasHintText"
-                  }
-                }
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "id": "create-proj-alias-rows",
-        "part": "shadcn:stack",
-        "props": {
-          "direction": "column",
-          "gap": "2"
-        },
-        "template": {
-          "rows": {
-            "derive": "wizard-config-view",
-            "select": "aliasRows"
-          },
-          "itemKey": "key"
-        },
-        "children": [
-          {
-            "id": "create-proj-alias-row",
+            "id": "create-proj-lint-group",
             "part": "shadcn:stack",
             "props": {
               "direction": "column",
-              "gap": "1"
+              "gap": "2"
             },
             "children": [
               {
-                "id": "create-proj-alias-row-cells",
-                "part": "shadcn:stack",
-                "props": {
-                  "direction": "row",
-                  "gap": "2"
-                },
-                "className": "grid grid-cols-[1fr_1fr_auto] items-center gap-2",
-                "children": [
-                  {
-                    "id": "create-proj-alias-pattern",
-                    "part": "shadcn:input",
-                    "className": "h-9",
-                    "props": {},
-                    "bind": {
-                      "value": {
-                        "$item": "pattern"
-                      },
-                      "placeholder": {
-                        "derive": "workspace-wizard-view",
-                        "select": "aliasPatternExample"
-                      }
-                    },
-                    "aria": {
-                      "label": {
-                        "$item": "patternLabel"
-                      }
-                    },
-                    "on": {
-                      "change": {
-                        "steps": [
-                          {
-                            "patch": {
-                              "store": "ui",
-                              "ops": [
-                                {
-                                  "op": "merge",
-                                  "path": "wizardAliases",
-                                  "match": {
-                                    "key": {
-                                      "$item": "key"
-                                    }
-                                  },
-                                  "value": {
-                                    "pattern": {
-                                      "$event": true
-                                    }
-                                  }
-                                }
-                              ]
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "create-proj-alias-target",
-                    "part": "shadcn:input",
-                    "className": "h-9",
-                    "props": {},
-                    "bind": {
-                      "value": {
-                        "$item": "target"
-                      },
-                      "placeholder": {
-                        "derive": "workspace-wizard-view",
-                        "select": "aliasTargetExample"
-                      }
-                    },
-                    "aria": {
-                      "label": {
-                        "$item": "targetLabel"
-                      }
-                    },
-                    "on": {
-                      "change": {
-                        "steps": [
-                          {
-                            "patch": {
-                              "store": "ui",
-                              "ops": [
-                                {
-                                  "op": "merge",
-                                  "path": "wizardAliases",
-                                  "match": {
-                                    "key": {
-                                      "$item": "key"
-                                    }
-                                  },
-                                  "value": {
-                                    "target": {
-                                      "$event": true
-                                    }
-                                  }
-                                }
-                              ]
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "id": "create-proj-alias-remove",
-                    "part": "shadcn:button",
-                    "props": {
-                      "variant": "ghost",
-                      "size": "icon",
-                      "icon": "trash"
-                    },
-                    "aria": {
-                      "label": {
-                        "$item": "removeLabel"
-                      }
-                    },
-                    "className": "size-9 text-[var(--text-3)]",
-                    "on": {
-                      "press": {
-                        "steps": [
-                          {
-                            "patch": {
-                              "store": "ui",
-                              "ops": [
-                                {
-                                  "op": "remove",
-                                  "path": "wizardAliases",
-                                  "match": {
-                                    "key": {
-                                      "$item": "key"
-                                    }
-                                  }
-                                }
-                              ]
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "create-proj-alias-row-error",
+                "id": "create-proj-lint-label",
                 "part": "shadcn:text",
-                "when": {
-                  "$item": "hasError"
-                },
-                "className": "text-xs text-[var(--danger)]",
-                "bind": {
+                "className": "ts-field-label",
+                "props": {
                   "text": {
-                    "$item": "error"
+                    "$t": "console:tool.lintLabel"
                   }
                 }
+              },
+              {
+                "id": "create-proj-lint",
+                "part": "shadcn:radio-group",
+                "className": "ts-choices",
+                "props": {
+                  "orientation": "horizontal"
+                },
+                "aria": {
+                  "label": {
+                    "$t": "console:tool.lintLabel"
+                  }
+                },
+                "template": {
+                  "rows": {
+                    "derive": "toolchain-choices",
+                    "select": "lintChoices",
+                    "params": {
+                      "packageManager": {
+                        "$field": "newProjectPackageManager"
+                      },
+                      "linter": {
+                        "$field": "newProjectLinter"
+                      }
+                    }
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "create-proj-lint-card",
+                    "part": "shadcn:radio-card",
+                    "className": "ts-choice",
+                    "props": {
+                      "value": {
+                        "$item": "id"
+                      },
+                      "disabled": {
+                        "$item": "disabled"
+                      },
+                      "testId": {
+                        "$item": "testId"
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "create-proj-lint-card-title",
+                        "part": "shadcn:text",
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$item": "title"
+                          }
+                        }
+                      },
+                      {
+                        "id": "create-proj-lint-card-desc",
+                        "part": "shadcn:text",
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$item": "description"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "field": "newProjectLinter"
+              }
+            ]
+          },
+          {
+            "id": "create-proj-fmt-group",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "column",
+              "gap": "2"
+            },
+            "children": [
+              {
+                "id": "create-proj-fmt-label",
+                "part": "shadcn:text",
+                "className": "ts-field-label",
+                "props": {
+                  "text": {
+                    "$t": "console:tool.formatLabel"
+                  }
+                }
+              },
+              {
+                "id": "create-proj-fmt",
+                "part": "shadcn:radio-group",
+                "className": "ts-choices",
+                "props": {
+                  "orientation": "horizontal"
+                },
+                "aria": {
+                  "label": {
+                    "$t": "console:tool.formatLabel"
+                  }
+                },
+                "template": {
+                  "rows": {
+                    "derive": "toolchain-choices",
+                    "select": "formatChoices",
+                    "params": {
+                      "packageManager": {
+                        "$field": "newProjectPackageManager"
+                      },
+                      "linter": {
+                        "$field": "newProjectLinter"
+                      }
+                    }
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "create-proj-fmt-card",
+                    "part": "shadcn:radio-card",
+                    "className": "ts-choice",
+                    "props": {
+                      "value": {
+                        "$item": "id"
+                      },
+                      "disabled": {
+                        "$item": "disabled"
+                      },
+                      "testId": {
+                        "$item": "testId"
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "create-proj-fmt-card-title",
+                        "part": "shadcn:text",
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$item": "title"
+                          }
+                        }
+                      },
+                      {
+                        "id": "create-proj-fmt-card-desc",
+                        "part": "shadcn:text",
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$item": "description"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "field": "newProjectFormatter"
+              }
+            ]
+          },
+          {
+            "id": "create-proj-check-group",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "column",
+              "gap": "2"
+            },
+            "children": [
+              {
+                "id": "create-proj-check-label",
+                "part": "shadcn:text",
+                "className": "ts-field-label",
+                "props": {
+                  "text": {
+                    "$t": "console:tool.checkLabel"
+                  }
+                }
+              },
+              {
+                "id": "create-proj-check",
+                "part": "shadcn:radio-group",
+                "className": "ts-choices",
+                "props": {
+                  "orientation": "horizontal"
+                },
+                "aria": {
+                  "label": {
+                    "$t": "console:tool.checkLabel"
+                  }
+                },
+                "template": {
+                  "rows": {
+                    "derive": "toolchain-choices",
+                    "select": "checkChoices",
+                    "params": {
+                      "packageManager": {
+                        "$field": "newProjectPackageManager"
+                      },
+                      "linter": {
+                        "$field": "newProjectLinter"
+                      }
+                    }
+                  },
+                  "itemKey": "id"
+                },
+                "children": [
+                  {
+                    "id": "create-proj-check-card",
+                    "part": "shadcn:radio-card",
+                    "className": "ts-choice",
+                    "props": {
+                      "value": {
+                        "$item": "id"
+                      },
+                      "disabled": {
+                        "$item": "disabled"
+                      },
+                      "testId": {
+                        "$item": "testId"
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "create-proj-check-card-title",
+                        "part": "shadcn:text",
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$item": "title"
+                          }
+                        }
+                      },
+                      {
+                        "id": "create-proj-check-card-desc",
+                        "part": "shadcn:text",
+                        "props": {
+                          "variant": "inherit",
+                          "text": {
+                            "$item": "description"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "field": "newProjectTypeChecker"
               }
             ]
           }
         ]
       },
       {
-        "id": "create-proj-alias-add",
-        "part": "shadcn:button",
-        "className": "justify-self-start",
+        "id": "create-proj-alias-group",
+        "part": "shadcn:stack",
         "props": {
-          "variant": "outline",
-          "size": "sm",
-          "icon": "plus",
-          "label": {
-            "$t": "console:wizard.addAlias"
-          },
-          "testId": "create-proj-alias-add"
+          "direction": "column",
+          "gap": "2",
+          "align": "stretch"
         },
-        "on": {
-          "press": {
-            "steps": [
+        "children": [
+          {
+            "id": "create-proj-alias-heading",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "row",
+              "gap": "1",
+              "align": "center"
+            },
+            "children": [
               {
-                "patch": {
-                  "store": "ui",
-                  "ops": [
-                    {
-                      "op": "insert",
-                      "path": "wizardAliases",
-                      "at": "end",
-                      "value": {
-                        "key": {
-                          "derive": "wizard-config-view",
-                          "select": "nextRowKey"
+                "id": "create-proj-alias-label",
+                "part": "shadcn:text",
+                "className": "ts-field-label",
+                "props": {},
+                "bind": {
+                  "text": {
+                    "derive": "wizard-config-view",
+                    "select": "aliasLabelText"
+                  }
+                }
+              },
+              {
+                "id": "create-proj-alias-hint",
+                "part": "shadcn:tooltip",
+                "props": {
+                  "delayDuration": 150
+                },
+                "children": [
+                  {
+                    "id": "create-proj-alias-hint-trigger",
+                    "part": "shadcn:tooltip-trigger",
+                    "props": {},
+                    "children": [
+                      {
+                        "id": "create-proj-alias-hint-btn",
+                        "part": "shadcn:button",
+                        "props": {
+                          "variant": "ghost",
+                          "size": "icon",
+                          "icon": "info",
+                          "testId": "create-proj-alias-hint-btn"
                         },
-                        "pattern": "",
-                        "target": ""
+                        "aria": {
+                          "label": {
+                            "$t": "console:wizard.aliasHint"
+                          }
+                        },
+                        "className": "size-6 text-[var(--text-3)] [&_svg]:size-3.5"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "create-proj-alias-hint-content",
+                    "part": "shadcn:tooltip-content",
+                    "props": {
+                      "side": "top"
+                    },
+                    "className": "max-w-xs leading-relaxed",
+                    "bind": {
+                      "text": {
+                        "derive": "wizard-config-view",
+                        "select": "aliasHintText"
                       }
                     }
-                  ]
-                }
+                  }
+                ]
               }
             ]
+          },
+          {
+            "id": "create-proj-alias-rows",
+            "part": "shadcn:stack",
+            "props": {
+              "direction": "column",
+              "gap": "2"
+            },
+            "template": {
+              "rows": {
+                "derive": "wizard-config-view",
+                "select": "aliasRows"
+              },
+              "itemKey": "key"
+            },
+            "children": [
+              {
+                "id": "create-proj-alias-row",
+                "part": "shadcn:stack",
+                "props": {
+                  "direction": "column",
+                  "gap": "1"
+                },
+                "children": [
+                  {
+                    "id": "create-proj-alias-row-cells",
+                    "part": "shadcn:stack",
+                    "props": {
+                      "direction": "row",
+                      "gap": "2"
+                    },
+                    "className": "grid grid-cols-[1fr_1fr_auto] items-center gap-2",
+                    "children": [
+                      {
+                        "id": "create-proj-alias-pattern",
+                        "part": "shadcn:input",
+                        "className": "ts-input w-full",
+                        "props": {},
+                        "bind": {
+                          "value": {
+                            "$item": "pattern"
+                          },
+                          "placeholder": {
+                            "derive": "workspace-wizard-view",
+                            "select": "aliasPatternExample"
+                          }
+                        },
+                        "aria": {
+                          "label": {
+                            "$item": "patternLabel"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "patch": {
+                                  "store": "ui",
+                                  "ops": [
+                                    {
+                                      "op": "merge",
+                                      "path": "wizardAliases",
+                                      "match": {
+                                        "key": {
+                                          "$item": "key"
+                                        }
+                                      },
+                                      "value": {
+                                        "pattern": {
+                                          "$event": true
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "create-proj-alias-target",
+                        "part": "shadcn:input",
+                        "className": "ts-input w-full",
+                        "props": {},
+                        "bind": {
+                          "value": {
+                            "$item": "target"
+                          },
+                          "placeholder": {
+                            "derive": "workspace-wizard-view",
+                            "select": "aliasTargetExample"
+                          }
+                        },
+                        "aria": {
+                          "label": {
+                            "$item": "targetLabel"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "patch": {
+                                  "store": "ui",
+                                  "ops": [
+                                    {
+                                      "op": "merge",
+                                      "path": "wizardAliases",
+                                      "match": {
+                                        "key": {
+                                          "$item": "key"
+                                        }
+                                      },
+                                      "value": {
+                                        "target": {
+                                          "$event": true
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "create-proj-alias-remove",
+                        "part": "shadcn:button",
+                        "props": {
+                          "variant": "ghost",
+                          "size": "icon",
+                          "icon": "trash"
+                        },
+                        "aria": {
+                          "label": {
+                            "$item": "removeLabel"
+                          }
+                        },
+                        "className": "size-10 text-[var(--text-3)]",
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "patch": {
+                                  "store": "ui",
+                                  "ops": [
+                                    {
+                                      "op": "remove",
+                                      "path": "wizardAliases",
+                                      "match": {
+                                        "key": {
+                                          "$item": "key"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "create-proj-alias-row-error",
+                    "part": "shadcn:text",
+                    "when": {
+                      "$item": "hasError"
+                    },
+                    "className": "text-xs text-[var(--danger)]",
+                    "bind": {
+                      "text": {
+                        "$item": "error"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "when": {
+              "derive": "wizard-config-view",
+              "select": "hasAliasRows"
+            }
+          },
+          {
+            "id": "create-proj-alias-add",
+            "part": "shadcn:button",
+            "className": "self-start",
+            "props": {
+              "variant": "outline",
+              "size": "sm",
+              "icon": "plus",
+              "label": {
+                "$t": "console:wizard.addAlias"
+              },
+              "testId": "create-proj-alias-add"
+            },
+            "on": {
+              "press": {
+                "steps": [
+                  {
+                    "patch": {
+                      "store": "ui",
+                      "ops": [
+                        {
+                          "op": "insert",
+                          "path": "wizardAliases",
+                          "at": "end",
+                          "value": {
+                            "key": {
+                              "derive": "wizard-config-view",
+                              "select": "nextRowKey"
+                            },
+                            "pattern": "",
+                            "target": ""
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
           }
-        }
+        ]
       }
     ]
   }

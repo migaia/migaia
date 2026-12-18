@@ -3,8 +3,16 @@
  * first step, with the project kind already set to library.
  */
 import { readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { runOpenLibraryWizard } from '../metadata/effects/open-library-wizard.ts'
+
+/** Addresses the effect opened. */
+const opened = vi.hoisted(() => [] as string[])
+
+vi.mock('../metadata/helpers/nav.ts', async (load) => ({
+  ...(await load<object>()),
+  navigateTo: (path: string) => opened.push(path)
+}))
 
 /** Store handle over a plain record. */
 function store(state: Record<string, unknown>) {
@@ -19,14 +27,15 @@ function store(state: Record<string, unknown>) {
 describe('create library project', () => {
   it('opens the new-project wizard of the workspace with the library kind', async () => {
     /** UI state; it outlives the page change, unlike the page-scoped form store. */
-    const ui: Record<string, unknown> = { createProjStep: 3, newProjectKind: 'app' }
+    const ui: Record<string, unknown> = { newProjectKind: 'app' }
     await runOpenLibraryWizard({
       stores: {
         session: store({ activeTenant: 'acme', activeWorkspace: 'shop' }),
         ui: store(ui)
       }
     })
-    expect(ui).toMatchObject({ createProjOpen: true, createProjStep: 1, newProjectKind: 'library' })
+    expect(ui.newProjectKind).toBe('library')
+    expect(opened.at(-1)).toBe('/t/acme/w/shop/new')
   })
 
   it('is what the materials page button runs', () => {
@@ -44,7 +53,9 @@ describe('create library project', () => {
     const page = readFileSync(new URL('../metadata/pages/workspace.json', import.meta.url), 'utf8')
     /** Steps that open the wizard. */
     const opens =
-      page.match(/"effect": "open-dialog",\s*"args": \{\s*"dialog": "createProjOpen"/g) ?? []
+      page.match(
+        /"effect": "navigate",\s*"args": \{\s*"path": \{\s*"derive": "shell-view",\s*"select": "newProjectPath"/g
+      ) ?? []
     /** Steps that reset the kind to app. */
     const resets = page.match(/"select": "newProjectKind"\s*\},\s*"value": "app"/g) ?? []
     expect(opens.length).toBeGreaterThan(0)

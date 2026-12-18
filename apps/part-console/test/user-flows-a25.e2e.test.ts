@@ -140,7 +140,7 @@ describe('Addendum 25 §1 Console user flows (UI-driven Chromium E2E)', () => {
     await page.goto(`${consoleUrl}/t/${ownTenantId}`, { waitUntil: 'networkidle' })
     await page.locator('[data-testid="tenant-home-primary-btn"]').click()
     await page.locator('[data-field-id="create-ws-name"]').fill('Core Workspace')
-    await page.locator('[role="dialog"] button[type="submit"]').click()
+    await page.locator('[data-testid="create-workspace-submit-btn"]').click()
     await page.waitForURL((u) => u.pathname.includes(`/t/${ownTenantId}/w/`), { timeout: 15_000 })
     const wsUrl = new URL(page.url()).pathname
     expect(wsUrl).toMatch(new RegExp(`^/t/${ownTenantId}/w/[a-z0-9-]+$`))

@@ -62,9 +62,9 @@ function copy(locale: string, key: IConsoleMessageKey): string {
   return tConsole(locale, key)
 }
 
-/** Whether the open dialog creates a monorepo workspace, whose root cannot use npm. */
+/** Whether the open page creates a monorepo workspace, whose root cannot use npm. */
 function forMonorepoRoot(stores: IToolchainChoicesStores): boolean {
-  return stores.ui.createWsOpen === true && stores.forms.newWorkspaceMonorepo === true
+  return stores.forms.newWorkspaceMonorepo === true
 }
 
 /** Stores the choices read. */
@@ -86,7 +86,7 @@ export function computeToolchainChoices(
   const linted = params.linter !== 'none'
   /** Line under a bun tool while bun is not the package manager. */
   const bunOnly = copy(locale, 'tool.bunOnly')
-  /** Package managers this dialog offers. */
+  /** Package managers this page offers. */
   const managers = forMonorepoRoot(stores)
     ? PACKAGE_MANAGERS.filter((manager) => manager.id !== 'npm')
     : PACKAGE_MANAGERS

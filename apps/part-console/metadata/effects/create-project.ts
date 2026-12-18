@@ -49,7 +49,7 @@ export async function runCreateProject(ctx: ICtx): Promise<void> {
   const wBase = `/api/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}`
   const pid = String(f.newProjectId ?? '').trim()
   const preset = String(f.newProjectPreset ?? '').trim()
-  /** Service answer; `undefined` when refused (shown inside the dialog). */
+  /** Service answer; `undefined` when refused (shown in the form). */
   const res = await sendInDialog(
     ctx.stores.ui,
     ctx.resources.catalog,
@@ -72,7 +72,6 @@ export async function runCreateProject(ctx: ICtx): Promise<void> {
     )
   })) as Parameters<typeof localizeCatalogError>[0]
   ctx.stores.session.setField('activeProject', pid)
-  ctx.stores.ui.setField('createProjOpen', false)
   if (tenant !== '' && workspace !== '') {
     navigateTo(
       `/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(workspace)}/p/${encodeURIComponent(pid)}`,

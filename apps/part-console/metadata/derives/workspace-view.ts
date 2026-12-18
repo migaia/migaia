@@ -119,8 +119,7 @@ export function computeWorkspaceView(stores: {
     isEmptyProjects,
     recentActivity,
     hasRecentActivity: recentActivity.length > 0,
-    projectHeadVariant: u.createProjOpen || isEmptyProjects ? 'default' : 'primary',
-    projectEmptyVariant: u.createProjOpen ? 'default' : 'primary',
+    projectHeadVariant: isEmptyProjects ? 'default' : 'primary',
     projectRows: wsProjects.map((proj) => ({
       id: proj.id,
       title: proj.title,

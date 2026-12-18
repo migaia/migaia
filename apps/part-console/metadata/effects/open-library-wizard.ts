@@ -12,16 +12,16 @@ type ICtx = {
 }
 
 /**
- * Sets the wizard's project kind to library, opens it at the first step, and goes to the workspace
- * page that hosts it; libraries are workspace projects like apps.
+ * Sets the wizard's project kind to library and opens the new-project page of the workspace;
+ * libraries are workspace projects like apps.
  */
 export async function runOpenLibraryWizard(ctx: ICtx): Promise<void> {
   /** Project coordinates of the open page. */
   const coords = projectCoords(ctx.stores.session.get())
   ctx.stores.ui.setField('newProjectKind', 'library')
-  ctx.stores.ui.setField('createProjStep', 1)
-  ctx.stores.ui.setField('createProjOpen', true)
-  navigateTo(`/t/${encodeURIComponent(coords.tenant)}/w/${encodeURIComponent(coords.workspace)}`)
+  navigateTo(
+    `/t/${encodeURIComponent(coords.tenant)}/w/${encodeURIComponent(coords.workspace)}/new`
+  )
 }
 
 export default defineEffect({

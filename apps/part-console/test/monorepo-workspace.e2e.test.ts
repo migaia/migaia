@@ -85,7 +85,7 @@ describe('monorepo workspace', () => {
     // Without the switch the dialog stays one step and its button creates.
     await page.locator('[data-testid="tenant-home-primary-btn"]').click()
     /** The open workspace dialog. */
-    const dialog = page.locator('[data-testid="create-workspace-dialog"]')
+    const dialog = page.locator('[data-testid="create-workspace-page"]')
     await page.locator('[data-field-id="create-ws-name"]').fill('Acme Mono')
     expect(await dialog.locator('[data-testid="ws-step-2-btn"]').count()).toBe(0)
     expect(await dialog.locator('[data-field-id="create-ws-scope"]').count()).toBe(0)
@@ -149,7 +149,7 @@ describe('monorepo workspace', () => {
     // A project here is a package: three steps, no scope field, the workspace scope in its name.
     await page.locator('[data-testid="workspace-create-project-btn"]').click()
     /** The open project wizard. */
-    const wizard = page.locator('[data-testid="create-project-dialog"]')
+    const wizard = page.locator('[data-testid="create-project-page"]')
     await wizard.locator('[data-testid="wizard-step-1-pane"]').waitFor({ state: 'visible' })
     expect(await wizard.locator('[data-testid="wizard-step-4-btn"]').count()).toBe(0)
     expect(await wizard.locator('[data-field-id="create-proj-scope"]').count()).toBe(0)

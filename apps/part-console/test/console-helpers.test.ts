@@ -182,11 +182,10 @@ describe('console metadata helper and derive regressions', () => {
 
   it('reports activity presence and keeps zero stat values visible as text', () => {
     /** Home view over an empty catalog. */
-    const empty = computeHomeView({ session: {}, ui: {}, catalog: {}, forms: {} })
+    const empty = computeHomeView({ session: {}, catalog: {}, forms: {} })
     /** Home view over one audit record. */
     const busy = computeHomeView({
       session: {},
-      ui: {},
       catalog: { audit: [{ id: 'a1', action: 'create' }] },
       forms: {}
     })
@@ -282,7 +281,7 @@ describe('console metadata helper and derive regressions', () => {
       { id: 'a4', command: 'asset.delete', action: 'command', outcome: 'ok', workspace: 'shop' }
     ]
     expect(
-      computeHomeView({ session: {}, ui: {}, catalog: { audit }, forms: {} }).activity.map(
+      computeHomeView({ session: {}, catalog: { audit }, forms: {} }).activity.map(
         (item) => item.id
       )
     ).toEqual(['a3', 'a4'])

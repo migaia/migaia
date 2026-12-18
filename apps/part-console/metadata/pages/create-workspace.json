@@ -1,0 +1,873 @@
+{
+  "id": "create-workspace",
+  "route": "/t/:tenant/new",
+  "parent": "console-layout",
+  "lazy": false,
+  "title": {
+    "$t": "console:workspace.createBtn"
+  },
+  "root": {
+    "id": "create-workspace-content",
+    "part": "shadcn:stack",
+    "className": "ts-wizard-page",
+    "props": {
+      "gap": "6"
+    },
+    "children": [
+      {
+        "id": "create-workspace-head",
+        "part": "shadcn:stack",
+        "className": "ts-page-head",
+        "props": {
+          "direction": "row",
+          "align": "end",
+          "gap": "6"
+        },
+        "children": [
+          {
+            "id": "create-workspace-head-text",
+            "part": "shadcn:stack",
+            "props": {
+              "gap": "1"
+            },
+            "children": [
+              {
+                "id": "create-workspace-title",
+                "part": "shadcn:heading",
+                "props": {
+                  "level": "1",
+                  "text": {
+                    "$t": "console:workspace.createBtn"
+                  }
+                }
+              },
+              {
+                "id": "create-workspace-description",
+                "part": "shadcn:text",
+                "className": "ts-page-sub",
+                "bind": {
+                  "text": {
+                    "derive": "workspace-create-view",
+                    "select": "description"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ws-stepper",
+        "part": "shadcn:stepper",
+        "props": {
+          "testId": "ws-flow",
+          "orientation": "vertical"
+        },
+        "bind": {
+          "value": {
+            "store": "ui",
+            "select": "createWsStep"
+          }
+        },
+        "on": {
+          "change": {
+            "steps": [
+              {
+                "set": {
+                  "store": "ui",
+                  "select": "createWsStep"
+                },
+                "value": {
+                  "$event": true
+                }
+              }
+            ]
+          }
+        },
+        "children": [
+          {
+            "id": "ws-stepper-list",
+            "part": "shadcn:stepper-list",
+            "props": {
+              "ariaLabel": {
+                "$t": "console:wizard.stepsLabel"
+              },
+              "testId": "ws-stepper"
+            },
+            "template": {
+              "rows": {
+                "derive": "workspace-create-view",
+                "select": "steps"
+              },
+              "itemKey": "value"
+            },
+            "children": [
+              {
+                "id": "ws-stepper-step",
+                "part": "shadcn:stepper-step",
+                "bind": {
+                  "step": {
+                    "$item": "value"
+                  },
+                  "label": {
+                    "$item": "label"
+                  },
+                  "testId": {
+                    "$item": "testId"
+                  }
+                }
+              }
+            ],
+            "className": "ts-wizard-steps"
+          },
+          {
+            "id": "create-workspace-main",
+            "part": "shadcn:stack",
+            "className": "ts-panel ts-wizard-main",
+            "props": {
+              "gap": "5"
+            },
+            "children": [
+              {
+                "id": "ws-step-1-pane",
+                "part": "shadcn:stepper-panel",
+                "props": {
+                  "step": 1,
+                  "testId": "ws-step-1-pane"
+                },
+                "children": [
+                  {
+                    "id": "new-ws-form",
+                    "part": "console-form-box",
+                    "className": "ts-form",
+                    "on": {
+                      "submit": {
+                        "steps": [
+                          {
+                            "effect": "validate-ws",
+                            "then": [
+                              {
+                                "when": {
+                                  "$and": [
+                                    {
+                                      "$result": "ok"
+                                    },
+                                    {
+                                      "derive": "workspace-create-view",
+                                      "select": "monorepoOn"
+                                    }
+                                  ]
+                                },
+                                "set": {
+                                  "store": "ui",
+                                  "select": "createWsStep"
+                                },
+                                "value": 2
+                              },
+                              {
+                                "when": {
+                                  "$and": [
+                                    {
+                                      "$result": "ok"
+                                    },
+                                    {
+                                      "derive": "workspace-create-view",
+                                      "select": "notMonorepo"
+                                    }
+                                  ]
+                                },
+                                "effect": "create-workspace"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    "children": [
+                      {
+                        "id": "new-ws-name",
+                        "part": "console-auth-field",
+                        "props": {
+                          "fieldId": "create-ws-name",
+                          "autoFocus": true,
+                          "label": {
+                            "$t": "console:dialog.workspaceNameLabel"
+                          },
+                          "placeholder": {
+                            "$t": "console:dialog.workspaceNameExample"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "newWorkspaceTitle"
+                          },
+                          "error": {
+                            "store": "ui",
+                            "select": "dialogNameError"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "effect": "ws-title-change",
+                                "args": {
+                                  "value": {
+                                    "$event": true
+                                  }
+                                }
+                              },
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "dialogNameError"
+                                },
+                                "value": ""
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "new-ws-adv-btn",
+                        "part": "console-action-btn",
+                        "props": {
+                          "label": {
+                            "$t": "console:dialog.customizeId"
+                          },
+                          "variant": "disclosure"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "effect": "toggle-advanced"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "new-ws-slug",
+                        "part": "console-auth-field",
+                        "when": {
+                          "store": "ui",
+                          "select": "advancedSlugOpen"
+                        },
+                        "props": {
+                          "fieldId": "create-ws-slug",
+                          "label": {
+                            "$t": "console:dialog.workspaceSlugLabel"
+                          },
+                          "placeholder": {
+                            "$t": "console:dialog.workspaceSlugExample"
+                          }
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "newWorkspaceId"
+                          },
+                          "error": {
+                            "store": "ui",
+                            "select": "dialogSlugError"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "slugTouched"
+                                },
+                                "value": true
+                              },
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "newWorkspaceId"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              },
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "dialogSlugError"
+                                },
+                                "value": ""
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "new-ws-monorepo-row",
+                        "part": "shadcn:stack",
+                        "props": {
+                          "direction": "row",
+                          "gap": "3",
+                          "align": "center"
+                        },
+                        "children": [
+                          {
+                            "id": "new-ws-monorepo",
+                            "part": "shadcn:switch",
+                            "aria": {
+                              "label": {
+                                "derive": "workspace-create-view",
+                                "select": "monorepoName"
+                              }
+                            },
+                            "props": {
+                              "testId": "create-ws-monorepo"
+                            },
+                            "bind": {
+                              "checked": {
+                                "store": "forms",
+                                "select": "newWorkspaceMonorepo"
+                              }
+                            },
+                            "on": {
+                              "change": {
+                                "steps": [
+                                  {
+                                    "set": {
+                                      "store": "forms",
+                                      "select": "newWorkspaceMonorepo"
+                                    },
+                                    "value": {
+                                      "$event": true
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "id": "new-ws-monorepo-text",
+                            "part": "shadcn:stack",
+                            "props": {
+                              "direction": "column",
+                              "gap": "0"
+                            },
+                            "children": [
+                              {
+                                "id": "new-ws-monorepo-name",
+                                "part": "shadcn:text",
+                                "className": "text-sm font-medium",
+                                "props": {},
+                                "bind": {
+                                  "text": {
+                                    "derive": "workspace-create-view",
+                                    "select": "monorepoName"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "new-ws-monorepo-desc",
+                                "part": "shadcn:text",
+                                "className": "text-xs text-[var(--text-3)]",
+                                "props": {
+                                  "text": {
+                                    "$t": "console:workspace.monorepoDesc"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "new-ws-monorepo-warning",
+                        "part": "shadcn:stack",
+                        "className": "ts-alert ts-alert-warn",
+                        "when": {
+                          "derive": "workspace-create-view",
+                          "select": "monorepoOn"
+                        },
+                        "props": {
+                          "direction": "row",
+                          "gap": "3",
+                          "align": "start"
+                        },
+                        "children": [
+                          {
+                            "id": "new-ws-monorepo-warning-lead",
+                            "part": "shadcn:text",
+                            "className": "ts-alert-lead",
+                            "props": {
+                              "text": {
+                                "$t": "console:workspace.monorepoLockedLead"
+                              }
+                            }
+                          },
+                          {
+                            "id": "new-ws-monorepo-warning-text",
+                            "part": "shadcn:text",
+                            "props": {
+                              "variant": "inherit",
+                              "text": {
+                                "$t": "console:workspace.monorepoLocked"
+                              }
+                            }
+                          }
+                        ],
+                        "data": {
+                          "testid": "create-ws-monorepo-warning"
+                        },
+                        "aria": {
+                          "role": "alert"
+                        }
+                      },
+                      {
+                        "id": "new-ws-scope",
+                        "part": "console-auth-field",
+                        "when": {
+                          "derive": "workspace-create-view",
+                          "select": "monorepoOn"
+                        },
+                        "props": {
+                          "fieldId": "create-ws-scope",
+                          "label": {
+                            "$t": "console:workspace.scopeLabel"
+                          },
+                          "mono": true
+                        },
+                        "bind": {
+                          "value": {
+                            "store": "forms",
+                            "select": "newWorkspaceScope"
+                          },
+                          "error": {
+                            "store": "ui",
+                            "select": "dialogScopeError"
+                          },
+                          "placeholder": {
+                            "derive": "workspace-create-view",
+                            "select": "scopePlaceholder"
+                          }
+                        },
+                        "on": {
+                          "change": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "forms",
+                                  "select": "newWorkspaceScope"
+                                },
+                                "value": {
+                                  "$event": true
+                                }
+                              },
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "dialogScopeError"
+                                },
+                                "value": ""
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "new-ws-form-error",
+                        "part": "shadcn:stack",
+                        "className": "ts-alert",
+                        "when": {
+                          "store": "ui",
+                          "select": "dialogError"
+                        },
+                        "aria": {
+                          "role": "alert"
+                        },
+                        "props": {
+                          "direction": "row",
+                          "gap": "3",
+                          "align": "start"
+                        },
+                        "children": [
+                          {
+                            "id": "new-ws-form-error-lead",
+                            "part": "shadcn:text",
+                            "className": "ts-alert-lead",
+                            "props": {
+                              "text": {
+                                "$t": "console:common.alertLead"
+                              }
+                            }
+                          },
+                          {
+                            "id": "new-ws-form-error-message",
+                            "part": "shadcn:text",
+                            "props": {
+                              "variant": "inherit"
+                            },
+                            "bind": {
+                              "text": {
+                                "store": "ui",
+                                "select": "dialogError"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "id": "ws-basics-footer",
+                        "part": "shadcn:stack",
+                        "className": "ts-wizard-foot",
+                        "props": {
+                          "direction": "row",
+                          "gap": "2",
+                          "align": "center"
+                        },
+                        "children": [
+                          {
+                            "id": "ws-cancel-btn",
+                            "part": "console-action-btn",
+                            "props": {
+                              "label": {
+                                "$t": "console:wizard.cancelBtn"
+                              },
+                              "variant": "ghost",
+                              "type": "button",
+                              "testId": "ws-cancel-btn"
+                            },
+                            "on": {
+                              "press": {
+                                "steps": [
+                                  {
+                                    "effect": "navigate",
+                                    "args": {
+                                      "path": {
+                                        "derive": "shell-view",
+                                        "select": "tenantPath"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "id": "ws-basics-spacer",
+                            "part": "shadcn:stack",
+                            "className": "flex-1",
+                            "props": {
+                              "direction": "row"
+                            }
+                          },
+                          {
+                            "id": "new-ws-submit",
+                            "part": "console-action-btn",
+                            "props": {
+                              "variant": "primary",
+                              "type": "submit",
+                              "testId": "create-workspace-submit-btn"
+                            },
+                            "bind": {
+                              "disabled": {
+                                "store": "ui",
+                                "select": "dialogBusy"
+                              },
+                              "ariaBusy": {
+                                "store": "ui",
+                                "select": "dialogBusy"
+                              },
+                              "label": {
+                                "derive": "workspace-create-view",
+                                "select": "submitLabel"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "ws-root-form",
+                "part": "console-form-box",
+                "className": "ts-form",
+                "when": {
+                  "derive": "workspace-create-view",
+                  "select": "monorepoOn"
+                },
+                "form": {
+                  "model": "workspace-root",
+                  "engine": "rhf"
+                },
+                "children": [
+                  {
+                    "id": "ws-step-2-pane",
+                    "part": "shadcn:stepper-panel",
+                    "className": "grid gap-4",
+                    "props": {
+                      "step": 2,
+                      "testId": "ws-step-2-pane"
+                    },
+                    "children": [
+                      {
+                        "id": "ws-toolchain-fields",
+                        "fragment": "toolchain-fields"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ws-step-3-pane",
+                    "part": "shadcn:stepper-panel",
+                    "className": "grid gap-4",
+                    "props": {
+                      "step": 3,
+                      "testId": "ws-step-3-pane"
+                    },
+                    "children": [
+                      {
+                        "id": "ws-repo-fields",
+                        "fragment": "repo-settings-fields"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ws-root-form-error",
+                    "part": "shadcn:stack",
+                    "className": "ts-alert",
+                    "when": {
+                      "store": "ui",
+                      "select": "dialogError"
+                    },
+                    "aria": {
+                      "role": "alert"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "gap": "3",
+                      "align": "start"
+                    },
+                    "children": [
+                      {
+                        "id": "ws-root-form-error-lead",
+                        "part": "shadcn:text",
+                        "className": "ts-alert-lead",
+                        "props": {
+                          "text": {
+                            "$t": "console:common.alertLead"
+                          }
+                        }
+                      },
+                      {
+                        "id": "ws-root-form-error-message",
+                        "part": "shadcn:text",
+                        "props": {
+                          "variant": "inherit"
+                        },
+                        "bind": {
+                          "text": {
+                            "store": "ui",
+                            "select": "dialogError"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ws-root-footer",
+                    "part": "shadcn:stack",
+                    "className": "ts-wizard-foot",
+                    "props": {
+                      "direction": "row",
+                      "gap": "2",
+                      "align": "center"
+                    },
+                    "children": [
+                      {
+                        "id": "ws-prev-to-1-btn",
+                        "part": "console-action-btn",
+                        "when": {
+                          "derive": "workspace-create-view",
+                          "select": "isWsStep2"
+                        },
+                        "props": {
+                          "label": {
+                            "$t": "console:wizard.prevBtn"
+                          },
+                          "variant": "ghost",
+                          "type": "button",
+                          "testId": "ws-prev-btn"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "createWsStep"
+                                },
+                                "value": 1
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "ws-prev-to-2-btn",
+                        "part": "console-action-btn",
+                        "when": {
+                          "derive": "workspace-create-view",
+                          "select": "isWsStep3"
+                        },
+                        "props": {
+                          "label": {
+                            "$t": "console:wizard.prevBtn"
+                          },
+                          "variant": "ghost",
+                          "type": "button",
+                          "testId": "ws-prev-btn"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "set": {
+                                  "store": "ui",
+                                  "select": "createWsStep"
+                                },
+                                "value": 2
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "ws-footer-spacer",
+                        "part": "shadcn:stack",
+                        "className": "flex-1",
+                        "props": {
+                          "direction": "row"
+                        }
+                      },
+                      {
+                        "id": "ws-next-to-3-btn",
+                        "part": "console-action-btn",
+                        "when": {
+                          "derive": "workspace-create-view",
+                          "select": "isWsStep2"
+                        },
+                        "props": {
+                          "label": {
+                            "$t": "console:wizard.nextBtn"
+                          },
+                          "variant": "primary",
+                          "type": "button",
+                          "testId": "ws-next-btn"
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "validateForm": ["newProjectPackageManager"],
+                                "then": [
+                                  {
+                                    "when": {
+                                      "$and": [
+                                        {
+                                          "$result": "ok"
+                                        },
+                                        {
+                                          "derive": "wizard-config-view",
+                                          "select": "aliasesValid"
+                                        }
+                                      ]
+                                    },
+                                    "set": {
+                                      "store": "ui",
+                                      "select": "createWsStep"
+                                    },
+                                    "value": 3
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "ws-create-btn",
+                        "part": "console-action-btn",
+                        "when": {
+                          "derive": "workspace-create-view",
+                          "select": "isWsStep3"
+                        },
+                        "props": {
+                          "label": {
+                            "$t": "console:workspace.createBtn"
+                          },
+                          "variant": "primary",
+                          "type": "button",
+                          "testId": "ws-create-btn"
+                        },
+                        "bind": {
+                          "disabled": {
+                            "store": "ui",
+                            "select": "dialogBusy"
+                          },
+                          "ariaBusy": {
+                            "store": "ui",
+                            "select": "dialogBusy"
+                          }
+                        },
+                        "on": {
+                          "press": {
+                            "steps": [
+                              {
+                                "submitForm": true,
+                                "then": [
+                                  {
+                                    "when": {
+                                      "$and": [
+                                        {
+                                          "$result": "ok"
+                                        },
+                                        {
+                                          "derive": "wizard-config-view",
+                                          "select": "repoConfigValid"
+                                        }
+                                      ]
+                                    },
+                                    "effect": "create-workspace",
+                                    "args": {
+                                      "values": {
+                                        "$result": "values"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ],
+                    "when": {
+                      "derive": "workspace-create-view",
+                      "select": "notWsStep1"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "className": "ts-wizard"
+      }
+    ],
+    "data": {
+      "testid": "create-workspace-page"
+    }
+  }
+}

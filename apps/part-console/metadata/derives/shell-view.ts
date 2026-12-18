@@ -49,6 +49,10 @@ export function computeShellView(stores: {
     { id: 'zh', label: tConsole(locale, 'user.localeZh') },
     { id: 'en', label: tConsole(locale, 'user.localeEn') }
   ]
+  /** Address of the open organization. */
+  const tenantPath = `/t/${encodeURIComponent(tenant)}`
+  /** Address of the open workspace. */
+  const workspacePath = `${tenantPath}/w/${encodeURIComponent(String(s.activeWorkspace ?? ''))}`
   const toast = String(s.statusMessage ?? '')
   const activeToasts: readonly ITianshuToastItem[] =
     toast !== '' && toast !== String(u.dismissedToast ?? '')
@@ -98,6 +102,10 @@ export function computeShellView(stores: {
 
   return {
     tenantName,
+    tenantPath,
+    workspacePath,
+    newWorkspacePath: `${tenantPath}/new`,
+    newProjectPath: `${workspacePath}/new`,
     isReadOnlyDemo,
     isOrgAdmin,
     canWrite: isOrgAdmin,

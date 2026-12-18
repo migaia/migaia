@@ -4,9 +4,8 @@ import {
   useDerive_workspace_view,
   i18n,
   store_ui,
-  run_open_dialog,
-  useStore_forms,
   run_navigate,
+  useDerive_shell_view,
   run_open_editor,
   run_project_open_manage,
   useDerive_workspace_monorepo_view,
@@ -14,13 +13,11 @@ import {
   type IState_ui,
   run_project_archive,
   run_close_dialog,
-  run_project_delete,
-  createStore_forms,
-  StoreContext_forms
+  run_project_delete
 } from '../wiring.ts'
 import { memo, useRef, useCallback, useEffect, useMemo } from 'react'
 import { ShadcnText as Part_shadcn_text } from '@migaia/part-plugin-shadcn/parts/text'
-import { useT, useSelect, useStoreInstance } from '@migaia/part-plugin-react/runtime'
+import { useT, useSelect } from '@migaia/part-plugin-react/runtime'
 import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/parts/stack'
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
 import { reportAppError } from '@migaia/part-runtime/shell'
@@ -76,20 +73,20 @@ const Node_workspace_create_proj_btn = memo(function Node_workspace_create_proj_
   const cond_0 = (useDerive_workspace_view() as any)?.['canWrite']
   const bind_variant = (useDerive_workspace_view() as any)?.['projectHeadVariant']
   const genRef_press = useRef(0)
-  const store_forms = useStore_forms()
+  const stepVal_0 = (useDerive_shell_view() as any)?.['newProjectPath']
   const onPress = useCallback(
     async (_detail?: unknown) => {
       const __gen = ++genRef_press.current
       try {
         store_ui.setField('newProjectKind', 'app')
-        await run_open_dialog({ dialog: 'createProjOpen' }, { forms: store_forms })
+        await run_navigate({ path: stepVal_0 })
         if (!mountedRef.current || genRef_press.current !== __gen) return
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_press.current !== __gen) return
         reportAppError(__unhandled, i18n)
       }
     },
-    [store_forms]
+    [stepVal_0]
   )
   if (!cond_0) return null
   return (
@@ -349,28 +346,27 @@ const Node_workspace_empty_create_btn = memo(function Node_workspace_empty_creat
     }
   }, [])
   const cond_0 = (useDerive_workspace_view() as any)?.['canWrite']
-  const bind_variant = (useDerive_workspace_view() as any)?.['projectEmptyVariant']
   const genRef_press = useRef(0)
-  const store_forms = useStore_forms()
+  const stepVal_0 = (useDerive_shell_view() as any)?.['newProjectPath']
   const onPress = useCallback(
     async (_detail?: unknown) => {
       const __gen = ++genRef_press.current
       try {
         store_ui.setField('newProjectKind', 'app')
-        await run_open_dialog({ dialog: 'createProjOpen' }, { forms: store_forms })
+        await run_navigate({ path: stepVal_0 })
         if (!mountedRef.current || genRef_press.current !== __gen) return
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_press.current !== __gen) return
         reportAppError(__unhandled, i18n)
       }
     },
-    [store_forms]
+    [stepVal_0]
   )
   if (!cond_0) return null
   return (
     <Part_console_action_btn
       label={t('console:project.newBtn')}
-      variant={bind_variant}
+      variant={'primary'}
       onPress={onPress}
     />
   )
@@ -1062,14 +1058,9 @@ const Node_workspace_content = memo(function Node_workspace_content() {
 /** Page "workspace" (pages/workspace.json). */
 export function Page_workspace() {
   const t = useT(i18n)
-  const pageStore_forms = useStoreInstance(createStore_forms)
   useEffect(
     () => applyDocumentHead({ title: t('console:nav.projects'), titleTemplate: '%s(天枢)' }),
     [t]
   )
-  return (
-    <StoreContext_forms.Provider value={pageStore_forms}>
-      <Node_workspace_content />
-    </StoreContext_forms.Provider>
-  )
+  return <Node_workspace_content />
 }

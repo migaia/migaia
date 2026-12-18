@@ -33,7 +33,7 @@ type ICtx = {
 
 /**
  * Validates the workspace slug and submits `org.createWorkspace`; a monorepo workspace also sends
- * its root settings. Closes the dialog once the service accepts.
+ * its root settings. Opens the workspace once the service accepts.
  */
 export async function runCreateWorkspace(ctx: ICtx): Promise<void> {
   const s = ctx.stores.session.get()
@@ -51,7 +51,7 @@ export async function runCreateWorkspace(ctx: ICtx): Promise<void> {
     ctx.stores.ui.setField('dialogSlugError', tConsole(locale, 'workspace.slugInvalid'))
     return
   }
-  /** Service answer; `undefined` when refused (shown inside the dialog). */
+  /** Service answer; `undefined` when refused (shown in the form). */
   const res = await sendInDialog(
     ctx.stores.ui,
     ctx.resources.catalog,
@@ -66,7 +66,6 @@ export async function runCreateWorkspace(ctx: ICtx): Promise<void> {
     locale
   )
   if (res === undefined) return
-  ctx.stores.ui.setField('createWsOpen', false)
   ctx.stores.session.setField('activeWorkspace', wsId)
   if (tenant !== '') {
     navigateTo(`/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(wsId)}`, {

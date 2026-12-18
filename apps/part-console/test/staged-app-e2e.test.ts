@@ -205,7 +205,7 @@ describe('Console-path staged/prod/rollback static app E2E (Addendum 28 Item 1)'
 
     await page.locator('[data-testid="tenant-home-primary-btn"]').click()
     await page.locator('[data-field-id="create-ws-name"]').fill('shop')
-    await page.locator('[role="dialog"] button[type="submit"]').click()
+    await page.locator('[data-testid="create-workspace-submit-btn"]').click()
     await page.waitForURL((u) => u.pathname.includes(`/t/${ownTenantId}/w/`), { timeout: 15_000 })
 
     await page.locator('[data-testid="workspace-create-project-btn"]').click()

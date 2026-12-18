@@ -196,6 +196,8 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
       'assets',
       'builds-envs',
       'console-layout',
+      'create-project',
+      'create-workspace',
       'data',
       'dev-gallery',
       'forgot-reset',

@@ -77,6 +77,10 @@ export function leafCrumb(
   path: string,
   locale: string
 ): { readonly id: string; readonly label: string } | undefined {
+  if (/^\/t\/[^/]+\/new$/.test(path))
+    return { id: 'create-workspace', label: tConsole(locale, 'workspace.createBtn') }
+  if (/^\/t\/[^/]+\/w\/[^/]+\/new$/.test(path))
+    return { id: 'create-project', label: tConsole(locale, 'project.title') }
   if (path.endsWith('/members')) return { id: 'members', label: tConsole(locale, 'nav.members') }
   if (path.endsWith('/presets')) return { id: 'presets', label: tConsole(locale, 'nav.presets') }
   if (path.endsWith('/governance'))

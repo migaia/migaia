@@ -325,7 +325,7 @@ describe('generated console delivery browser flows (copy project, builds, env po
     })
     await page.locator('[data-testid="tenant-home-primary-btn"]').click()
     await page.getByPlaceholder('例如：商城').fill('Shop Workspace')
-    await page.locator('[data-testid="create-workspace-dialog"] .ts-disclosure-btn').click()
+    await page.locator('[data-testid="create-workspace-page"] .ts-disclosure-btn').click()
     await page.getByPlaceholder('例如：ws-01').fill('shop')
     await page.locator('[data-testid="create-workspace-submit-btn"]').click()
     await page.getByText('工作空间已创建').first().waitFor({ timeout: 10_000 })

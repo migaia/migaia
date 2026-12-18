@@ -547,13 +547,11 @@ describe('console inventory audit (C-01..C-18 + D-01..D-08 across dark/light x z
 
     /** D-01 Create Workspace Dialog (inline red field validation on empty submit) + create `acme`. */
     await page.locator('[data-testid="tenant-home-primary-btn"]').click()
-    await page.locator('[data-testid="create-workspace-dialog"]').waitFor({ state: 'visible' })
+    await page.locator('[data-testid="create-workspace-page"]').waitFor({ state: 'visible' })
     await page.locator('[data-testid="create-workspace-submit-btn"]').click()
     await page.locator('#create-ws-name-error').waitFor({ state: 'visible' })
     expect(
-      await page
-        .locator('[data-testid="create-workspace-dialog"] input[aria-invalid="true"]')
-        .count()
+      await page.locator('[data-testid="create-workspace-page"] input[aria-invalid="true"]').count()
     ).toBeGreaterThan(0)
     for (const locale of ['zh', 'en'] as const) {
       await setLocale(page, locale)
@@ -566,7 +564,7 @@ describe('console inventory audit (C-01..C-18 + D-01..D-08 across dark/light x z
     await setLocale(page, 'zh')
     await setTheme(page, 'dark')
     await page.getByPlaceholder('例如：商城').fill('商城')
-    await page.locator('[data-testid="create-workspace-dialog"] .ts-disclosure-btn').click()
+    await page.locator('[data-testid="create-workspace-page"] .ts-disclosure-btn').click()
     await page.getByPlaceholder('例如：ws-01').fill('acme')
     await page.locator('[data-testid="create-workspace-submit-btn"]').click()
     await page.getByText('工作空间已创建').first().waitFor({ timeout: 10_000 })
@@ -574,15 +572,15 @@ describe('console inventory audit (C-01..C-18 + D-01..D-08 across dark/light x z
     /** D-02 Create Project Dialog (ref pair + inline red field validation) + create `product-admin`. */
     await spaNavigate(page, `${personalTenantPath}/w/acme`)
     await page.locator('[data-testid="workspace-create-project-btn"]').click()
-    await page.locator('[data-testid="create-project-dialog"]').waitFor({ state: 'visible' })
+    await page.locator('[data-testid="create-project-page"]').waitFor({ state: 'visible' })
     /** Next with the first step empty stays there and marks its required fields. */
     await page.locator('[data-testid="wizard-next-btn"]').click()
     await page
-      .locator('[data-testid="create-project-dialog"] input[aria-invalid="true"]')
+      .locator('[data-testid="create-project-page"] input[aria-invalid="true"]')
       .first()
       .waitFor({ state: 'visible' })
     expect(
-      await page.locator('[data-testid="create-project-dialog"] input[aria-invalid="true"]').count()
+      await page.locator('[data-testid="create-project-page"] input[aria-invalid="true"]').count()
     ).toBeGreaterThan(0)
     for (const locale of ['zh', 'en'] as const) {
       await setLocale(page, locale)

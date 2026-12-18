@@ -13,12 +13,10 @@ import { tConsole } from '../messages/console.ts'
 /** Computes Org Overview KPIs, Material Inheritance Matrix, Workspace health, and activity. */
 export function computeHomeView(stores: {
   readonly session: Record<string, unknown>
-  readonly ui: Record<string, unknown>
   readonly catalog: Record<string, unknown>
   readonly forms: Record<string, unknown>
 }) {
   const s = stores.session
-  const u = stores.ui
   const c = stores.catalog
   const f = stores.forms
   const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
@@ -124,9 +122,6 @@ export function computeHomeView(stores: {
     matrixRows: matrix.rows,
     wsHealthColumns: wsHealth.columns,
     wsHealthRows: wsHealth.rows,
-    /** The page's one primary action yields to the primary of an open dialog. */
-    createWorkspaceVariant: u.createWsOpen ? 'default' : 'primary',
-    workspaceEmptyVariant: u.createWsOpen ? 'default' : 'primary',
     previewWsSlug,
     effectiveTenantName,
     workspaceRows: workspaces.map((ws) => ({
@@ -138,6 +133,6 @@ export function computeHomeView(stores: {
 }
 
 export default defineDerive({
-  reads: ['session', 'ui', 'catalog', 'forms'],
+  reads: ['session', 'catalog', 'forms'],
   compute: 'computeHomeView'
 })

@@ -66,20 +66,19 @@ import { computeDataMaterialsView as compute_data_materials_view } from '../../m
 import { computeMaterialsTokensView as compute_materials_tokens_view } from '../../metadata/derives/materials-tokens-view.ts'
 import { computeMaterialsIntegrationsView as compute_materials_integrations_view } from '../../metadata/derives/materials-integrations-view.ts'
 import { computeAssetsView as compute_assets_view } from '../../metadata/derives/assets-view.ts'
+import { computeWorkspaceCreateView as compute_workspace_create_view } from '../../metadata/derives/workspace-create-view.ts'
+import { computeWizardConfigView as compute_wizard_config_view } from '../../metadata/derives/wizard-config-view.ts'
 import { computeWorkspaceWizardView as compute_workspace_wizard_view } from '../../metadata/derives/workspace-wizard-view.ts'
+import { computeNewProjectDraft as compute_new_project_draft } from '../../metadata/derives/new-project-draft.ts'
 import { computeShellNavView as compute_shell_nav_view } from '../../metadata/derives/shell-nav-view.ts'
 import { computeCommandPaletteView as compute_command_palette_view } from '../../metadata/derives/command-palette-view.ts'
-import { computeWorkspaceCreateView as compute_workspace_create_view } from '../../metadata/derives/workspace-create-view.ts'
 import { computeGovernanceView as compute_governance_view } from '../../metadata/derives/governance-view.ts'
-import { computeNewProjectDraft as compute_new_project_draft } from '../../metadata/derives/new-project-draft.ts'
 import { computeGovernanceEditorView as compute_governance_editor_view } from '../../metadata/derives/governance-editor-view.ts'
 import { computeConfirmView as compute_confirm_view } from '../../metadata/derives/confirm-view.ts'
 import { computeToolchainChoices as compute_toolchain_choices } from '../../metadata/derives/toolchain-choices.ts'
 import { computeSessionSummary as compute_session_summary } from '../../metadata/derives/session-summary.ts'
-import { computeWizardConfigView as compute_wizard_config_view } from '../../metadata/derives/wizard-config-view.ts'
 import { runAuthSignup as effect_auth_signup } from '../../metadata/effects/auth-signup.ts'
 import { runNavigateDemo as effect_navigate_demo } from '../../metadata/effects/navigate-demo.ts'
-import { runOpenDialog as effect_open_dialog } from '../../metadata/effects/open-dialog.ts'
 import { runNavigate as effect_navigate } from '../../metadata/effects/navigate.ts'
 import { runOpenEditor as effect_open_editor } from '../../metadata/effects/open-editor.ts'
 import { runProjectOpenManage as effect_project_open_manage } from '../../metadata/effects/project-open-manage.ts'
@@ -88,6 +87,7 @@ import { runCloseDialog as effect_close_dialog } from '../../metadata/effects/cl
 import { runProjectArchive as effect_project_archive } from '../../metadata/effects/project-archive.ts'
 import { runProjectDelete as effect_project_delete } from '../../metadata/effects/project-delete.ts'
 import { runSelectTenant as effect_select_tenant } from '../../metadata/effects/select-tenant.ts'
+import { runOpenDialog as effect_open_dialog } from '../../metadata/effects/open-dialog.ts'
 import { runAuthLogout as effect_auth_logout } from '../../metadata/effects/auth-logout.ts'
 import { runAccountSubmit as effect_account_submit } from '../../metadata/effects/account-submit.ts'
 import { runAuthCreatePat as effect_auth_create_pat } from '../../metadata/effects/auth-create-pat.ts'
@@ -131,7 +131,11 @@ import { runAssetUpload as effect_asset_upload } from '../../metadata/effects/as
 import { runAssetDelete as effect_asset_delete } from '../../metadata/effects/asset-delete.ts'
 import { runAuthForgot as effect_auth_forgot } from '../../metadata/effects/auth-forgot.ts'
 import { runAuthReset as effect_auth_reset } from '../../metadata/effects/auth-reset.ts'
+import { runValidateWs as effect_validate_ws } from '../../metadata/effects/validate-ws.ts'
+import { runCreateWorkspace as effect_create_workspace } from '../../metadata/effects/create-workspace.ts'
+import { runWsTitleChange as effect_ws_title_change } from '../../metadata/effects/ws-title-change.ts'
 import { runToggleAdvanced as effect_toggle_advanced } from '../../metadata/effects/toggle-advanced.ts'
+import { runProjTitleChange as effect_proj_title_change } from '../../metadata/effects/proj-title-change.ts'
 import { runCreateProject as effect_create_project } from '../../metadata/effects/create-project.ts'
 import { runGovPreviewShip as effect_gov_preview_ship } from '../../metadata/effects/gov-preview-ship.ts'
 import { runSetTheme as effect_set_theme } from '../../metadata/effects/set-theme.ts'
@@ -143,12 +147,10 @@ import { runGovSaveAsset as effect_gov_save_asset } from '../../metadata/effects
 import { runGovOpenCreate as effect_gov_open_create } from '../../metadata/effects/gov-open-create.ts'
 import { runSetLocale as effect_set_locale } from '../../metadata/effects/set-locale.ts'
 import { runCloseMenus as effect_close_menus } from '../../metadata/effects/close-menus.ts'
-import { runValidateWs as effect_validate_ws } from '../../metadata/effects/validate-ws.ts'
 import { runCreatePreset as effect_create_preset } from '../../metadata/effects/create-preset.ts'
 import { runGovOpenEdit as effect_gov_open_edit } from '../../metadata/effects/gov-open-edit.ts'
 import { runToggleMenu as effect_toggle_menu } from '../../metadata/effects/toggle-menu.ts'
 import { runDismissToast as effect_dismiss_toast } from '../../metadata/effects/dismiss-toast.ts'
-import { runProjTitleChange as effect_proj_title_change } from '../../metadata/effects/proj-title-change.ts'
 import { runToggleTenantMenu as effect_toggle_tenant_menu } from '../../metadata/effects/toggle-tenant-menu.ts'
 import { runOpenGovernanceKind as effect_open_governance_kind } from '../../metadata/effects/open-governance-kind.ts'
 import { runToggleRail as effect_toggle_rail } from '../../metadata/effects/toggle-rail.ts'
@@ -157,9 +159,7 @@ import { runClosePalette as effect_close_palette } from '../../metadata/effects/
 import { runGovInspectDraft as effect_gov_inspect_draft } from '../../metadata/effects/gov-inspect-draft.ts'
 import { runGovEditStructuredText as effect_gov_edit_structured_text } from '../../metadata/effects/gov-edit-structured-text.ts'
 import { runNavigateProjectTab as effect_navigate_project_tab } from '../../metadata/effects/navigate-project-tab.ts'
-import { runWsTitleChange as effect_ws_title_change } from '../../metadata/effects/ws-title-change.ts'
 import { runGovOpenPreview as effect_gov_open_preview } from '../../metadata/effects/gov-open-preview.ts'
-import { runCreateWorkspace as effect_create_workspace } from '../../metadata/effects/create-workspace.ts'
 
 // stores
 export type IState_session = typeof initial_session
@@ -452,7 +452,6 @@ export function useDerive_shell_view(params?: Readonly<Record<string, unknown>>)
 const sharedDerive_home_view = new SharedDeriveResult()
 export function useDerive_home_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
-  const read_ui = useSelect(store_ui, selectIdentity)
   const read_catalog = useSelect(store_catalog, selectIdentity)
   const ctxStore_forms = useStore_forms()
   const read_forms = useSelect(ctxStore_forms, selectIdentity)
@@ -460,15 +459,15 @@ export function useDerive_home_view(params?: Readonly<Record<string, unknown>>) 
     () =>
       params === undefined
         ? sharedDerive_home_view.read(
-            [read_session, read_ui, read_catalog, read_forms],
-            { session: read_session, ui: read_ui, catalog: read_catalog, forms: read_forms },
+            [read_session, read_catalog, read_forms],
+            { session: read_session, catalog: read_catalog, forms: read_forms },
             compute_home_view as any
           )
         : (compute_home_view as any)(
-            { session: read_session, ui: read_ui, catalog: read_catalog, forms: read_forms },
+            { session: read_session, catalog: read_catalog, forms: read_forms },
             params
           ),
-    [read_session, read_ui, read_catalog, read_forms, params]
+    [read_session, read_catalog, read_forms, params]
   )
 }
 const sharedDerive_workspace_view = new SharedDeriveResult()
@@ -815,6 +814,43 @@ export function useDerive_assets_view(params?: Readonly<Record<string, unknown>>
     [read_session, read_ui, read_catalog, params]
   )
 }
+const sharedDerive_workspace_create_view = new SharedDeriveResult()
+export function useDerive_workspace_create_view(params?: Readonly<Record<string, unknown>>) {
+  const read_session = useSelect(store_session, selectIdentity)
+  const read_ui = useSelect(store_ui, selectIdentity)
+  const ctxStore_forms = useStore_forms()
+  const read_forms = useSelect(ctxStore_forms, selectIdentity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_workspace_create_view.read(
+            [read_session, read_ui, read_forms],
+            { session: read_session, ui: read_ui, forms: read_forms },
+            compute_workspace_create_view as any
+          )
+        : (compute_workspace_create_view as any)(
+            { session: read_session, ui: read_ui, forms: read_forms },
+            params
+          ),
+    [read_session, read_ui, read_forms, params]
+  )
+}
+const sharedDerive_wizard_config_view = new SharedDeriveResult()
+export function useDerive_wizard_config_view(params?: Readonly<Record<string, unknown>>) {
+  const read_session = useSelect(store_session, selectIdentity)
+  const read_ui = useSelect(store_ui, selectIdentity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_wizard_config_view.read(
+            [read_session, read_ui],
+            { session: read_session, ui: read_ui },
+            compute_wizard_config_view as any
+          )
+        : (compute_wizard_config_view as any)({ session: read_session, ui: read_ui }, params),
+    [read_session, read_ui, params]
+  )
+}
 const sharedDerive_workspace_wizard_view = new SharedDeriveResult()
 export function useDerive_workspace_wizard_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
@@ -829,6 +865,26 @@ export function useDerive_workspace_wizard_view(params?: Readonly<Record<string,
             compute_workspace_wizard_view as any
           )
         : (compute_workspace_wizard_view as any)(
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            params
+          ),
+    [read_session, read_ui, read_catalog, params]
+  )
+}
+const sharedDerive_new_project_draft = new SharedDeriveResult()
+export function useDerive_new_project_draft(params?: Readonly<Record<string, unknown>>) {
+  const read_session = useSelect(store_session, selectIdentity)
+  const read_ui = useSelect(store_ui, selectIdentity)
+  const read_catalog = useSelect(store_catalog, selectIdentity)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_new_project_draft.read(
+            [read_session, read_ui, read_catalog],
+            { session: read_session, ui: read_ui, catalog: read_catalog },
+            compute_new_project_draft as any
+          )
+        : (compute_new_project_draft as any)(
             { session: read_session, ui: read_ui, catalog: read_catalog },
             params
           ),
@@ -875,27 +931,6 @@ export function useDerive_command_palette_view(params?: Readonly<Record<string, 
     [read_session, read_ui, read_catalog, params]
   )
 }
-const sharedDerive_workspace_create_view = new SharedDeriveResult()
-export function useDerive_workspace_create_view(params?: Readonly<Record<string, unknown>>) {
-  const read_session = useSelect(store_session, selectIdentity)
-  const read_ui = useSelect(store_ui, selectIdentity)
-  const ctxStore_forms = useStore_forms()
-  const read_forms = useSelect(ctxStore_forms, selectIdentity)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_workspace_create_view.read(
-            [read_session, read_ui, read_forms],
-            { session: read_session, ui: read_ui, forms: read_forms },
-            compute_workspace_create_view as any
-          )
-        : (compute_workspace_create_view as any)(
-            { session: read_session, ui: read_ui, forms: read_forms },
-            params
-          ),
-    [read_session, read_ui, read_forms, params]
-  )
-}
 const sharedDerive_governance_view = new SharedDeriveResult()
 export function useDerive_governance_view(params?: Readonly<Record<string, unknown>>) {
   const read_session = useSelect(store_session, selectIdentity)
@@ -910,26 +945,6 @@ export function useDerive_governance_view(params?: Readonly<Record<string, unkno
             compute_governance_view as any
           )
         : (compute_governance_view as any)(
-            { session: read_session, ui: read_ui, catalog: read_catalog },
-            params
-          ),
-    [read_session, read_ui, read_catalog, params]
-  )
-}
-const sharedDerive_new_project_draft = new SharedDeriveResult()
-export function useDerive_new_project_draft(params?: Readonly<Record<string, unknown>>) {
-  const read_session = useSelect(store_session, selectIdentity)
-  const read_ui = useSelect(store_ui, selectIdentity)
-  const read_catalog = useSelect(store_catalog, selectIdentity)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_new_project_draft.read(
-            [read_session, read_ui, read_catalog],
-            { session: read_session, ui: read_ui, catalog: read_catalog },
-            compute_new_project_draft as any
-          )
-        : (compute_new_project_draft as any)(
             { session: read_session, ui: read_ui, catalog: read_catalog },
             params
           ),
@@ -1009,22 +1024,6 @@ export function useDerive_session_summary(params?: Readonly<Record<string, unkno
     [read_session, params]
   )
 }
-const sharedDerive_wizard_config_view = new SharedDeriveResult()
-export function useDerive_wizard_config_view(params?: Readonly<Record<string, unknown>>) {
-  const read_session = useSelect(store_session, selectIdentity)
-  const read_ui = useSelect(store_ui, selectIdentity)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_wizard_config_view.read(
-            [read_session, read_ui],
-            { session: read_session, ui: read_ui },
-            compute_wizard_config_view as any
-          )
-        : (compute_wizard_config_view as any)({ session: read_session, ui: read_ui }, params),
-    [read_session, read_ui, params]
-  )
-}
 
 // models
 export const model_login_model = {
@@ -1054,6 +1053,127 @@ export function createForm_login_model<
 >(options?: Record<string, unknown>): FormRuntime<T> {
   return new FormRuntime<T>('login-model', model_login_model, {
     ...modelOptions_login_model,
+    ...options
+  } as any)
+}
+export const model_workspace_root = {
+  kind: 'model',
+  fields: {
+    newProjectPackageManager: {
+      type: 'enum',
+      label: 'console:project.packageManagerLabel',
+      default: 'pnpm',
+      required: true,
+      options: ['pnpm', 'npm', 'bun', 'aube']
+    },
+    newProjectLinter: {
+      type: 'enum',
+      label: 'console:tool.lintLabel',
+      default: 'oxlint',
+      required: true,
+      options: ['oxlint', 'none']
+    },
+    newProjectFormatter: {
+      type: 'enum',
+      label: 'console:tool.formatLabel',
+      default: 'oxfmt',
+      required: true,
+      options: ['oxfmt', 'bun', 'none']
+    },
+    newProjectTypeChecker: {
+      type: 'enum',
+      label: 'console:tool.checkLabel',
+      default: 'tsc',
+      required: true,
+      options: ['tsc', 'bun', 'oxlint']
+    },
+    newProjectRepoUrl: { type: 'string', label: 'console:project.repoLabel', default: '' }
+  }
+} as const
+export const modelOptions_workspace_root = {} as const
+export function createForm_workspace_root<
+  T extends Readonly<Record<string, unknown>> = Record<string, unknown>
+>(options?: Record<string, unknown>): FormRuntime<T> {
+  return new FormRuntime<T>('workspace-root', model_workspace_root, {
+    ...modelOptions_workspace_root,
+    ...options
+  } as any)
+}
+export const model_new_project = {
+  kind: 'model',
+  fields: {
+    newProjectTitle: {
+      type: 'string',
+      label: 'console:project.nameLabel',
+      default: '',
+      required: true,
+      message: 'console:project.nameRequired'
+    },
+    newProjectId: {
+      type: 'string',
+      label: 'console:project.slugLabel',
+      default: '',
+      required: true,
+      pattern: '^[a-z0-9][a-z0-9-]*$'
+    },
+    newProjectScope: { type: 'string', label: 'console:project.scopeLabel', default: '' },
+    newProjectPreset: {
+      type: 'string',
+      label: 'console:project.presetLabel',
+      default: 'nova-zinc'
+    },
+    newProjectPackageManager: {
+      type: 'enum',
+      label: 'console:project.packageManagerLabel',
+      default: 'pnpm',
+      required: true,
+      options: ['pnpm', 'npm', 'bun', 'aube']
+    },
+    newProjectLinter: {
+      type: 'enum',
+      label: 'console:tool.lintLabel',
+      default: 'oxlint',
+      required: true,
+      options: ['oxlint', 'none']
+    },
+    newProjectFormatter: {
+      type: 'enum',
+      label: 'console:tool.formatLabel',
+      default: 'oxfmt',
+      required: true,
+      options: ['oxfmt', 'bun', 'none']
+    },
+    newProjectTypeChecker: {
+      type: 'enum',
+      label: 'console:tool.checkLabel',
+      default: 'tsc',
+      required: true,
+      options: ['tsc', 'bun', 'oxlint']
+    },
+    newProjectThemeMode: {
+      type: 'string',
+      label: 'console:project.themeModeLabel',
+      default: 'hybrid'
+    },
+    newProjectEntryCss: {
+      type: 'string',
+      label: 'console:project.entryCssLabel',
+      default: 'root.css'
+    },
+    newProjectRepoUrl: { type: 'string', label: 'console:project.repoLabel', default: '' },
+    newProjectCustomScript: {
+      type: 'string',
+      label: 'console:project.customScriptLabel',
+      default: ''
+    }
+  }
+} as const
+export const modelOptions_new_project = {} as const
+export function createForm_new_project<
+  T extends Readonly<Record<string, unknown>> = Record<string, unknown>
+>(options?: Record<string, unknown>): FormRuntime<T> {
+  return new FormRuntime<T>('new-project', model_new_project, {
+    ...modelOptions_new_project,
     ...options
   } as any)
 }
@@ -1181,49 +1301,6 @@ export function createForm_catalog_list_result<
     ...options
   } as any)
 }
-export const model_workspace_root = {
-  kind: 'model',
-  fields: {
-    newProjectPackageManager: {
-      type: 'enum',
-      label: 'console:project.packageManagerLabel',
-      default: 'pnpm',
-      required: true,
-      options: ['pnpm', 'npm', 'bun', 'aube']
-    },
-    newProjectLinter: {
-      type: 'enum',
-      label: 'console:tool.lintLabel',
-      default: 'oxlint',
-      required: true,
-      options: ['oxlint', 'none']
-    },
-    newProjectFormatter: {
-      type: 'enum',
-      label: 'console:tool.formatLabel',
-      default: 'oxfmt',
-      required: true,
-      options: ['oxfmt', 'bun', 'none']
-    },
-    newProjectTypeChecker: {
-      type: 'enum',
-      label: 'console:tool.checkLabel',
-      default: 'tsc',
-      required: true,
-      options: ['tsc', 'bun', 'oxlint']
-    },
-    newProjectRepoUrl: { type: 'string', label: 'console:project.repoLabel', default: '' }
-  }
-} as const
-export const modelOptions_workspace_root = {} as const
-export function createForm_workspace_root<
-  T extends Readonly<Record<string, unknown>> = Record<string, unknown>
->(options?: Record<string, unknown>): FormRuntime<T> {
-  return new FormRuntime<T>('workspace-root', model_workspace_root, {
-    ...modelOptions_workspace_root,
-    ...options
-  } as any)
-}
 export const model_new_workspace_submit = {
   kind: 'model',
   fields: { values: { type: 'object', label: 'Monorepo root values' } }
@@ -1282,84 +1359,6 @@ export function createForm_catalog_map_result<
     ...options
   } as any)
 }
-export const model_new_project = {
-  kind: 'model',
-  fields: {
-    newProjectTitle: {
-      type: 'string',
-      label: 'console:project.nameLabel',
-      default: '',
-      required: true,
-      message: 'console:project.nameRequired'
-    },
-    newProjectId: {
-      type: 'string',
-      label: 'console:project.slugLabel',
-      default: '',
-      required: true,
-      pattern: '^[a-z0-9][a-z0-9-]*$'
-    },
-    newProjectScope: { type: 'string', label: 'console:project.scopeLabel', default: '' },
-    newProjectPreset: {
-      type: 'string',
-      label: 'console:project.presetLabel',
-      default: 'nova-zinc'
-    },
-    newProjectPackageManager: {
-      type: 'enum',
-      label: 'console:project.packageManagerLabel',
-      default: 'pnpm',
-      required: true,
-      options: ['pnpm', 'npm', 'bun', 'aube']
-    },
-    newProjectLinter: {
-      type: 'enum',
-      label: 'console:tool.lintLabel',
-      default: 'oxlint',
-      required: true,
-      options: ['oxlint', 'none']
-    },
-    newProjectFormatter: {
-      type: 'enum',
-      label: 'console:tool.formatLabel',
-      default: 'oxfmt',
-      required: true,
-      options: ['oxfmt', 'bun', 'none']
-    },
-    newProjectTypeChecker: {
-      type: 'enum',
-      label: 'console:tool.checkLabel',
-      default: 'tsc',
-      required: true,
-      options: ['tsc', 'bun', 'oxlint']
-    },
-    newProjectThemeMode: {
-      type: 'string',
-      label: 'console:project.themeModeLabel',
-      default: 'hybrid'
-    },
-    newProjectEntryCss: {
-      type: 'string',
-      label: 'console:project.entryCssLabel',
-      default: 'root.css'
-    },
-    newProjectRepoUrl: { type: 'string', label: 'console:project.repoLabel', default: '' },
-    newProjectCustomScript: {
-      type: 'string',
-      label: 'console:project.customScriptLabel',
-      default: ''
-    }
-  }
-} as const
-export const modelOptions_new_project = {} as const
-export function createForm_new_project<
-  T extends Readonly<Record<string, unknown>> = Record<string, unknown>
->(options?: Record<string, unknown>): FormRuntime<T> {
-  return new FormRuntime<T>('new-project', model_new_project, {
-    ...modelOptions_new_project,
-    ...options
-  } as any)
-}
 export const model_action_result = {
   kind: 'model',
   fields: {
@@ -1392,24 +1391,6 @@ export const run_navigate_demo = (detail?: unknown, signal?: AbortSignal) => {
   return effect_navigate_demo({
     detail: detail as never,
     stores: { catalog: store_catalog },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_open_dialog = (
-  detail: unknown,
-  scoped: { readonly forms: Store<IState_forms> },
-  signal?: AbortSignal
-) => {
-  return effect_open_dialog({
-    detail: detail as never,
-    stores: {
-      session: store_session,
-      catalog: store_catalog,
-      ui: store_ui,
-      forms: scoped['forms']
-    },
     resources: {} as never,
     raise: raiseAppError,
     signal
@@ -1482,6 +1463,24 @@ export const run_select_tenant = (detail?: unknown, signal?: AbortSignal) => {
   return effect_select_tenant({
     detail: detail as never,
     stores: { session: store_session, ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_open_dialog = (
+  detail: unknown,
+  scoped: { readonly forms: Store<IState_forms> },
+  signal?: AbortSignal
+) => {
+  return effect_open_dialog({
+    detail: detail as never,
+    stores: {
+      session: store_session,
+      catalog: store_catalog,
+      ui: store_ui,
+      forms: scoped['forms']
+    },
     resources: {} as never,
     raise: raiseAppError,
     signal
@@ -1910,10 +1909,58 @@ export const run_auth_reset = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
+export const run_validate_ws = (
+  detail: unknown,
+  scoped: { readonly forms: Store<IState_forms> },
+  signal?: AbortSignal
+) => {
+  return effect_validate_ws({
+    detail: detail as never,
+    stores: { session: store_session, forms: scoped['forms'], ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_create_workspace = (
+  detail: unknown,
+  scoped: { readonly forms: Store<IState_forms> },
+  signal?: AbortSignal
+) => {
+  return effect_create_workspace({
+    detail: detail as never,
+    stores: { session: store_session, forms: scoped['forms'], ui: store_ui },
+    resources: { catalog: resource_catalog } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_ws_title_change = (
+  detail: unknown,
+  scoped: { readonly forms: Store<IState_forms> },
+  signal?: AbortSignal
+) => {
+  return effect_ws_title_change({
+    detail: detail as never,
+    stores: { ui: store_ui, forms: scoped['forms'] },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_toggle_advanced = (detail?: unknown, signal?: AbortSignal) => {
   return effect_toggle_advanced({
     detail: detail as never,
     stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_proj_title_change = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_proj_title_change({
+    detail: detail as never,
+    stores: {},
     resources: {} as never,
     raise: raiseAppError,
     signal
@@ -2027,19 +2074,6 @@ export const run_close_menus = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
-export const run_validate_ws = (
-  detail: unknown,
-  scoped: { readonly forms: Store<IState_forms> },
-  signal?: AbortSignal
-) => {
-  return effect_validate_ws({
-    detail: detail as never,
-    stores: { session: store_session, forms: scoped['forms'], ui: store_ui },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
 export const run_create_preset = (
   detail: unknown,
   scoped: { readonly forms: Store<IState_forms> },
@@ -2075,15 +2109,6 @@ export const run_dismiss_toast = (detail?: unknown, signal?: AbortSignal) => {
   return effect_dismiss_toast({
     detail: detail as never,
     stores: { session: store_session, ui: store_ui },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_proj_title_change = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_proj_title_change({
-    detail: detail as never,
-    stores: {},
     resources: {} as never,
     raise: raiseAppError,
     signal
@@ -2161,37 +2186,11 @@ export const run_navigate_project_tab = (detail?: unknown, signal?: AbortSignal)
     signal
   })
 }
-export const run_ws_title_change = (
-  detail: unknown,
-  scoped: { readonly forms: Store<IState_forms> },
-  signal?: AbortSignal
-) => {
-  return effect_ws_title_change({
-    detail: detail as never,
-    stores: { ui: store_ui, forms: scoped['forms'] },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
 export const run_gov_open_preview = (detail?: unknown, signal?: AbortSignal) => {
   return effect_gov_open_preview({
     detail: detail as never,
     stores: { catalog: store_catalog, ui: store_ui },
     resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_create_workspace = (
-  detail: unknown,
-  scoped: { readonly forms: Store<IState_forms> },
-  signal?: AbortSignal
-) => {
-  return effect_create_workspace({
-    detail: detail as never,
-    stores: { session: store_session, forms: scoped['forms'], ui: store_ui },
-    resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal
   })

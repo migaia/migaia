@@ -646,7 +646,7 @@ describe('live editor drag, prop, aria, and event-chain edit flow', () => {
      */
     await page.locator('[data-testid="tenant-home-primary-btn"]').click()
     await page.getByPlaceholder('例如：商城').fill('Studio Workspace')
-    await page.locator('[data-testid="create-workspace-dialog"] .ts-disclosure-btn').click()
+    await page.locator('[data-testid="create-workspace-page"] .ts-disclosure-btn').click()
     await page.getByPlaceholder('例如：ws-01').fill('studio')
     await page.locator('[data-testid="create-workspace-submit-btn"]').click()
     await page.getByText('工作空间已创建').first().waitFor({ timeout: 10_000 })

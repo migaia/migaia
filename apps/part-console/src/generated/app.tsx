@@ -33,7 +33,9 @@ import { Page_materials_delivery } from './pages/materials-delivery.tsx'
 import { Page_assets } from './pages/assets.tsx'
 import { Page_forgot_reset } from './pages/forgot-reset.tsx'
 import { Page_console_layout } from './pages/console-layout.tsx'
+import { Page_create_workspace } from './pages/create-workspace.tsx'
 import { lazy } from 'react'
+import { Page_create_project } from './pages/create-project.tsx'
 
 const load_dev_gallery = () => import('./pages/dev-gallery.tsx')
 const Lazy_dev_gallery = lazy(() =>
@@ -198,12 +200,26 @@ export const ROUTES: readonly IRouteRecord[] = [
   },
   { id: 'console-layout', path: '/t/:tenant', component: Page_console_layout },
   {
+    id: 'create-workspace',
+    path: '/t/:tenant/new',
+    component: Page_create_workspace,
+    parent: 'console-layout',
+    title: () => i18n.t('console:workspace.createBtn')
+  },
+  {
     id: 'dev-gallery',
     path: '/dev/gallery',
     component: Lazy_dev_gallery,
     lazy: true,
     preload: load_dev_gallery,
     title: () => i18n.t('console:gallery.title')
+  },
+  {
+    id: 'create-project',
+    path: '/t/:tenant/w/:workspace/new',
+    component: Page_create_project,
+    parent: 'console-layout',
+    title: () => i18n.t('console:project.title')
   }
 ]
 

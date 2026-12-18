@@ -290,7 +290,7 @@ export async function demoOrgId(page: Page): Promise<string> {
 export async function createWorkspace(page: Page, name: string): Promise<string> {
   await page.locator('[data-testid="tenant-home-primary-btn"]').click()
   await page.locator('[data-field-id="create-ws-name"]').fill(name)
-  await page.locator('[role="dialog"] button[type="submit"]').click()
+  await page.locator('[data-testid="create-workspace-submit-btn"]').click()
   await page.waitForURL((u) => u.pathname.includes('/w/'), { timeout: 15_000 })
   await page.waitForLoadState('networkidle')
   return new URL(page.url()).pathname

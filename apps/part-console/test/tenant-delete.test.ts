@@ -173,7 +173,6 @@ describe('who sees the danger zone', () => {
     const view = (tenant: string, entry: Record<string, unknown>) =>
       computeHomeView({
         session: { locale: 'en', activeTenant: tenant, userId: 'u1' },
-        ui: {},
         forms: {},
         catalog: { me: { output: { tenants: [{ id: tenant, name: 'Acme', ...entry }] } } }
       })
@@ -186,7 +185,6 @@ describe('who sees the danger zone', () => {
     expect(
       computeHomeView({
         session: { locale: 'en', activeTenant: 'u1', userId: '' },
-        ui: {},
         forms: {},
         catalog: {
           me: {

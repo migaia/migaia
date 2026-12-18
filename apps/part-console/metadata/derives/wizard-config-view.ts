@@ -102,6 +102,7 @@ function wizardRows(u: Readonly<Record<string, unknown>>, locale: string) {
       removeLabel,
       ...rowError(gitErrors[i], locale)
     })),
+    hasAliasRows: aliases.length > 0,
     hasRegistryRows: registries.length > 0,
     hasGitRows: gits.length > 0,
     aliasesValid: aliasErrors.every((error) => error === ''),

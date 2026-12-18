@@ -197,7 +197,7 @@ describe('console no-false-success & single-flight auth submission', () => {
     await page.locator('[data-testid="create-workspace-submit-btn"]').click()
     // A dialog reports its refusal inside itself, next to the fields it is about.
     await page
-      .locator('[role="dialog"] [role="alert"]')
+      .locator('[data-testid="create-workspace-page"] [role="alert"]')
       .waitFor({ state: 'visible', timeout: 8_000 })
     expect(await page.locator('[data-testid="console-toast-root"] [role="status"]').count()).toBe(0)
 
@@ -213,7 +213,7 @@ describe('console no-false-success & single-flight auth submission', () => {
     await page.locator('[data-testid="create-project-submit-btn"]').click()
     // A dialog reports its refusal inside itself, next to the fields it is about.
     await page
-      .locator('[role="dialog"] [role="alert"]')
+      .locator('[data-testid="create-project-page"] [role="alert"]')
       .waitFor({ state: 'visible', timeout: 8_000 })
     expect(await page.locator('[data-testid="console-toast-root"] [role="status"]').count()).toBe(0)
 

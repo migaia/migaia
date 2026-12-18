@@ -213,24 +213,22 @@
                         "$t": "console:workspace.createBtn"
                       },
                       "testId": "tenant-home-primary-btn",
-                      "size": "sm"
+                      "size": "sm",
+                      "variant": "primary"
                     },
                     "on": {
                       "press": {
                         "steps": [
                           {
-                            "effect": "open-dialog",
+                            "effect": "navigate",
                             "args": {
-                              "dialog": "createWsOpen"
+                              "path": {
+                                "derive": "shell-view",
+                                "select": "newWorkspacePath"
+                              }
                             }
                           }
                         ]
-                      }
-                    },
-                    "bind": {
-                      "variant": {
-                        "derive": "home-view",
-                        "select": "createWorkspaceVariant"
                       }
                     }
                   }

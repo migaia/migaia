@@ -14,7 +14,6 @@ export const initialUi = {
   paletteOpen: false,
   paletteQuery: '',
   dismissedToast: '',
-  createWsOpen: false,
   createTenantOpen: false,
   editRoleOpen: false,
   editGrantOpen: false,
@@ -23,16 +22,15 @@ export const initialUi = {
   selectedMemberRole: 'member',
   grantWorkspaceId: '',
   grantAccess: 'write',
-  createProjOpen: false,
   /**
    * Package kind picked in the new-project wizard (`app` or `library`). Kept here, not in the
    * page-scoped form store, so the materials page can open the workspace wizard as a library.
    */
   newProjectKind: 'app',
   createProjStep: 1,
-  /** Step of the new-workspace dialog: 1 basics, then 2 toolchain and 3 repository for a monorepo. */
+  /** Step of the new-workspace page: 1 basics, then 2 toolchain and 3 repository for a monorepo. */
   createWsStep: 1,
-  /** Error under the npm scope field of the new-workspace dialog. */
+  /** Error under the npm scope field of the new-workspace page. */
   dialogScopeError: '',
   /** Path-alias rows of the new-project wizard (`IAliasRow`), edited with store patches. */
   wizardAliases: INITIAL_ALIAS_ROWS as readonly IAliasRow[],

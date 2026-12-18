@@ -283,17 +283,16 @@ describe('console flows driven through the real UI', () => {
     await page.locator('[data-testid="tenant-home-primary-btn"]').click()
     await page.locator('[data-field-id="create-ws-name"]').fill('Dup Space')
     await page.locator('[data-testid="create-workspace-submit-btn"]').click()
-    /** The open workspace dialog. */
-    const dialog = page.locator('[role="dialog"]')
+    /** The new-workspace page. */
+    const createPage = page.locator('[data-testid="create-workspace-page"]')
     await expect
-      .poll(() => dialog.innerText(), POLL)
+      .poll(() => createPage.innerText(), POLL)
       .toContain(en('err.workspaceExists').slice(0, 20))
-    expect(new URL(page.url()).pathname).toBe(`/t/${user.orgId}`)
+    expect(new URL(page.url()).pathname).toBe(`/t/${user.orgId}/new`)
     await page.locator('[data-field-id="create-ws-name"]').pressSequentially('2')
     await expect
-      .poll(() => dialog.innerText(), POLL)
+      .poll(() => createPage.innerText(), POLL)
       .not.toContain(en('err.workspaceExists').slice(0, 20))
-    await page.keyboard.press('Escape')
 
     // Preset dialog: both field errors show under their fields and clear on typing.
     await page.goto(`${stack.consoleUrl}/t/${user.orgId}/presets`, { waitUntil: 'networkidle' })

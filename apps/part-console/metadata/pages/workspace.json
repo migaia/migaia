@@ -92,9 +92,12 @@
                         "value": "app"
                       },
                       {
-                        "effect": "open-dialog",
+                        "effect": "navigate",
                         "args": {
-                          "dialog": "createProjOpen"
+                          "path": {
+                            "derive": "shell-view",
+                            "select": "newProjectPath"
+                          }
                         }
                       }
                     ]
@@ -307,13 +310,8 @@
                     "props": {
                       "label": {
                         "$t": "console:project.newBtn"
-                      }
-                    },
-                    "bind": {
-                      "variant": {
-                        "derive": "workspace-view",
-                        "select": "projectEmptyVariant"
-                      }
+                      },
+                      "variant": "primary"
                     },
                     "on": {
                       "press": {
@@ -326,9 +324,12 @@
                             "value": "app"
                           },
                           {
-                            "effect": "open-dialog",
+                            "effect": "navigate",
                             "args": {
-                              "dialog": "createProjOpen"
+                              "path": {
+                                "derive": "shell-view",
+                                "select": "newProjectPath"
+                              }
                             }
                           }
                         ]

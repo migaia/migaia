@@ -7,6 +7,7 @@ import {
   type IConsoleSyncStore
 } from './client-sync-fetch.ts'
 import { parseConsoleRoute } from './client-title.ts'
+import { resetCreatePage } from './create-page-reset.ts'
 import { linkTokenOf, RESET_PAGE } from './link-token.ts'
 import { navigateTo, saveLastTenant } from './nav.ts'
 import { PROFILE_READER_KEYS, TENANT_READER_KEYS } from './reader-keys.ts'
@@ -39,6 +40,7 @@ export function runConsoleRouteSync(
   for (const key of DIALOG_ERROR_KEYS) stores.ui.setField(key, '')
   if (typeof globalThis.location !== 'object') return
   const p = globalThis.location.pathname
+  resetCreatePage(stores.ui, stores.catalog.get().currentPath, p)
   stores.catalog.setField('currentPath', p)
   /** Token of a mailed link, filled in for the user. */
   const link = linkTokenOf(p)

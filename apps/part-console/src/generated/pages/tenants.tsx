@@ -5,9 +5,8 @@ import {
   i18n,
   useDerive_home_view,
   run_navigate_demo,
-  run_open_dialog,
-  useStore_forms,
   run_navigate,
+  useDerive_shell_view,
   createStore_forms,
   StoreContext_forms
 } from '../wiring.ts'
@@ -183,21 +182,20 @@ const Node_tenant_create_ws_btn = memo(function Node_tenant_create_ws_btn() {
     }
   }, [])
   const cond_0 = (useDerive_home_view() as any)?.['canWrite']
-  const bind_variant = (useDerive_home_view() as any)?.['createWorkspaceVariant']
   const genRef_press = useRef(0)
-  const store_forms = useStore_forms()
+  const stepVal_0 = (useDerive_shell_view() as any)?.['newWorkspacePath']
   const onPress = useCallback(
     async (_detail?: unknown) => {
       const __gen = ++genRef_press.current
       try {
-        await run_open_dialog({ dialog: 'createWsOpen' }, { forms: store_forms })
+        await run_navigate({ path: stepVal_0 })
         if (!mountedRef.current || genRef_press.current !== __gen) return
       } catch (__unhandled) {
         if (!mountedRef.current || genRef_press.current !== __gen) return
         reportAppError(__unhandled, i18n)
       }
     },
-    [store_forms]
+    [stepVal_0]
   )
   if (!cond_0) return null
   return (
@@ -207,7 +205,7 @@ const Node_tenant_create_ws_btn = memo(function Node_tenant_create_ws_btn() {
       ariaLabel={t('console:workspace.createBtn')}
       testId={'tenant-home-primary-btn'}
       size={'sm'}
-      variant={bind_variant}
+      variant={'primary'}
       onPress={onPress}
     />
   )

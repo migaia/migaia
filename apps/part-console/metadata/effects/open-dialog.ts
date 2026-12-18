@@ -1,10 +1,9 @@
-/** Opens a named modal dialog, clears prior validation errors, and prefills wizard/copy defaults. */
+/** Opens a named modal dialog, clears prior validation errors, and prefills copy defaults. */
 import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import { routeCoordsFromLocation, type IMutableStore } from '../helpers/action-utils.ts'
 import { deriveSlugFromTitle } from '../helpers/nav.ts'
 import { tConsole } from '../messages/console.ts'
-import { INITIAL_ALIAS_ROWS } from '../helpers/wizard-config.ts'
 
 type ICtx = {
   readonly detail?: {
@@ -58,21 +57,6 @@ export async function runOpenDialog(ctx: ICtx): Promise<void> {
   ctx.stores.ui.setField('dialogError', '')
   ctx.stores.ui.setField('advancedSlugOpen', false)
   ctx.stores.ui.setField('slugTouched', false)
-  if (d === 'createWsOpen') {
-    ctx.stores.ui.setField('createWsStep', 1)
-    ctx.stores.ui.setField('dialogScopeError', '')
-    ctx.stores.forms.setField('newWorkspaceMonorepo', false)
-    ctx.stores.forms.setField('newWorkspaceScope', '')
-  }
-  if (d === 'createWsOpen' || d === 'createProjOpen') {
-    ctx.stores.ui.setField('wizardAliases', INITIAL_ALIAS_ROWS)
-    ctx.stores.ui.setField('wizardRegistries', [])
-    ctx.stores.ui.setField('wizardGitConfig', [])
-  }
-  if (d === 'createProjOpen') {
-    ctx.stores.ui.setField('createProjStep', 1)
-    ctx.stores.ui.setField('wizardAdvancedOpen', false)
-  }
   if (d === 'copyProjOpen') {
     const s = ctx.stores.session.get()
     const c = ctx.stores.catalog.get()
