@@ -42,11 +42,6 @@ function findNode(node: unknown, id: string): IPageNode | undefined {
   return undefined
 }
 
-/** Part and class of every node in the subtree, nested like the tree. */
-function shapeOf(node: IPageNode | undefined): unknown {
-  return [node?.part, node?.className, (node?.children ?? []).map((child) => shapeOf(child))]
-}
-
 /** The workspace projects page node tree. */
 const PROJECTS_PAGE: unknown = JSON.parse(
   readFileSync(new URL('../metadata/pages/workspaces-projects.json', import.meta.url), 'utf8')
@@ -77,129 +72,48 @@ describe('project map inspector', () => {
       ui: { selectedNodeId: 'page:orders' },
       catalog: { projectMap: PROJECT_MAP }
     })
-    /** Project summary view with no selection. */
-    const summary = computeProjectMapView({
+    /** View with no selection. */
+    const idle = computeProjectMapView({
       session: { locale: 'en' },
-      ui: {},
+      ui: { localGraphDepth: 2 },
       catalog: { projectMap: PROJECT_MAP }
     })
     expect([
-      [
-        selected.inspectorHasContract,
-        selected.inspectorHasIncoming,
-        selected.inspectorHasOutgoing,
-        selected.inspectorHasUsedBy
-      ],
+      [selected.inspectorHasContract, selected.inspectorHasIncoming, selected.inspectorHasOutgoing],
       selected.inspectorOutgoing.map((item) => item.key),
-      [summary.inspectorHasIncoming, summary.inspectorHasOutgoing, summary.inspectorHasUsedBy],
-      summary.inspectorOutgoing.map((item) => item.key)
+      [selected.hasSelection, idle.hasSelection]
     ]).toEqual([
-      [true, false, true, false],
+      [false, false, true],
       ['renders:part:table:0', 'renders:part:table:1'],
-      [false, true, false],
-      ['page:orders']
+      [true, false]
     ])
   })
 
-  it('compose the panel from stack, text, heading, button and segmented parts', () => {
-    /** Panel root. */
-    const panel = findNode(PROJECTS_PAGE, 'project-graph-inspector')
-    expect([panel?.aria, panel?.props, shapeOf(panel)]).toEqual([
-      { role: 'complementary' },
-      { gap: '4' },
-      [
-        'shadcn:stack',
-        'ts-panel content-start',
-        [
-          [
-            'shadcn:stack',
-            undefined,
-            [
-              [
-                'shadcn:stack',
-                'min-w-0',
-                [
-                  ['shadcn:text', 'ts-tag w-max', []],
-                  ['shadcn:heading', 'm-0 text-[16px] font-semibold truncate', []],
-                  ['shadcn:heading', 'm-0 text-[16px] font-semibold truncate ts-mono', []]
-                ]
-              ],
-              ['shadcn:button', 'ts-btn ts-btn-sm ts-btn-ghost', [['shadcn:icon', 'size-4', []]]]
-            ]
-          ],
-          [
-            'shadcn:stack',
-            undefined,
-            [
-              ['shadcn:text', 'ts-mono truncate flex-1', []],
-              ['shadcn:button', 'ts-btn ts-btn-sm ts-btn-ghost', []]
-            ]
-          ],
-          ['shadcn:text', 'ts-mono truncate ts-muted', []],
-          ['shadcn:text', 'text-[13px] ts-muted', []],
-          [
-            'shadcn:stack',
-            undefined,
-            [
-              ['shadcn:text', 'ts-label', []],
-              [
-                'shadcn:stack',
-                'ts-kv',
-                [
-                  ['shadcn:text', 'ts-muted', []],
-                  ['shadcn:text', 'ts-mono truncate', []]
-                ]
-              ]
-            ]
-          ],
-          [
-            'shadcn:stack',
-            undefined,
-            [
-              ['shadcn:text', 'ts-label', []],
-              [
-                'shadcn:select',
-                undefined,
-                [
-                  ['shadcn:select-trigger', 'min-w-40', []],
-                  ['shadcn:select-content', undefined, [['shadcn:select-item', undefined, []]]]
-                ]
-              ]
-            ]
-          ],
-          ...['incoming', 'outgoing', 'used-by'].map(() => [
-            'shadcn:stack',
-            undefined,
-            [
-              ['shadcn:text', 'ts-label', []],
-              [
-                'shadcn:stack',
-                undefined,
-                [
-                  [
-                    'shadcn:button',
-                    'ts-menu-item justify-start font-normal',
-                    [
-                      ['shadcn:text', 'ts-mono truncate', []],
-                      ['shadcn:text', 'truncate', []],
-                      ['shadcn:text', 'ts-menu-end ts-mono', []]
-                    ]
-                  ]
-                ]
-              ]
-            ]
-          ]),
-          [
-            'shadcn:stack',
-            'ts-form-foot',
-            [
-              ['shadcn:button', 'ts-btn ts-btn-sm ts-btn-ghost', []],
-              ['shadcn:button', 'ts-btn ts-btn-sm', []]
-            ]
-          ]
-        ]
-      ]
-    ])
+  it('shows the panel over the map only while an item is selected', () => {
+    /** Map stage holding the map and the panel. */
+    const stage = findNode(PROJECTS_PAGE, 'project-graph-3d-panel')
+    expect([
+      findNode(stage, 'project-graph-inspector')?.when,
+      findNode(stage, 'project-graph-select-hint')?.when
+    ]).toEqual([view('hasSelection'), { $not: view('hasSelection') }])
+  })
+
+  it('names the shown range in words and translates every link kind', () => {
+    /** View with a page that contains a part. */
+    const selected = computeProjectMapView({
+      session: { locale: 'zh' },
+      ui: { selectedNodeId: 'page:orders' },
+      catalog: {
+        projectMap: {
+          ...PROJECT_MAP,
+          edges: [{ from: 'page:orders', to: 'part:table', kind: 'contains' }]
+        }
+      }
+    })
+    expect([
+      selected.inspectorOutgoing.map((item) => item.edgeKind),
+      selected.inspectorDepthOptions.map((option) => option.label)
+    ]).toEqual([['包含'], ['整个项目', '直接关联', '两层以内', '三层以内']])
   })
 
   it('shows the plain or the mono title and hides an empty location or description', () => {
@@ -262,7 +176,7 @@ describe('project map inspector', () => {
 
   it('selects a related node from each relation group', () => {
     expect(
-      ['incoming', 'outgoing', 'used-by'].map((name) => {
+      ['incoming', 'outgoing'].map((name) => {
         /** Relation group section. */
         const group = findNode(PROJECTS_PAGE, `project-graph-inspector-${name}`)
         return [
@@ -274,8 +188,7 @@ describe('project map inspector', () => {
     ).toEqual(
       [
         ['inspectorHasIncoming', 'inspectorIncoming'],
-        ['inspectorHasOutgoing', 'inspectorOutgoing'],
-        ['inspectorHasUsedBy', 'inspectorUsedBy']
+        ['inspectorHasOutgoing', 'inspectorOutgoing']
       ].map(([flag, rows]) => [
         view(flag!),
         { rows: view(rows!), itemKey: 'key' },
@@ -288,26 +201,13 @@ describe('project map inspector', () => {
     )
   })
 
-  it('keeps the copy, point-agent and open-editor actions', () => {
-    /** Copy step for the inspected address. */
-    const copy = {
-      press: {
-        steps: [{ effect: 'copy-address', args: { value: view('inspectorAddress') } }]
-      }
-    }
-    expect(
-      [
-        'project-graph-inspector-copy',
-        'project-graph-inspector-point-agent',
-        'project-graph-inspector-open-editor'
-      ].map((id) => [findNode(PROJECTS_PAGE, id)?.props, findNode(PROJECTS_PAGE, id)?.on])
-    ).toEqual([
-      [{ variant: 'ghost', label: { $t: 'console:assets.useBtn' } }, copy],
-      [{ variant: 'ghost', label: { $t: 'console:map.pointAgentBtn' } }, copy],
-      [
-        { label: { $t: 'console:project.openEditorBtn' } },
-        { press: { steps: [{ effect: 'open-editor' }] } }
-      ]
-    ])
+  it('copies the reference once and offers no second entry to the same editor', () => {
+    expect(findNode(PROJECTS_PAGE, 'project-graph-inspector-copy')?.on).toEqual({
+      press: { steps: [{ effect: 'copy-address', args: { value: view('inspectorAddress') } }] }
+    })
+    expect([
+      findNode(PROJECTS_PAGE, 'project-graph-inspector-point-agent'),
+      findNode(PROJECTS_PAGE, 'project-graph-inspector-open-editor')
+    ]).toEqual([undefined, undefined])
   })
 })

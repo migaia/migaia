@@ -179,6 +179,29 @@ describe('3D graph map framing in Chromium', () => {
     await expect.poll(() => distOf(mount, 'map-fly'), { timeout: 4000 }).toBe(115)
   })
 
+  it('shows the whole graph again when the selection is cleared', async () => {
+    /** Map element showing the whole graph with `selection` selected. */
+    const element = (selection?: string): ReactElement =>
+      createElement(GraphicsGraphMap3d, {
+        graph: WIDE_GRAPH,
+        width: 520,
+        height: 360,
+        selection,
+        testId: 'map-clear'
+      })
+    const mount = mountNode(element())
+    /** Distance of the opening frame. */
+    const framed = distOf(mount, 'map-clear')
+    act(() => {
+      mount.root.render(element('store:east'))
+    })
+    await expect.poll(() => distOf(mount, 'map-clear'), { timeout: 4000 }).toBe(115)
+    act(() => {
+      mount.root.render(element())
+    })
+    await expect.poll(() => distOf(mount, 'map-clear'), { timeout: 4000 }).toBe(framed)
+  })
+
   it('flies to the node within a second at four frames a second', () => {
     /** Frames the test hands out, four a second. */
     const frames = new ManualFrames()

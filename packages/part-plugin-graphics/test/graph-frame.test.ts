@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { fitGraph3dFrame, graph3dLabelLeft } from '../src/engines/graph-map-3d/frame.ts'
+import { compute3dShellLayout } from '../src/engines/graph-map-3d/layout.ts'
 import type { IGraph3dLayout, IGraph3dLayoutNode } from '../src/engines/graph-map-3d/types.ts'
 
 /** Builds a layout node at `(x, y, z)` with a radius of 4. */
@@ -54,6 +55,40 @@ describe('3D graph map framing', () => {
     const wide = fitGraph3dFrame(layout, new Set(['a', 'b']), 'a', FOV, 2)
     const tall = fitGraph3dFrame(layout, new Set(['a', 'b']), 'a', FOV, 0.5)
     expect(tall.dist).toBeGreaterThan(wide.dist)
+  })
+
+  it('fills a wide view instead of keeping room for a sphere around the nodes', () => {
+    /** Nodes spread far to the sides and little in height. */
+    const layout = layoutOf([
+      node('e', 100, 0, 0),
+      node('w', -100, 0, 0),
+      node('n', 0, 30, 0),
+      node('s', 0, -30, 0)
+    ])
+    /** Frame of a view 2.8 times as wide as high, seen from straight ahead. */
+    const frame = fitGraph3dFrame(layout, new Set(['e', 'w', 'n', 's']), undefined, FOV, 2.8, 0, 0)
+    /** Half of the view height at the target, in world units. */
+    const halfHeight = Math.tan((FOV / 2) * (Math.PI / 180)) * frame.dist
+    expect(34 / halfHeight).toBeGreaterThan(0.6)
+    expect(104 / (halfHeight * 2.8)).toBeLessThanOrEqual(1)
+  })
+
+  it('keeps a few outer nodes near the main body of the graph', () => {
+    /** Many parts and a handful of effects, as in a new project. */
+    const layout = compute3dShellLayout({
+      nodes: [
+        ...Array.from({ length: 170 }, (_, i) => ({ id: `p${i}`, kind: 'part', label: `p${i}` })),
+        ...Array.from({ length: 4 }, (_, i) => ({ id: `e${i}`, kind: 'effect', label: `e${i}` }))
+      ],
+      edges: []
+    })
+    /** Farthest horizontal distance from the middle, by node kind. */
+    const reach = { part: 0, effect: 0 }
+    for (const n of layout.nodes) {
+      const kind = n.kind as keyof typeof reach
+      reach[kind] = Math.max(reach[kind], Math.hypot(n.x, n.z))
+    }
+    expect(reach.effect / reach.part).toBeLessThan(1.3)
   })
 
   it('keeps the default view when nothing is visible', () => {

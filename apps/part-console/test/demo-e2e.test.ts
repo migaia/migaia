@@ -236,14 +236,8 @@ describe('Demo space end-to-end journey for pre-existing users', () => {
     const mapText = await page.locator('[data-testid="console-project-map"]').innerText()
     expect(mapText).not.toContain('rev 1')
 
-    /** F-map: Delivery column sits beside the 3D map (two-column split), never below. */
-    const mapBox = await page.locator('[data-testid="project-map-stage"]').boundingBox()
-    const sideBox = await page.locator('[data-testid="project-side-column"]').boundingBox()
-    expect(mapBox).toBeTruthy()
-    expect(sideBox).toBeTruthy()
-    if (mapBox && sideBox && sideBox.width > 0) {
-      expect(sideBox.x).toBeGreaterThan(mapBox.x + mapBox.width * 0.5)
-    }
+    /** Nothing is selected, so the map has the whole stage and no panel covers it. */
+    expect(await page.locator('[data-testid="tianshu-graph-inspector"]').count()).toBe(0)
 
     /** Capture 3D map screenshots: overview + hover. */
     await capture(page, 'report-26-demo-product-admin-dark.png')
