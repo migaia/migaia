@@ -37,9 +37,10 @@ import {
   deletePage as op_dev_server_deletePage,
   createUnit as op_dev_server_createUnit
 } from '../../metadata/resources/dev-server.ts'
-import { computeEditorBarView as compute_editor_bar_view } from '../../metadata/derives/editor-bar-view.ts'
+import { computeCanvasView as compute_canvas_view } from '../../metadata/derives/canvas-view.ts'
 import { useSelect } from '@migaia/part-plugin-react/runtime'
 import { useMemo } from 'react'
+import { computeEditorBarView as compute_editor_bar_view } from '../../metadata/derives/editor-bar-view.ts'
 import { computeToolbarView as compute_toolbar_view } from '../../metadata/derives/toolbar-view.ts'
 import { computeProjectRouterView as compute_project_router_view } from '../../metadata/derives/project-router-view.ts'
 import { computeProjectHttpView as compute_project_http_view } from '../../metadata/derives/project-http-view.ts'
@@ -49,7 +50,6 @@ import { computeDesignerView as compute_designer_view } from '../../metadata/der
 import { computeFragmentsView as compute_fragments_view } from '../../metadata/derives/fragments-view.ts'
 import { computePaletteView as compute_palette_view } from '../../metadata/derives/palette-view.ts'
 import { computePalette as compute_palette } from '../../metadata/derives/palette.ts'
-import { computeCanvasView as compute_canvas_view } from '../../metadata/derives/canvas-view.ts'
 import { computeSelection as compute_selection } from '../../metadata/derives/selection.ts'
 import { computePropFieldView as compute_prop_field_view } from '../../metadata/derives/prop-field-view.ts'
 import { computeFragmentParamView as compute_fragment_param_view } from '../../metadata/derives/fragment-param-view.ts'
@@ -84,6 +84,9 @@ import { loadStudio as effect_load_studio } from '../../metadata/effects/load-st
 import { undoDraft as effect_undo } from '../../metadata/effects/undo.ts'
 import { redoDraft as effect_redo } from '../../metadata/effects/redo.ts'
 import { selectNode as effect_select_node } from '../../metadata/effects/select-node.ts'
+import { structureOp as effect_structure_op } from '../../metadata/effects/structure-op.ts'
+import { removeNode as effect_remove_node } from '../../metadata/effects/remove-node.ts'
+import { setSelectMode as effect_set_select_mode } from '../../metadata/effects/set-select-mode.ts'
 import { syncRemote as effect_sync_remote } from '../../metadata/effects/sync-remote.ts'
 import { pullAgentActivity as effect_pull_agent_activity } from '../../metadata/effects/pull-agent-activity.ts'
 import { reportViewing as effect_report_viewing } from '../../metadata/effects/report-viewing.ts'
@@ -95,15 +98,12 @@ import { switchHttp as effect_switch_http } from '../../metadata/effects/switch-
 import { toggleAddPage as effect_toggle_add_page } from '../../metadata/effects/toggle-add-page.ts'
 import { editAddPage as effect_edit_add_page } from '../../metadata/effects/edit-add-page.ts'
 import { createPage as effect_create_page } from '../../metadata/effects/create-page.ts'
-import { setSelectMode as effect_set_select_mode } from '../../metadata/effects/set-select-mode.ts'
 import { reloadFrame as effect_reload_frame } from '../../metadata/effects/reload-frame.ts'
 import { publishBuild as effect_publish_build } from '../../metadata/effects/publish-build.ts'
 import { setTheme as effect_set_theme } from '../../metadata/effects/set-theme.ts'
 import { setLocale as effect_set_locale } from '../../metadata/effects/set-locale.ts'
 import { signOut as effect_sign_out } from '../../metadata/effects/sign-out.ts'
 import { insertNode as effect_insert_node } from '../../metadata/effects/insert-node.ts'
-import { structureOp as effect_structure_op } from '../../metadata/effects/structure-op.ts'
-import { removeNode as effect_remove_node } from '../../metadata/effects/remove-node.ts'
 import { openLayoutDesigner as effect_open_layout_designer } from '../../metadata/effects/open-layout-designer.ts'
 import { openFragmentEditor as effect_open_fragment_editor } from '../../metadata/effects/open-fragment-editor.ts'
 import { recordPaletteDrag as effect_record_palette_drag } from '../../metadata/effects/record-palette-drag.ts'
@@ -208,20 +208,21 @@ export const resource_dev_server = {
 // derives: hoisted module-level selectors with field-level subscriptions
 const selectIdentity = <T>(state: T): T => state
 const sel_draft_page = (s: IState_draft) => s.page
-const sel_draft_past = (s: IState_draft) => s.past
-const sel_draft_future = (s: IState_draft) => s.future
+const sel_draft_selected = (s: IState_draft) => s.selected
 const sel_project_projectId = (s: IState_project) => s.projectId
 const sel_project_projects = (s: IState_project) => s.projects
 const sel_project_state = (s: IState_project) => s.state
+const sel_ui_locale = (s: IState_ui) => s.locale
+const sel_ui_deviceWidth = (s: IState_ui) => s.deviceWidth
+const sel_ui_overlayPreview = (s: IState_ui) => s.overlayPreview
+const sel_draft_past = (s: IState_draft) => s.past
+const sel_draft_future = (s: IState_draft) => s.future
 const sel_ui_selectMode = (s: IState_ui) => s.selectMode
 const sel_ui_showGrid = (s: IState_ui) => s.showGrid
-const sel_ui_deviceWidth = (s: IState_ui) => s.deviceWidth
 const sel_ui_writeStatus = (s: IState_ui) => s.writeStatus
-const sel_ui_locale = (s: IState_ui) => s.locale
 const sel_ui_userName = (s: IState_ui) => s.userName
 const sel_ui_userEmail = (s: IState_ui) => s.userEmail
 const sel_ui_addPage = (s: IState_ui) => s.addPage
-const sel_draft_selected = (s: IState_draft) => s.selected
 const sel_draft_hovered = (s: IState_draft) => s.hovered
 const sel_draft_multiSelectMode = (s: IState_draft) => s.multiSelectMode
 const sel_ui_fragmentDraft = (s: IState_ui) => s.fragmentDraft
@@ -239,7 +240,6 @@ const sel_ui_paletteClosed = (s: IState_ui) => s.paletteClosed
 const sel_ui_paletteParentChoices = (s: IState_ui) => s.paletteParentChoices
 const sel_palette_favourites = (s: IState_palette) => s.favourites
 const sel_palette_recent = (s: IState_palette) => s.recent
-const sel_ui_overlayPreview = (s: IState_ui) => s.overlayPreview
 const sel_ui_addedEvents = (s: IState_ui) => s.addedEvents
 const sel_ui_propTextDraft = (s: IState_ui) => s.propTextDraft
 const sel_ui_fragmentParamDrafts = (s: IState_ui) => s.fragmentParamDrafts
@@ -304,6 +304,74 @@ const sel_ui_resolvedTheme = (s: IState_ui) => s.resolvedTheme
 const sel_ui_changes = (s: IState_ui) => s.changes
 const sel_ui_bindingPicker = (s: IState_ui) => s.bindingPicker
 const sel_ui_toast = (s: IState_ui) => s.toast
+const sharedDerive_canvas_view = new SharedDeriveResult()
+export function useDerive_canvas_view(params?: Readonly<Record<string, unknown>>) {
+  const read_draft_page = useSelect(store_draft, sel_draft_page)
+  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
+  const read_project_projectId = useSelect(store_project, sel_project_projectId)
+  const read_project_projects = useSelect(store_project, sel_project_projects)
+  const read_project_state = useSelect(store_project, sel_project_state)
+  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
+  const read_ui_deviceWidth = useSelect(store_ui, sel_ui_deviceWidth)
+  const read_ui_overlayPreview = useSelect(store_ui, sel_ui_overlayPreview)
+  return useMemo(
+    () =>
+      params === undefined
+        ? sharedDerive_canvas_view.read(
+            [
+              read_draft_page,
+              read_draft_selected,
+              read_project_projectId,
+              read_project_projects,
+              read_project_state,
+              read_ui_locale,
+              read_ui_deviceWidth,
+              read_ui_overlayPreview
+            ],
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: {
+                locale: read_ui_locale,
+                deviceWidth: read_ui_deviceWidth,
+                overlayPreview: read_ui_overlayPreview
+              }
+            },
+            compute_canvas_view as any
+          )
+        : (compute_canvas_view as any)(
+            {
+              draft: { page: read_draft_page, selected: read_draft_selected },
+              project: {
+                projectId: read_project_projectId,
+                projects: read_project_projects,
+                state: read_project_state
+              },
+              ui: {
+                locale: read_ui_locale,
+                deviceWidth: read_ui_deviceWidth,
+                overlayPreview: read_ui_overlayPreview
+              }
+            },
+            params
+          ),
+    [
+      read_draft_page,
+      read_draft_selected,
+      read_project_projectId,
+      read_project_projects,
+      read_project_state,
+      read_ui_locale,
+      read_ui_deviceWidth,
+      read_ui_overlayPreview,
+      params
+    ]
+  )
+}
 const sharedDerive_editor_bar_view = new SharedDeriveResult()
 export function useDerive_editor_bar_view(params?: Readonly<Record<string, unknown>>) {
   const read_draft_page = useSelect(store_draft, sel_draft_page)
@@ -838,74 +906,6 @@ export function useDerive_palette(params?: Readonly<Record<string, unknown>>) {
             params
           ),
     [read_project_state, read_ui_locale, params]
-  )
-}
-const sharedDerive_canvas_view = new SharedDeriveResult()
-export function useDerive_canvas_view(params?: Readonly<Record<string, unknown>>) {
-  const read_draft_page = useSelect(store_draft, sel_draft_page)
-  const read_draft_selected = useSelect(store_draft, sel_draft_selected)
-  const read_project_projectId = useSelect(store_project, sel_project_projectId)
-  const read_project_projects = useSelect(store_project, sel_project_projects)
-  const read_project_state = useSelect(store_project, sel_project_state)
-  const read_ui_locale = useSelect(store_ui, sel_ui_locale)
-  const read_ui_deviceWidth = useSelect(store_ui, sel_ui_deviceWidth)
-  const read_ui_overlayPreview = useSelect(store_ui, sel_ui_overlayPreview)
-  return useMemo(
-    () =>
-      params === undefined
-        ? sharedDerive_canvas_view.read(
-            [
-              read_draft_page,
-              read_draft_selected,
-              read_project_projectId,
-              read_project_projects,
-              read_project_state,
-              read_ui_locale,
-              read_ui_deviceWidth,
-              read_ui_overlayPreview
-            ],
-            {
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: {
-                locale: read_ui_locale,
-                deviceWidth: read_ui_deviceWidth,
-                overlayPreview: read_ui_overlayPreview
-              }
-            },
-            compute_canvas_view as any
-          )
-        : (compute_canvas_view as any)(
-            {
-              draft: { page: read_draft_page, selected: read_draft_selected },
-              project: {
-                projectId: read_project_projectId,
-                projects: read_project_projects,
-                state: read_project_state
-              },
-              ui: {
-                locale: read_ui_locale,
-                deviceWidth: read_ui_deviceWidth,
-                overlayPreview: read_ui_overlayPreview
-              }
-            },
-            params
-          ),
-    [
-      read_draft_page,
-      read_draft_selected,
-      read_project_projectId,
-      read_project_projects,
-      read_project_state,
-      read_ui_locale,
-      read_ui_deviceWidth,
-      read_ui_overlayPreview,
-      params
-    ]
   )
 }
 const sharedDerive_selection = new SharedDeriveResult()
@@ -2554,6 +2554,33 @@ export const run_select_node = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
+export const run_structure_op = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_structure_op({
+    detail: detail as never,
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_remove_node = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_remove_node({
+    detail: detail as never,
+    stores: { draft: store_draft, project: store_project, ui: store_ui },
+    resources: { 'dev-server': resource_dev_server } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_set_select_mode = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_set_select_mode({
+    detail: detail as never,
+    stores: { ui: store_ui },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_sync_remote = (detail?: unknown, signal?: AbortSignal) => {
   return effect_sync_remote({
     detail: detail as never,
@@ -2653,15 +2680,6 @@ export const run_create_page = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
-export const run_set_select_mode = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_set_select_mode({
-    detail: detail as never,
-    stores: { ui: store_ui },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
 export const run_reload_frame = (detail?: unknown, signal?: AbortSignal) => {
   return effect_reload_frame({
     detail: detail as never,
@@ -2709,24 +2727,6 @@ export const run_sign_out = (detail?: unknown, signal?: AbortSignal) => {
 }
 export const run_insert_node = (detail?: unknown, signal?: AbortSignal) => {
   return effect_insert_node({
-    detail: detail as never,
-    stores: { draft: store_draft, project: store_project, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_structure_op = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_structure_op({
-    detail: detail as never,
-    stores: { draft: store_draft, project: store_project, ui: store_ui },
-    resources: { 'dev-server': resource_dev_server } as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_remove_node = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_remove_node({
     detail: detail as never,
     stores: { draft: store_draft, project: store_project, ui: store_ui },
     resources: { 'dev-server': resource_dev_server } as never,

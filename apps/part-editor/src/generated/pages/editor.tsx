@@ -23952,6 +23952,7 @@ const Node_studio_root = memo(function Node_studio_root() {
       mountedRef.current = false
     }
   }, [])
+  const bind_nodeActions = (useDerive_canvas_view() as any)?.['nodeActions']
   const genRef_undo = useRef(0)
   const onUndo = useCallback(async (detail?: unknown) => {
     const __gen = ++genRef_undo.current
@@ -23985,8 +23986,57 @@ const Node_studio_root = memo(function Node_studio_root() {
       reportAppError(__unhandled, i18n)
     }
   }, [])
+  const genRef_action = useRef(0)
+  const onAction = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_action.current
+    try {
+      if (detail === 'move-up') {
+        await run_structure_op({ op: 'move', delta: -1 })
+        if (!mountedRef.current || genRef_action.current !== __gen) return
+      }
+      if (detail === 'move-down') {
+        await run_structure_op({ op: 'move', delta: 1 })
+        if (!mountedRef.current || genRef_action.current !== __gen) return
+      }
+      if (detail === 'duplicate') {
+        await run_structure_op({ op: 'copy' })
+        if (!mountedRef.current || genRef_action.current !== __gen) return
+      }
+      if (detail === 'wrap-fragment') {
+        store_ui.setField('fragmentDraft', { zh: '', en: '', id: '', idEdited: false })
+      }
+      if (detail === 'wrap-fragment') {
+        store_ui.setField('fragmentSaveOpen', true)
+      }
+      if (detail === 'delete') {
+        await run_remove_node(detail)
+        if (!mountedRef.current || genRef_action.current !== __gen) return
+      }
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_action.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
+  const genRef_mode = useRef(0)
+  const onMode = useCallback(async (detail?: unknown) => {
+    const __gen = ++genRef_mode.current
+    try {
+      await run_set_select_mode({ value: detail })
+      if (!mountedRef.current || genRef_mode.current !== __gen) return
+    } catch (__unhandled) {
+      if (!mountedRef.current || genRef_mode.current !== __gen) return
+      reportAppError(__unhandled, i18n)
+    }
+  }, [])
   return (
-    <Part_studio_shell onUndo={onUndo} onRedo={onRedo} onEscape={onEscape}>
+    <Part_studio_shell
+      nodeActions={bind_nodeActions}
+      onUndo={onUndo}
+      onRedo={onRedo}
+      onEscape={onEscape}
+      onAction={onAction}
+      onMode={onMode}
+    >
       <Node_remote_watch />
       <Node_toolbar />
       <Node_left_rail />

@@ -47,21 +47,26 @@ export function computeCanvasView(stores: {
   const breadcrumbs = breadcrumbRows(page?.root, selected)
   /** True when the opened project is read-only. */
   const readOnly = isProjectReadOnly(project)
+  /** Toolbar buttons of the selected node. */
+  const tools = toolRows(
+    {
+      readOnly,
+      canMoveUp: bounds?.canMoveUp ?? false,
+      canMoveDown: bounds?.canMoveDown ?? false,
+      isOverlay: hasToolbar && selectsOverlay(page!, selected!, project.state),
+      overlayOpen
+    },
+    catalog
+  )
   return {
     rulers: rulerRows(),
     ...deviceFrame(ui.deviceWidth, page),
     readOnly,
     hasToolbar,
-    tools: toolRows(
-      {
-        readOnly,
-        canMoveUp: bounds?.canMoveUp ?? false,
-        canMoveDown: bounds?.canMoveDown ?? false,
-        isOverlay: hasToolbar && selectsOverlay(page!, selected!, project.state),
-        overlayOpen
-      },
-      catalog
-    ),
+    tools,
+    nodeActions: hasToolbar
+      ? tools.filter((tool) => tool.disabled !== true).map((tool) => tool.action)
+      : [],
     overlayNext: overlayOpen ? '' : (selected ?? ''),
     breadcrumbs,
     hasPath: breadcrumbs.length > 0,

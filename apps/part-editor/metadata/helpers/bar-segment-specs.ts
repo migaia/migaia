@@ -17,7 +17,7 @@ export type ISegmentSpec<T> = {
   readonly keys: string
 }
 
-/** Select and drag mode; the value is `ui.selectMode`. */
+/** Select and interact mode; the value is `ui.selectMode`. */
 export const MODE_SEGMENTS: readonly ISegmentSpec<boolean>[] = [
   {
     value: true,

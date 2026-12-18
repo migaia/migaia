@@ -8,10 +8,122 @@
   "root": {
     "id": "studio-root",
     "part": "studio:shell",
+    "bind": {
+      "nodeActions": {
+        "derive": "canvas-view",
+        "select": "nodeActions"
+      }
+    },
     "on": {
       "undo": "undo",
       "redo": "redo",
-      "escape": "select-node"
+      "escape": "select-node",
+      "action": {
+        "steps": [
+          {
+            "when": {
+              "$eq": [
+                {
+                  "$event": true
+                },
+                "move-up"
+              ]
+            },
+            "effect": "structure-op",
+            "args": {
+              "op": "move",
+              "delta": -1
+            }
+          },
+          {
+            "when": {
+              "$eq": [
+                {
+                  "$event": true
+                },
+                "move-down"
+              ]
+            },
+            "effect": "structure-op",
+            "args": {
+              "op": "move",
+              "delta": 1
+            }
+          },
+          {
+            "when": {
+              "$eq": [
+                {
+                  "$event": true
+                },
+                "duplicate"
+              ]
+            },
+            "effect": "structure-op",
+            "args": {
+              "op": "copy"
+            }
+          },
+          {
+            "when": {
+              "$eq": [
+                {
+                  "$event": true
+                },
+                "wrap-fragment"
+              ]
+            },
+            "set": {
+              "store": "ui",
+              "select": "fragmentDraft"
+            },
+            "value": {
+              "zh": "",
+              "en": "",
+              "id": "",
+              "idEdited": false
+            }
+          },
+          {
+            "when": {
+              "$eq": [
+                {
+                  "$event": true
+                },
+                "wrap-fragment"
+              ]
+            },
+            "set": {
+              "store": "ui",
+              "select": "fragmentSaveOpen"
+            },
+            "value": true
+          },
+          {
+            "when": {
+              "$eq": [
+                {
+                  "$event": true
+                },
+                "delete"
+              ]
+            },
+            "effect": "remove-node"
+          }
+        ]
+      },
+      "mode": {
+        "steps": [
+          {
+            "effect": "set-select-mode",
+            "args": {
+              "value": {
+                "$event": true
+              }
+            }
+          }
+        ]
+      }
     },
     "children": [
       {

@@ -409,7 +409,7 @@ export type IUiState = {
 /** Initial state of the UI store. */
 export const initial: IUiState = {
   tab: 'inspect',
-  selectMode: false,
+  selectMode: true,
   showGrid: true,
   deviceWidth: 'desktop',
   previewState: '',

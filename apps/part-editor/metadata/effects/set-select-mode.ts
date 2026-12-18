@@ -1,4 +1,4 @@
-/** Switches the canvas between selecting nodes and dragging the view (`ui.selectMode`). */
+/** Switches the canvas between selecting nodes and using the page (`ui.selectMode`). */
 import { defineEffect } from '@migaia/part-host'
 import type { IProjectEffectContext } from '../.generated/project-types.d.ts'
 
