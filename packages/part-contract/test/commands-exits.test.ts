@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { CommandLevel, commandRoute, Commands } from '../src/commands/index.ts'
 
 describe('idempotency and exits', () => {
-  it('lists the eleven commands without idempotency keys and the routes per level', () => {
+  it('lists the twelve commands without idempotency keys and the routes per level', () => {
     expect(
       Object.values(Commands)
         .filter((d) => d.idempotency === 'none')
@@ -20,7 +20,8 @@ describe('idempotency and exits', () => {
         'auth.requestPasswordReset',
         'auth.resetPassword',
         'auth.confirmEmailChange',
-        'org.deleteTenant'
+        'org.deleteTenant',
+        'org.deleteWorkspace'
       ].sort()
     )
     expect(commandRoute(Commands['auth.login'])).toBe('POST /cmd/auth.login')

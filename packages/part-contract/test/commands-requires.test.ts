@@ -70,6 +70,7 @@ const REQUIRES: Record<string, unknown> = {
   'org.grant': ws('admin'),
   'org.revoke': ws('admin'),
   'org.updateWorkspace': ws('admin'),
+  'org.deleteWorkspace': ws('admin'),
   'org.setRuleSeverity': ws('admin'),
   'commands.list': { kind: 'authenticated' },
   'rules.list': ws('read'),

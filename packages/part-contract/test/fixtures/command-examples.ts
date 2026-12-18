@@ -88,6 +88,7 @@ export const commandExamples: { readonly [N in ICommandName]: ICommandInput<N> }
     access: 'read'
   },
   'org.updateWorkspace': { idempotencyKey: K, title: 'Shop' },
+  'org.deleteWorkspace': { confirm: 'shop' },
   'org.setRuleSeverity': { idempotencyKey: K, rule: 'slot.max', severity: 'warning' },
   'commands.list': { scope: { workspace: 'shop' } },
   'rules.list': {},

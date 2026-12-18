@@ -44,6 +44,7 @@ const COMMAND_NAMES = [
   'org.grant',
   'org.revoke',
   'org.updateWorkspace',
+  'org.deleteWorkspace',
   'org.setRuleSeverity',
   'commands.list',
   'rules.list',
@@ -117,8 +118,8 @@ const ok = (name: ICommandName, value: unknown) =>
   (Commands[name].input['~standard'].validate(value) as { issues?: unknown }).issues === undefined
 
 describe('command set', () => {
-  it('has exactly the 86 table commands in table order', () => {
-    expect(COMMAND_NAMES).toHaveLength(86)
+  it('has exactly the 87 table commands in table order', () => {
+    expect(COMMAND_NAMES).toHaveLength(87)
     expect(Object.keys(Commands)).toEqual(COMMAND_NAMES)
     expect(Object.keys(Commands).filter((name) => name.includes('upload'))).toEqual([])
     for (const definition of Object.values(Commands)) {
