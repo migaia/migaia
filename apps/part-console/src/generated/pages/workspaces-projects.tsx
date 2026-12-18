@@ -12,9 +12,9 @@ import {
   store_ui,
   type IState_ui,
   useDerive_project_map_view,
-  run_set_local_depth,
   run_select_map_node,
   run_copy_address,
+  run_set_local_depth,
   useDerive_project_dialogs_view,
   type IState_forms,
   run_load_copy_workspaces,
@@ -38,17 +38,14 @@ import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/p
 import { reportAppError } from '@migaia/part-runtime/shell'
 import { useT, useSelect, useStoreInstance } from '@migaia/part-plugin-react/runtime'
 import { ShadcnInput as Part_shadcn_input } from '@migaia/part-plugin-shadcn/parts/input'
-import { ShadcnTabsTrigger as Part_shadcn_tabs_trigger } from '@migaia/part-plugin-shadcn/parts/tabs-trigger'
-import { ShadcnTabsList as Part_shadcn_tabs_list } from '@migaia/part-plugin-shadcn/parts/tabs-list'
-import { ShadcnTabs as Part_shadcn_tabs } from '@migaia/part-plugin-shadcn/parts/tabs'
-import { ShadcnSelectTrigger as Part_shadcn_select_trigger } from '@migaia/part-plugin-shadcn/parts/select-trigger'
-import { ShadcnSelectItem as Part_shadcn_select_item } from '@migaia/part-plugin-shadcn/parts/select-item'
-import { ShadcnSelectContent as Part_shadcn_select_content } from '@migaia/part-plugin-shadcn/parts/select-content'
-import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
 import { GraphicsGraphControl as Part_graphics_graph_control } from '@migaia/part-plugin-graphics/parts/graph-control'
 import { GraphicsGraphMap3d as Part_graphics_graph_map_3d } from '@migaia/part-plugin-graphics/parts/graph-map-3d'
 import { ShadcnIcon as Part_shadcn_icon } from '@migaia/part-plugin-shadcn/parts/icon'
 import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
+import { ShadcnSelectTrigger as Part_shadcn_select_trigger } from '@migaia/part-plugin-shadcn/parts/select-trigger'
+import { ShadcnSelectItem as Part_shadcn_select_item } from '@migaia/part-plugin-shadcn/parts/select-item'
+import { ShadcnSelectContent as Part_shadcn_select_content } from '@migaia/part-plugin-shadcn/parts/select-content'
+import { ShadcnSelect as Part_shadcn_select } from '@migaia/part-plugin-shadcn/parts/select'
 import { ShadcnDialogTitle as Part_shadcn_dialog_title } from '@migaia/part-plugin-shadcn/parts/dialog-title'
 import { ShadcnDialogDescription as Part_shadcn_dialog_description } from '@migaia/part-plugin-shadcn/parts/dialog-description'
 import { ShadcnDialogHeader as Part_shadcn_dialog_header } from '@migaia/part-plugin-shadcn/parts/dialog-header'
@@ -61,7 +58,6 @@ import { ShadcnRadioGroup as Part_shadcn_radio_group } from '@migaia/part-plugin
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_mapSearch = (s: IState_ui) => s.mapSearch
-const sel_ui_mapViewMode = (s: IState_ui) => s.mapViewMode
 const sel_forms_copyTargetTenant = (s: IState_forms) => s.copyTargetTenant
 const sel_forms_copyTargetWorkspace = (s: IState_forms) => s.copyTargetWorkspace
 const sel_forms_copyTargetTitle = (s: IState_forms) => s.copyTargetTitle
@@ -478,144 +474,6 @@ const Node_project_map_unused_toggle = memo(function Node_project_map_unused_tog
   )
 })
 
-/** Node "project-map-view-mode-tab" · part shadcn:tabs-trigger · pages/workspaces-projects.json */
-const Node_project_map_view_mode_tab = memo(function Node_project_map_view_mode_tab(nodeProps: {
-  readonly item: any
-  readonly itemIndex: number
-}) {
-  const { item, itemIndex } = nodeProps
-  void item
-  void itemIndex
-  const bind_value = (item as any)?.['id']
-  const bind_text = (item as any)?.['label']
-  const bind_disabled = (item as any)?.['disabled']
-  return <Part_shadcn_tabs_trigger value={bind_value} text={bind_text} disabled={bind_disabled} />
-})
-
-/** Node "project-map-view-mode-list" · part shadcn:tabs-list · pages/workspaces-projects.json */
-const Node_project_map_view_mode_list = memo(function Node_project_map_view_mode_list() {
-  const t = useT(i18n)
-  const attr_aria_label = t('console:nav.projectMap')
-  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-  const tplRows = (useDerive_project_map_view() as any)?.['viewModeOptions']
-  return (
-    <Part_shadcn_tabs_list variant={'line'} attrs={attrs}>
-      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-        <Node_project_map_view_mode_tab
-          key={String((item as any)?.['id'] ?? itemIndex)}
-          item={item}
-          itemIndex={itemIndex}
-        />
-      ))}
-    </Part_shadcn_tabs_list>
-  )
-})
-
-/** Node "project-map-view-mode" · part shadcn:tabs · pages/workspaces-projects.json */
-const Node_project_map_view_mode = memo(function Node_project_map_view_mode() {
-  const bind_value = useSelect(store_ui, sel_ui_mapViewMode)
-  const onChange = useCallback(async (detail?: unknown) => {
-    try {
-      store_ui.setField('mapViewMode', detail)
-    } catch (__unhandled) {
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_shadcn_tabs value={bind_value} onChange={onChange}>
-      <Node_project_map_view_mode_list />
-    </Part_shadcn_tabs>
-  )
-})
-
-/** Node "project-map-depth-label" · part shadcn:text · pages/workspaces-projects.json */
-const Node_project_map_depth_label = memo(function Node_project_map_depth_label() {
-  const t = useT(i18n)
-  return <Part_shadcn_text text={t('console:map.localGraphLabel')} className={'v2-rail-sec'} />
-})
-
-/**
- * Node "project-map-depth-control-trigger" · part shadcn:select-trigger ·
- * pages/workspaces-projects.json
- */
-const Node_project_map_depth_control_trigger = memo(
-  function Node_project_map_depth_control_trigger() {
-    const t = useT(i18n)
-    const attr_aria_label = t('console:map.localGraphLabel')
-    const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
-    return <Part_shadcn_select_trigger attrs={attrs} className={'min-w-40'} />
-  }
-)
-
-/**
- * Node "project-map-depth-control-option" · part shadcn:select-item ·
- * pages/workspaces-projects.json
- */
-const Node_project_map_depth_control_option = memo(
-  function Node_project_map_depth_control_option(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_value = (item as any)?.['id']
-    const bind_text = (item as any)?.['label']
-    const bind_disabled = (item as any)?.['disabled']
-    return <Part_shadcn_select_item value={bind_value} text={bind_text} disabled={bind_disabled} />
-  }
-)
-
-/**
- * Node "project-map-depth-control-options" · part shadcn:select-content ·
- * pages/workspaces-projects.json
- */
-const Node_project_map_depth_control_options = memo(
-  function Node_project_map_depth_control_options() {
-    const tplRows = (useDerive_project_map_view() as any)?.['depthOptions']
-    return (
-      <Part_shadcn_select_content>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_project_map_depth_control_option
-            key={String((item as any)?.['id'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_select_content>
-    )
-  }
-)
-
-/** Node "project-map-depth-control" · part shadcn:select · pages/workspaces-projects.json */
-const Node_project_map_depth_control = memo(function Node_project_map_depth_control() {
-  const mountedRef = useRef(true)
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
-  const bind_value = (useDerive_project_map_view() as any)?.['inspectorDepth']
-  const genRef_change = useRef(0)
-  const onChange = useCallback(async (detail?: unknown) => {
-    const __gen = ++genRef_change.current
-    try {
-      await run_set_local_depth({ value: detail })
-      if (!mountedRef.current || genRef_change.current !== __gen) return
-    } catch (__unhandled) {
-      if (!mountedRef.current || genRef_change.current !== __gen) return
-      reportAppError(__unhandled, i18n)
-    }
-  }, [])
-  return (
-    <Part_shadcn_select value={bind_value} onChange={onChange}>
-      <Node_project_map_depth_control_trigger />
-      <Node_project_map_depth_control_options />
-    </Part_shadcn_select>
-  )
-})
-
 const ATTRS_project_map_left_col = { 'data-testid': 'project-map-kinds-col' } as const
 /** Node "project-map-left-col" · part shadcn:stack · pages/workspaces-projects.json */
 const Node_project_map_left_col = memo(function Node_project_map_left_col() {
@@ -624,9 +482,6 @@ const Node_project_map_left_col = memo(function Node_project_map_left_col() {
       <Node_project_map_legend_title />
       <Node_project_map_kind_list />
       <Node_project_map_unused_toggle />
-      <Node_project_map_view_mode />
-      <Node_project_map_depth_label />
-      <Node_project_map_depth_control />
     </Part_shadcn_stack>
   )
 })

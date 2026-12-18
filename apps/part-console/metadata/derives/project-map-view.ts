@@ -1,7 +1,6 @@
-/** Reactive derivation for the 3-column Project Map (kind filters, 3D/2D graph, Obsidian inspector). */
+/** Reactive derivation for the 3-column Project Map (kind filters, 3D graph, Obsidian inspector). */
 import { defineDerive, normalizeUiLocale } from '@migaia/part-host'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
-import type { ITianshuSegmentOption } from '@migaia/part-plugin-shadcn'
 import { formatMessage } from '@migaia/part-runtime'
 import { govKindLabel } from '../helpers/gov-labels.ts'
 import { filterUnusedParts } from '../helpers/map-filter.ts'
@@ -27,7 +26,7 @@ const KIND_SWATCH: Readonly<Record<string, string>> = {
   messages: '◒'
 }
 
-/** Computes 3-column Project Map topology, unused-parts filter, 3D/2D mode, and node inspector. */
+/** Computes 3-column Project Map topology, unused-parts filter, and node inspector. */
 export function computeProjectMapView(stores: {
   readonly session: Record<string, unknown>
   readonly ui: Record<string, unknown>
@@ -102,10 +101,6 @@ export function computeProjectMapView(stores: {
     total: fullGraph.nodes.length,
     edges: graph.edges.length
   })
-  const viewModeOptions: readonly ITianshuSegmentOption[] = [
-    { id: '3d', label: '3D' },
-    { id: '2d', label: '2D' }
-  ]
 
   return {
     graph,
@@ -121,8 +116,6 @@ export function computeProjectMapView(stores: {
     nextShowUnused: !showUnused,
     unusedToggleLabel: `${showUnused ? '☑' : '☐'} ${tConsole(locale, 'map.unusedParts')} (${unusedCount})`,
     mapStatsLabel,
-    viewModeOptions,
-    depthOptions: inspector.depthOptions,
     inspectorKindLabel: inspector.kindLabel,
     inspectorTitle: inspector.title,
     inspectorTitleMono: inspector.titleMono,

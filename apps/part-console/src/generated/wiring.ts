@@ -102,9 +102,9 @@ import { runConfirmOpen as effect_confirm_open } from '../../metadata/effects/co
 import { runSyncProjectGovernance as effect_sync_project_governance } from '../../metadata/effects/sync-project-governance.ts'
 import { runOpenLinkFolder as effect_open_link_folder } from '../../metadata/effects/open-link-folder.ts'
 import { runEnqueueBuild as effect_enqueue_build } from '../../metadata/effects/enqueue-build.ts'
-import { runSetLocalDepth as effect_set_local_depth } from '../../metadata/effects/set-local-depth.ts'
 import { runSelectMapNode as effect_select_map_node } from '../../metadata/effects/select-map-node.ts'
 import { runCopyAddress as effect_copy_address } from '../../metadata/effects/copy-address.ts'
+import { runSetLocalDepth as effect_set_local_depth } from '../../metadata/effects/set-local-depth.ts'
 import { runValidateCopy as effect_validate_copy } from '../../metadata/effects/validate-copy.ts'
 import { runCopyProject as effect_copy_project } from '../../metadata/effects/copy-project.ts'
 import { runCloseDialogIfOk as effect_close_dialog_if_ok } from '../../metadata/effects/close-dialog-if-ok.ts'
@@ -1162,11 +1162,7 @@ export const model_new_project = {
       pattern: '^[a-z0-9][a-z0-9-]*$'
     },
     newProjectScope: { type: 'string', label: 'console:project.scopeLabel', default: '' },
-    newProjectPreset: {
-      type: 'string',
-      label: 'console:project.presetLabel',
-      default: 'nova-zinc'
-    },
+    newProjectPreset: { type: 'string', label: 'console:project.presetLabel', default: 'blank' },
     newProjectPackageManager: {
       type: 'enum',
       label: 'console:project.packageManagerLabel',
@@ -1647,15 +1643,6 @@ export const run_enqueue_build = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
-export const run_set_local_depth = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_set_local_depth({
-    detail: detail as never,
-    stores: { ui: store_ui },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
 export const run_select_map_node = (detail?: unknown, signal?: AbortSignal) => {
   return effect_select_map_node({
     detail: detail as never,
@@ -1669,6 +1656,15 @@ export const run_copy_address = (detail?: unknown, signal?: AbortSignal) => {
   return effect_copy_address({
     detail: detail as never,
     stores: { session: store_session },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_set_local_depth = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_set_local_depth({
+    detail: detail as never,
+    stores: { ui: store_ui },
     resources: {} as never,
     raise: raiseAppError,
     signal

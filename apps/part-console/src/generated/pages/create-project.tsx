@@ -3295,7 +3295,7 @@ const Node_create_proj_form = memo(function Node_create_proj_form() {
       newProjectTitle: '',
       newProjectId: '',
       newProjectScope: '',
-      newProjectPreset: 'nova-zinc',
+      newProjectPreset: 'blank',
       newProjectPackageManager: 'pnpm',
       newProjectLinter: 'oxlint',
       newProjectFormatter: 'oxfmt',

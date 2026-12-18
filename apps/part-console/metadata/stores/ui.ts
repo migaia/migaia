@@ -153,7 +153,6 @@ export const initialUi = {
   mapSearch: '',
   mapKindFilter: 'all',
   mapShowUnused: false,
-  mapViewMode: '3d',
   localGraphDepth: 0,
   pointerX: 0,
   pointerY: 0,
