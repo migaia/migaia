@@ -32,7 +32,7 @@ function open(ui: Record<string, unknown>, id: string, contents: unknown): Promi
   return runOpenWorkspaceDelete({
     detail: { value: id },
     stores: { session: store({ locale: 'en', activeTenant: 'acme' }), ui: store(ui) },
-    resources: { catalog: { workspaceContents: () => Promise.resolve(contents) } }
+    resources: { organization: { workspaceContents: () => Promise.resolve(contents) } }
   })
 }
 

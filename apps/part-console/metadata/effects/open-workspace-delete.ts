@@ -9,7 +9,7 @@ type ICtx = {
   readonly detail?: { readonly value?: string }
   readonly stores: { readonly session: IMutableStore; readonly ui: IMutableStore }
   readonly resources: {
-    readonly catalog: {
+    readonly organization: {
       workspaceContents(a: {
         readonly tenant: string
         readonly workspace: string
@@ -41,7 +41,7 @@ export async function runOpenWorkspaceDelete(ctx: ICtx): Promise<void> {
   /** UI locale. */
   const locale = normalizeUiLocale(s.locale, CONSOLE_DEFAULT_LOCALE)
   /** Counts, or the refusal. */
-  const res = (await ctx.resources.catalog.workspaceContents({
+  const res = (await ctx.resources.organization.workspaceContents({
     tenant: String(routeCoordsFromLocation().tenant || s.activeTenant || ''),
     workspace: id
   })) as (ICatalogErrorEnvelope & { readonly output?: unknown }) | undefined
@@ -59,7 +59,7 @@ export default defineEffect({
   run: 'runOpenWorkspaceDelete',
   reads: ['session', 'ui'],
   writes: ['ui'],
-  resources: ['catalog'],
+  resources: ['organization'],
   input: 'console-action-input',
   result: 'action-result'
 })

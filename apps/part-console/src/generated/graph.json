@@ -465,259 +465,322 @@
       "material": "computeBuildsAuditView"
     },
     {
+      "key": "resource:account",
+      "kind": "resource",
+      "id": "account",
+      "path": "resources/account.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/resources/account.ts",
+        "line": 38,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "resource:account#me",
+      "kind": "resource-op",
+      "id": "account#me",
+      "path": "resources/account.ts",
+      "material": "fetchMe",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:account#outbox",
+      "kind": "resource-op",
+      "id": "account#outbox",
+      "path": "resources/account.ts",
+      "material": "fetchOutbox",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:account#sessions",
+      "kind": "resource-op",
+      "id": "account#sessions",
+      "path": "resources/account.ts",
+      "material": "fetchSessions",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:account#personalTokens",
+      "kind": "resource-op",
+      "id": "account#personalTokens",
+      "path": "resources/account.ts",
+      "material": "fetchPersonalTokens",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:governance",
+      "kind": "resource",
+      "id": "governance",
+      "path": "resources/governance.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/resources/governance.ts",
+        "line": 68,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "resource:governance#presets",
+      "kind": "resource-op",
+      "id": "governance#presets",
+      "path": "resources/governance.ts",
+      "material": "fetchPresets",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:governance#governance",
+      "kind": "resource-op",
+      "id": "governance#governance",
+      "path": "resources/governance.ts",
+      "material": "fetchGovernanceAssets",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:governance#materials",
+      "kind": "resource-op",
+      "id": "governance#materials",
+      "path": "resources/governance.ts",
+      "material": "fetchMaterials",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:governance#monorepoFiles",
+      "kind": "resource-op",
+      "id": "governance#monorepoFiles",
+      "path": "resources/governance.ts",
+      "material": "fetchMonorepoFiles",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:projects",
+      "kind": "resource",
+      "id": "projects",
+      "path": "resources/projects.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/resources/projects.ts",
+        "line": 106,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "resource:projects#projects",
+      "kind": "resource-op",
+      "id": "projects#projects",
+      "path": "resources/projects.ts",
+      "material": "fetchProjects",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:projects#shelvedProjects",
+      "kind": "resource-op",
+      "id": "projects#shelvedProjects",
+      "path": "resources/projects.ts",
+      "material": "fetchShelvedProjects",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:projects#projectMap",
+      "kind": "resource-op",
+      "id": "projects#projectMap",
+      "path": "resources/projects.ts",
+      "material": "fetchProjectMap",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:agent",
+      "kind": "resource",
+      "id": "agent",
+      "path": "resources/agent.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/resources/agent.ts",
+        "line": 35,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "resource:agent#agentFocus",
+      "kind": "resource-op",
+      "id": "agent#agentFocus",
+      "path": "resources/agent.ts",
+      "material": "fetchAgentFocus",
+      "origin": "project",
+      "opKind": "write"
+    },
+    {
+      "key": "resource:agent#pointAgent",
+      "kind": "resource-op",
+      "id": "agent#pointAgent",
+      "path": "resources/agent.ts",
+      "material": "pointProjectAgent",
+      "origin": "project",
+      "opKind": "write"
+    },
+    {
+      "key": "resource:agent#agentActivity",
+      "kind": "resource-op",
+      "id": "agent#agentActivity",
+      "path": "resources/agent.ts",
+      "material": "fetchAgentActivity",
+      "origin": "project",
+      "opKind": "write"
+    },
+    {
+      "key": "resource:organization",
+      "kind": "resource",
+      "id": "organization",
+      "path": "resources/organization.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/resources/organization.ts",
+        "line": 107,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "resource:organization#workspaces",
+      "kind": "resource-op",
+      "id": "organization#workspaces",
+      "path": "resources/organization.ts",
+      "material": "fetchWorkspaces",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:organization#deletedWorkspaces",
+      "kind": "resource-op",
+      "id": "organization#deletedWorkspaces",
+      "path": "resources/organization.ts",
+      "material": "fetchDeletedWorkspaces",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:organization#workspaceContents",
+      "kind": "resource-op",
+      "id": "organization#workspaceContents",
+      "path": "resources/organization.ts",
+      "material": "fetchWorkspaceContents",
+      "origin": "project",
+      "opKind": "write"
+    },
+    {
+      "key": "resource:organization#members",
+      "kind": "resource-op",
+      "id": "organization#members",
+      "path": "resources/organization.ts",
+      "material": "fetchMembers",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:organization#invites",
+      "kind": "resource-op",
+      "id": "organization#invites",
+      "path": "resources/organization.ts",
+      "material": "fetchInvites",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:organization#audit",
+      "kind": "resource-op",
+      "id": "organization#audit",
+      "path": "resources/organization.ts",
+      "material": "fetchAudit",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:organization#weekBuilds",
+      "kind": "resource-op",
+      "id": "organization#weekBuilds",
+      "path": "resources/organization.ts",
+      "material": "fetchWeekBuilds",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:organization#weekActivity",
+      "kind": "resource-op",
+      "id": "organization#weekActivity",
+      "path": "resources/organization.ts",
+      "material": "fetchWeekActivity",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:delivery",
+      "kind": "resource",
+      "id": "delivery",
+      "path": "resources/delivery.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/resources/delivery.ts",
+        "line": 73,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "resource:delivery#builds",
+      "kind": "resource-op",
+      "id": "delivery#builds",
+      "path": "resources/delivery.ts",
+      "material": "fetchBuilds",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:delivery#assets",
+      "kind": "resource-op",
+      "id": "delivery#assets",
+      "path": "resources/delivery.ts",
+      "material": "fetchAssets",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:delivery#history",
+      "kind": "resource-op",
+      "id": "delivery#history",
+      "path": "resources/delivery.ts",
+      "material": "fetchHistory",
+      "origin": "project",
+      "opKind": "read"
+    },
+    {
+      "key": "resource:delivery#upload",
+      "kind": "resource-op",
+      "id": "delivery#upload",
+      "path": "resources/delivery.ts",
+      "material": "uploadAssetFile",
+      "origin": "project",
+      "opKind": "write"
+    },
+    {
       "key": "resource:catalog",
       "kind": "resource",
       "id": "catalog",
       "path": "resources/catalog.ts",
       "loc": {
         "file": "apps/part-console/metadata/resources/catalog.ts",
-        "line": 924,
+        "line": 43,
         "column": 16
       },
       "origin": "project"
-    },
-    {
-      "key": "resource:catalog#me",
-      "kind": "resource-op",
-      "id": "catalog#me",
-      "path": "resources/catalog.ts",
-      "material": "fetchMe",
-      "origin": "project",
-      "opKind": "read"
-    },
-    {
-      "key": "resource:catalog#workspaces",
-      "kind": "resource-op",
-      "id": "catalog#workspaces",
-      "path": "resources/catalog.ts",
-      "material": "fetchWorkspaces",
-      "origin": "project",
-      "opKind": "read"
-    },
-    {
-      "key": "resource:catalog#deletedWorkspaces",
-      "kind": "resource-op",
-      "id": "catalog#deletedWorkspaces",
-      "path": "resources/catalog.ts",
-      "material": "fetchDeletedWorkspaces",
-      "origin": "project",
-      "opKind": "read"
-    },
-    {
-      "key": "resource:catalog#workspaceContents",
-      "kind": "resource-op",
-      "id": "catalog#workspaceContents",
-      "path": "resources/catalog.ts",
-      "material": "fetchWorkspaceContents",
-      "origin": "project",
-      "opKind": "write"
-    },
-    {
-      "key": "resource:catalog#projects",
-      "kind": "resource-op",
-      "id": "catalog#projects",
-      "path": "resources/catalog.ts",
-      "material": "fetchProjects",
-      "origin": "project",
-      "opKind": "read"
-    },
-    {
-      "key": "resource:catalog#shelvedProjects",
-      "kind": "resource-op",
-      "id": "catalog#shelvedProjects",
-      "path": "resources/catalog.ts",
-      "material": "fetchShelvedProjects",
-      "origin": "project",
-      "opKind": "read"
-    },
-    {
-      "key": "resource:catalog#members",
-      "kind": "resource-op",
-      "id": "catalog#members",
-      "path": "resources/catalog.ts",
-      "material": "fetchMembers",
-      "origin": "project",
-      "opKind": "read"
-    },
-    {
-      "key": "resource:catalog#invites",
-      "kind": "resource-op",
-      "id": "catalog#invites",
-      "path": "resources/catalog.ts",
-      "material": "fetchInvites",
-      "origin": "project",
-      "opKind": "read"
-    },
-    {
-      "key": "resource:catalog#presets",
-      "kind": "resource-op",
-      "id": "catalog#presets",
-      "path": "resources/catalog.ts",
-      "material": "fetchPresets",
-      "origin": "project",
-      "opKind": "read"
-    },
-    {
-      "key": "resource:catalog#governance",
-      "kind": "resource-op",
-      "id": "catalog#governance",
-      "path": "resources/catalog.ts",
-      "material": "fetchGovernanceAssets",
-      "origin": "project",
-      "opKind": "read"
-    },
-    {
-      "key": "resource:catalog#materials",
-      "kind": "resource-op",
-      "id": "catalog#materials",
-      "path": "resources/catalog.ts",
-      "material": "fetchMaterials",
-      "origin": "project",
-      "opKind": "read"
-    },
-    {
-      "key": "resource:catalog#monorepoFiles",
-      "kind": "resource-op",
-      "id": "catalog#monorepoFiles",
-      "path": "resources/catalog.ts",
-      "material": "fetchMonorepoFiles",
-      "origin": "project",
-      "opKind": "read"
-    },
-    {
-      "key": "resource:catalog#builds",
-      "kind": "resource-op",
-      "id": "catalog#builds",
-      "path": "resources/catalog.ts",
-      "material": "fetchBuilds",
-      "origin": "project",
-      "opKind": "read"
-    },
-    {
-      "key": "resource:catalog#outbox",
-      "kind": "resource-op",
-      "id": "catalog#outbox",
-      "path": "resources/catalog.ts",
-      "material": "fetchOutbox",
-      "origin": "project",
-      "opKind": "read"
-    },
-    {
-      "key": "resource:catalog#sessions",
-      "kind": "resource-op",
-      "id": "catalog#sessions",
-      "path": "resources/catalog.ts",
-      "material": "fetchSessions",
-      "origin": "project",
-      "opKind": "read"
-    },
-    {
-      "key": "resource:catalog#personalTokens",
-      "kind": "resource-op",
-      "id": "catalog#personalTokens",
-      "path": "resources/catalog.ts",
-      "material": "fetchPersonalTokens",
-      "origin": "project",
-      "opKind": "read"
-    },
-    {
-      "key": "resource:catalog#audit",
-      "kind": "resource-op",
-      "id": "catalog#audit",
-      "path": "resources/catalog.ts",
-      "material": "fetchAudit",
-      "origin": "project",
-      "opKind": "read"
-    },
-    {
-      "key": "resource:catalog#weekBuilds",
-      "kind": "resource-op",
-      "id": "catalog#weekBuilds",
-      "path": "resources/catalog.ts",
-      "material": "fetchWeekBuilds",
-      "origin": "project",
-      "opKind": "read"
-    },
-    {
-      "key": "resource:catalog#weekActivity",
-      "kind": "resource-op",
-      "id": "catalog#weekActivity",
-      "path": "resources/catalog.ts",
-      "material": "fetchWeekActivity",
-      "origin": "project",
-      "opKind": "read"
-    },
-    {
-      "key": "resource:catalog#projectMap",
-      "kind": "resource-op",
-      "id": "catalog#projectMap",
-      "path": "resources/catalog.ts",
-      "material": "fetchProjectMap",
-      "origin": "project",
-      "opKind": "read"
-    },
-    {
-      "key": "resource:catalog#assets",
-      "kind": "resource-op",
-      "id": "catalog#assets",
-      "path": "resources/catalog.ts",
-      "material": "fetchAssets",
-      "origin": "project",
-      "opKind": "read"
-    },
-    {
-      "key": "resource:catalog#history",
-      "kind": "resource-op",
-      "id": "catalog#history",
-      "path": "resources/catalog.ts",
-      "material": "fetchHistory",
-      "origin": "project",
-      "opKind": "read"
-    },
-    {
-      "key": "resource:catalog#draftVersion",
-      "kind": "resource-op",
-      "id": "catalog#draftVersion",
-      "path": "resources/catalog.ts",
-      "material": "fetchDraftVersion",
-      "origin": "project",
-      "opKind": "write"
-    },
-    {
-      "key": "resource:catalog#upload",
-      "kind": "resource-op",
-      "id": "catalog#upload",
-      "path": "resources/catalog.ts",
-      "material": "uploadAssetFile",
-      "origin": "project",
-      "opKind": "write"
-    },
-    {
-      "key": "resource:catalog#agentFocus",
-      "kind": "resource-op",
-      "id": "catalog#agentFocus",
-      "path": "resources/catalog.ts",
-      "material": "fetchAgentFocus",
-      "origin": "project",
-      "opKind": "write"
-    },
-    {
-      "key": "resource:catalog#pointAgent",
-      "kind": "resource-op",
-      "id": "catalog#pointAgent",
-      "path": "resources/catalog.ts",
-      "material": "pointProjectAgent",
-      "origin": "project",
-      "opKind": "write"
-    },
-    {
-      "key": "resource:catalog#agentActivity",
-      "kind": "resource-op",
-      "id": "catalog#agentActivity",
-      "path": "resources/catalog.ts",
-      "material": "fetchAgentActivity",
-      "origin": "project",
-      "opKind": "write"
     },
     {
       "key": "resource:catalog#mutate",
@@ -725,6 +788,15 @@
       "id": "catalog#mutate",
       "path": "resources/catalog.ts",
       "material": "runCatalogMutation",
+      "origin": "project",
+      "opKind": "write"
+    },
+    {
+      "key": "resource:catalog#draftVersion",
+      "kind": "resource-op",
+      "id": "catalog#draftVersion",
+      "path": "resources/catalog.ts",
+      "material": "fetchDraftVersion",
       "origin": "project",
       "opKind": "write"
     },
@@ -913,7 +985,7 @@
       "path": "effects/confirm-run.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/confirm-run.ts",
-        "line": 36,
+        "line": 38,
         "column": 8
       },
       "origin": "project",
@@ -926,7 +998,7 @@
       "path": "effects/gov-confirm-ship.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/gov-confirm-ship.ts",
-        "line": 32,
+        "line": 34,
         "column": 8
       },
       "origin": "project",
@@ -1043,7 +1115,7 @@
       "path": "effects/gov-save-asset.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/gov-save-asset.ts",
-        "line": 34,
+        "line": 36,
         "column": 8
       },
       "origin": "project",
@@ -1199,7 +1271,7 @@
       "path": "effects/sync-project-governance.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/sync-project-governance.ts",
-        "line": 47,
+        "line": 49,
         "column": 8
       },
       "origin": "project",
@@ -1758,7 +1830,7 @@
       "path": "effects/confirm-sync-governance.ts",
       "loc": {
         "file": "apps/part-console/metadata/effects/confirm-sync-governance.ts",
-        "line": 34,
+        "line": 36,
         "column": 8
       },
       "origin": "project",
@@ -2412,6 +2484,18 @@
       "origin": "project"
     },
     {
+      "key": "helper:request-session",
+      "kind": "helper",
+      "id": "request-session",
+      "path": "helpers/request-session.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/helpers/request-session.ts",
+        "line": 49,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
       "key": "helper:nav",
       "kind": "helper",
       "id": "nav",
@@ -2658,7 +2742,7 @@
       "path": "helpers/client-sync-boot.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/client-sync-boot.ts",
-        "line": 78,
+        "line": 84,
         "column": 16
       },
       "origin": "project"
@@ -2671,6 +2755,18 @@
       "loc": {
         "file": "apps/part-console/metadata/helpers/client-shortcuts.ts",
         "line": 85,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:request-list",
+      "kind": "helper",
+      "id": "request-list",
+      "path": "helpers/request-list.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/helpers/request-list.ts",
+        "line": 69,
         "column": 16
       },
       "origin": "project"
@@ -2820,6 +2916,18 @@
       "origin": "project"
     },
     {
+      "key": "helper:request-send",
+      "kind": "helper",
+      "id": "request-send",
+      "path": "helpers/request-send.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/helpers/request-send.ts",
+        "line": 108,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
       "key": "helper:shell-tenant-nav",
       "kind": "helper",
       "id": "shell-tenant-nav",
@@ -2851,6 +2959,18 @@
       "loc": {
         "file": "apps/part-console/metadata/helpers/gov-labels.ts",
         "line": 80,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:request-place",
+      "kind": "helper",
+      "id": "request-place",
+      "path": "helpers/request-place.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/helpers/request-place.ts",
+        "line": 63,
         "column": 16
       },
       "origin": "project"
@@ -2911,6 +3031,18 @@
       "loc": {
         "file": "apps/part-console/metadata/helpers/shell-parse.ts",
         "line": 88,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
+      "key": "helper:request-keys",
+      "kind": "helper",
+      "id": "request-keys",
+      "path": "helpers/request-keys.ts",
+      "loc": {
+        "file": "apps/part-console/metadata/helpers/request-keys.ts",
+        "line": 47,
         "column": 16
       },
       "origin": "project"
@@ -34592,166 +34724,260 @@
       "type": "uses-helper"
     },
     {
-      "from": "resource:catalog",
-      "to": "resource:catalog#me",
+      "from": "resource:account",
+      "to": "resource:account#me",
       "type": "has-operation",
       "label": "me"
     },
     {
-      "from": "resource:catalog",
-      "to": "resource:catalog#workspaces",
-      "type": "has-operation",
-      "label": "workspaces"
-    },
-    {
-      "from": "resource:catalog",
-      "to": "resource:catalog#deletedWorkspaces",
-      "type": "has-operation",
-      "label": "deletedWorkspaces"
-    },
-    {
-      "from": "resource:catalog",
-      "to": "resource:catalog#workspaceContents",
-      "type": "has-operation",
-      "label": "workspaceContents"
-    },
-    {
-      "from": "resource:catalog",
-      "to": "resource:catalog#projects",
-      "type": "has-operation",
-      "label": "projects"
-    },
-    {
-      "from": "resource:catalog",
-      "to": "resource:catalog#shelvedProjects",
-      "type": "has-operation",
-      "label": "shelvedProjects"
-    },
-    {
-      "from": "resource:catalog",
-      "to": "resource:catalog#members",
-      "type": "has-operation",
-      "label": "members"
-    },
-    {
-      "from": "resource:catalog",
-      "to": "resource:catalog#invites",
-      "type": "has-operation",
-      "label": "invites"
-    },
-    {
-      "from": "resource:catalog",
-      "to": "resource:catalog#presets",
-      "type": "has-operation",
-      "label": "presets"
-    },
-    {
-      "from": "resource:catalog",
-      "to": "resource:catalog#governance",
-      "type": "has-operation",
-      "label": "governance"
-    },
-    {
-      "from": "resource:catalog",
-      "to": "resource:catalog#materials",
-      "type": "has-operation",
-      "label": "materials"
-    },
-    {
-      "from": "resource:catalog",
-      "to": "resource:catalog#monorepoFiles",
-      "type": "has-operation",
-      "label": "monorepoFiles"
-    },
-    {
-      "from": "resource:catalog",
-      "to": "resource:catalog#builds",
-      "type": "has-operation",
-      "label": "builds"
-    },
-    {
-      "from": "resource:catalog",
-      "to": "resource:catalog#outbox",
+      "from": "resource:account",
+      "to": "resource:account#outbox",
       "type": "has-operation",
       "label": "outbox"
     },
     {
-      "from": "resource:catalog",
-      "to": "resource:catalog#sessions",
+      "from": "resource:account",
+      "to": "resource:account#sessions",
       "type": "has-operation",
       "label": "sessions"
     },
     {
-      "from": "resource:catalog",
-      "to": "resource:catalog#personalTokens",
+      "from": "resource:account",
+      "to": "resource:account#personalTokens",
       "type": "has-operation",
       "label": "personalTokens"
     },
     {
-      "from": "resource:catalog",
-      "to": "resource:catalog#audit",
-      "type": "has-operation",
-      "label": "audit"
+      "from": "resource:account",
+      "to": "helper:nav",
+      "type": "uses-helper"
     },
     {
-      "from": "resource:catalog",
-      "to": "resource:catalog#weekBuilds",
-      "type": "has-operation",
-      "label": "weekBuilds"
+      "from": "resource:account",
+      "to": "helper:request-list",
+      "type": "uses-helper"
     },
     {
-      "from": "resource:catalog",
-      "to": "resource:catalog#weekActivity",
-      "type": "has-operation",
-      "label": "weekActivity"
+      "from": "resource:account",
+      "to": "helper:request-send",
+      "type": "uses-helper"
     },
     {
-      "from": "resource:catalog",
-      "to": "resource:catalog#projectMap",
+      "from": "resource:governance",
+      "to": "resource:governance#presets",
+      "type": "has-operation",
+      "label": "presets"
+    },
+    {
+      "from": "resource:governance",
+      "to": "resource:governance#governance",
+      "type": "has-operation",
+      "label": "governance"
+    },
+    {
+      "from": "resource:governance",
+      "to": "resource:governance#materials",
+      "type": "has-operation",
+      "label": "materials"
+    },
+    {
+      "from": "resource:governance",
+      "to": "resource:governance#monorepoFiles",
+      "type": "has-operation",
+      "label": "monorepoFiles"
+    },
+    {
+      "from": "resource:governance",
+      "to": "helper:request-list",
+      "type": "uses-helper"
+    },
+    {
+      "from": "resource:governance",
+      "to": "helper:request-place",
+      "type": "uses-helper"
+    },
+    {
+      "from": "resource:governance",
+      "to": "helper:request-send",
+      "type": "uses-helper"
+    },
+    {
+      "from": "resource:governance",
+      "to": "helper:scope-paths",
+      "type": "uses-helper"
+    },
+    {
+      "from": "resource:projects",
+      "to": "resource:projects#projects",
+      "type": "has-operation",
+      "label": "projects"
+    },
+    {
+      "from": "resource:projects",
+      "to": "resource:projects#shelvedProjects",
+      "type": "has-operation",
+      "label": "shelvedProjects"
+    },
+    {
+      "from": "resource:projects",
+      "to": "resource:projects#projectMap",
       "type": "has-operation",
       "label": "projectMap"
     },
     {
-      "from": "resource:catalog",
-      "to": "resource:catalog#assets",
-      "type": "has-operation",
-      "label": "assets"
+      "from": "resource:projects",
+      "to": "helper:project-shelf",
+      "type": "uses-helper"
     },
     {
-      "from": "resource:catalog",
-      "to": "resource:catalog#history",
-      "type": "has-operation",
-      "label": "history"
+      "from": "resource:projects",
+      "to": "helper:request-list",
+      "type": "uses-helper"
     },
     {
-      "from": "resource:catalog",
-      "to": "resource:catalog#draftVersion",
-      "type": "has-operation",
-      "label": "draftVersion"
+      "from": "resource:projects",
+      "to": "helper:request-place",
+      "type": "uses-helper"
     },
     {
-      "from": "resource:catalog",
-      "to": "resource:catalog#upload",
-      "type": "has-operation",
-      "label": "upload"
+      "from": "resource:projects",
+      "to": "helper:request-send",
+      "type": "uses-helper"
     },
     {
-      "from": "resource:catalog",
-      "to": "resource:catalog#agentFocus",
+      "from": "resource:agent",
+      "to": "resource:agent#agentFocus",
       "type": "has-operation",
       "label": "agentFocus"
     },
     {
-      "from": "resource:catalog",
-      "to": "resource:catalog#pointAgent",
+      "from": "resource:agent",
+      "to": "resource:agent#pointAgent",
       "type": "has-operation",
       "label": "pointAgent"
     },
     {
-      "from": "resource:catalog",
-      "to": "resource:catalog#agentActivity",
+      "from": "resource:agent",
+      "to": "resource:agent#agentActivity",
       "type": "has-operation",
       "label": "agentActivity"
+    },
+    {
+      "from": "resource:agent",
+      "to": "helper:request-place",
+      "type": "uses-helper"
+    },
+    {
+      "from": "resource:agent",
+      "to": "helper:request-send",
+      "type": "uses-helper"
+    },
+    {
+      "from": "resource:organization",
+      "to": "resource:organization#workspaces",
+      "type": "has-operation",
+      "label": "workspaces"
+    },
+    {
+      "from": "resource:organization",
+      "to": "resource:organization#deletedWorkspaces",
+      "type": "has-operation",
+      "label": "deletedWorkspaces"
+    },
+    {
+      "from": "resource:organization",
+      "to": "resource:organization#workspaceContents",
+      "type": "has-operation",
+      "label": "workspaceContents"
+    },
+    {
+      "from": "resource:organization",
+      "to": "resource:organization#members",
+      "type": "has-operation",
+      "label": "members"
+    },
+    {
+      "from": "resource:organization",
+      "to": "resource:organization#invites",
+      "type": "has-operation",
+      "label": "invites"
+    },
+    {
+      "from": "resource:organization",
+      "to": "resource:organization#audit",
+      "type": "has-operation",
+      "label": "audit"
+    },
+    {
+      "from": "resource:organization",
+      "to": "resource:organization#weekBuilds",
+      "type": "has-operation",
+      "label": "weekBuilds"
+    },
+    {
+      "from": "resource:organization",
+      "to": "resource:organization#weekActivity",
+      "type": "has-operation",
+      "label": "weekActivity"
+    },
+    {
+      "from": "resource:organization",
+      "to": "helper:org-summary",
+      "type": "uses-helper"
+    },
+    {
+      "from": "resource:organization",
+      "to": "helper:request-list",
+      "type": "uses-helper"
+    },
+    {
+      "from": "resource:organization",
+      "to": "helper:request-place",
+      "type": "uses-helper"
+    },
+    {
+      "from": "resource:organization",
+      "to": "helper:request-send",
+      "type": "uses-helper"
+    },
+    {
+      "from": "resource:delivery",
+      "to": "resource:delivery#builds",
+      "type": "has-operation",
+      "label": "builds"
+    },
+    {
+      "from": "resource:delivery",
+      "to": "resource:delivery#assets",
+      "type": "has-operation",
+      "label": "assets"
+    },
+    {
+      "from": "resource:delivery",
+      "to": "resource:delivery#history",
+      "type": "has-operation",
+      "label": "history"
+    },
+    {
+      "from": "resource:delivery",
+      "to": "resource:delivery#upload",
+      "type": "has-operation",
+      "label": "upload"
+    },
+    {
+      "from": "resource:delivery",
+      "to": "helper:request-list",
+      "type": "uses-helper"
+    },
+    {
+      "from": "resource:delivery",
+      "to": "helper:request-place",
+      "type": "uses-helper"
+    },
+    {
+      "from": "resource:delivery",
+      "to": "helper:request-send",
+      "type": "uses-helper"
     },
     {
       "from": "resource:catalog",
@@ -34761,28 +34987,24 @@
     },
     {
       "from": "resource:catalog",
+      "to": "resource:catalog#draftVersion",
+      "type": "has-operation",
+      "label": "draftVersion"
+    },
+    {
+      "from": "resource:catalog",
       "to": "resource:catalog#logout",
       "type": "has-operation",
       "label": "logout"
     },
     {
       "from": "resource:catalog",
-      "to": "helper:scope-paths",
+      "to": "helper:request-place",
       "type": "uses-helper"
     },
     {
       "from": "resource:catalog",
-      "to": "helper:nav",
-      "type": "uses-helper"
-    },
-    {
-      "from": "resource:catalog",
-      "to": "helper:org-summary",
-      "type": "uses-helper"
-    },
-    {
-      "from": "resource:catalog",
-      "to": "helper:project-shelf",
+      "to": "helper:request-send",
       "type": "uses-helper"
     },
     {
@@ -35122,6 +35344,11 @@
     },
     {
       "from": "effect:confirm-run",
+      "to": "resource:governance",
+      "type": "calls"
+    },
+    {
+      "from": "effect:confirm-run",
       "to": "helper:action-utils",
       "type": "uses-helper"
     },
@@ -35173,6 +35400,11 @@
     {
       "from": "effect:gov-confirm-ship",
       "to": "resource:catalog",
+      "type": "calls"
+    },
+    {
+      "from": "effect:gov-confirm-ship",
+      "to": "resource:governance",
       "type": "calls"
     },
     {
@@ -35252,7 +35484,7 @@
     },
     {
       "from": "effect:follow-agent",
-      "to": "resource:catalog",
+      "to": "resource:agent",
       "type": "calls"
     },
     {
@@ -35387,7 +35619,7 @@
     },
     {
       "from": "effect:asset-upload",
-      "to": "resource:catalog",
+      "to": "resource:delivery",
       "type": "calls"
     },
     {
@@ -35433,6 +35665,11 @@
     {
       "from": "effect:gov-save-asset",
       "to": "resource:catalog",
+      "type": "calls"
+    },
+    {
+      "from": "effect:gov-save-asset",
+      "to": "resource:governance",
       "type": "calls"
     },
     {
@@ -35713,6 +35950,11 @@
     {
       "from": "effect:sync-project-governance",
       "to": "resource:catalog",
+      "type": "calls"
+    },
+    {
+      "from": "effect:sync-project-governance",
+      "to": "resource:projects",
       "type": "calls"
     },
     {
@@ -36367,7 +36609,7 @@
     },
     {
       "from": "effect:open-agent-handoff",
-      "to": "resource:catalog",
+      "to": "resource:agent",
       "type": "calls"
     },
     {
@@ -36537,7 +36779,7 @@
     },
     {
       "from": "effect:open-workspace-delete",
-      "to": "resource:catalog",
+      "to": "resource:organization",
       "type": "calls"
     },
     {
@@ -36792,6 +37034,11 @@
     },
     {
       "from": "effect:confirm-sync-governance",
+      "to": "resource:projects",
+      "type": "calls"
+    },
+    {
+      "from": "effect:confirm-sync-governance",
       "to": "helper:preferences",
       "type": "uses-helper"
     },
@@ -36822,7 +37069,7 @@
     },
     {
       "from": "effect:hand-to-agent",
-      "to": "resource:catalog",
+      "to": "resource:agent",
       "type": "calls"
     },
     {
@@ -37266,6 +37513,11 @@
       "type": "uses-helper"
     },
     {
+      "from": "helper:request-session",
+      "to": "helper:nav",
+      "type": "uses-helper"
+    },
+    {
       "from": "helper:client-sync-route",
       "to": "helper:client-sync-fetch",
       "type": "uses-helper"
@@ -37386,6 +37638,16 @@
       "type": "uses-helper"
     },
     {
+      "from": "helper:request-list",
+      "to": "helper:request-place",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:request-list",
+      "to": "helper:request-send",
+      "type": "uses-helper"
+    },
+    {
       "from": "helper:confirm-account",
       "to": "helper:confirm-kind",
       "type": "uses-helper"
@@ -37421,7 +37683,22 @@
       "type": "uses-helper"
     },
     {
+      "from": "helper:request-send",
+      "to": "helper:request-keys",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:request-send",
+      "to": "helper:request-session",
+      "type": "uses-helper"
+    },
+    {
       "from": "helper:shell-tenant-nav",
+      "to": "helper:nav",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:request-place",
       "to": "helper:nav",
       "type": "uses-helper"
     },

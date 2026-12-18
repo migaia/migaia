@@ -25,126 +25,131 @@ export default defineProjectConfig({
   },
   boot: {
     mirrors: [
-      { resource: 'catalog.me', store: 'catalog', field: 'me', skipOnErrorResult: true },
+      { resource: 'account.me', store: 'catalog', field: 'me', skipOnErrorResult: true },
       {
-        resource: 'catalog.workspaces',
+        resource: 'organization.workspaces',
         store: 'catalog',
         field: 'workspaces',
         skipOnErrorResult: true
       },
       {
-        resource: 'catalog.deletedWorkspaces',
+        resource: 'organization.deletedWorkspaces',
         store: 'catalog',
         field: 'deletedWorkspaces',
         skipOnErrorResult: true
       },
       {
-        resource: 'catalog.projects',
+        resource: 'projects.projects',
         store: 'catalog',
         field: 'projects',
         skipOnErrorResult: true
       },
       {
-        resource: 'catalog.shelvedProjects',
+        resource: 'projects.shelvedProjects',
         store: 'catalog',
         field: 'shelvedProjects',
         skipOnErrorResult: true
       },
       {
-        resource: 'catalog.members',
+        resource: 'organization.members',
         store: 'catalog',
         field: 'members',
         statusField: 'membersStatus',
         skipOnErrorResult: true
       },
-      { resource: 'catalog.invites', store: 'catalog', field: 'invites', skipOnErrorResult: true },
       {
-        resource: 'catalog.presets',
+        resource: 'organization.invites',
+        store: 'catalog',
+        field: 'invites',
+        skipOnErrorResult: true
+      },
+      {
+        resource: 'governance.presets',
         store: 'catalog',
         field: 'presets',
         statusField: 'presetsStatus',
         skipOnErrorResult: true
       },
       {
-        resource: 'catalog.governance',
+        resource: 'governance.governance',
         store: 'catalog',
         field: 'governance',
         skipOnErrorResult: true
       },
       {
-        resource: 'catalog.materials',
+        resource: 'governance.materials',
         store: 'catalog',
         field: 'materials',
         statusField: 'materialsStatus',
         skipOnErrorResult: true
       },
       {
-        resource: 'catalog.monorepoFiles',
+        resource: 'governance.monorepoFiles',
         store: 'catalog',
         field: 'monorepoFiles',
         skipOnErrorResult: true
       },
       {
-        resource: 'catalog.builds',
+        resource: 'delivery.builds',
         store: 'catalog',
         field: 'builds',
         statusField: 'buildsStatus',
         skipOnErrorResult: true
       },
       {
-        resource: 'catalog.outbox',
+        resource: 'account.outbox',
         store: 'catalog',
         field: 'outbox',
         statusField: 'outboxStatus',
         skipOnErrorResult: true
       },
       {
-        resource: 'catalog.sessions',
+        resource: 'account.sessions',
         store: 'catalog',
         field: 'sessions',
         skipOnErrorResult: true
       },
       {
-        resource: 'catalog.personalTokens',
+        resource: 'account.personalTokens',
         store: 'catalog',
         field: 'personalTokens',
         skipOnErrorResult: true
       },
       {
-        resource: 'catalog.audit',
+        resource: 'organization.audit',
         store: 'catalog',
         field: 'audit',
         statusField: 'auditStatus',
         skipOnErrorResult: true
       },
       {
-        resource: 'catalog.weekBuilds',
+        resource: 'organization.weekBuilds',
         store: 'catalog',
         field: 'weekBuilds',
         skipOnErrorResult: true
       },
       {
-        resource: 'catalog.weekActivity',
+        resource: 'organization.weekActivity',
         store: 'catalog',
         field: 'weekActivity',
         skipOnErrorResult: true
       },
       {
-        resource: 'catalog.assets',
+        resource: 'delivery.assets',
         store: 'catalog',
         field: 'assets',
         statusField: 'assetsStatus',
         skipOnErrorResult: true
       },
       {
-        resource: 'catalog.history',
+        resource: 'delivery.history',
         store: 'catalog',
         field: 'history',
         statusField: 'historyStatus',
         skipOnErrorResult: true
       },
       {
-        resource: 'catalog.projectMap',
+        resource: 'projects.projectMap',
         store: 'catalog',
         field: 'projectMap',
         skipOnErrorResult: true
@@ -156,15 +161,18 @@ export default defineProjectConfig({
         run: 'startConsoleClientSync',
         i18n: true,
         stores: ['session', 'ui', 'catalog'],
-        readers: ['catalog'],
+        readers: ['account', 'organization', 'projects', 'governance', 'delivery'],
         exports: {
-          orgSummary: { unit: 'resource:catalog', export: 'fetchOrgSummary' },
-          workspaceMissing: { unit: 'resource:catalog', export: 'isWorkspaceMissing' },
-          materialCenter: { unit: 'resource:catalog', export: 'fetchMaterialCenter' },
-          projectIntegrations: { unit: 'resource:catalog', export: 'fetchProjectIntegrations' },
-          platformIntegrations: { unit: 'resource:catalog', export: 'fetchPlatformIntegrations' },
-          devSessions: { unit: 'resource:catalog', export: 'fetchDevSessions' },
-          mapNode: { unit: 'resource:catalog', export: 'fetchMapNode' }
+          orgSummary: { unit: 'resource:governance', export: 'fetchOrgSummary' },
+          workspaceMissing: { unit: 'resource:organization', export: 'isWorkspaceMissing' },
+          materialCenter: { unit: 'resource:projects', export: 'fetchMaterialCenter' },
+          projectIntegrations: { unit: 'resource:projects', export: 'fetchProjectIntegrations' },
+          platformIntegrations: {
+            unit: 'resource:governance',
+            export: 'fetchPlatformIntegrations'
+          },
+          devSessions: { unit: 'resource:projects', export: 'fetchDevSessions' },
+          mapNode: { unit: 'resource:projects', export: 'fetchMapNode' }
         }
       }
     ]

@@ -9,7 +9,7 @@ type ICtx = {
   readonly detail?: Readonly<Record<string, unknown>>
   readonly stores: { readonly session: IMutableStore; readonly ui: IMutableStore }
   readonly resources: {
-    readonly catalog: {
+    readonly delivery: {
       upload(a: {
         readonly base: string
         readonly name: string
@@ -53,7 +53,7 @@ export async function runAssetUpload(ctx: ICtx): Promise<void> {
   ctx.stores.ui.setField('assetUploading', true)
   try {
     /** Relay answer. */
-    const res = (await ctx.resources.catalog.upload({
+    const res = (await ctx.resources.delivery.upload({
       base: projectAssetsBase(s),
       name,
       file
@@ -77,7 +77,7 @@ export default defineEffect({
   run: 'runAssetUpload',
   reads: ['session', 'ui'],
   writes: ['session', 'ui'],
-  resources: ['catalog'],
+  resources: ['delivery'],
   input: 'console-action-input',
   result: 'action-result'
 })

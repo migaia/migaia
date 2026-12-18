@@ -4,10 +4,12 @@ import {
   CoreErrorCode,
   coreErrorText,
   createCoreError,
+  invalidateResourceTags,
+  runResourceWrite,
   ResourceRead,
   callReadOp,
+  registerResourceTags,
   createOpContext,
-  runResourceWrite,
   SharedDeriveResult,
   FormRuntime,
   createMergedErrorRaiser
@@ -20,36 +22,48 @@ import { createContext, useContext, useMemo } from 'react'
 import { I18nRuntime } from '@migaia/part-runtime/shell'
 import { consoleMessages as messages_console } from '../../metadata/messages/console.ts'
 import {
-  fetchMe as op_catalog_me,
-  fetchWorkspaces as op_catalog_workspaces,
-  fetchDeletedWorkspaces as op_catalog_deletedWorkspaces,
-  fetchProjects as op_catalog_projects,
-  fetchShelvedProjects as op_catalog_shelvedProjects,
-  fetchMembers as op_catalog_members,
-  fetchInvites as op_catalog_invites,
-  fetchPresets as op_catalog_presets,
-  fetchGovernanceAssets as op_catalog_governance,
-  fetchMaterials as op_catalog_materials,
-  fetchMonorepoFiles as op_catalog_monorepoFiles,
-  fetchBuilds as op_catalog_builds,
-  fetchOutbox as op_catalog_outbox,
-  fetchSessions as op_catalog_sessions,
-  fetchPersonalTokens as op_catalog_personalTokens,
-  fetchAudit as op_catalog_audit,
-  fetchWeekBuilds as op_catalog_weekBuilds,
-  fetchWeekActivity as op_catalog_weekActivity,
-  fetchProjectMap as op_catalog_projectMap,
-  fetchAssets as op_catalog_assets,
-  fetchHistory as op_catalog_history,
-  fetchWorkspaceContents as op_catalog_workspaceContents,
-  fetchDraftVersion as op_catalog_draftVersion,
-  uploadAssetFile as op_catalog_upload,
-  fetchAgentFocus as op_catalog_agentFocus,
-  pointProjectAgent as op_catalog_pointAgent,
-  fetchAgentActivity as op_catalog_agentActivity,
   runCatalogMutation as op_catalog_mutate,
+  fetchDraftVersion as op_catalog_draftVersion,
   runCatalogLogout as op_catalog_logout
 } from '../../metadata/resources/catalog.ts'
+import {
+  fetchProjects as op_projects_projects,
+  fetchShelvedProjects as op_projects_shelvedProjects,
+  fetchProjectMap as op_projects_projectMap
+} from '../../metadata/resources/projects.ts'
+import {
+  fetchMe as op_account_me,
+  fetchOutbox as op_account_outbox,
+  fetchSessions as op_account_sessions,
+  fetchPersonalTokens as op_account_personalTokens
+} from '../../metadata/resources/account.ts'
+import {
+  fetchPresets as op_governance_presets,
+  fetchGovernanceAssets as op_governance_governance,
+  fetchMaterials as op_governance_materials,
+  fetchMonorepoFiles as op_governance_monorepoFiles
+} from '../../metadata/resources/governance.ts'
+import {
+  fetchAgentFocus as op_agent_agentFocus,
+  pointProjectAgent as op_agent_pointAgent,
+  fetchAgentActivity as op_agent_agentActivity
+} from '../../metadata/resources/agent.ts'
+import {
+  fetchWorkspaces as op_organization_workspaces,
+  fetchDeletedWorkspaces as op_organization_deletedWorkspaces,
+  fetchMembers as op_organization_members,
+  fetchInvites as op_organization_invites,
+  fetchAudit as op_organization_audit,
+  fetchWeekBuilds as op_organization_weekBuilds,
+  fetchWeekActivity as op_organization_weekActivity,
+  fetchWorkspaceContents as op_organization_workspaceContents
+} from '../../metadata/resources/organization.ts'
+import {
+  fetchBuilds as op_delivery_builds,
+  fetchAssets as op_delivery_assets,
+  fetchHistory as op_delivery_history,
+  uploadAssetFile as op_delivery_upload
+} from '../../metadata/resources/delivery.ts'
 import { computeShellView as compute_shell_view } from '../../metadata/derives/shell-view.ts'
 import { useSelect } from '@migaia/part-plugin-react/runtime'
 import { computeHomeView as compute_home_view } from '../../metadata/derives/home-view.ts'
@@ -204,362 +218,187 @@ export const i18n = new I18nRuntime(
 )
 
 // resources
-export const read_catalog_me = new ResourceRead('catalog.me', (opCtx) =>
-  callReadOp(op_catalog_me, opCtx)
-)
-export const read_catalog_workspaces = new ResourceRead('catalog.workspaces', (opCtx) =>
-  callReadOp(op_catalog_workspaces, opCtx)
-)
-export const read_catalog_deletedWorkspaces = new ResourceRead(
-  'catalog.deletedWorkspaces',
-  (opCtx) => callReadOp(op_catalog_deletedWorkspaces, opCtx)
-)
-export const read_catalog_projects = new ResourceRead('catalog.projects', (opCtx) =>
-  callReadOp(op_catalog_projects, opCtx)
-)
-export const read_catalog_shelvedProjects = new ResourceRead('catalog.shelvedProjects', (opCtx) =>
-  callReadOp(op_catalog_shelvedProjects, opCtx)
-)
-export const read_catalog_members = new ResourceRead('catalog.members', (opCtx) =>
-  callReadOp(op_catalog_members, opCtx)
-)
-export const read_catalog_invites = new ResourceRead('catalog.invites', (opCtx) =>
-  callReadOp(op_catalog_invites, opCtx)
-)
-export const read_catalog_presets = new ResourceRead('catalog.presets', (opCtx) =>
-  callReadOp(op_catalog_presets, opCtx)
-)
-export const read_catalog_governance = new ResourceRead('catalog.governance', (opCtx) =>
-  callReadOp(op_catalog_governance, opCtx)
-)
-export const read_catalog_materials = new ResourceRead('catalog.materials', (opCtx) =>
-  callReadOp(op_catalog_materials, opCtx)
-)
-export const read_catalog_monorepoFiles = new ResourceRead('catalog.monorepoFiles', (opCtx) =>
-  callReadOp(op_catalog_monorepoFiles, opCtx)
-)
-export const read_catalog_builds = new ResourceRead('catalog.builds', (opCtx) =>
-  callReadOp(op_catalog_builds, opCtx)
-)
-export const read_catalog_outbox = new ResourceRead('catalog.outbox', (opCtx) =>
-  callReadOp(op_catalog_outbox, opCtx)
-)
-export const read_catalog_sessions = new ResourceRead('catalog.sessions', (opCtx) =>
-  callReadOp(op_catalog_sessions, opCtx)
-)
-export const read_catalog_personalTokens = new ResourceRead('catalog.personalTokens', (opCtx) =>
-  callReadOp(op_catalog_personalTokens, opCtx)
-)
-export const read_catalog_audit = new ResourceRead('catalog.audit', (opCtx) =>
-  callReadOp(op_catalog_audit, opCtx)
-)
-export const read_catalog_weekBuilds = new ResourceRead('catalog.weekBuilds', (opCtx) =>
-  callReadOp(op_catalog_weekBuilds, opCtx)
-)
-export const read_catalog_weekActivity = new ResourceRead('catalog.weekActivity', (opCtx) =>
-  callReadOp(op_catalog_weekActivity, opCtx)
-)
-export const read_catalog_projectMap = new ResourceRead('catalog.projectMap', (opCtx) =>
-  callReadOp(op_catalog_projectMap, opCtx)
-)
-export const read_catalog_assets = new ResourceRead('catalog.assets', (opCtx) =>
-  callReadOp(op_catalog_assets, opCtx)
-)
-export const read_catalog_history = new ResourceRead('catalog.history', (opCtx) =>
-  callReadOp(op_catalog_history, opCtx)
-)
 export const resource_catalog = {
-  me: () => callReadOp(op_catalog_me, createOpContext()),
-  workspaces: () => callReadOp(op_catalog_workspaces, createOpContext()),
-  deletedWorkspaces: () => callReadOp(op_catalog_deletedWorkspaces, createOpContext()),
+  mutate: async (args?: unknown) => {
+    const result = await runResourceWrite([], op_catalog_mutate, args)
+    invalidateResourceTags(['service-data'])
+    return result
+  },
+  draftVersion: (args?: unknown) => runResourceWrite([], op_catalog_draftVersion, args),
+  logout: (args?: unknown) => runResourceWrite([], op_catalog_logout, args)
+}
+export const read_projects_projects = new ResourceRead('projects.projects', (opCtx) =>
+  callReadOp(op_projects_projects, opCtx)
+)
+registerResourceTags(read_projects_projects, ['service-data'])
+export const read_projects_shelvedProjects = new ResourceRead('projects.shelvedProjects', (opCtx) =>
+  callReadOp(op_projects_shelvedProjects, opCtx)
+)
+registerResourceTags(read_projects_shelvedProjects, ['service-data'])
+export const read_projects_projectMap = new ResourceRead('projects.projectMap', (opCtx) =>
+  callReadOp(op_projects_projectMap, opCtx)
+)
+registerResourceTags(read_projects_projectMap, ['service-data'])
+export const resource_projects = {
+  projects: () => callReadOp(op_projects_projects, createOpContext()),
+  shelvedProjects: () => callReadOp(op_projects_shelvedProjects, createOpContext()),
+  projectMap: () => callReadOp(op_projects_projectMap, createOpContext()),
+  abort: async () => {
+    read_projects_projects.abort()
+    read_projects_shelvedProjects.abort()
+    read_projects_projectMap.abort()
+  }
+}
+export const read_account_me = new ResourceRead('account.me', (opCtx) =>
+  callReadOp(op_account_me, opCtx)
+)
+registerResourceTags(read_account_me, ['service-data'])
+export const read_account_outbox = new ResourceRead('account.outbox', (opCtx) =>
+  callReadOp(op_account_outbox, opCtx)
+)
+registerResourceTags(read_account_outbox, ['service-data'])
+export const read_account_sessions = new ResourceRead('account.sessions', (opCtx) =>
+  callReadOp(op_account_sessions, opCtx)
+)
+registerResourceTags(read_account_sessions, ['service-data'])
+export const read_account_personalTokens = new ResourceRead('account.personalTokens', (opCtx) =>
+  callReadOp(op_account_personalTokens, opCtx)
+)
+registerResourceTags(read_account_personalTokens, ['service-data'])
+export const resource_account = {
+  me: () => callReadOp(op_account_me, createOpContext()),
+  outbox: () => callReadOp(op_account_outbox, createOpContext()),
+  sessions: () => callReadOp(op_account_sessions, createOpContext()),
+  personalTokens: () => callReadOp(op_account_personalTokens, createOpContext()),
+  abort: async () => {
+    read_account_me.abort()
+    read_account_outbox.abort()
+    read_account_sessions.abort()
+    read_account_personalTokens.abort()
+  }
+}
+export const read_governance_presets = new ResourceRead('governance.presets', (opCtx) =>
+  callReadOp(op_governance_presets, opCtx)
+)
+registerResourceTags(read_governance_presets, ['service-data'])
+export const read_governance_governance = new ResourceRead('governance.governance', (opCtx) =>
+  callReadOp(op_governance_governance, opCtx)
+)
+export const read_governance_materials = new ResourceRead('governance.materials', (opCtx) =>
+  callReadOp(op_governance_materials, opCtx)
+)
+registerResourceTags(read_governance_materials, ['service-data'])
+export const read_governance_monorepoFiles = new ResourceRead('governance.monorepoFiles', (opCtx) =>
+  callReadOp(op_governance_monorepoFiles, opCtx)
+)
+export const resource_governance = {
+  presets: () => callReadOp(op_governance_presets, createOpContext()),
+  governance: () => callReadOp(op_governance_governance, createOpContext()),
+  materials: () => callReadOp(op_governance_materials, createOpContext()),
+  monorepoFiles: () => callReadOp(op_governance_monorepoFiles, createOpContext()),
+  abort: async () => {
+    read_governance_presets.abort()
+    read_governance_governance.abort()
+    read_governance_materials.abort()
+    read_governance_monorepoFiles.abort()
+  }
+}
+export const resource_agent = {
+  agentFocus: (args?: unknown) => runResourceWrite([], op_agent_agentFocus, args),
+  pointAgent: (args?: unknown) => runResourceWrite([], op_agent_pointAgent, args),
+  agentActivity: (args?: unknown) => runResourceWrite([], op_agent_agentActivity, args)
+}
+export const read_organization_workspaces = new ResourceRead('organization.workspaces', (opCtx) =>
+  callReadOp(op_organization_workspaces, opCtx)
+)
+registerResourceTags(read_organization_workspaces, ['service-data'])
+export const read_organization_deletedWorkspaces = new ResourceRead(
+  'organization.deletedWorkspaces',
+  (opCtx) => callReadOp(op_organization_deletedWorkspaces, opCtx)
+)
+registerResourceTags(read_organization_deletedWorkspaces, ['service-data'])
+export const read_organization_members = new ResourceRead('organization.members', (opCtx) =>
+  callReadOp(op_organization_members, opCtx)
+)
+registerResourceTags(read_organization_members, ['service-data'])
+export const read_organization_invites = new ResourceRead('organization.invites', (opCtx) =>
+  callReadOp(op_organization_invites, opCtx)
+)
+registerResourceTags(read_organization_invites, ['service-data'])
+export const read_organization_audit = new ResourceRead('organization.audit', (opCtx) =>
+  callReadOp(op_organization_audit, opCtx)
+)
+registerResourceTags(read_organization_audit, ['service-data'])
+export const read_organization_weekBuilds = new ResourceRead('organization.weekBuilds', (opCtx) =>
+  callReadOp(op_organization_weekBuilds, opCtx)
+)
+registerResourceTags(read_organization_weekBuilds, ['service-data'])
+export const read_organization_weekActivity = new ResourceRead(
+  'organization.weekActivity',
+  (opCtx) => callReadOp(op_organization_weekActivity, opCtx)
+)
+registerResourceTags(read_organization_weekActivity, ['service-data'])
+export const resource_organization = {
+  workspaces: () => callReadOp(op_organization_workspaces, createOpContext()),
+  deletedWorkspaces: () => callReadOp(op_organization_deletedWorkspaces, createOpContext()),
   workspaceContents: (args?: unknown) =>
     runResourceWrite(
       [
-        read_catalog_me,
-        read_catalog_workspaces,
-        read_catalog_deletedWorkspaces,
-        read_catalog_projects,
-        read_catalog_shelvedProjects,
-        read_catalog_members,
-        read_catalog_invites,
-        read_catalog_presets,
-        read_catalog_governance,
-        read_catalog_materials,
-        read_catalog_monorepoFiles,
-        read_catalog_builds,
-        read_catalog_outbox,
-        read_catalog_sessions,
-        read_catalog_personalTokens,
-        read_catalog_audit,
-        read_catalog_weekBuilds,
-        read_catalog_weekActivity,
-        read_catalog_projectMap,
-        read_catalog_assets,
-        read_catalog_history
+        read_organization_workspaces,
+        read_organization_deletedWorkspaces,
+        read_organization_members,
+        read_organization_invites,
+        read_organization_audit,
+        read_organization_weekBuilds,
+        read_organization_weekActivity
       ],
-      op_catalog_workspaceContents,
+      op_organization_workspaceContents,
       args
     ),
-  projects: () => callReadOp(op_catalog_projects, createOpContext()),
-  shelvedProjects: () => callReadOp(op_catalog_shelvedProjects, createOpContext()),
-  members: () => callReadOp(op_catalog_members, createOpContext()),
-  invites: () => callReadOp(op_catalog_invites, createOpContext()),
-  presets: () => callReadOp(op_catalog_presets, createOpContext()),
-  governance: () => callReadOp(op_catalog_governance, createOpContext()),
-  materials: () => callReadOp(op_catalog_materials, createOpContext()),
-  monorepoFiles: () => callReadOp(op_catalog_monorepoFiles, createOpContext()),
-  builds: () => callReadOp(op_catalog_builds, createOpContext()),
-  outbox: () => callReadOp(op_catalog_outbox, createOpContext()),
-  sessions: () => callReadOp(op_catalog_sessions, createOpContext()),
-  personalTokens: () => callReadOp(op_catalog_personalTokens, createOpContext()),
-  audit: () => callReadOp(op_catalog_audit, createOpContext()),
-  weekBuilds: () => callReadOp(op_catalog_weekBuilds, createOpContext()),
-  weekActivity: () => callReadOp(op_catalog_weekActivity, createOpContext()),
-  projectMap: () => callReadOp(op_catalog_projectMap, createOpContext()),
-  assets: () => callReadOp(op_catalog_assets, createOpContext()),
-  history: () => callReadOp(op_catalog_history, createOpContext()),
-  draftVersion: (args?: unknown) =>
-    runResourceWrite(
-      [
-        read_catalog_me,
-        read_catalog_workspaces,
-        read_catalog_deletedWorkspaces,
-        read_catalog_projects,
-        read_catalog_shelvedProjects,
-        read_catalog_members,
-        read_catalog_invites,
-        read_catalog_presets,
-        read_catalog_governance,
-        read_catalog_materials,
-        read_catalog_monorepoFiles,
-        read_catalog_builds,
-        read_catalog_outbox,
-        read_catalog_sessions,
-        read_catalog_personalTokens,
-        read_catalog_audit,
-        read_catalog_weekBuilds,
-        read_catalog_weekActivity,
-        read_catalog_projectMap,
-        read_catalog_assets,
-        read_catalog_history
-      ],
-      op_catalog_draftVersion,
-      args
-    ),
+  members: () => callReadOp(op_organization_members, createOpContext()),
+  invites: () => callReadOp(op_organization_invites, createOpContext()),
+  audit: () => callReadOp(op_organization_audit, createOpContext()),
+  weekBuilds: () => callReadOp(op_organization_weekBuilds, createOpContext()),
+  weekActivity: () => callReadOp(op_organization_weekActivity, createOpContext()),
+  abort: async () => {
+    read_organization_workspaces.abort()
+    read_organization_deletedWorkspaces.abort()
+    read_organization_members.abort()
+    read_organization_invites.abort()
+    read_organization_audit.abort()
+    read_organization_weekBuilds.abort()
+    read_organization_weekActivity.abort()
+  }
+}
+export const read_delivery_builds = new ResourceRead('delivery.builds', (opCtx) =>
+  callReadOp(op_delivery_builds, opCtx)
+)
+registerResourceTags(read_delivery_builds, ['service-data'])
+export const read_delivery_assets = new ResourceRead('delivery.assets', (opCtx) =>
+  callReadOp(op_delivery_assets, opCtx)
+)
+registerResourceTags(read_delivery_assets, ['service-data'])
+export const read_delivery_history = new ResourceRead('delivery.history', (opCtx) =>
+  callReadOp(op_delivery_history, opCtx)
+)
+registerResourceTags(read_delivery_history, ['service-data'])
+export const resource_delivery = {
+  builds: () => callReadOp(op_delivery_builds, createOpContext()),
+  assets: () => callReadOp(op_delivery_assets, createOpContext()),
+  history: () => callReadOp(op_delivery_history, createOpContext()),
   upload: async (args?: unknown) => {
     const result = await runResourceWrite(
-      [
-        read_catalog_me,
-        read_catalog_workspaces,
-        read_catalog_deletedWorkspaces,
-        read_catalog_projects,
-        read_catalog_shelvedProjects,
-        read_catalog_members,
-        read_catalog_invites,
-        read_catalog_presets,
-        read_catalog_governance,
-        read_catalog_materials,
-        read_catalog_monorepoFiles,
-        read_catalog_builds,
-        read_catalog_outbox,
-        read_catalog_sessions,
-        read_catalog_personalTokens,
-        read_catalog_audit,
-        read_catalog_weekBuilds,
-        read_catalog_weekActivity,
-        read_catalog_projectMap,
-        read_catalog_assets,
-        read_catalog_history
-      ],
-      op_catalog_upload,
+      [read_delivery_builds, read_delivery_assets, read_delivery_history],
+      op_delivery_upload,
       args
     )
-    void read_catalog_assets.refetch()
+    void read_delivery_assets.refetch()
     return result
   },
-  agentFocus: (args?: unknown) =>
-    runResourceWrite(
-      [
-        read_catalog_me,
-        read_catalog_workspaces,
-        read_catalog_deletedWorkspaces,
-        read_catalog_projects,
-        read_catalog_shelvedProjects,
-        read_catalog_members,
-        read_catalog_invites,
-        read_catalog_presets,
-        read_catalog_governance,
-        read_catalog_materials,
-        read_catalog_monorepoFiles,
-        read_catalog_builds,
-        read_catalog_outbox,
-        read_catalog_sessions,
-        read_catalog_personalTokens,
-        read_catalog_audit,
-        read_catalog_weekBuilds,
-        read_catalog_weekActivity,
-        read_catalog_projectMap,
-        read_catalog_assets,
-        read_catalog_history
-      ],
-      op_catalog_agentFocus,
-      args
-    ),
-  pointAgent: (args?: unknown) =>
-    runResourceWrite(
-      [
-        read_catalog_me,
-        read_catalog_workspaces,
-        read_catalog_deletedWorkspaces,
-        read_catalog_projects,
-        read_catalog_shelvedProjects,
-        read_catalog_members,
-        read_catalog_invites,
-        read_catalog_presets,
-        read_catalog_governance,
-        read_catalog_materials,
-        read_catalog_monorepoFiles,
-        read_catalog_builds,
-        read_catalog_outbox,
-        read_catalog_sessions,
-        read_catalog_personalTokens,
-        read_catalog_audit,
-        read_catalog_weekBuilds,
-        read_catalog_weekActivity,
-        read_catalog_projectMap,
-        read_catalog_assets,
-        read_catalog_history
-      ],
-      op_catalog_pointAgent,
-      args
-    ),
-  agentActivity: (args?: unknown) =>
-    runResourceWrite(
-      [
-        read_catalog_me,
-        read_catalog_workspaces,
-        read_catalog_deletedWorkspaces,
-        read_catalog_projects,
-        read_catalog_shelvedProjects,
-        read_catalog_members,
-        read_catalog_invites,
-        read_catalog_presets,
-        read_catalog_governance,
-        read_catalog_materials,
-        read_catalog_monorepoFiles,
-        read_catalog_builds,
-        read_catalog_outbox,
-        read_catalog_sessions,
-        read_catalog_personalTokens,
-        read_catalog_audit,
-        read_catalog_weekBuilds,
-        read_catalog_weekActivity,
-        read_catalog_projectMap,
-        read_catalog_assets,
-        read_catalog_history
-      ],
-      op_catalog_agentActivity,
-      args
-    ),
-  mutate: async (args?: unknown) => {
-    const result = await runResourceWrite(
-      [
-        read_catalog_me,
-        read_catalog_workspaces,
-        read_catalog_deletedWorkspaces,
-        read_catalog_projects,
-        read_catalog_shelvedProjects,
-        read_catalog_members,
-        read_catalog_invites,
-        read_catalog_presets,
-        read_catalog_governance,
-        read_catalog_materials,
-        read_catalog_monorepoFiles,
-        read_catalog_builds,
-        read_catalog_outbox,
-        read_catalog_sessions,
-        read_catalog_personalTokens,
-        read_catalog_audit,
-        read_catalog_weekBuilds,
-        read_catalog_weekActivity,
-        read_catalog_projectMap,
-        read_catalog_assets,
-        read_catalog_history
-      ],
-      op_catalog_mutate,
-      args
-    )
-    void read_catalog_me.refetch()
-    void read_catalog_workspaces.refetch()
-    void read_catalog_deletedWorkspaces.refetch()
-    void read_catalog_projects.refetch()
-    void read_catalog_shelvedProjects.refetch()
-    void read_catalog_members.refetch()
-    void read_catalog_invites.refetch()
-    void read_catalog_presets.refetch()
-    void read_catalog_materials.refetch()
-    void read_catalog_builds.refetch()
-    void read_catalog_outbox.refetch()
-    void read_catalog_sessions.refetch()
-    void read_catalog_personalTokens.refetch()
-    void read_catalog_audit.refetch()
-    void read_catalog_weekBuilds.refetch()
-    void read_catalog_weekActivity.refetch()
-    void read_catalog_projectMap.refetch()
-    void read_catalog_assets.refetch()
-    void read_catalog_history.refetch()
-    return result
-  },
-  logout: (args?: unknown) =>
-    runResourceWrite(
-      [
-        read_catalog_me,
-        read_catalog_workspaces,
-        read_catalog_deletedWorkspaces,
-        read_catalog_projects,
-        read_catalog_shelvedProjects,
-        read_catalog_members,
-        read_catalog_invites,
-        read_catalog_presets,
-        read_catalog_governance,
-        read_catalog_materials,
-        read_catalog_monorepoFiles,
-        read_catalog_builds,
-        read_catalog_outbox,
-        read_catalog_sessions,
-        read_catalog_personalTokens,
-        read_catalog_audit,
-        read_catalog_weekBuilds,
-        read_catalog_weekActivity,
-        read_catalog_projectMap,
-        read_catalog_assets,
-        read_catalog_history
-      ],
-      op_catalog_logout,
-      args
-    ),
   abort: async () => {
-    read_catalog_me.abort()
-    read_catalog_workspaces.abort()
-    read_catalog_deletedWorkspaces.abort()
-    read_catalog_projects.abort()
-    read_catalog_shelvedProjects.abort()
-    read_catalog_members.abort()
-    read_catalog_invites.abort()
-    read_catalog_presets.abort()
-    read_catalog_governance.abort()
-    read_catalog_materials.abort()
-    read_catalog_monorepoFiles.abort()
-    read_catalog_builds.abort()
-    read_catalog_outbox.abort()
-    read_catalog_sessions.abort()
-    read_catalog_personalTokens.abort()
-    read_catalog_audit.abort()
-    read_catalog_weekBuilds.abort()
-    read_catalog_weekActivity.abort()
-    read_catalog_projectMap.abort()
-    read_catalog_assets.abort()
-    read_catalog_history.abort()
+    read_delivery_builds.abort()
+    read_delivery_assets.abort()
+    read_delivery_history.abort()
   }
 }
 
@@ -1684,7 +1523,7 @@ export const run_sync_project_governance = (detail?: unknown, signal?: AbortSign
   return effect_sync_project_governance({
     detail: detail as never,
     stores: { session: store_session, ui: store_ui, catalog: store_catalog },
-    resources: { catalog: resource_catalog } as never,
+    resources: { catalog: resource_catalog, projects: resource_projects } as never,
     raise: raiseAppError,
     signal
   })
@@ -1952,7 +1791,7 @@ export const run_confirm_run = (
       forms: scoped['forms'],
       catalog: store_catalog
     },
-    resources: { catalog: resource_catalog } as never,
+    resources: { catalog: resource_catalog, governance: resource_governance } as never,
     raise: raiseAppError,
     signal
   })
@@ -1961,7 +1800,7 @@ export const run_gov_confirm_ship = (detail?: unknown, signal?: AbortSignal) => 
   return effect_gov_confirm_ship({
     detail: detail as never,
     stores: { session: store_session, ui: store_ui, catalog: store_catalog },
-    resources: { catalog: resource_catalog } as never,
+    resources: { catalog: resource_catalog, governance: resource_governance } as never,
     raise: raiseAppError,
     signal
   })
@@ -1970,7 +1809,7 @@ export const run_follow_agent = (detail?: unknown, signal?: AbortSignal) => {
   return effect_follow_agent({
     detail: detail as never,
     stores: { ui: store_ui, session: store_session },
-    resources: { catalog: resource_catalog } as never,
+    resources: { agent: resource_agent } as never,
     raise: raiseAppError,
     signal
   })
@@ -2019,7 +1858,7 @@ export const run_asset_upload = (detail?: unknown, signal?: AbortSignal) => {
   return effect_asset_upload({
     detail: detail as never,
     stores: { session: store_session, ui: store_ui },
-    resources: { catalog: resource_catalog } as never,
+    resources: { delivery: resource_delivery } as never,
     raise: raiseAppError,
     signal
   })
@@ -2028,7 +1867,7 @@ export const run_gov_save_asset = (detail?: unknown, signal?: AbortSignal) => {
   return effect_gov_save_asset({
     detail: detail as never,
     stores: { session: store_session, ui: store_ui, catalog: store_catalog },
-    resources: { catalog: resource_catalog } as never,
+    resources: { catalog: resource_catalog, governance: resource_governance } as never,
     raise: raiseAppError,
     signal
   })
@@ -2243,7 +2082,7 @@ export const run_open_agent_handoff = (detail?: unknown, signal?: AbortSignal) =
   return effect_open_agent_handoff({
     detail: detail as never,
     stores: { session: store_session, ui: store_ui },
-    resources: { catalog: resource_catalog } as never,
+    resources: { agent: resource_agent } as never,
     raise: raiseAppError,
     signal
   })
@@ -2319,7 +2158,7 @@ export const run_open_workspace_delete = (detail?: unknown, signal?: AbortSignal
   return effect_open_workspace_delete({
     detail: detail as never,
     stores: { session: store_session, ui: store_ui },
-    resources: { catalog: resource_catalog } as never,
+    resources: { organization: resource_organization } as never,
     raise: raiseAppError,
     signal
   })
@@ -2382,7 +2221,7 @@ export const run_confirm_sync_governance = (detail?: unknown, signal?: AbortSign
   return effect_confirm_sync_governance({
     detail: detail as never,
     stores: { session: store_session, ui: store_ui, catalog: store_catalog },
-    resources: { catalog: resource_catalog } as never,
+    resources: { catalog: resource_catalog, projects: resource_projects } as never,
     raise: raiseAppError,
     signal
   })
@@ -2391,7 +2230,7 @@ export const run_hand_to_agent = (detail?: unknown, signal?: AbortSignal) => {
   return effect_hand_to_agent({
     detail: detail as never,
     stores: { ui: store_ui, session: store_session },
-    resources: { catalog: resource_catalog } as never,
+    resources: { agent: resource_agent } as never,
     raise: raiseAppError,
     signal
   })

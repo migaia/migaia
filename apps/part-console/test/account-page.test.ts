@@ -17,12 +17,9 @@ import { runAuthReset } from '../metadata/effects/auth-reset.ts'
 import { runAuthSignup } from '../metadata/effects/auth-signup.ts'
 import { runConfirmRun } from '../metadata/effects/confirm-run.ts'
 import { ConfirmKind } from '../metadata/helpers/confirm-kind.ts'
-import {
-  fetchPersonalTokens,
-  fetchSessions,
-  isSessionLoss,
-  runCatalogMutation
-} from '../metadata/resources/catalog.ts'
+import { fetchPersonalTokens, fetchSessions } from '../metadata/resources/account.ts'
+import { isSessionLoss } from '../metadata/helpers/request-session.ts'
+import { runCatalogMutation } from '../metadata/resources/catalog.ts'
 import { tConsole } from '../metadata/messages/console.ts'
 import { readComposed } from './composed-metadata.ts'
 
@@ -211,9 +208,9 @@ describe('account revokes', () => {
             mutate: async (args: IMutation) => {
               sent.push(args)
               return {}
-            },
-            governance: async () => []
-          }
+            }
+          },
+          governance: { governance: async () => [] }
         }
       })
     }
@@ -240,7 +237,10 @@ describe('account revokes', () => {
         forms: store(forms),
         catalog: store({})
       },
-      resources: { catalog: { mutate: async () => ({}), governance: async () => [] } }
+      resources: {
+        catalog: { mutate: async () => ({}) },
+        governance: { governance: async () => [] }
+      }
     })
     expect(forms.createdToken).toBe('pat_new')
   })

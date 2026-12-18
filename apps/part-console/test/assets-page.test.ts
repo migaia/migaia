@@ -13,7 +13,7 @@ import { runAssetDelete } from '../metadata/effects/asset-delete.ts'
 import { runAssetOpenDelete } from '../metadata/effects/asset-open-delete.ts'
 import { runAssetUpload } from '../metadata/effects/asset-upload.ts'
 import { tConsole } from '../metadata/messages/console.ts'
-import { uploadAssetFile } from '../metadata/resources/catalog.ts'
+import { uploadAssetFile } from '../metadata/resources/delivery.ts'
 import { readComposed } from './composed-metadata.ts'
 
 /** Store handle over a plain record. */
@@ -112,7 +112,7 @@ describe('asset upload', () => {
     const upload = vi.fn()
     await runAssetUpload({
       stores: { session: store(session()), ui: store(ui) },
-      resources: { catalog: { upload } }
+      resources: { delivery: { upload } }
     })
     expect(upload).not.toHaveBeenCalled()
     expect(ui.assetFileError).toBe(tConsole('en', 'assets.fileRequired'))
@@ -138,7 +138,7 @@ describe('asset upload', () => {
     })
     await runAssetUpload({
       stores: { session: store(s), ui: store(ui) },
-      resources: { catalog: { upload } }
+      resources: { delivery: { upload } }
     })
     expect(upload).toHaveBeenCalledWith({
       base: '/api/t/acme/w/shop/p/site/assets',
@@ -168,7 +168,7 @@ describe('asset upload', () => {
     }))
     await runAssetUpload({
       stores: { session: store(session()), ui: store(ui) },
-      resources: { catalog: { upload } }
+      resources: { delivery: { upload } }
     })
     expect(upload.mock.calls[0]?.[0]).toMatchObject({ name: 'brand' })
     expect(ui.uploadAssetOpen).toBe(true)

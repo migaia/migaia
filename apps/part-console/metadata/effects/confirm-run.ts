@@ -16,12 +16,14 @@ type ICtx = {
     readonly catalog: IMutableStore
   }
   readonly resources: {
+    readonly governance: {
+      governance(a: { readonly tenant: string }): Promise<unknown>
+    }
     readonly catalog: {
       mutate(a: {
         readonly path: string
         readonly payload: Readonly<Record<string, unknown>>
       }): Promise<unknown>
-      governance(a: { readonly tenant: string }): Promise<unknown>
     }
   }
   readonly raise?: (code: string, params?: Readonly<Record<string, unknown>>) => never
@@ -77,7 +79,7 @@ export async function runConfirmRun(ctx: ICtx): Promise<void> {
   if (kind === ConfirmKind.deleteAsset) {
     ctx.stores.catalog.setField(
       'governance',
-      await ctx.resources.catalog.governance({ tenant: projectCoords(s).tenant })
+      await ctx.resources.governance.governance({ tenant: projectCoords(s).tenant })
     )
   }
   // The secret of the token just revoked no longer works, so the profile page stops showing it.
@@ -90,7 +92,7 @@ export default defineEffect({
   run: 'runConfirmRun',
   reads: ['session', 'ui', 'forms'],
   writes: ['session', 'ui', 'forms', 'catalog'],
-  resources: ['catalog'],
+  resources: ['catalog', 'governance'],
   input: 'console-action-input',
   result: 'action-result'
 })

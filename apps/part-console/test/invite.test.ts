@@ -13,7 +13,7 @@ import { runInviteMember } from '../metadata/effects/invite-member.ts'
 import { runInviteResend } from '../metadata/effects/invite-resend.ts'
 import { confirmRequest } from '../metadata/helpers/confirm-action.ts'
 import { tConsole } from '../metadata/messages/console.ts'
-import { fetchInvites } from '../metadata/resources/catalog.ts'
+import { fetchInvites } from '../metadata/resources/organization.ts'
 import { readComposed } from './composed-metadata.ts'
 
 afterEach(() => {

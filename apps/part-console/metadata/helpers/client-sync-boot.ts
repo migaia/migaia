@@ -26,7 +26,8 @@ export type IConsoleSyncWiring = {
     readonly ui: ISubscribableSyncStore
     readonly catalog: ISubscribableSyncStore
   }
-  readonly readers: { readonly catalog: Readonly<Record<string, IConsoleSyncReader>> }
+  /** Reads of each resource, by the resource that owns them. */
+  readonly readers: Readonly<Record<string, Readonly<Record<string, IConsoleSyncReader>>>>
   readonly exports: IConsoleSyncFetchers & {
     readonly mapNode: (a: { readonly id: string }) => Promise<unknown>
   }
@@ -65,13 +66,18 @@ export function startConsoleClientSync(wiring: IConsoleSyncWiring): void {
   })
   bindConsoleShortcuts(wiring.stores.ui)
   new MapNodeSelectionSync(wiring.stores.ui, wiring.stores.catalog, wiring.exports.mapNode).start()
-  runConsoleRouteSync(wiring.stores, wiring.readers.catalog, wiring.exports)
+  /** Every read by name; names are unique across resources. */
+  const readers: Readonly<Record<string, IConsoleSyncReader>> = Object.assign(
+    {},
+    ...Object.values(wiring.readers)
+  )
+  runConsoleRouteSync(wiring.stores, readers, wiring.exports)
   globalThis.window?.addEventListener('popstate', () => {
-    runConsoleRouteSync(wiring.stores, wiring.readers.catalog, wiring.exports)
+    runConsoleRouteSync(wiring.stores, readers, wiring.exports)
   })
   globalThis.window?.addEventListener(CONSOLE_NAVIGATE_EVENT, (ev) => {
     const detail = (ev as CustomEvent<{ readonly preserveStatus?: boolean } | null>).detail
-    runConsoleRouteSync(wiring.stores, wiring.readers.catalog, wiring.exports, detail ?? undefined)
+    runConsoleRouteSync(wiring.stores, readers, wiring.exports, detail ?? undefined)
   })
 }
 

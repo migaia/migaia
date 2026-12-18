@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computeBuildsAuditView } from '../metadata/derives/builds-audit-view.ts'
 import { computeProjectView } from '../metadata/derives/project-view.ts'
 import { tConsole } from '../metadata/messages/console.ts'
-import { fetchBuilds } from '../metadata/resources/catalog.ts'
+import { fetchBuilds } from '../metadata/resources/delivery.ts'
 
 afterEach(() => {
   vi.unstubAllGlobals()

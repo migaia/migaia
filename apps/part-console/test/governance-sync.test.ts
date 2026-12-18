@@ -76,7 +76,7 @@ describe('project governance sync', () => {
     ])
     await runSyncProjectGovernance({
       stores: { session: session(), ui, catalog: new FakeStore({}) },
-      resources: { catalog }
+      resources: { catalog, projects: catalog }
     })
     expect(catalog.payloads).toEqual([{ dryRun: true }])
     expect(ui.get().syncConflictOpen).toBe(true)
@@ -93,7 +93,7 @@ describe('project governance sync', () => {
     ])
     await runSyncProjectGovernance({
       stores: { session: s, ui: new FakeStore({}), catalog: new FakeStore({}) },
-      resources: { catalog }
+      resources: { catalog, projects: catalog }
     })
     expect(catalog.payloads).toEqual([{ dryRun: true }, { apply: true }])
     expect(String(s.get().statusMessage)).toMatch(/\(1\)$/)
@@ -109,7 +109,7 @@ describe('project governance sync', () => {
     const catalog = new FakeCatalog([{ applied: true, updated: ['themes/brand.ts'] }])
     await runConfirmSyncGovernance({
       stores: { session: session(), ui, catalog: new FakeStore({}) },
-      resources: { catalog }
+      resources: { catalog, projects: catalog }
     })
     expect(catalog.payloads).toEqual([
       { apply: true, decisions: { 'themes/brand.ts': 'accept', 'models/order.ts': 'skip' } }

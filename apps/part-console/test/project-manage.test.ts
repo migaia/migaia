@@ -15,11 +15,8 @@ import { runProjectDelete } from '../metadata/effects/project-delete.ts'
 import { runProjectOpenManage } from '../metadata/effects/project-open-manage.ts'
 import { runProjectRestore } from '../metadata/effects/project-restore.ts'
 import { tConsole } from '../metadata/messages/console.ts'
-import {
-  fetchShelvedProjects,
-  fetchWeekActivity,
-  fetchWeekBuilds
-} from '../metadata/resources/catalog.ts'
+import { fetchShelvedProjects } from '../metadata/resources/projects.ts'
+import { fetchWeekActivity, fetchWeekBuilds } from '../metadata/resources/organization.ts'
 import { readComposed } from './composed-metadata.ts'
 
 /** Store handle over a plain record. */

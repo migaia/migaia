@@ -280,7 +280,10 @@ describe('ship confirm', () => {
     const catalog = new FakeCatalog({ asset: { version: '1.0.1' } })
     await runGovConfirmShip({
       stores: { session, ui, catalog: catalogStore },
-      resources: { catalog: { mutate: (c) => catalog.mutate(c), governance: async () => [] } }
+      resources: {
+        catalog: { mutate: (c) => catalog.mutate(c) },
+        governance: { governance: async () => [] }
+      }
     })
     expect(catalog.calls[0]?.payload).not.toHaveProperty('fallbackVersion')
     expect(ui.get().govShipOpen).toBe(false)

@@ -7,7 +7,7 @@ import { Commands } from '@migaia/part-contract/commands'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { IDEMPOTENT_COMMANDS } from '../metadata/resources/catalog.ts'
+import { IDEMPOTENT_COMMANDS } from '../metadata/helpers/request-keys.ts'
 
 /** Contract definitions by command name. */
 const DEFINITIONS = Commands as Readonly<

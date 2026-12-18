@@ -15,12 +15,14 @@ type ICtx = {
     readonly catalog: IMutableStore
   }
   readonly resources: {
+    readonly governance: {
+      governance(a: { readonly tenant: string }): Promise<unknown>
+    }
     readonly catalog: {
       mutate(a: {
         readonly path: string
         readonly payload: Readonly<Record<string, unknown>>
       }): Promise<unknown>
-      governance(a: { readonly tenant: string }): Promise<unknown>
     }
   }
   readonly detail?: Readonly<Record<string, unknown>>
@@ -56,7 +58,7 @@ export async function runGovConfirmShip(ctx: ICtx): Promise<void> {
   if (res === undefined) return
   ctx.stores.catalog.setField(
     'governance',
-    await ctx.resources.catalog.governance({ tenant: activeTenant })
+    await ctx.resources.governance.governance({ tenant: activeTenant })
   )
   ctx.stores.ui.setField('govShipChangelog', '')
   ctx.stores.ui.setField('govShipOpen', false)
@@ -72,5 +74,5 @@ export default defineEffect({
   run: 'runGovConfirmShip',
   reads: ['session', 'ui'],
   writes: ['session', 'ui', 'catalog'],
-  resources: ['catalog']
+  resources: ['catalog', 'governance']
 })

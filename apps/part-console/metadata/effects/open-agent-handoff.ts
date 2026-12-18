@@ -7,7 +7,7 @@ type ICtx = {
   readonly detail?: Readonly<Record<string, unknown>>
   readonly stores: { readonly ui: IMutableStore; readonly session: IMutableStore }
   readonly resources: {
-    readonly catalog: {
+    readonly agent: {
       agentFocus(
         place: IAgentPlace
       ): Promise<{ readonly focus?: IAgentFocus | null; readonly endpoint?: string } | undefined>
@@ -24,7 +24,7 @@ export async function runOpenAgentHandoff(ctx: ICtx): Promise<void> {
   ui.setField('agentError', '')
   const place = agentPlace(session)
   if (place === undefined) return
-  const held = await ctx.resources.catalog.agentFocus(place)
+  const held = await ctx.resources.agent.agentFocus(place)
   ui.setField('agentEndpoint', held?.endpoint ?? '')
   ui.setField('agentFocusAddress', held?.focus?.address ?? '')
   ui.setField('agentFocusTs', held?.focus?.ts ?? 0)
@@ -34,5 +34,5 @@ export default defineEffect({
   run: 'runOpenAgentHandoff',
   reads: ['session'],
   writes: ['ui'],
-  resources: ['catalog']
+  resources: ['agent']
 })

@@ -30,17 +30,17 @@ function store(state: Record<string, unknown>) {
   }
 }
 
-/** Effect context of project `site` with the catalog operations `catalog`. */
+/** Effect context of project `site` with the agent operations `agent`. */
 function context(
   ui: Record<string, unknown>,
-  catalog: Record<string, unknown>,
+  agent: Record<string, unknown>,
   detail?: Record<string, unknown>
 ) {
   vi.stubGlobal('location', { pathname: '/t/acme/w/shop/p/site' })
   return {
     detail,
     stores: { ui: store({ ...initialUi, ...ui }), session: store({ locale: 'zh' }) },
-    resources: { catalog }
+    resources: { agent }
   } as any
 }
 

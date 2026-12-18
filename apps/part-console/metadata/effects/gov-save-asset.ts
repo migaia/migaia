@@ -17,12 +17,14 @@ type ICtx = {
     readonly catalog: IMutableStore
   }
   readonly resources: {
+    readonly governance: {
+      governance(a: { readonly tenant: string }): Promise<unknown>
+    }
     readonly catalog: {
       mutate(a: {
         readonly path: string
         readonly payload: Readonly<Record<string, unknown>>
       }): Promise<unknown>
-      governance(a: { readonly tenant: string }): Promise<unknown>
     }
   }
   readonly detail?: Readonly<Record<string, unknown>>
@@ -30,7 +32,7 @@ type ICtx = {
   readonly signal?: AbortSignal
 }
 
-/** Validates and persists the active governance draft, then refreshes `catalog.governance`. */
+/** Validates and persists the active governance draft, then refreshes the governance list. */
 export async function runGovSaveAsset(ctx: ICtx): Promise<void> {
   const s = ctx.stores.session.get()
   const u = ctx.stores.ui.get()
@@ -99,7 +101,7 @@ export async function runGovSaveAsset(ctx: ICtx): Promise<void> {
   }
   ctx.stores.catalog.setField(
     'governance',
-    await ctx.resources.catalog.governance({ tenant: activeTenant })
+    await ctx.resources.governance.governance({ tenant: activeTenant })
   )
   ctx.stores.ui.setField('dialogSlugError', '')
   ctx.stores.ui.setField('govEditorOpen', false)
@@ -110,5 +112,5 @@ export default defineEffect({
   run: 'runGovSaveAsset',
   reads: ['session', 'ui'],
   writes: ['session', 'ui', 'catalog'],
-  resources: ['catalog']
+  resources: ['catalog', 'governance']
 })

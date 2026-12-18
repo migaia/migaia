@@ -74,7 +74,7 @@ function contextOf(
       ui: new FakeStore(ui),
       catalog: new FakeStore({})
     },
-    resources: { catalog }
+    resources: { catalog, governance: catalog }
   }
 }
 

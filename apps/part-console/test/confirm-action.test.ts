@@ -53,9 +53,9 @@ async function confirm(ui: Record<string, unknown>, answer: unknown) {
         mutate: async (args: IMutation) => {
           sent.push({ ...args, busy: ui.confirmBusy })
           return answer
-        },
-        governance: async () => ['refreshed']
-      }
+        }
+      },
+      governance: { governance: async () => ['refreshed'] }
     }
   })
   return { sent, s, c }
@@ -129,9 +129,9 @@ describe('confirming', () => {
           mutate: async () => {
             ui.confirmOpen = false
             return { ok: false, status: 403, error: { code: 'AUTH_FORBIDDEN' } }
-          },
-          governance: async () => []
-        }
+          }
+        },
+        governance: { governance: async () => [] }
       }
     })
     expect(s.errorMessage).toBe(tConsole('en', 'err.forbidden'))
@@ -147,9 +147,9 @@ describe('confirming', () => {
           mutate: async () => {
             ui.confirmTarget = 'u3'
             return { ok: true, output: {} }
-          },
-          governance: async () => []
-        }
+          }
+        },
+        governance: { governance: async () => [] }
       }
     })
     expect(ui.confirmOpen).toBe(true)

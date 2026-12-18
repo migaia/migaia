@@ -7,7 +7,7 @@ type ICtx = {
   readonly detail?: Readonly<Record<string, unknown>>
   readonly stores: { readonly ui: IMutableStore; readonly session: IMutableStore }
   readonly resources: {
-    readonly catalog: {
+    readonly agent: {
       agentActivity(
         query: IAgentPlace & { readonly after: number }
       ): Promise<{ readonly cursor?: number; readonly items?: readonly IAgentCall[] } | undefined>
@@ -25,7 +25,7 @@ export async function runFollowAgent(ctx: ICtx): Promise<void> {
   const { ui, session } = ctx.stores
   const place = agentPlace(session)
   if (place === undefined) return
-  const page = await ctx.resources.catalog.agentActivity({
+  const page = await ctx.resources.agent.agentActivity({
     ...place,
     after: Number(ui.get().agentCursor ?? 0)
   })
@@ -43,5 +43,5 @@ export default defineEffect({
   run: 'runFollowAgent',
   reads: ['ui', 'session'],
   writes: ['ui'],
-  resources: ['catalog']
+  resources: ['agent']
 })

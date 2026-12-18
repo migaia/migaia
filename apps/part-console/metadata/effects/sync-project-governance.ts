@@ -23,15 +23,17 @@ type ICtx = {
     readonly catalog: IMutableStore
   }
   readonly resources: {
-    readonly catalog: {
-      mutate(a: {
-        readonly path: string
-        readonly payload: Readonly<Record<string, unknown>>
-      }): Promise<unknown>
+    readonly projects: {
       projectMap(a: {
         readonly tenant: string
         readonly workspace: string
         readonly project: string
+      }): Promise<unknown>
+    }
+    readonly catalog: {
+      mutate(a: {
+        readonly path: string
+        readonly payload: Readonly<Record<string, unknown>>
       }): Promise<unknown>
     }
   }
@@ -83,7 +85,7 @@ export async function runSyncProjectGovernance(ctx: ICtx): Promise<void> {
     return
   }
   const ab = applied?.output ?? applied
-  const nextMap = await ctx.resources.catalog.projectMap({ tenant, workspace: ws, project: proj })
+  const nextMap = await ctx.resources.projects.projectMap({ tenant, workspace: ws, project: proj })
   if (nextMap !== undefined) ctx.stores.catalog.setField('projectMap', nextMap)
   const count = (ab?.added?.length ?? 0) + (ab?.updated?.length ?? 0)
   ctx.stores.session.setField('errorMessage', '')
@@ -97,5 +99,5 @@ export default defineEffect({
   run: 'runSyncProjectGovernance',
   reads: ['session'],
   writes: ['session', 'ui', 'catalog'],
-  resources: ['catalog']
+  resources: ['catalog', 'projects']
 })

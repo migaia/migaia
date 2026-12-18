@@ -10,7 +10,7 @@ type ICtx = {
   readonly detail?: { readonly address?: string }
   readonly stores: { readonly ui: IMutableStore; readonly session: IMutableStore }
   readonly resources: {
-    readonly catalog: {
+    readonly agent: {
       pointAgent(
         input: IAgentPlace & { readonly address?: string; readonly note?: string }
       ): Promise<(ICatalogErrorEnvelope & { readonly focus?: IAgentFocus | null }) | undefined>
@@ -29,7 +29,7 @@ export async function runHandToAgent(ctx: ICtx): Promise<void> {
   const note = String(ui.get().agentNote ?? '').trim()
   ui.setField('agentBusy', true)
   ui.setField('agentError', '')
-  const answer = await ctx.resources.catalog.pointAgent({
+  const answer = await ctx.resources.agent.pointAgent({
     ...place,
     ...(address === '' ? {} : { address }),
     ...(address === '' || note === '' ? {} : { note })
@@ -53,5 +53,5 @@ export default defineEffect({
   run: 'runHandToAgent',
   reads: ['ui', 'session'],
   writes: ['ui'],
-  resources: ['catalog']
+  resources: ['agent']
 })

@@ -35,7 +35,14 @@ export type IProjectDeriveId =
   | 'home-view'
   | 'workspace-monorepo-view'
   | 'builds-audit-view'
-export type IProjectResourceId = 'catalog'
+export type IProjectResourceId =
+  | 'account'
+  | 'governance'
+  | 'projects'
+  | 'agent'
+  | 'organization'
+  | 'delivery'
+  | 'catalog'
 export type IProjectEffectId =
   | 'toggle-advanced'
   | 'asset-delete'
@@ -505,31 +512,21 @@ export type IProjectStoreStateMap = {
 }
 
 export type IProjectResourceMap = {
-  readonly catalog: {
+  readonly account: {
     readonly me: (
       args?: IProjectModel_catalog_scope_query
     ) => Promise<IProjectModel_catalog_me_result>
-    readonly workspaces: (
+    readonly outbox: (
       args?: IProjectModel_catalog_scope_query
     ) => Promise<IProjectModel_catalog_list_result>
-    readonly deletedWorkspaces: (
+    readonly sessions: (
       args?: IProjectModel_catalog_scope_query
     ) => Promise<IProjectModel_catalog_list_result>
-    readonly workspaceContents: (
-      args?: IProjectModel_catalog_scope_query
-    ) => Promise<IProjectModel_catalog_mutation_result>
-    readonly projects: (
+    readonly personalTokens: (
       args?: IProjectModel_catalog_scope_query
     ) => Promise<IProjectModel_catalog_list_result>
-    readonly shelvedProjects: (
-      args?: IProjectModel_catalog_scope_query
-    ) => Promise<IProjectModel_catalog_list_result>
-    readonly members: (
-      args?: IProjectModel_catalog_scope_query
-    ) => Promise<IProjectModel_catalog_list_result>
-    readonly invites: (
-      args?: IProjectModel_catalog_scope_query
-    ) => Promise<IProjectModel_catalog_list_result>
+  }
+  readonly governance: {
     readonly presets: (
       args?: IProjectModel_catalog_scope_query
     ) => Promise<IProjectModel_catalog_list_result>
@@ -542,16 +539,43 @@ export type IProjectResourceMap = {
     readonly monorepoFiles: (
       args?: IProjectModel_catalog_scope_query
     ) => Promise<IProjectModel_catalog_list_result>
-    readonly builds: (
+  }
+  readonly projects: {
+    readonly projects: (
       args?: IProjectModel_catalog_scope_query
     ) => Promise<IProjectModel_catalog_list_result>
-    readonly outbox: (
+    readonly shelvedProjects: (
       args?: IProjectModel_catalog_scope_query
     ) => Promise<IProjectModel_catalog_list_result>
-    readonly sessions: (
+    readonly projectMap: (
+      args?: IProjectModel_catalog_scope_query
+    ) => Promise<IProjectModel_catalog_map_result>
+  }
+  readonly agent: {
+    readonly agentFocus: (
+      args?: IProjectModel_catalog_scope_query
+    ) => Promise<IProjectModel_agent_focus_result>
+    readonly pointAgent: (
+      args?: IProjectModel_agent_focus_input
+    ) => Promise<IProjectModel_agent_focus_result>
+    readonly agentActivity: (
+      args?: IProjectModel_agent_activity_query
+    ) => Promise<IProjectModel_agent_activity_result>
+  }
+  readonly organization: {
+    readonly workspaces: (
       args?: IProjectModel_catalog_scope_query
     ) => Promise<IProjectModel_catalog_list_result>
-    readonly personalTokens: (
+    readonly deletedWorkspaces: (
+      args?: IProjectModel_catalog_scope_query
+    ) => Promise<IProjectModel_catalog_list_result>
+    readonly workspaceContents: (
+      args?: IProjectModel_catalog_scope_query
+    ) => Promise<IProjectModel_catalog_mutation_result>
+    readonly members: (
+      args?: IProjectModel_catalog_scope_query
+    ) => Promise<IProjectModel_catalog_list_result>
+    readonly invites: (
       args?: IProjectModel_catalog_scope_query
     ) => Promise<IProjectModel_catalog_list_result>
     readonly audit: (
@@ -563,33 +587,28 @@ export type IProjectResourceMap = {
     readonly weekActivity: (
       args?: IProjectModel_catalog_scope_query
     ) => Promise<IProjectModel_catalog_list_result>
-    readonly projectMap: (
+  }
+  readonly delivery: {
+    readonly builds: (
       args?: IProjectModel_catalog_scope_query
-    ) => Promise<IProjectModel_catalog_map_result>
+    ) => Promise<IProjectModel_catalog_list_result>
     readonly assets: (
       args?: IProjectModel_catalog_scope_query
     ) => Promise<IProjectModel_catalog_list_result>
     readonly history: (
       args?: IProjectModel_catalog_scope_query
     ) => Promise<IProjectModel_catalog_list_result>
-    readonly draftVersion: (
-      args?: IProjectModel_catalog_scope_query
-    ) => Promise<IProjectModel_catalog_draft_version_result>
     readonly upload: (
       args?: IProjectModel_catalog_upload_input
     ) => Promise<IProjectModel_catalog_mutation_result>
-    readonly agentFocus: (
-      args?: IProjectModel_catalog_scope_query
-    ) => Promise<IProjectModel_agent_focus_result>
-    readonly pointAgent: (
-      args?: IProjectModel_agent_focus_input
-    ) => Promise<IProjectModel_agent_focus_result>
-    readonly agentActivity: (
-      args?: IProjectModel_agent_activity_query
-    ) => Promise<IProjectModel_agent_activity_result>
+  }
+  readonly catalog: {
     readonly mutate: (
       args?: IProjectModel_catalog_mutation_input
     ) => Promise<IProjectModel_catalog_mutation_result>
+    readonly draftVersion: (
+      args?: IProjectModel_catalog_scope_query
+    ) => Promise<IProjectModel_catalog_draft_version_result>
     readonly logout: (
       args?: IProjectModel_catalog_scope_query
     ) => Promise<IProjectModel_catalog_mutation_result>
@@ -633,45 +652,35 @@ export type IProjectUnitExports = {
   readonly 'derive:home-view': 'computeHomeView'
   readonly 'derive:workspace-monorepo-view': 'computeWorkspaceMonorepoView'
   readonly 'derive:builds-audit-view': 'computeBuildsAuditView'
-  readonly 'resource:catalog':
-    | 'isSessionLoss'
-    | 'IDEMPOTENT_COMMANDS'
-    | 'isWorkspaceMissing'
-    | 'fetchMe'
-    | 'fetchWorkspaces'
+  readonly 'resource:account': 'fetchMe' | 'fetchOutbox' | 'fetchSessions' | 'fetchPersonalTokens'
+  readonly 'resource:governance':
+    | 'fetchPresets'
+    | 'fetchGovernanceAssets'
+    | 'fetchOrgSummary'
+    | 'fetchMaterials'
+    | 'fetchMonorepoFiles'
+    | 'fetchPlatformIntegrations'
+  readonly 'resource:projects':
     | 'fetchProjects'
     | 'fetchShelvedProjects'
-    | 'fetchDeletedWorkspaces'
-    | 'fetchWorkspaceContents'
-    | 'fetchMembers'
-    | 'fetchInvites'
-    | 'fetchPresets'
-    | 'fetchDevSessions'
-    | 'fetchOrgSummary'
-    | 'fetchGovernanceAssets'
-    | 'fetchMonorepoFiles'
-    | 'fetchMaterials'
-    | 'fetchBuilds'
-    | 'fetchOutbox'
-    | 'fetchSessions'
-    | 'fetchPersonalTokens'
-    | 'fetchAudit'
-    | 'fetchWeekBuilds'
-    | 'fetchWeekActivity'
     | 'fetchProjectMap'
     | 'fetchMapNode'
     | 'fetchMaterialCenter'
     | 'fetchProjectIntegrations'
-    | 'fetchPlatformIntegrations'
-    | 'fetchAssets'
-    | 'fetchHistory'
-    | 'fetchDraftVersion'
-    | 'uploadAssetFile'
-    | 'fetchAgentFocus'
-    | 'pointProjectAgent'
-    | 'fetchAgentActivity'
-    | 'runCatalogMutation'
-    | 'runCatalogLogout'
+    | 'fetchDevSessions'
+  readonly 'resource:agent': 'fetchAgentFocus' | 'pointProjectAgent' | 'fetchAgentActivity'
+  readonly 'resource:organization':
+    | 'fetchWorkspaces'
+    | 'fetchDeletedWorkspaces'
+    | 'fetchWorkspaceContents'
+    | 'isWorkspaceMissing'
+    | 'fetchMembers'
+    | 'fetchInvites'
+    | 'fetchAudit'
+    | 'fetchWeekBuilds'
+    | 'fetchWeekActivity'
+  readonly 'resource:delivery': 'fetchBuilds' | 'fetchAssets' | 'fetchHistory' | 'uploadAssetFile'
+  readonly 'resource:catalog': 'runCatalogMutation' | 'runCatalogLogout' | 'fetchDraftVersion'
   readonly 'effect:toggle-advanced': 'runToggleAdvanced'
   readonly 'effect:asset-delete': 'runAssetDelete'
   readonly 'effect:close-dialog': 'runCloseDialog'
@@ -821,6 +830,7 @@ export type IProjectUnitExports = {
   readonly 'helper:data-rows': 'resolveMaterialDisplay' | 'projectMapRows'
   readonly 'helper:dialog-send': 'sendInDialog'
   readonly 'helper:link-token': 'linkTokenOf' | 'RESET_PAGE'
+  readonly 'helper:request-session': 'isSessionLoss' | 'redirectOnExpiredSession'
   readonly 'helper:nav':
     | 'CONSOLE_NAVIGATE_EVENT'
     | 'SLUG_PATTERN'
@@ -850,6 +860,7 @@ export type IProjectUnitExports = {
     | 'buildWorkspaceRows'
     | 'buildDeletedWorkspaceRows'
     | 'workspaceHoldings'
+    | 'workspaceKeepText'
   readonly 'helper:map-contract': 'sanitizeLocationPath' | 'buildContractRows'
   readonly 'helper:gov-text-edit': 'GovEditTable' | 'govTextPath' | 'withMetaText'
   readonly 'helper:part-props': 'buildAuthInputProps' | 'buildFileInputProps'
@@ -877,6 +888,11 @@ export type IProjectUnitExports = {
     | 'saveLocalePreference'
   readonly 'helper:client-sync-boot': 'startConsoleClientSync'
   readonly 'helper:client-shortcuts': 'bindConsoleShortcuts' | 'MapNodeSelectionSync'
+  readonly 'helper:request-list':
+    | 'unwrapArrayField'
+    | 'fetchAllPages'
+    | 'listInTenant'
+    | 'listOfProject'
   readonly 'helper:confirm-account': 'accountRevokeRequest'
   readonly 'helper:action-btn-props': 'buildActionBtnAttrs'
   readonly 'helper:token-labels': 'tokenDisplayLabel'
@@ -889,9 +905,11 @@ export type IProjectUnitExports = {
   readonly 'helper:account-rules': 'passwordLengthError' | 'deviceName' | 'accountUser'
   readonly 'helper:error-keys-account': 'ACCOUNT_ERROR_KEYS'
   readonly 'helper:map-filter': 'filterUnusedParts'
+  readonly 'helper:request-send': 'sendRequest' | 'postCommand' | 'readJson'
   readonly 'helper:shell-tenant-nav': 'buildTenantPages'
   readonly 'helper:error-keys-project': 'PROJECT_ERROR_KEYS'
   readonly 'helper:gov-labels': 'channelLabel' | 'channelSuffix' | 'govScopeLabel' | 'govKindLabel'
+  readonly 'helper:request-place': 'routeCoords' | 'placeOf' | 'placePath' | 'projectPath'
   readonly 'helper:confirm-action': 'confirmRequest'
   readonly 'helper:org-summary':
     | 'buildOrgMatrix'
@@ -910,6 +928,7 @@ export type IProjectUnitExports = {
     | 'bumpSemver'
   readonly 'helper:account-actions': 'AccountAction' | 'isAccountAction' | 'accountRequest'
   readonly 'helper:shell-parse': 'parseMe' | 'resolveTenantLabel' | 'leafCrumb'
+  readonly 'helper:request-keys': 'IDEMPOTENT_COMMANDS'
   readonly 'helper:agent-handoff': 'agentPlace'
   readonly 'messages:console': 'consoleMessages' | 'tConsole'
   readonly 'layout:auth-stage': never
@@ -1326,7 +1345,10 @@ export type IProjectEffectContextMap = {
       readonly forms: IStoreHandle<IProjectStoreState_forms>
       readonly catalog: IStoreHandle<IProjectStoreState_catalog>
     }
-    readonly resources: { readonly catalog: IProjectResourceMap['catalog'] }
+    readonly resources: {
+      readonly catalog: IProjectResourceMap['catalog']
+      readonly governance: IProjectResourceMap['governance']
+    }
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
@@ -1338,7 +1360,10 @@ export type IProjectEffectContextMap = {
       readonly ui: IStoreHandle<IProjectStoreState_ui>
       readonly catalog: IStoreHandle<IProjectStoreState_catalog>
     }
-    readonly resources: { readonly catalog: IProjectResourceMap['catalog'] }
+    readonly resources: {
+      readonly catalog: IProjectResourceMap['catalog']
+      readonly governance: IProjectResourceMap['governance']
+    }
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
@@ -1357,7 +1382,7 @@ export type IProjectEffectContextMap = {
       readonly ui: IStoreHandle<IProjectStoreState_ui>
       readonly session: IStoreHandle<IProjectStoreState_session>
     }
-    readonly resources: { readonly catalog: IProjectResourceMap['catalog'] }
+    readonly resources: { readonly agent: IProjectResourceMap['agent'] }
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
@@ -1412,7 +1437,7 @@ export type IProjectEffectContextMap = {
       readonly session: IStoreHandle<IProjectStoreState_session>
       readonly ui: IStoreHandle<IProjectStoreState_ui>
     }
-    readonly resources: { readonly catalog: IProjectResourceMap['catalog'] }
+    readonly resources: { readonly delivery: IProjectResourceMap['delivery'] }
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
@@ -1424,7 +1449,10 @@ export type IProjectEffectContextMap = {
       readonly ui: IStoreHandle<IProjectStoreState_ui>
       readonly catalog: IStoreHandle<IProjectStoreState_catalog>
     }
-    readonly resources: { readonly catalog: IProjectResourceMap['catalog'] }
+    readonly resources: {
+      readonly catalog: IProjectResourceMap['catalog']
+      readonly governance: IProjectResourceMap['governance']
+    }
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
@@ -1536,7 +1564,10 @@ export type IProjectEffectContextMap = {
       readonly ui: IStoreHandle<IProjectStoreState_ui>
       readonly catalog: IStoreHandle<IProjectStoreState_catalog>
     }
-    readonly resources: { readonly catalog: IProjectResourceMap['catalog'] }
+    readonly resources: {
+      readonly catalog: IProjectResourceMap['catalog']
+      readonly projects: IProjectResourceMap['projects']
+    }
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
@@ -1787,7 +1818,7 @@ export type IProjectEffectContextMap = {
       readonly session: IStoreHandle<IProjectStoreState_session>
       readonly ui: IStoreHandle<IProjectStoreState_ui>
     }
-    readonly resources: { readonly catalog: IProjectResourceMap['catalog'] }
+    readonly resources: { readonly agent: IProjectResourceMap['agent'] }
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
@@ -1873,7 +1904,7 @@ export type IProjectEffectContextMap = {
       readonly session: IStoreHandle<IProjectStoreState_session>
       readonly ui: IStoreHandle<IProjectStoreState_ui>
     }
-    readonly resources: { readonly catalog: IProjectResourceMap['catalog'] }
+    readonly resources: { readonly organization: IProjectResourceMap['organization'] }
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
@@ -1961,7 +1992,10 @@ export type IProjectEffectContextMap = {
       readonly ui: IStoreHandle<IProjectStoreState_ui>
       readonly catalog: IStoreHandle<IProjectStoreState_catalog>
     }
-    readonly resources: { readonly catalog: IProjectResourceMap['catalog'] }
+    readonly resources: {
+      readonly catalog: IProjectResourceMap['catalog']
+      readonly projects: IProjectResourceMap['projects']
+    }
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
@@ -1972,7 +2006,7 @@ export type IProjectEffectContextMap = {
       readonly ui: IStoreHandle<IProjectStoreState_ui>
       readonly session: IStoreHandle<IProjectStoreState_session>
     }
-    readonly resources: { readonly catalog: IProjectResourceMap['catalog'] }
+    readonly resources: { readonly agent: IProjectResourceMap['agent'] }
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
