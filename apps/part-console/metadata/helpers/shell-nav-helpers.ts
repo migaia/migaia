@@ -4,21 +4,50 @@ import { govKindLabel } from './gov-labels.ts'
 import { tConsole } from '../messages/console.ts'
 
 /** Builds governance domain accordion items for the left navigation rail. */
-export function buildDomainNavItems(tPrefix: string, expandedDomain: string, locale: string) {
+/** Where the governance rows link and which kind the materials page shows now. */
+export type IDomainNavPlace = {
+  /** Materials page of the open scope; empty outside an organization. */
+  readonly governanceHref: string
+  /** Whether the materials page is the shown page. */
+  readonly onGovernance: boolean
+  /** Domain and kind filter of the materials page. */
+  readonly domain: string
+  readonly kind: string
+}
+
+/**
+ * Builds governance domain accordion items for the left navigation rail: a group row per domain
+ * with its glyph and open state, and, under the open one, a link row per asset kind that is current
+ * while the materials page shows that kind.
+ */
+export function buildDomainNavItems(
+  place: IDomainNavPlace,
+  expandedDomain: string,
+  locale: string
+) {
   const out: {
     readonly id: string
     readonly domain: string
     readonly kind: string
     readonly label: string
+    readonly icon: string
+    readonly href: string
+    readonly expanded: boolean
+    readonly active: boolean
     readonly isParent: boolean
     readonly isChild: boolean
   }[] = []
-  if (tPrefix === '') return out
-  const specs: readonly { readonly id: AssetDomain; readonly label: string }[] = [
-    { id: 'theme-preset', label: tConsole(locale, 'gov.domainThemePreset') },
-    { id: 'state-logic', label: tConsole(locale, 'gov.domainStateLogic') },
-    { id: 'ui-layout', label: tConsole(locale, 'gov.domainUiLayout') },
-    { id: 'contract-i18n', label: tConsole(locale, 'gov.domainContractI18n') }
+  if (place.governanceHref === '') return out
+  /** The four domains in rail order, fixed by the asset model. */
+  const specs: readonly {
+    readonly id: AssetDomain
+    readonly label: string
+    readonly icon: string
+  }[] = [
+    { id: 'theme-preset', label: tConsole(locale, 'gov.domainThemePreset'), icon: 'palette' },
+    { id: 'state-logic', label: tConsole(locale, 'gov.domainStateLogic'), icon: 'logic' },
+    { id: 'ui-layout', label: tConsole(locale, 'gov.domainUiLayout'), icon: 'layout' },
+    { id: 'contract-i18n', label: tConsole(locale, 'gov.domainContractI18n'), icon: 'languages' }
   ]
   for (const d of specs) {
     const open = expandedDomain === d.id
@@ -26,7 +55,11 @@ export function buildDomainNavItems(tPrefix: string, expandedDomain: string, loc
       id: `domain:${d.id}`,
       domain: d.id,
       kind: 'all',
-      label: `${open ? '▾' : '▸'} ${d.label}`,
+      label: d.label,
+      icon: d.icon,
+      href: '',
+      expanded: open,
+      active: false,
       isParent: true,
       isChild: false
     })
@@ -37,6 +70,10 @@ export function buildDomainNavItems(tPrefix: string, expandedDomain: string, loc
         domain: d.id,
         kind: k,
         label: govKindLabel(locale, k),
+        icon: '',
+        href: place.governanceHref,
+        expanded: false,
+        active: place.onGovernance && place.domain === d.id && place.kind === k,
         isParent: false,
         isChild: true
       })

@@ -23,49 +23,60 @@ export function buildScopedRail(a: IRailScopeArgs) {
       id: 'proj-map',
       label: tConsole(locale, 'nav.projectMap'),
       href: pPrefix,
-      active: currentPath === pPrefix
+      active: currentPath === pPrefix,
+      icon: 'map',
+      count: ''
     },
     {
       id: 'proj-mat',
       label: tConsole(locale, 'nav.projMaterials'),
       href: `${pPrefix}/materials`,
-      active: currentPath === `${pPrefix}/materials`
+      active: currentPath === `${pPrefix}/materials`,
+      icon: 'palette',
+      count: ''
     },
     {
       id: 'proj-data',
       label: tConsole(locale, 'nav.data'),
       href: `${pPrefix}/data`,
-      active: currentPath === `${pPrefix}/data`
+      active: currentPath === `${pPrefix}/data`,
+      icon: 'database',
+      count: ''
     },
     {
       id: 'proj-assets',
       label: tConsole(locale, 'nav.assets'),
       href: `${pPrefix}/assets`,
-      active: currentPath === `${pPrefix}/assets`
+      active: currentPath === `${pPrefix}/assets`,
+      icon: 'box',
+      count: ''
     }
   ]
   const secondaryNavItems: readonly IScopedNavItem[] = [
     {
       id: 'proj-builds',
-      label: `${tConsole(locale, 'nav.builds')} (${a.buildCount})`,
+      label: tConsole(locale, 'nav.builds'),
       href: `${pPrefix}/builds`,
-      active: currentPath === `${pPrefix}/builds`
+      active: currentPath === `${pPrefix}/builds`,
+      icon: 'rocket',
+      count: String(a.buildCount)
     },
     {
       id: 'proj-history',
       label: tConsole(locale, 'nav.history'),
       href: `${pPrefix}/history`,
-      active: currentPath === `${pPrefix}/history`
+      active: currentPath === `${pPrefix}/history`,
+      icon: 'history',
+      count: ''
     }
   ]
   return {
     scopeLevel: 'project' as const,
-    scopeLevelLabel: tConsole(locale, 'nav.scopeProject'),
-    upLinkLabel: `← ${a.wsTitle || a.workspace}`,
+    upLinkLabel: a.wsTitle || a.workspace,
     upLinkHref: wPrefix,
     hasUpLink: true,
     scopeCardTitle: a.projTitle || a.project,
-    scopeCardMeta: a.wsTitle || '',
+    scopeCardMeta: tConsole(locale, 'nav.scopeProject'),
     primaryNavItems,
     secondarySectionTitle: tConsole(locale, 'nav.delivery'),
     secondaryNavItems,

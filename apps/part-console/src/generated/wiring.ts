@@ -78,8 +78,8 @@ import { computeToolchainChoices as compute_toolchain_choices } from '../../meta
 import { computeSessionSummary as compute_session_summary } from '../../metadata/derives/session-summary.ts'
 import { computeWizardConfigView as compute_wizard_config_view } from '../../metadata/derives/wizard-config-view.ts'
 import { runAuthSignup as effect_auth_signup } from '../../metadata/effects/auth-signup.ts'
-import { runOpenDialog as effect_open_dialog } from '../../metadata/effects/open-dialog.ts'
 import { runNavigateDemo as effect_navigate_demo } from '../../metadata/effects/navigate-demo.ts'
+import { runOpenDialog as effect_open_dialog } from '../../metadata/effects/open-dialog.ts'
 import { runNavigate as effect_navigate } from '../../metadata/effects/navigate.ts'
 import { runOpenEditor as effect_open_editor } from '../../metadata/effects/open-editor.ts'
 import { runProjectOpenManage as effect_project_open_manage } from '../../metadata/effects/project-open-manage.ts'
@@ -1388,6 +1388,15 @@ export const run_auth_signup = (detail?: unknown, signal?: AbortSignal) => {
     signal
   })
 }
+export const run_navigate_demo = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_navigate_demo({
+    detail: detail as never,
+    stores: { catalog: store_catalog },
+    resources: {} as never,
+    raise: raiseAppError,
+    signal
+  })
+}
 export const run_open_dialog = (
   detail: unknown,
   scoped: { readonly forms: Store<IState_forms> },
@@ -1401,15 +1410,6 @@ export const run_open_dialog = (
       ui: store_ui,
       forms: scoped['forms']
     },
-    resources: {} as never,
-    raise: raiseAppError,
-    signal
-  })
-}
-export const run_navigate_demo = (detail?: unknown, signal?: AbortSignal) => {
-  return effect_navigate_demo({
-    detail: detail as never,
-    stores: { catalog: store_catalog },
     resources: {} as never,
     raise: raiseAppError,
     signal

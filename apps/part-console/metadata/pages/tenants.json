@@ -26,100 +26,51 @@
           {
             "id": "tenant-hero",
             "part": "shadcn:stack",
-            "className": "console-tenant-hero",
+            "className": "ts-page-head",
             "props": {
-              "gap": "3",
-              "direction": "column"
-            },
-            "aria": {
-              "role": "region",
-              "label": {
-                "$t": "console:nav.workspaces"
-              }
+              "direction": "row",
+              "align": "end",
+              "gap": "6"
             },
             "children": [
               {
-                "id": "tenant-eyebrow",
-                "part": "shadcn:text",
-                "className": "text-xs font-medium uppercase tracking-wider text-[var(--text-3)]",
-                "bind": {
-                  "text": {
-                    "derive": "shell-view",
-                    "select": "tenantMeta"
-                  }
-                }
-              },
-              {
-                "id": "tenant-title",
-                "part": "shadcn:text",
+                "id": "tenant-head-text",
+                "part": "shadcn:stack",
                 "props": {
-                  "variant": "title",
-                  "size": "3xl"
+                  "gap": "1"
                 },
-                "className": "leading-tight",
-                "bind": {
-                  "text": {
-                    "derive": "shell-view",
-                    "select": "tenantName"
+                "children": [
+                  {
+                    "id": "tenant-title",
+                    "part": "shadcn:heading",
+                    "props": {
+                      "level": "1",
+                      "text": {
+                        "$t": "console:nav.overview"
+                      }
+                    }
+                  },
+                  {
+                    "id": "tenant-subtitle",
+                    "part": "shadcn:text",
+                    "className": "ts-page-sub",
+                    "props": {
+                      "text": {
+                        "$t": "console:tenant.homeSubtitle"
+                      }
+                    }
                   }
-                }
-              },
-              {
-                "id": "tenant-subtitle",
-                "part": "shadcn:text",
-                "className": "text-sm text-[var(--text-2)]",
-                "props": {
-                  "text": {
-                    "$t": "console:tenant.homeSubtitle"
-                  }
-                }
+                ]
               },
               {
                 "id": "tenant-hero-actions",
                 "part": "shadcn:stack",
-                "className": "console-hero-actions",
+                "className": "ts-actions",
                 "props": {
                   "direction": "row",
-                  "align": "center",
                   "gap": "2"
                 },
                 "children": [
-                  {
-                    "id": "tenant-create-ws-btn",
-                    "part": "console-action-btn",
-                    "when": {
-                      "derive": "home-view",
-                      "select": "canWrite"
-                    },
-                    "props": {
-                      "label": {
-                        "$t": "console:workspace.createBtn"
-                      },
-                      "tabIndex": 0,
-                      "ariaLabel": {
-                        "$t": "console:workspace.createBtn"
-                      },
-                      "testId": "tenant-home-primary-btn"
-                    },
-                    "on": {
-                      "press": {
-                        "steps": [
-                          {
-                            "effect": "open-dialog",
-                            "args": {
-                              "dialog": "createWsOpen"
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "bind": {
-                      "variant": {
-                        "derive": "home-view",
-                        "select": "createWorkspaceVariant"
-                      }
-                    }
-                  },
                   {
                     "id": "tenant-ws-demo-cta",
                     "part": "console-action-btn",
@@ -151,14 +102,6 @@
                 ]
               }
             ]
-          },
-          {
-            "id": "tenant-hero-divider",
-            "part": "shadcn:separator",
-            "className": "console-hairline",
-            "props": {
-              "orientation": "horizontal"
-            }
           },
           {
             "id": "tenant-metrics-section",
@@ -236,14 +179,62 @@
             },
             "children": [
               {
-                "id": "tenant-workspaces-heading",
-                "part": "shadcn:text",
-                "className": "console-section-title",
+                "id": "tenant-workspaces-head",
+                "part": "shadcn:stack",
+                "className": "console-section-head flex items-center justify-between gap-3",
                 "props": {
-                  "text": {
-                    "$t": "console:nav.workspaces"
+                  "direction": "row",
+                  "align": "center"
+                },
+                "children": [
+                  {
+                    "id": "tenant-workspaces-heading",
+                    "part": "shadcn:text",
+                    "className": "console-section-title",
+                    "props": {
+                      "text": {
+                        "$t": "console:nav.workspaces"
+                      }
+                    }
+                  },
+                  {
+                    "id": "tenant-create-ws-btn",
+                    "part": "console-action-btn",
+                    "when": {
+                      "derive": "home-view",
+                      "select": "canWrite"
+                    },
+                    "props": {
+                      "label": {
+                        "$t": "console:workspace.createBtn"
+                      },
+                      "tabIndex": 0,
+                      "ariaLabel": {
+                        "$t": "console:workspace.createBtn"
+                      },
+                      "testId": "tenant-home-primary-btn",
+                      "size": "sm"
+                    },
+                    "on": {
+                      "press": {
+                        "steps": [
+                          {
+                            "effect": "open-dialog",
+                            "args": {
+                              "dialog": "createWsOpen"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "bind": {
+                      "variant": {
+                        "derive": "home-view",
+                        "select": "createWorkspaceVariant"
+                      }
+                    }
                   }
-                }
+                ]
               },
               {
                 "id": "tenant-ws-list",

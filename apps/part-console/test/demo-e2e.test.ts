@@ -177,22 +177,19 @@ describe('Demo space end-to-end journey for pre-existing users', () => {
     await page.waitForTimeout(250)
     expect(loginCount).toBe(1)
 
-    /** 2. New user's empty space shows "探索 Demo 示例项目" AND Tenant Menu lists Demo (read-only). */
+    /** 2. New user's empty space shows "探索 Demo 示例项目" AND the user menu lists Demo (read-only). */
     await page.locator('[data-testid="console-tenant-home"]').waitFor({ state: 'visible' })
     await page.locator('[data-testid="explore-demo-btn"]').waitFor({ state: 'visible' })
 
-    await page.locator('.ts-tenant-switch').click()
-    await page.locator('[data-testid="workspace-switcher-menu"]').waitFor({ state: 'visible' })
-    const menuText = await page.locator('[data-testid="workspace-switcher-menu"]').innerText()
+    await page.locator('[data-testid="user-menu-trigger"]').click()
+    await page.locator('[data-testid="user-menu-orgs"]').waitFor({ state: 'visible' })
+    const menuText = await page.locator('[data-testid="user-menu-orgs"]').innerText()
     expect(menuText).toContain('Demo')
     expect(menuText).toContain('只读')
     await capture(page, 'report-26-demo-tenant-menu-dark.png')
 
     /** 3. Click Demo -> Acme Commerce -> product-admin. */
-    await page
-      .locator('[data-testid="workspace-switcher-menu"]')
-      .getByRole('button', { name: /Demo/ })
-      .click()
+    await page.locator('[data-testid="user-menu-orgs"]').getByRole('link', { name: /Demo/ }).click()
     await page.waitForTimeout(400)
     await expect
       .poll(() => page.locator('[data-console-region="main"]').innerText(), { timeout: 10_000 })
@@ -275,7 +272,7 @@ describe('Demo space end-to-end journey for pre-existing users', () => {
     /** 6. Verify Builds view has >= 1 successful build (via v2 scoped project rail). */
     await page
       .locator('[data-console-region="rail"]')
-      .getByRole('button', { name: /构建|Builds/ })
+      .getByRole('link', { name: /构建|Builds/ })
       .click()
     await page.locator('[data-testid="console-builds-view"]').waitFor({ state: 'visible' })
     await expect

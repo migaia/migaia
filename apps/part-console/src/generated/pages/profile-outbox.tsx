@@ -66,13 +66,15 @@ import { ShadcnStack as Part_shadcn_stack } from '@migaia/part-plugin-shadcn/par
 import { ShadcnIcon as Part_shadcn_icon } from '@migaia/part-plugin-shadcn/parts/icon'
 import { ShadcnButton as Part_shadcn_button } from '@migaia/part-plugin-shadcn/parts/button'
 import { reportAppError } from '@migaia/part-runtime/shell'
+import { ShadcnNavItem as Part_shadcn_nav_item } from '@migaia/part-plugin-shadcn/parts/nav-item'
 import { ConsoleActionBtn as Part_console_action_btn } from '../../../metadata/parts/console-action-btn.tsx'
-import { ShadcnSeparator as Part_shadcn_separator } from '@migaia/part-plugin-shadcn/parts/separator'
+import { ShadcnNavToggle as Part_shadcn_nav_toggle } from '@migaia/part-plugin-shadcn/parts/nav-toggle'
 import { ShadcnBreadcrumbSeparator as Part_shadcn_breadcrumb_separator } from '@migaia/part-plugin-shadcn/parts/breadcrumb-separator'
 import { ShadcnBreadcrumbLink as Part_shadcn_breadcrumb_link } from '@migaia/part-plugin-shadcn/parts/breadcrumb-link'
 import { ShadcnBreadcrumbPage as Part_shadcn_breadcrumb_page } from '@migaia/part-plugin-shadcn/parts/breadcrumb-page'
 import { ShadcnBreadcrumb as Part_shadcn_breadcrumb } from '@migaia/part-plugin-shadcn/parts/breadcrumb'
 import { ShadcnKbd as Part_shadcn_kbd } from '@migaia/part-plugin-shadcn/parts/kbd'
+import { ShadcnSeparator as Part_shadcn_separator } from '@migaia/part-plugin-shadcn/parts/separator'
 import { ShadcnSegment as Part_shadcn_segment } from '@migaia/part-plugin-shadcn/parts/segment'
 import { ShadcnSegmented as Part_shadcn_segmented } from '@migaia/part-plugin-shadcn/parts/segmented'
 import { ShadcnHeading as Part_shadcn_heading } from '@migaia/part-plugin-shadcn/parts/heading'
@@ -316,7 +318,7 @@ const Node_profile_shell__shell_workspace_empty = memo(
   }
 )
 
-/** Node "profile-shell__shell-tenant-item" · part console-action-btn · pages/profile-outbox.json */
+/** Node "profile-shell__shell-tenant-item" · part shadcn:nav-item · pages/profile-outbox.json */
 const Node_profile_shell__shell_tenant_item = memo(
   function Node_profile_shell__shell_tenant_item(nodeProps: {
     readonly item: any
@@ -333,6 +335,8 @@ const Node_profile_shell__shell_tenant_item = memo(
     void item
     void itemIndex
     const bind_label = (item as any)?.['name']
+    const bind_href = (item as any)?.['href']
+    const bind_current = (item as any)?.['active']
     const genRef_press = useRef(0)
     const onPress = useCallback(
       async (detail?: unknown) => {
@@ -350,11 +354,11 @@ const Node_profile_shell__shell_tenant_item = memo(
       [item, itemIndex]
     )
     return (
-      <Part_console_action_btn
-        variant={'ghost'}
-        tabIndex={0}
+      <Part_shadcn_nav_item
+        icon={'projects'}
         label={bind_label}
-        className={'console-menu-item px-2.5 justify-start w-full'}
+        href={bind_href}
+        current={bind_current}
         onPress={onPress}
       />
     )
@@ -366,7 +370,7 @@ const Node_profile_shell__shell_tenant_list = memo(
   function Node_profile_shell__shell_tenant_list() {
     const tplRows = (useDerive_shell_nav_view() as any)?.['workspaceMenuItems']
     return (
-      <Part_shadcn_stack gap={'0'}>
+      <Part_shadcn_stack gap={'0'} className={'ts-nav'}>
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
           <Node_profile_shell__shell_tenant_item
             key={String((item as any)?.['id'] ?? itemIndex)}
@@ -424,90 +428,6 @@ const Node_profile_shell__shell_workspace_create_btn = memo(
   }
 )
 
-/** Node "profile-shell__shell-tenant-sep" · part shadcn:separator · pages/profile-outbox.json */
-const Node_profile_shell__shell_tenant_sep = memo(function Node_profile_shell__shell_tenant_sep() {
-  return <Part_shadcn_separator orientation={'horizontal'} className={'console-menu-sep my-1'} />
-})
-
-/** Node "profile-shell__shell-tenant-nav-sec" · part shadcn:text · pages/profile-outbox.json */
-const Node_profile_shell__shell_tenant_nav_sec = memo(
-  function Node_profile_shell__shell_tenant_nav_sec() {
-    const t = useT(i18n)
-    return (
-      <Part_shadcn_text
-        text={t('console:nav.tenantSettings')}
-        className={'console-menu-sec px-2.5 pt-2 pb-1 text-xs font-medium text-[var(--text-3)]'}
-      />
-    )
-  }
-)
-
-/**
- * Node "profile-shell__shell-tenant-page-item" · part console-action-btn ·
- * pages/profile-outbox.json
- */
-const Node_profile_shell__shell_tenant_page_item = memo(
-  function Node_profile_shell__shell_tenant_page_item(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_label = (item as any)?.['label']
-    const genRef_press = useRef(0)
-    const onPress = useCallback(
-      async (detail?: unknown) => {
-        const __gen = ++genRef_press.current
-        try {
-          await run_navigate({ path: (item as any)?.['href'] })
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-          await run_close_menus(detail)
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_console_action_btn
-        variant={'ghost'}
-        tabIndex={0}
-        label={bind_label}
-        className={'console-menu-item px-2.5 justify-start w-full'}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
-/** Node "profile-shell__shell-tenant-pages-list" · part shadcn:stack · pages/profile-outbox.json */
-const Node_profile_shell__shell_tenant_pages_list = memo(
-  function Node_profile_shell__shell_tenant_pages_list() {
-    const tplRows = (useDerive_shell_nav_view() as any)?.['tenantPages']
-    return (
-      <Part_shadcn_stack gap={'0'}>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_profile_shell__shell_tenant_page_item
-            key={String((item as any)?.['id'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
-      </Part_shadcn_stack>
-    )
-  }
-)
-
 /** Node "profile-shell__shell-tenant-menu-card" · part shadcn:stack · pages/profile-outbox.json */
 const Node_profile_shell__shell_tenant_menu_card = memo(
   function Node_profile_shell__shell_tenant_menu_card() {
@@ -517,94 +437,6 @@ const Node_profile_shell__shell_tenant_menu_card = memo(
         <Node_profile_shell__shell_workspace_empty />
         <Node_profile_shell__shell_tenant_list />
         <Node_profile_shell__shell_workspace_create_btn />
-        <Node_profile_shell__shell_tenant_sep />
-        <Node_profile_shell__shell_tenant_nav_sec />
-        <Node_profile_shell__shell_tenant_pages_list />
-      </Part_shadcn_stack>
-    )
-  }
-)
-
-/** Node "profile-shell__shell-tenant-orgs-sep" · part shadcn:separator · pages/profile-outbox.json */
-const Node_profile_shell__shell_tenant_orgs_sep = memo(
-  function Node_profile_shell__shell_tenant_orgs_sep() {
-    return <Part_shadcn_separator orientation={'horizontal'} className={'console-menu-sep my-1'} />
-  }
-)
-
-/** Node "profile-shell__shell-tenant-orgs-sec" · part shadcn:text · pages/profile-outbox.json */
-const Node_profile_shell__shell_tenant_orgs_sec = memo(
-  function Node_profile_shell__shell_tenant_orgs_sec() {
-    const t = useT(i18n)
-    return (
-      <Part_shadcn_text
-        text={t('console:tenant.switchAction')}
-        className={'console-menu-sec px-2.5 pt-2 pb-1 text-xs font-medium text-[var(--text-3)]'}
-      />
-    )
-  }
-)
-
-/** Node "profile-shell__shell-tenant-menu-row" · part console-action-btn · pages/profile-outbox.json */
-const Node_profile_shell__shell_tenant_menu_row = memo(
-  function Node_profile_shell__shell_tenant_menu_row(nodeProps: {
-    readonly item: any
-    readonly itemIndex: number
-  }) {
-    const mountedRef = useRef(true)
-    useEffect(() => {
-      mountedRef.current = true
-      return () => {
-        mountedRef.current = false
-      }
-    }, [])
-    const { item, itemIndex } = nodeProps
-    void item
-    void itemIndex
-    const bind_label = (item as any)?.['menuLabel']
-    const bind_ariaLabel = (item as any)?.['name']
-    const genRef_press = useRef(0)
-    const onPress = useCallback(
-      async (detail?: unknown) => {
-        const __gen = ++genRef_press.current
-        try {
-          await run_navigate({ path: (item as any)?.['href'] })
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-          await run_close_menus(detail)
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-        } catch (__unhandled) {
-          if (!mountedRef.current || genRef_press.current !== __gen) return
-          reportAppError(__unhandled, i18n)
-        }
-      },
-      [item, itemIndex]
-    )
-    return (
-      <Part_console_action_btn
-        variant={'ghost'}
-        size={'sm'}
-        label={bind_label}
-        ariaLabel={bind_ariaLabel}
-        className={'console-menu-item px-2.5 justify-start w-full'}
-        onPress={onPress}
-      />
-    )
-  }
-)
-
-/** Node "profile-shell__shell-tenant-menu-list" · part shadcn:stack · pages/profile-outbox.json */
-const Node_profile_shell__shell_tenant_menu_list = memo(
-  function Node_profile_shell__shell_tenant_menu_list() {
-    const tplRows = (useDerive_shell_nav_view() as any)?.['tenantMenuItems']
-    return (
-      <Part_shadcn_stack gap={'1'}>
-        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
-          <Node_profile_shell__shell_tenant_menu_row
-            key={String((item as any)?.['id'] ?? itemIndex)}
-            item={item}
-            itemIndex={itemIndex}
-          />
-        ))}
       </Part_shadcn_stack>
     )
   }
@@ -651,9 +483,6 @@ const Node_profile_shell__shell_tenant_menu_wrap = memo(
           }
         >
           <Node_profile_shell__shell_tenant_menu_card />
-          <Node_profile_shell__shell_tenant_orgs_sep />
-          <Node_profile_shell__shell_tenant_orgs_sec />
-          <Node_profile_shell__shell_tenant_menu_list />
         </Part_shadcn_stack>
       </div>
     )
@@ -684,7 +513,7 @@ const Node_profile_shell__shell_rail_tree = memo(function Node_profile_shell__sh
     <Part_shadcn_stack
       gap={'0'}
       attrs={attrs}
-      className={'ts-rail ts-rail-compact !overflow-visible'}
+      className={'ts-rail ts-rail-compact !overflow-visible z-10'}
     >
       <Node_profile_shell__shell_rail_tree_brand />
       <Node_profile_shell__shell_rail_tree_tenant />
@@ -692,7 +521,7 @@ const Node_profile_shell__shell_rail_tree = memo(function Node_profile_shell__sh
   )
 })
 
-/** Node "profile-shell__shell-rail-up-btn" · part console-action-btn · pages/profile-outbox.json */
+/** Node "profile-shell__shell-rail-up-btn" · part shadcn:nav-item · pages/profile-outbox.json */
 const Node_profile_shell__shell_rail_up_btn = memo(
   function Node_profile_shell__shell_rail_up_btn() {
     const mountedRef = useRef(true)
@@ -704,7 +533,7 @@ const Node_profile_shell__shell_rail_up_btn = memo(
     }, [])
     const cond_0 = (useDerive_shell_nav_view() as any)?.['hasUpLink']
     const bind_label = (useDerive_shell_nav_view() as any)?.['upLinkLabel']
-    const bind_ariaLabel = (useDerive_shell_nav_view() as any)?.['upLinkLabel']
+    const bind_href = (useDerive_shell_nav_view() as any)?.['upLinkHref']
     const genRef_press = useRef(0)
     const stepVal_0 = (useDerive_shell_nav_view() as any)?.['upLinkHref']
     const onPress = useCallback(
@@ -722,36 +551,20 @@ const Node_profile_shell__shell_rail_up_btn = memo(
     )
     if (!cond_0) return null
     return (
-      <Part_console_action_btn
-        variant={'ghost'}
-        size={'sm'}
+      <Part_shadcn_nav_item
+        icon={'back'}
         testId={'rail-up-link'}
         label={bind_label}
-        ariaLabel={bind_ariaLabel}
-        className={'v2-rail-up px-3 justify-start'}
+        href={bind_href}
+        className={'ts-nav-back'}
         onPress={onPress}
       />
     )
   }
 )
 
-/** Node "profile-shell__shell-scope-level-badge" · part shadcn:text · pages/profile-outbox.json */
-const Node_profile_shell__shell_scope_level_badge = memo(
-  function Node_profile_shell__shell_scope_level_badge() {
-    const cond_0 = (useDerive_shell_nav_view() as any)?.['scopeLevelLabel']
-    const bind_text = (useDerive_shell_nav_view() as any)?.['scopeLevelLabel']
-    if (!cond_0) return null
-    return (
-      <Part_shadcn_text
-        text={bind_text}
-        className={'v2-scope-lvl px-3 text-xs font-medium text-[var(--text-3)]'}
-      />
-    )
-  }
-)
-
 /**
- * Node "profile-shell__shell-scoped-primary-item" · part console-action-btn ·
+ * Node "profile-shell__shell-scoped-primary-item" · part shadcn:nav-item ·
  * pages/profile-outbox.json
  */
 const Node_profile_shell__shell_scoped_primary_item = memo(
@@ -770,7 +583,10 @@ const Node_profile_shell__shell_scoped_primary_item = memo(
     void item
     void itemIndex
     const bind_label = (item as any)?.['label']
-    const bind_ariaLabel = (item as any)?.['label']
+    const bind_href = (item as any)?.['href']
+    const bind_icon = (item as any)?.['icon']
+    const bind_current = (item as any)?.['active']
+    const bind_count = (item as any)?.['count']
     const genRef_press = useRef(0)
     const onPress = useCallback(
       async (_detail?: unknown) => {
@@ -786,12 +602,12 @@ const Node_profile_shell__shell_scoped_primary_item = memo(
       [item, itemIndex]
     )
     return (
-      <Part_console_action_btn
-        variant={'ghost'}
-        size={'sm'}
+      <Part_shadcn_nav_item
         label={bind_label}
-        ariaLabel={bind_ariaLabel}
-        className={'v2-rail-nav-btn px-3 justify-start'}
+        href={bind_href}
+        icon={bind_icon}
+        current={bind_current}
+        count={bind_count}
         onPress={onPress}
       />
     )
@@ -807,10 +623,11 @@ const Node_profile_shell__shell_scoped_primary_nav = memo(
     const tplRows = (useDerive_shell_nav_view() as any)?.['primaryNavItems']
     return (
       <Part_shadcn_stack
-        gap={'1'}
+        gap={'0'}
         direction={'column'}
         align={'stretch'}
         attrs={ATTRS_profile_shell__shell_scoped_primary_nav}
+        className={'ts-nav'}
       >
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
           <Node_profile_shell__shell_scoped_primary_item
@@ -828,17 +645,12 @@ const Node_profile_shell__shell_scoped_primary_nav = memo(
 const Node_profile_shell__shell_scoped_secondary_title = memo(
   function Node_profile_shell__shell_scoped_secondary_title() {
     const bind_text = (useDerive_shell_nav_view() as any)?.['secondarySectionTitle']
-    return (
-      <Part_shadcn_text
-        text={bind_text}
-        className={'v2-rail-sec px-3 text-xs font-medium text-[var(--text-3)]'}
-      />
-    )
+    return <Part_shadcn_text text={bind_text} className={'ts-nav-sec'} />
   }
 )
 
 /**
- * Node "profile-shell__shell-scoped-secondary-item" · part console-action-btn ·
+ * Node "profile-shell__shell-scoped-secondary-item" · part shadcn:nav-item ·
  * pages/profile-outbox.json
  */
 const Node_profile_shell__shell_scoped_secondary_item = memo(
@@ -857,7 +669,10 @@ const Node_profile_shell__shell_scoped_secondary_item = memo(
     void item
     void itemIndex
     const bind_label = (item as any)?.['label']
-    const bind_ariaLabel = (item as any)?.['label']
+    const bind_href = (item as any)?.['href']
+    const bind_icon = (item as any)?.['icon']
+    const bind_current = (item as any)?.['active']
+    const bind_count = (item as any)?.['count']
     const genRef_press = useRef(0)
     const onPress = useCallback(
       async (_detail?: unknown) => {
@@ -873,12 +688,12 @@ const Node_profile_shell__shell_scoped_secondary_item = memo(
       [item, itemIndex]
     )
     return (
-      <Part_console_action_btn
-        variant={'ghost'}
-        size={'sm'}
+      <Part_shadcn_nav_item
         label={bind_label}
-        ariaLabel={bind_ariaLabel}
-        className={'v2-rail-nav-btn px-3 justify-start'}
+        href={bind_href}
+        icon={bind_icon}
+        current={bind_current}
+        count={bind_count}
         onPress={onPress}
       />
     )
@@ -890,7 +705,7 @@ const Node_profile_shell__shell_scoped_secondary_list = memo(
   function Node_profile_shell__shell_scoped_secondary_list() {
     const tplRows = (useDerive_shell_nav_view() as any)?.['secondaryNavItems']
     return (
-      <Part_shadcn_stack gap={'1'} direction={'column'} align={'stretch'}>
+      <Part_shadcn_stack gap={'0'} direction={'column'} align={'stretch'} className={'ts-nav'}>
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
           <Node_profile_shell__shell_scoped_secondary_item
             key={String((item as any)?.['id'] ?? itemIndex)}
@@ -921,16 +736,11 @@ const Node_profile_shell__shell_scoped_secondary_wrap = memo(
 const Node_profile_shell__shell_domain_nav_title = memo(
   function Node_profile_shell__shell_domain_nav_title() {
     const bind_text = (useDerive_shell_nav_view() as any)?.['secondarySectionTitle']
-    return (
-      <Part_shadcn_text
-        text={bind_text}
-        className={'rail-domain-sec px-3 text-xs font-medium text-[var(--text-3)]'}
-      />
-    )
+    return <Part_shadcn_text text={bind_text} className={'ts-nav-sec'} />
   }
 )
 
-/** Node "profile-shell__shell-domain-nav-item" · part console-action-btn · pages/profile-outbox.json */
+/** Node "profile-shell__shell-domain-nav-item" · part shadcn:nav-toggle · pages/profile-outbox.json */
 const Node_profile_shell__shell_domain_nav_item = memo(
   function Node_profile_shell__shell_domain_nav_item(nodeProps: {
     readonly item: any
@@ -947,7 +757,8 @@ const Node_profile_shell__shell_domain_nav_item = memo(
     void item
     void itemIndex
     const bind_label = (item as any)?.['label']
-    const bind_ariaLabel = (item as any)?.['label']
+    const bind_icon = (item as any)?.['icon']
+    const bind_expanded = (item as any)?.['expanded']
     const genRef_press = useRef(0)
     const onPress = useCallback(
       async (_detail?: unknown) => {
@@ -964,19 +775,17 @@ const Node_profile_shell__shell_domain_nav_item = memo(
     )
     if (!(item as any)?.['isParent']) return null
     return (
-      <Part_console_action_btn
-        variant={'ghost'}
-        tabIndex={0}
+      <Part_shadcn_nav_toggle
         label={bind_label}
-        ariaLabel={bind_ariaLabel}
-        className={'rail-domain-item px-3 justify-start'}
+        icon={bind_icon}
+        expanded={bind_expanded}
         onPress={onPress}
       />
     )
   }
 )
 
-/** Node "profile-shell__shell-domain-subitem" · part console-action-btn · pages/profile-outbox.json */
+/** Node "profile-shell__shell-domain-subitem" · part shadcn:nav-item · pages/profile-outbox.json */
 const Node_profile_shell__shell_domain_subitem = memo(
   function Node_profile_shell__shell_domain_subitem(nodeProps: {
     readonly item: any
@@ -993,7 +802,8 @@ const Node_profile_shell__shell_domain_subitem = memo(
     void item
     void itemIndex
     const bind_label = (item as any)?.['label']
-    const bind_ariaLabel = (item as any)?.['label']
+    const bind_href = (item as any)?.['href']
+    const bind_current = (item as any)?.['active']
     const genRef_press = useRef(0)
     const onPress = useCallback(
       async (_detail?: unknown) => {
@@ -1013,12 +823,11 @@ const Node_profile_shell__shell_domain_subitem = memo(
     )
     if (!(item as any)?.['isChild']) return null
     return (
-      <Part_console_action_btn
-        variant={'ghost'}
-        tabIndex={0}
+      <Part_shadcn_nav_item
+        depth={1}
         label={bind_label}
-        ariaLabel={bind_ariaLabel}
-        className={'rail-domain-subitem pl-6 pr-3 justify-start'}
+        href={bind_href}
+        current={bind_current}
         onPress={onPress}
       />
     )
@@ -1030,7 +839,7 @@ const Node_profile_shell__shell_domain_nav_list = memo(
   function Node_profile_shell__shell_domain_nav_list() {
     const tplRows = (useDerive_shell_nav_view() as any)?.['domainNavItems']
     return (
-      <Part_shadcn_stack gap={'0'}>
+      <Part_shadcn_stack gap={'0'} className={'ts-nav'}>
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
           <Fragment key={String((item as any)?.['id'] ?? itemIndex)}>
             <Node_profile_shell__shell_domain_nav_item item={item} itemIndex={itemIndex} />
@@ -1054,7 +863,7 @@ const Node_profile_shell__shell_domain_nav_wrap = memo(
     )
     if (!cond_0) return null
     return (
-      <Part_shadcn_stack gap={'0'} attrs={attrs} className={'rail-domain-wrap'}>
+      <Part_shadcn_stack gap={'0'} attrs={attrs} className={'ts-nav-domains'}>
         <Node_profile_shell__shell_domain_nav_title />
         <Node_profile_shell__shell_domain_nav_list />
       </Part_shadcn_stack>
@@ -1066,19 +875,11 @@ const Node_profile_shell__shell_domain_nav_wrap = memo(
 const Node_profile_shell__shell_scoped_footer_title = memo(
   function Node_profile_shell__shell_scoped_footer_title() {
     const bind_text = (useDerive_shell_nav_view() as any)?.['footerSectionTitle']
-    return (
-      <Part_shadcn_text
-        text={bind_text}
-        className={'rail-domain-sec px-3 text-xs font-medium text-[var(--text-3)]'}
-      />
-    )
+    return <Part_shadcn_text text={bind_text} className={'ts-nav-sec'} />
   }
 )
 
-/**
- * Node "profile-shell__shell-scoped-footer-item" · part console-action-btn ·
- * pages/profile-outbox.json
- */
+/** Node "profile-shell__shell-scoped-footer-item" · part shadcn:nav-item · pages/profile-outbox.json */
 const Node_profile_shell__shell_scoped_footer_item = memo(
   function Node_profile_shell__shell_scoped_footer_item(nodeProps: {
     readonly item: any
@@ -1095,7 +896,10 @@ const Node_profile_shell__shell_scoped_footer_item = memo(
     void item
     void itemIndex
     const bind_label = (item as any)?.['label']
-    const bind_ariaLabel = (item as any)?.['label']
+    const bind_href = (item as any)?.['href']
+    const bind_icon = (item as any)?.['icon']
+    const bind_current = (item as any)?.['active']
+    const bind_count = (item as any)?.['count']
     const genRef_press = useRef(0)
     const onPress = useCallback(
       async (_detail?: unknown) => {
@@ -1111,12 +915,12 @@ const Node_profile_shell__shell_scoped_footer_item = memo(
       [item, itemIndex]
     )
     return (
-      <Part_console_action_btn
-        variant={'ghost'}
-        size={'sm'}
+      <Part_shadcn_nav_item
         label={bind_label}
-        ariaLabel={bind_ariaLabel}
-        className={'v2-rail-nav-btn px-3 justify-start'}
+        href={bind_href}
+        icon={bind_icon}
+        current={bind_current}
+        count={bind_count}
         onPress={onPress}
       />
     )
@@ -1128,7 +932,7 @@ const Node_profile_shell__shell_scoped_footer_list = memo(
   function Node_profile_shell__shell_scoped_footer_list() {
     const tplRows = (useDerive_shell_nav_view() as any)?.['footerNavItems']
     return (
-      <Part_shadcn_stack gap={'1'} direction={'column'} align={'stretch'}>
+      <Part_shadcn_stack gap={'0'} direction={'column'} align={'stretch'} className={'ts-nav'}>
         {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
           <Node_profile_shell__shell_scoped_footer_item
             key={String((item as any)?.['id'] ?? itemIndex)}
@@ -1150,9 +954,29 @@ const Node_profile_shell__shell_scoped_footer_wrap = memo(
     const cond_0 = (useDerive_shell_nav_view() as any)?.['hasFooterNav']
     if (!cond_0) return null
     return (
-      <Part_shadcn_stack gap={'1'} attrs={ATTRS_profile_shell__shell_scoped_footer_wrap}>
+      <Part_shadcn_stack gap={'0'} attrs={ATTRS_profile_shell__shell_scoped_footer_wrap}>
         <Node_profile_shell__shell_scoped_footer_title />
         <Node_profile_shell__shell_scoped_footer_list />
+      </Part_shadcn_stack>
+    )
+  }
+)
+
+/** Node "profile-shell__shell-rail-scroll" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_shell__shell_rail_scroll = memo(
+  function Node_profile_shell__shell_rail_scroll() {
+    return (
+      <Part_shadcn_stack
+        gap={'0'}
+        direction={'column'}
+        align={'stretch'}
+        className={'ts-rail-scroll'}
+      >
+        <Node_profile_shell__shell_rail_up_btn />
+        <Node_profile_shell__shell_scoped_primary_nav />
+        <Node_profile_shell__shell_scoped_secondary_wrap />
+        <Node_profile_shell__shell_domain_nav_wrap />
+        <Node_profile_shell__shell_scoped_footer_wrap />
       </Part_shadcn_stack>
     )
   }
@@ -1182,12 +1006,7 @@ const Node_profile_shell__shell_rail_wrap = memo(function Node_profile_shell__sh
       }
     >
       <Node_profile_shell__shell_rail_tree />
-      <Node_profile_shell__shell_rail_up_btn />
-      <Node_profile_shell__shell_scope_level_badge />
-      <Node_profile_shell__shell_scoped_primary_nav />
-      <Node_profile_shell__shell_scoped_secondary_wrap />
-      <Node_profile_shell__shell_domain_nav_wrap />
-      <Node_profile_shell__shell_scoped_footer_wrap />
+      <Node_profile_shell__shell_rail_scroll />
     </Part_shadcn_stack>
   )
 })
@@ -1659,13 +1478,25 @@ const Node_profile_shell__shell_avatar_sep_2 = memo(
   }
 )
 
-/**
- * Node "profile-shell__shell-avatar-switch-tenant-btn" · part console-action-btn ·
- * pages/profile-outbox.json
- */
-const Node_profile_shell__shell_avatar_switch_tenant_btn = memo(
-  function Node_profile_shell__shell_avatar_switch_tenant_btn() {
+/** Node "profile-shell__shell-avatar-orgs-sec" · part shadcn:text · pages/profile-outbox.json */
+const Node_profile_shell__shell_avatar_orgs_sec = memo(
+  function Node_profile_shell__shell_avatar_orgs_sec() {
     const t = useT(i18n)
+    return (
+      <Part_shadcn_text
+        text={t('console:nav.orgsSection')}
+        className={'console-menu-sec px-2.5 pt-1 pb-1 text-xs font-medium text-[var(--text-3)]'}
+      />
+    )
+  }
+)
+
+/** Node "profile-shell__shell-avatar-org-row" · part shadcn:nav-item · pages/profile-outbox.json */
+const Node_profile_shell__shell_avatar_org_row = memo(
+  function Node_profile_shell__shell_avatar_org_row(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
     const mountedRef = useRef(true)
     useEffect(() => {
       mountedRef.current = true
@@ -1673,31 +1504,61 @@ const Node_profile_shell__shell_avatar_switch_tenant_btn = memo(
         mountedRef.current = false
       }
     }, [])
-    const cond_0 = (useDerive_shell_view() as any)?.['hasMultipleTenants']
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    const bind_label = (item as any)?.['menuLabel']
+    const bind_href = (item as any)?.['href']
+    const bind_current = (item as any)?.['active']
     const genRef_press = useRef(0)
-    const onPress = useCallback(async (detail?: unknown) => {
-      const __gen = ++genRef_press.current
-      try {
-        await run_navigate({ path: '/select-tenant' })
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        await run_close_menus(detail)
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-      } catch (__unhandled) {
-        if (!mountedRef.current || genRef_press.current !== __gen) return
-        reportAppError(__unhandled, i18n)
-      }
-    }, [])
-    if (!cond_0) return null
+    const onPress = useCallback(
+      async (detail?: unknown) => {
+        const __gen = ++genRef_press.current
+        try {
+          await run_navigate({ path: (item as any)?.['href'] })
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          await run_close_menus(detail)
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+        } catch (__unhandled) {
+          if (!mountedRef.current || genRef_press.current !== __gen) return
+          reportAppError(__unhandled, i18n)
+        }
+      },
+      [item, itemIndex]
+    )
     return (
-      <Part_console_action_btn
-        label={t('console:tenant.switchAction')}
-        ariaLabel={t('console:tenant.switchAction')}
-        variant={'ghost'}
-        tabIndex={0}
-        testId={'avatar-switch-tenant'}
-        className={'console-menu-item px-2.5 justify-start w-full'}
+      <Part_shadcn_nav_item
+        icon={'org'}
+        label={bind_label}
+        href={bind_href}
+        current={bind_current}
         onPress={onPress}
       />
+    )
+  }
+)
+
+const ATTRS_profile_shell__shell_avatar_orgs = { 'data-testid': 'user-menu-orgs' } as const
+/** Node "profile-shell__shell-avatar-orgs" · part shadcn:stack · pages/profile-outbox.json */
+const Node_profile_shell__shell_avatar_orgs = memo(
+  function Node_profile_shell__shell_avatar_orgs() {
+    const tplRows = (useDerive_shell_nav_view() as any)?.['tenantMenuItems']
+    return (
+      <Part_shadcn_stack
+        gap={'0'}
+        direction={'column'}
+        align={'stretch'}
+        attrs={ATTRS_profile_shell__shell_avatar_orgs}
+        className={'ts-nav'}
+      >
+        {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+          <Node_profile_shell__shell_avatar_org_row
+            key={String((item as any)?.['id'] ?? itemIndex)}
+            item={item}
+            itemIndex={itemIndex}
+          />
+        ))}
+      </Part_shadcn_stack>
     )
   }
 )
@@ -1742,6 +1603,13 @@ const Node_profile_shell__shell_avatar_create_tenant_btn = memo(
         onPress={onPress}
       />
     )
+  }
+)
+
+/** Node "profile-shell__shell-avatar-sep-3" · part shadcn:separator · pages/profile-outbox.json */
+const Node_profile_shell__shell_avatar_sep_3 = memo(
+  function Node_profile_shell__shell_avatar_sep_3() {
+    return <Part_shadcn_separator className={'mx-2 my-1'} />
   }
 )
 
@@ -1876,8 +1744,10 @@ const Node_profile_shell__shell_avatar_menu_card = memo(
         <Node_profile_shell__shell_avatar_theme_row />
         <Node_profile_shell__shell_avatar_locale_row />
         <Node_profile_shell__shell_avatar_sep_2 />
-        <Node_profile_shell__shell_avatar_switch_tenant_btn />
+        <Node_profile_shell__shell_avatar_orgs_sec />
+        <Node_profile_shell__shell_avatar_orgs />
         <Node_profile_shell__shell_avatar_create_tenant_btn />
+        <Node_profile_shell__shell_avatar_sep_3 />
         <Node_profile_shell__shell_avatar_profile_btn />
         <Node_profile_shell__shell_platform_admin_btn />
         <Node_profile_shell__shell_avatar_signout_btn />

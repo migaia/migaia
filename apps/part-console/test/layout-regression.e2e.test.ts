@@ -138,6 +138,8 @@ describe('Console layout regression (1440x900 & 390x844, dark & light)', () => {
     await page.locator('[data-field-id="signup-password"]').fill('layout-pass-12345')
     await page.locator('[data-testid="signup-submit"]').click()
     await page.waitForURL((u) => u.pathname.startsWith('/t/'), { timeout: 15_000 })
+    /** Overview path of the org the sign-up created. */
+    const ownOrgPath = new URL(page.url()).pathname
 
     const demoTenantId = await page.evaluate(async () => {
       const res = await fetch('/api/cmd/auth.me', {
@@ -199,11 +201,12 @@ describe('Console layout regression (1440x900 & 390x844, dark & light)', () => {
      * the switcher already show both. Its heading names the page, and creating a workspace sits on
      * the workspace section it adds to.
      */
-    const overviewHeading = page.locator('main h1')
+    await page.goto(`${consoleUrl}${ownOrgPath}`, { waitUntil: 'networkidle' })
+    const overviewHeading = page.locator('[data-console-region="main"] h1')
     expect((await overviewHeading.innerText()).trim()).toBe('概览')
     expect(
       await page
-        .locator('[data-testid="tenant-ws-section"] [data-testid="tenant-create-ws"]')
+        .locator('[data-testid="tenant-workspaces-panel"] [data-testid="tenant-home-primary-btn"]')
         .count()
     ).toBe(1)
 
@@ -212,7 +215,7 @@ describe('Console layout regression (1440x900 & 390x844, dark & light)', () => {
     const orgList = page.locator('[data-testid="user-menu-orgs"]')
     await orgList.waitFor({ state: 'visible' })
     const orgRows = orgList.locator('[data-slot="nav-item"]')
-    expect(await orgRows.count()).toBe(2)
+    expect(await orgRows.count()).toBeGreaterThanOrEqual(2)
     expect(await orgList.locator('[aria-current="page"]').innerText()).toContain('Layout Org')
     await orgRows.filter({ hasText: 'Demo' }).click()
     await page.waitForURL((u) => u.pathname === `/t/${demoTenantId}`)

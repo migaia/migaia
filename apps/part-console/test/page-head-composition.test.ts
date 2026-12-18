@@ -679,7 +679,7 @@ describe('console page heads, empty states and alerts', () => {
       [chevrons?.part, chevrons?.props]
     ]).toEqual([
       [
-        'ts-rail ts-rail-compact !overflow-visible',
+        'ts-rail ts-rail-compact !overflow-visible z-10',
         { role: 'complementary', label: { $t: 'console:nav.railAria' } },
         undefined
       ],

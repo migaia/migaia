@@ -39,12 +39,6 @@ export function computeShellView(stores: {
   const currentRole = matched?.role ?? 'member'
   const isReadOnlyDemo = matched?.name === 'Demo' || tenant === 'demo' || currentRole === 'member'
   const isOrgAdmin = !isReadOnlyDemo && (currentRole === 'owner' || currentRole === 'admin')
-  const tenantMeta =
-    currentRole === 'owner'
-      ? tConsole(locale, 'role.owner')
-      : currentRole === 'admin'
-        ? tConsole(locale, 'role.admin')
-        : tConsole(locale, 'role.memberReadOnly')
 
   const themeOptions: readonly ITianshuSegmentOption[] = [
     { id: 'light', label: tConsole(locale, 'user.themeLight') },
@@ -104,11 +98,9 @@ export function computeShellView(stores: {
 
   return {
     tenantName,
-    tenantMeta,
     isReadOnlyDemo,
     isOrgAdmin,
     canWrite: isOrgAdmin,
-    hasMultipleTenants: me.tenants.length > 1,
     hasSingleTenant: me.tenants.length <= 1,
     selectTenantRows,
     selectTenantEmpty: me.tenants.length > 0 && selectTenantRows.length === 0,

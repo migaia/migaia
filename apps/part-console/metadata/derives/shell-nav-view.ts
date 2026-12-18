@@ -4,10 +4,10 @@ import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
 import type { ITianshuTenantMenuItem } from '@migaia/part-plugin-shadcn'
 import { navigateTo } from '../helpers/nav.ts'
 import { buildScopedRail } from '../helpers/rail-scope.ts'
+import { scopePagePath } from '../helpers/scope-paths.ts'
 import { buildShellCrumbs } from '../helpers/shell-crumbs.ts'
 import { buildDomainNavItems } from '../helpers/shell-nav-helpers.ts'
 import { parseMe, resolveTenantLabel } from '../helpers/shell-parse.ts'
-import { buildTenantPages } from '../helpers/shell-tenant-nav.ts'
 import { tConsole } from '../messages/console.ts'
 
 /** Computes per-level scoped rail, breadcrumbs, tenant/workspace switchers, and `⌘K` palette rows. */
@@ -35,12 +35,6 @@ export function computeShellNavView(stores: {
   const tenantName = resolveTenantLabel(matched, tenant, userName, locale)
   const currentRole = matched?.role ?? 'member'
   const isReadOnlyDemo = matched?.name === 'Demo' || tenant === 'demo' || currentRole === 'member'
-  const roleLabel =
-    currentRole === 'owner'
-      ? tConsole(locale, 'role.owner')
-      : currentRole === 'admin'
-        ? tConsole(locale, 'role.admin')
-        : tConsole(locale, 'role.memberReadOnly')
 
   const rawWs = Array.isArray(c.workspaces)
     ? (c.workspaces as readonly Record<string, unknown>[])
@@ -104,14 +98,22 @@ export function computeShellNavView(stores: {
     projCount: projList.filter((p) => !p.workspace || p.workspace === workspace || workspace === '')
       .length,
     memberCount: Array.isArray(c.members) ? c.members.length : 0,
-    buildCount: Array.isArray(c.builds) ? c.builds.length : 0,
-    roleLabel
+    buildCount: Array.isArray(c.builds) ? c.builds.length : 0
   })
   const domainNavItems =
     scoped.scopeLevel === 'project'
       ? []
-      : buildDomainNavItems(tPrefix, String(u.expandedRailDomain ?? ''), locale)
-  const tenantPages = buildTenantPages(tPrefix, currentPath, isReadOnlyDemo, locale)
+      : buildDomainNavItems(
+          {
+            governanceHref: tenant === '' ? '' : scopePagePath(tenant, workspace, 'governance'),
+            onGovernance:
+              tenant !== '' && currentPath === scopePagePath(tenant, workspace, 'governance'),
+            domain: String(u.assetDomain ?? ''),
+            kind: String(u.assetKindFilter ?? '')
+          },
+          String(u.expandedRailDomain ?? ''),
+          locale
+        )
   const crumbs = buildShellCrumbs(
     tenant,
     tenantName,
@@ -139,8 +141,7 @@ export function computeShellNavView(stores: {
     workspaceMenuItems,
     hasNoWorkspaces: workspaceMenuItems.length === 0,
     tenantMenuItems,
-    domainNavItems,
-    tenantPages
+    domainNavItems
   }
 }
 

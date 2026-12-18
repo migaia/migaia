@@ -405,17 +405,17 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
 
     /** 6. Click-only navigation across org screens via v2 scoped left rail. */
     const rail = page.locator('[data-console-region="rail"]')
-    await rail.getByRole('button', { name: '审计日志' }).click()
+    await rail.getByRole('link', { name: '审计日志' }).click()
     await page.locator('[data-testid="console-audit-view"]').waitFor({ state: 'visible' })
     expect(new URL(page.url()).pathname.endsWith('/audit')).toBe(true)
 
-    await rail.getByRole('button', { name: /成员与令牌/ }).click()
+    await rail.getByRole('link', { name: /成员与令牌/ }).click()
     expect(new URL(page.url()).pathname.endsWith('/members')).toBe(true)
 
-    await rail.getByRole('button', { name: '预设', exact: true }).click()
+    await rail.getByRole('link', { name: '预设', exact: true }).click()
     expect(new URL(page.url()).pathname.endsWith('/presets')).toBe(true)
 
-    await rail.getByRole('button', { name: '组织设置' }).click()
+    await rail.getByRole('link', { name: '组织设置' }).click()
     await page.locator('[data-testid="console-tenant-settings-view"]').waitFor({ state: 'visible' })
     expect(new URL(page.url()).pathname.endsWith('/settings')).toBe(true)
 
@@ -429,7 +429,7 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
      * 8. Navigate via Org Overview -> Workspace `商城` -> Project `订单后台`: verify clean layout (zero
      *    leftover raw forms), rich map, mechanical gates & screenshots.
      */
-    await rail.getByRole('button', { name: '概览' }).click()
+    await rail.getByRole('link', { name: '概览' }).click()
     await page.locator('[data-console-region="main"]').getByText('商城').first().click()
     await page.waitForURL((url) => url.pathname === `${tenantPath}/w/shop`, { timeout: 10_000 })
     await page.locator('[data-console-region="main"]').getByText('订单后台').first().click()
@@ -474,24 +474,24 @@ describe('console product UX: styling, navigation, theme/i18n, project map, and 
     /** 9. Click-only navigation across project tabs (Materials, Builds, History, Data, Assets). */
     await page
       .locator('[data-console-region="rail"]')
-      .getByRole('button', { name: /项目物料/ })
+      .getByRole('link', { name: /项目物料/ })
       .click()
     await page.locator('[data-testid="console-materials-view"]').waitFor({ state: 'visible' })
     await maybeCapture(page, 'report-26-console-materials-dark-zh.png')
     await maybeCapture(page, 'report-26-delivery-flow.png')
 
-    await page.locator('[data-console-region="rail"]').getByRole('button', { name: /构建/ }).click()
+    await page.locator('[data-console-region="rail"]').getByRole('link', { name: /构建/ }).click()
     await page.locator('[data-testid="console-builds-view"]').waitFor({ state: 'visible' })
 
-    await page.locator('[data-console-region="rail"]').getByRole('button', { name: /历史/ }).click()
+    await page.locator('[data-console-region="rail"]').getByRole('link', { name: /历史/ }).click()
     await page.locator('[data-testid="console-history-view"]').waitFor({ state: 'visible' })
 
-    await page.locator('[data-console-region="rail"]').getByRole('button', { name: /数据/ }).click()
+    await page.locator('[data-console-region="rail"]').getByRole('link', { name: /数据/ }).click()
     await page.locator('[data-testid="console-data-view"]').waitFor({ state: 'visible' })
     await page.getByRole('button', { name: '模型' }).click()
     expect(new URL(page.url()).searchParams.get('tab')).toBe('models')
 
-    await page.locator('[data-console-region="rail"]').getByRole('button', { name: /素材/ }).click()
+    await page.locator('[data-console-region="rail"]').getByRole('link', { name: /素材/ }).click()
     await page.locator('[data-testid="console-assets-view"]').waitFor({ state: 'visible' })
 
     /** 10. Unknown route renders styled localized Not-Found page with working home button. */
