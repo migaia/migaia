@@ -53,12 +53,14 @@ describe('partom flows', () => {
     /** Command result. */
     const result = await run(['flows', '--project', project()])
     expect(result.code).toBe(0)
-    expect(result.out).toEqual({
-      ok: true,
-      flows: [
+    /** Flows in folder order, which the file system decides. */
+    const { ok, flows } = result.out as { ok: boolean; flows: readonly unknown[] }
+    expect(ok).toBe(true)
+    expect(new Set(flows)).toEqual(
+      new Set([
         { id: 'approve', enabled: false, missing: [{ step: 'review', feature: 'approval' }] },
         { id: 'ship', enabled: true, missing: [] }
-      ]
-    })
+      ])
+    )
   })
 })
