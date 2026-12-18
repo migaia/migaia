@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
+  buildGraph,
   checkProject,
   HostErrorCode,
   MAX_TREE_NODES,
@@ -125,5 +126,46 @@ describe('units of a page split into fragments', () => {
     expect(
       checkProject(scanned).some((finding) => finding.code === HostErrorCode.TREE_TOO_LARGE)
     ).toBe(false)
+  })
+
+  it('lets a fragment read the row and context all its uses stand in', async () => {
+    /** Page whose rows, inside context `prefs`, render the fragment `row`. */
+    const inside = {
+      id: 'list',
+      part: 'box',
+      context: 'prefs',
+      template: { rows: { store: 'prefs', select: 'a' }, itemKey: 'id' },
+      children: [{ id: 'use', part: '', fragment: 'row' }]
+    }
+    const files = {
+      'stores/prefs.ts': SPLIT['stores/prefs.ts'],
+      'contexts/prefs.ts': `import { defineContext } from '@migaia/part-host'\nexport default defineContext({ fields: { a: { store: 'prefs', select: 'a' } } })\n`,
+      'pages/home.json': { id: 'home', route: '/', root: inside },
+      'fragments/row.json': {
+        id: 'row',
+        root: { id: 'row', part: 'box', children: [{ id: 'cell', part: '', fragment: 'cell' }] }
+      },
+      'fragments/cell.json': {
+        id: 'cell',
+        root: {
+          id: 'cell',
+          part: 'box',
+          bind: { title: { $item: 'name' }, note: { context: 'prefs', select: 'a' } }
+        }
+      }
+    }
+    /** Problems about rows and contexts. */
+    const problems = async (root: string) =>
+      buildGraph(await scanProject(root)).problems.filter((text) =>
+        /outside a template|no ancestor provides/.test(text)
+      )
+    expect(await problems(project(files))).toEqual([])
+    /** A second use outside any row and context. */
+    const outside = {
+      id: 'about',
+      route: '/about',
+      root: { id: 'r', part: 'box', children: [{ id: 'use', part: '', fragment: 'row' }] }
+    }
+    expect(await problems(project({ ...files, 'pages/about.json': outside }))).toHaveLength(2)
   })
 })
