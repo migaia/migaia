@@ -24,12 +24,14 @@ type IResetResponse = ICatalogErrorEnvelope & {
 type IAuthResetCtx = {
   readonly stores: { readonly session: IMutableStore }
   readonly resources: {
+    readonly account: {
+      me(args: Readonly<Record<string, unknown>>): Promise<unknown>
+    }
     readonly catalog: {
       mutate(args: {
         readonly path: string
         readonly payload: Readonly<Record<string, unknown>>
       }): Promise<unknown>
-      me(args: Readonly<Record<string, unknown>>): Promise<unknown>
     }
   }
   readonly detail?: Readonly<Record<string, unknown>>
@@ -80,7 +82,7 @@ export async function runAuthReset(ctx: IAuthResetCtx): Promise<void> {
     ctx.stores.session.setField('resetPassword', '')
     await enterSignedIn(
       ctx.stores.session,
-      ctx.resources.catalog,
+      ctx.resources.account,
       { id: user.id, displayName: user.displayName ?? '' },
       String(user.email ?? '')
     )
@@ -93,7 +95,7 @@ export default defineEffect({
   run: 'runAuthReset',
   reads: ['session'],
   writes: ['session'],
-  resources: ['catalog'],
+  resources: ['catalog', 'account'],
   input: 'auth-action-input',
   result: 'action-result'
 })

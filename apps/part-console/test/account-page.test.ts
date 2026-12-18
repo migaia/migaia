@@ -448,7 +448,10 @@ describe('password length', () => {
     await runAuthSignup({ stores: { session: store(signup) }, resources: { catalog } } as never)
     /** Reset session. */
     const reset: Record<string, unknown> = { locale: 'en', resetToken: 't', resetPassword: short }
-    await runAuthReset({ stores: { session: store(reset) }, resources: { catalog } } as never)
+    await runAuthReset({
+      stores: { session: store(reset) },
+      resources: { catalog, account: catalog }
+    } as never)
     expect(sent).toEqual([])
     expect(String(signup.signupPasswordError)).toContain(String(PASSWORD_MIN_LENGTH))
     expect(String(reset.resetPasswordError)).toContain(String(PASSWORD_MIN_LENGTH))

@@ -60,7 +60,7 @@ export function signedInTarget(
 /** Signed-in user the service returns from login, signup or password reset. */
 export type ISignedInUser = { readonly id: string; readonly displayName?: string }
 
-/** Catalog reader of the signed-in user's organizations. */
+/** Reader of the signed-in user's organizations. */
 export type IMeReader = { me(args: Readonly<Record<string, unknown>>): Promise<unknown> }
 
 /**
@@ -70,7 +70,7 @@ export type IMeReader = { me(args: Readonly<Record<string, unknown>>): Promise<u
  */
 export async function enterSignedIn(
   session: IMutableStore,
-  catalog: IMeReader,
+  account: IMeReader,
   user: ISignedInUser,
   email: string
 ): Promise<void> {
@@ -80,7 +80,7 @@ export async function enterSignedIn(
   hydrateUserPreferences(session, user.id)
   writeField(session, 'statusMessage', '')
   /** Organizations of the user. */
-  const me = (await catalog.me({})) as
+  const me = (await account.me({})) as
     | { readonly output?: { readonly tenants?: readonly { readonly id?: string }[] } }
     | undefined
   /** Ids of those organizations. */

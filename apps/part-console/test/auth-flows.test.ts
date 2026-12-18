@@ -122,7 +122,7 @@ describe('password reset', () => {
     )
     await runAuthReset({
       stores: { session: store(session) },
-      resources: { catalog: cat.resource }
+      resources: { catalog: cat.resource, account: cat.resource }
     })
     expect(cat.sent[0]?.busy).toBe(true)
     expect(session.authSubmitting).toBe(false)
@@ -141,7 +141,7 @@ describe('password reset', () => {
     const cat = catalog(session, { error: { code: 'RESET_LINK_INVALID' } }, [])
     await runAuthReset({
       stores: { session: store(session) },
-      resources: { catalog: cat.resource }
+      resources: { catalog: cat.resource, account: cat.resource }
     })
     expect(String(session.resetTokenError)).not.toBe('')
     expect(session.userId).toBeUndefined()

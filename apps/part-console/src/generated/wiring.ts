@@ -1604,7 +1604,7 @@ export const run_auth_login = (detail?: unknown, signal?: AbortSignal) => {
   return effect_auth_login({
     detail: detail as never,
     stores: { session: store_session },
-    resources: { catalog: resource_catalog } as never,
+    resources: { catalog: resource_catalog, account: resource_account } as never,
     raise: raiseAppError,
     signal
   })
@@ -1653,7 +1653,7 @@ export const run_auth_reset = (detail?: unknown, signal?: AbortSignal) => {
   return effect_auth_reset({
     detail: detail as never,
     stores: { session: store_session },
-    resources: { catalog: resource_catalog } as never,
+    resources: { catalog: resource_catalog, account: resource_account } as never,
     raise: raiseAppError,
     signal
   })

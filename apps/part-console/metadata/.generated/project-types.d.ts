@@ -1544,7 +1544,10 @@ export type IProjectEffectContextMap = {
   readonly 'auth-login': {
     readonly detail: IProjectModel_auth_action_input
     readonly stores: { readonly session: IStoreHandle<IProjectStoreState_session> }
-    readonly resources: { readonly catalog: IProjectResourceMap['catalog'] }
+    readonly resources: {
+      readonly catalog: IProjectResourceMap['catalog']
+      readonly account: IProjectResourceMap['account']
+    }
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal
@@ -1928,7 +1931,10 @@ export type IProjectEffectContextMap = {
   readonly 'auth-reset': {
     readonly detail: IProjectModel_auth_action_input
     readonly stores: { readonly session: IStoreHandle<IProjectStoreState_session> }
-    readonly resources: { readonly catalog: IProjectResourceMap['catalog'] }
+    readonly resources: {
+      readonly catalog: IProjectResourceMap['catalog']
+      readonly account: IProjectResourceMap['account']
+    }
     readonly features?: {}
     readonly raise: IErrorRaiser<string>
     readonly signal?: AbortSignal

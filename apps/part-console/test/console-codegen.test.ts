@@ -282,13 +282,16 @@ describe('apps/part-console 100% metadata-driven codegen & cross-engine equivale
     expect(loginForm?.events.map((e) => e.target.key)).toContain('effect:auth-login')
 
     /**
-     * End-to-end causal trace: submitting `login-form` -> `effect:auth-login` -> `resource:catalog`
-     * & `store:session`.
+     * End-to-end causal trace: submitting `login-form` -> `effect:auth-login` ->
+     * `resource:catalog`, `resource:account` & `store:session`.
      */
     const trace = queryTrace(result.graph, 'login', 'login-form', 'submit')
     expect(trace).toBeDefined()
     expect(trace?.effects.map((e) => e.effect.key)).toContain('effect:auth-login')
-    expect(trace?.calledResources.map((r) => r.key)).toEqual(['resource:catalog'])
+    expect(trace?.calledResources.map((r) => r.key)).toEqual([
+      'resource:catalog',
+      'resource:account'
+    ])
     expect(trace?.mutatedStores.map((s) => s.key)).toContain('store:session')
 
     /** Blast-radius impact query on `store:session`. */

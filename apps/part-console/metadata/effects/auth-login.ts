@@ -22,12 +22,14 @@ type ILoginResponse = ICatalogErrorEnvelope & {
 type IAuthLoginCtx = {
   readonly stores: { readonly session: IMutableStore }
   readonly resources: {
+    readonly account: {
+      me(args: Readonly<Record<string, unknown>>): Promise<unknown>
+    }
     readonly catalog: {
       mutate(args: {
         readonly path: string
         readonly payload: Readonly<Record<string, unknown>>
       }): Promise<unknown>
-      me(args: Readonly<Record<string, unknown>>): Promise<unknown>
     }
   }
   readonly detail?: Readonly<Record<string, unknown>>
@@ -80,7 +82,7 @@ export async function runAuthLogin(ctx: IAuthLoginCtx): Promise<void> {
     }
     await enterSignedIn(
       ctx.stores.session,
-      ctx.resources.catalog,
+      ctx.resources.account,
       { id: signedInId, displayName: loginRes?.output?.user?.displayName ?? '' },
       loginEmail
     )
@@ -94,7 +96,7 @@ export default defineEffect({
   run: 'runAuthLogin',
   reads: ['session'],
   writes: ['session'],
-  resources: ['catalog'],
+  resources: ['catalog', 'account'],
   input: 'auth-action-input',
   result: 'action-result'
 })
