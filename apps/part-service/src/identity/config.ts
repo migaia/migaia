@@ -1,4 +1,5 @@
 import type { IMailer } from './types.ts'
+import { SIGN_IN, Time } from '../service-rules.ts'
 
 /** Service configuration identity reads; fixed for the life of the process. */
 export type IIdentityConfig = {
@@ -16,30 +17,32 @@ export type IIdentityConfig = {
   readonly clock: () => number
 }
 
-/** Default lifetimes and limits identity uses; fixed by the program, not configurable. */
+/** Times and counts identity uses, from the `sign-in` rules; times in milliseconds. */
 export const IdentityTime = {
-  minute: 60 * 1000,
-  hour: 60 * 60 * 1000,
-  day: 24 * 60 * 60 * 1000,
-  consoleSessionMs: 7 * 24 * 60 * 60 * 1000,
-  consoleSlideMs: 60 * 60 * 1000,
-  editorSessionMs: 8 * 60 * 60 * 1000,
-  editorSlideMs: 5 * 60 * 1000,
-  ticketMs: 60 * 1000,
-  lockWindowMs: 15 * 60 * 1000,
-  lockAfter: 5,
-  resetRepeatMs: 60 * 1000,
-  inviteKeepMs: 30 * 24 * 60 * 60 * 1000,
-  defaultInviteTtlMs: 7 * 24 * 60 * 60 * 1000,
-  defaultResetTtlMs: 30 * 60 * 1000,
-  maxInviteTtlMs: 30 * 24 * 60 * 60 * 1000,
-  maxResetTtlMs: 24 * 60 * 60 * 1000,
-  patLastUsedMs: 60 * 60 * 1000,
-  sweepMs: 60 * 60 * 1000
+  consoleSessionMs: SIGN_IN.console.lasts * Time.hour,
+  consoleSlideMs: SIGN_IN.console.renewAfter * Time.minute,
+  editorSessionMs: SIGN_IN.editor.lasts * Time.hour,
+  editorSlideMs: SIGN_IN.editor.renewAfter * Time.minute,
+  ticketMs: SIGN_IN.editor.ticket * Time.second,
+  lockWindowMs: SIGN_IN.lock.time * Time.minute,
+  lockAfter: SIGN_IN.lock.after,
+  resetRepeatMs: SIGN_IN.reset.repeatAfter * Time.second,
+  inviteKeepMs: SIGN_IN.invitation.keptAfter * Time.day,
+  defaultInviteTtlMs: SIGN_IN.invitation.lasts * Time.day,
+  defaultResetTtlMs: SIGN_IN.reset.lasts * Time.minute,
+  maxInviteTtlMs: SIGN_IN.invitation.longest * Time.day,
+  maxResetTtlMs: SIGN_IN.reset.longest * Time.hour,
+  patLastUsedMs: SIGN_IN.personalToken.usedEvery * Time.minute,
+  sweepMs: SIGN_IN.cleanUp.every * Time.minute
 } as const
 
 /** Unit multipliers of `<integer>s|m|h|d`. */
-const UNIT_MS: Readonly<Record<string, number>> = { s: 1000, m: 60000, h: 3600000, d: 86400000 }
+const UNIT_MS: Readonly<Record<string, number>> = {
+  s: Time.second,
+  m: Time.minute,
+  h: Time.hour,
+  d: Time.day
+}
 
 /** Milliseconds of a `<integer>s|m|h|d` duration within `[1 s, max]`, or undefined. */
 export function parseDuration(text: string, max: number): number | undefined {

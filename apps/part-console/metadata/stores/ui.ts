@@ -118,6 +118,8 @@ export const initialUi = {
   /** Workspace the dialog is about. */
   workspaceDeleteId: '',
   /** What that workspace holds, as `{ id, label, count }` rows; empty until counted. */
+  /** How long the workspace can be restored after the delete, as shown in the dialog. */
+  workspaceDeleteKeep: '',
   workspaceDeleteContents: [] as readonly unknown[],
   /** Workspace id typed to confirm the delete. */
   workspaceDeleteConfirm: '',

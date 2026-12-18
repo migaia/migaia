@@ -240,7 +240,9 @@ describe('assets', () => {
       await org.h.store.kv.scan<{ action: string }>(`t/${org.tenant}/audit/`)
     ).filter((entry) => entry.value.action === 'purge')
     expect(purgeAudit).toHaveLength(1)
-    await org.h.store.transaction((tx) => purgeProject(tx, org.tenant, 'shop', 'old'))
+    await org.h.store.transaction((tx) =>
+      purgeProject(tx, { tenant: org.tenant, workspace: 'shop', project: 'old' })
+    )
     expect(await org.keys('w/shop/p/old/')).toEqual([])
   })
 })

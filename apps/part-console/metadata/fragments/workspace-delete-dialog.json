@@ -104,6 +104,19 @@
                     }
                   },
                   {
+                    "id": "workspace-delete-keep",
+                    "part": "shadcn:text",
+                    "props": {
+                      "variant": "muted"
+                    },
+                    "bind": {
+                      "text": {
+                        "store": "ui",
+                        "select": "workspaceDeleteKeep"
+                      }
+                    }
+                  },
+                  {
                     "id": "workspace-delete-holds",
                     "part": "shadcn:stack",
                     "className": "ts-holds",

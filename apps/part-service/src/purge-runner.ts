@@ -1,6 +1,5 @@
 import type { AuditTrail } from './audit.ts'
 import { collectBlob } from './assets.ts'
-import { removeProjectGrants } from './identity/grants.ts'
 import type { IProjectRef } from './project-core.ts'
 import { prefixOf } from './project-core.ts'
 import { purgeProject } from './purge.ts'
@@ -22,10 +21,10 @@ export type IPurgeRunnerOptions = {
 }
 
 /**
- * The scheduled purge: at start and every hour it scans the project and the workspace purge queue
- * from the earliest time up to now and purges each due entry in its own transaction, inside its
- * scope queue, after rereading the record (what was restored or deleted again is skipped). Failures
- * are reported and the queue key stays for the next run.
+ * The scheduled purge: at start and then regularly it scans the project and the workspace purge
+ * queue from the earliest time up to now and purges each due entry in its own transaction, inside
+ * its scope queue, after rereading the record (what was restored or deleted again is skipped).
+ * Failures are reported and the queue key stays for the next run.
  */
 export class PurgeRunner {
   /** Collaborators. */
@@ -40,7 +39,7 @@ export class PurgeRunner {
     this.#options = options
   }
 
-  /** Starts the hourly schedule (with one run now). */
+  /** Starts the schedule (with one run now). */
   start(intervalMs: number): void {
     this.#runSafely()
     this.#timer = setInterval(() => this.#runSafely(), intervalMs)
@@ -199,8 +198,7 @@ export class PurgeRunner {
       )
         return undefined
       /** Collectable hashes. */
-      const found = await purgeProject(tx, ref.tenant, ref.workspace, ref.project)
-      await removeProjectGrants(tx, ref.tenant, ref.workspace, ref.project)
+      const found = await purgeProject(tx, ref)
       await tx.remove(queueKey)
       await this.#audit(tx, ref.tenant, now, [])
       return found

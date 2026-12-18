@@ -353,17 +353,19 @@ export const orgTenantCommands = {
     kind: 'read',
     level: 'workspace',
     title: 'Workspace contents',
-    description: 'Counts what deleting the workspace would take along.',
+    description:
+      'Counts what deleting the workspace would take along and tells how many days it can be restored.',
     input: EMPTY,
     output: obj(
       {
+        keepDays: int(1),
         deletedProjects: int(0),
         materials: int(0),
         presets: int(0),
         members: int(0),
         tokens: int(0)
       },
-      ['deletedProjects', 'materials', 'presets', 'members', 'tokens']
+      ['keepDays', 'deletedProjects', 'materials', 'presets', 'members', 'tokens']
     ),
     requires: WS_ADMIN,
     agent: false

@@ -17,9 +17,10 @@ import { factOf, prefixOf, type ICatalogCore, type IProjectRef } from '../projec
 import { ProjectWork } from '../project-work.ts'
 import type { IAssetRecord, IProjectRecord } from '../records.ts'
 import type { CatalogStore, ICatalogKv } from '../store.ts'
-import { ByteHeader, OrgText, StoreKey, WRITE_LIMIT_PER_MINUTE } from '../text.ts'
+import { ByteHeader, OrgText, StoreKey } from '../text.ts'
 import type { IAfterCommit, ICommandContext, ICommandHandlers, ICommandOutcome } from './context.ts'
 import type { CommandEngine } from './engine.ts'
+import { LIMITS } from '../service-rules.ts'
 
 /**
  * Validates an uploaded asset name: non-whitespace, 1..200 Unicode code points, no ASCII/C1 control
@@ -325,7 +326,7 @@ export class AssetCommands {
       context.principal.credentialHash !== undefined &&
       !engine.limiter.admit(
         context.principal.credentialHash,
-        WRITE_LIMIT_PER_MINUTE,
+        LIMITS.rate.writes,
         Date.parse(context.now())
       )
     )

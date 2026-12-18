@@ -119,10 +119,11 @@ describe('delete workspace', () => {
     const ui: Record<string, unknown> = { workspaceDeleteContents: [{ id: 'old' }] }
     const opening = open(ui, 'shop', {
       ok: true,
-      output: { deletedProjects: 2, materials: 0, presets: 1, members: 3, tokens: 0 }
+      output: { keepDays: 14, deletedProjects: 2, materials: 0, presets: 1, members: 3, tokens: 0 }
     })
     expect(ui.workspaceDeleteContents).toEqual([])
     await opening
+    expect(ui.workspaceDeleteKeep).toBe('You can restore it within 14 days')
     expect(ui.workspaceDeleteContents).toEqual([
       {
         id: 'deletedProjects',

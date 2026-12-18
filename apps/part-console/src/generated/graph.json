@@ -31,7 +31,7 @@
       "path": "stores/ui.ts",
       "loc": {
         "file": "apps/part-console/metadata/stores/ui.ts",
-        "line": 219,
+        "line": 221,
         "column": 16
       },
       "origin": "project"
@@ -2538,7 +2538,7 @@
       "path": "helpers/workspace-rows.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/workspace-rows.ts",
-        "line": 68,
+        "line": 77,
         "column": 16
       },
       "origin": "project"
@@ -16427,9 +16427,9 @@
       }
     },
     {
-      "key": "node:fragment:workspace-delete-dialog/workspace-delete-holds",
+      "key": "node:fragment:workspace-delete-dialog/workspace-delete-keep",
       "kind": "node",
-      "id": "fragment:workspace-delete-dialog/workspace-delete-holds",
+      "id": "fragment:workspace-delete-dialog/workspace-delete-keep",
       "path": "fragments/workspace-delete-dialog.json",
       "loc": {
         "file": "fragments/workspace-delete-dialog.json",
@@ -16439,15 +16439,27 @@
       }
     },
     {
+      "key": "node:fragment:workspace-delete-dialog/workspace-delete-holds",
+      "kind": "node",
+      "id": "fragment:workspace-delete-dialog/workspace-delete-holds",
+      "path": "fragments/workspace-delete-dialog.json",
+      "loc": {
+        "file": "fragments/workspace-delete-dialog.json",
+        "line": 119,
+        "column": 19,
+        "pointer": "/root/children/0/children/1/children/0/children/2"
+      }
+    },
+    {
       "key": "node:fragment:workspace-delete-dialog/workspace-delete-hold",
       "kind": "node",
       "id": "fragment:workspace-delete-dialog/workspace-delete-hold",
       "path": "fragments/workspace-delete-dialog.json",
       "loc": {
         "file": "fragments/workspace-delete-dialog.json",
-        "line": 121,
+        "line": 134,
         "column": 23,
-        "pointer": "/root/children/0/children/1/children/0/children/1/children/0"
+        "pointer": "/root/children/0/children/1/children/0/children/2/children/0"
       }
     },
     {
@@ -16457,9 +16469,9 @@
       "path": "fragments/workspace-delete-dialog.json",
       "loc": {
         "file": "fragments/workspace-delete-dialog.json",
-        "line": 131,
+        "line": 144,
         "column": 27,
-        "pointer": "/root/children/0/children/1/children/0/children/1/children/0/children/0"
+        "pointer": "/root/children/0/children/1/children/0/children/2/children/0/children/0"
       }
     },
     {
@@ -16469,9 +16481,9 @@
       "path": "fragments/workspace-delete-dialog.json",
       "loc": {
         "file": "fragments/workspace-delete-dialog.json",
-        "line": 141,
+        "line": 154,
         "column": 27,
-        "pointer": "/root/children/0/children/1/children/0/children/1/children/0/children/1"
+        "pointer": "/root/children/0/children/1/children/0/children/2/children/0/children/1"
       }
     },
     {
@@ -16481,9 +16493,9 @@
       "path": "fragments/workspace-delete-dialog.json",
       "loc": {
         "file": "fragments/workspace-delete-dialog.json",
-        "line": 156,
+        "line": 169,
         "column": 19,
-        "pointer": "/root/children/0/children/1/children/0/children/2"
+        "pointer": "/root/children/0/children/1/children/0/children/3"
       }
     },
     {
@@ -16493,9 +16505,9 @@
       "path": "fragments/workspace-delete-dialog.json",
       "loc": {
         "file": "fragments/workspace-delete-dialog.json",
-        "line": 207,
+        "line": 220,
         "column": 19,
-        "pointer": "/root/children/0/children/1/children/0/children/3"
+        "pointer": "/root/children/0/children/1/children/0/children/4"
       }
     },
     {
@@ -16505,9 +16517,9 @@
       "path": "fragments/workspace-delete-dialog.json",
       "loc": {
         "file": "fragments/workspace-delete-dialog.json",
-        "line": 224,
+        "line": 237,
         "column": 23,
-        "pointer": "/root/children/0/children/1/children/0/children/3/children/0"
+        "pointer": "/root/children/0/children/1/children/0/children/4/children/0"
       }
     },
     {
@@ -16517,9 +16529,9 @@
       "path": "fragments/workspace-delete-dialog.json",
       "loc": {
         "file": "fragments/workspace-delete-dialog.json",
-        "line": 234,
+        "line": 247,
         "column": 23,
-        "pointer": "/root/children/0/children/1/children/0/children/3/children/1"
+        "pointer": "/root/children/0/children/1/children/0/children/4/children/1"
       }
     },
     {
@@ -16529,9 +16541,9 @@
       "path": "fragments/workspace-delete-dialog.json",
       "loc": {
         "file": "fragments/workspace-delete-dialog.json",
-        "line": 249,
+        "line": 262,
         "column": 19,
-        "pointer": "/root/children/0/children/1/children/0/children/4"
+        "pointer": "/root/children/0/children/1/children/0/children/5"
       }
     },
     {
@@ -16541,9 +16553,9 @@
       "path": "fragments/workspace-delete-dialog.json",
       "loc": {
         "file": "fragments/workspace-delete-dialog.json",
-        "line": 259,
+        "line": 272,
         "column": 23,
-        "pointer": "/root/children/0/children/1/children/0/children/4/children/0"
+        "pointer": "/root/children/0/children/1/children/0/children/5/children/0"
       }
     },
     {
@@ -16553,9 +16565,9 @@
       "path": "fragments/workspace-delete-dialog.json",
       "loc": {
         "file": "fragments/workspace-delete-dialog.json",
-        "line": 282,
+        "line": 295,
         "column": 23,
-        "pointer": "/root/children/0/children/1/children/0/children/4/children/1"
+        "pointer": "/root/children/0/children/1/children/0/children/5/children/1"
       }
     },
     {
@@ -44096,6 +44108,17 @@
     },
     {
       "from": "node:fragment:workspace-delete-dialog/workspace-delete-target",
+      "to": "store:ui",
+      "type": "reads",
+      "label": "text"
+    },
+    {
+      "from": "node:fragment:workspace-delete-dialog/workspace-delete-keep",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:workspace-delete-dialog/workspace-delete-keep",
       "to": "store:ui",
       "type": "reads",
       "label": "text"

@@ -47,15 +47,9 @@ import {
 import type { IProjectRecord } from './records.ts'
 import type { ScopeQueue } from './scope-queue.ts'
 import type { CatalogStore, ICatalogKv } from './store.ts'
-import {
-  ByteHeader,
-  StoreKey,
-  TREE_PUSH_BUDGET_PREFIX,
-  TREE_PUSH_LIMIT_PER_MINUTE,
-  WRITE_LIMIT_PER_MINUTE,
-  type IEnvironment
-} from './text.ts'
+import { ByteHeader, StoreKey, TREE_PUSH_BUDGET_PREFIX, type IEnvironment } from './text.ts'
 import type { WriteLimiter } from './tokens.ts'
+import { LIMITS } from './service-rules.ts'
 
 /** Collaborators of the project byte routes. */
 export type IProjectBytesOptions = {
@@ -75,7 +69,7 @@ export type IProjectBytesOptions = {
  * Revisions `GET …/tree/changes` lists: enough for a person to find and undo a recent agent change;
  * older history is in the audit trail.
  */
-const CHANGES_WINDOW = 20
+const CHANGES_WINDOW = LIMITS.history.changesShown
 
 /**
  * Handlers of the project delivery and preset HTTP routes: project tree sync, atomic copy, isolated
@@ -203,7 +197,7 @@ export class ProjectBytes {
       context.principal.credentialHash !== undefined &&
       !this.#options.limiter.admit(
         context.principal.credentialHash,
-        WRITE_LIMIT_PER_MINUTE,
+        LIMITS.rate.writes,
         this.#options.clock()
       )
     )
@@ -218,7 +212,7 @@ export class ProjectBytes {
       credential !== undefined &&
       !this.#options.limiter.admit(
         `${TREE_PUSH_BUDGET_PREFIX}${credential}`,
-        TREE_PUSH_LIMIT_PER_MINUTE,
+        LIMITS.rate.treePushes,
         this.#options.clock()
       )
     )
@@ -609,7 +603,7 @@ export class ProjectBytes {
     const touchedLater = new Set<string>()
     /** Listed changes, newest first. */
     const items: Record<string, unknown>[] = []
-    // Bounded by CHANGES_WINDOW (a module constant).
+    // Bounded by CHANGES_WINDOW (a rule of the `service-limits` unit).
     for (let index = deltas.length - 1; index >= 0; index -= 1) {
       /** Revision delta. */
       const delta = deltas[index] as ITreeRevisionDelta

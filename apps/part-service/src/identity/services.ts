@@ -4,7 +4,7 @@ import { CatalogFailure, Code } from '../failure.ts'
 import type { CatalogStore } from '../store.ts'
 import { IdentityText } from '../text.ts'
 import { LoginGuard } from './accounts.ts'
-import { IdentityTime, type IIdentityConfig } from './config.ts'
+import { type IIdentityConfig } from './config.ts'
 import { InviteBook } from './invites.ts'
 import { SlidingLimit } from './limits.ts'
 import { DummyHash } from './password.ts'
@@ -12,6 +12,7 @@ import { PermissionChecker } from './permissions.ts'
 import { SessionStore } from './sessions.ts'
 import type { IMailMessage, IProjectFacts } from './types.ts'
 import { WorkspaceRecords } from './workspaces.ts'
+import { SIGN_IN, Time } from '../service-rules.ts'
 
 /** Service log of identity; carries email keys and hash prefixes, never secrets or emails. */
 export type IIdentityLog = (message: string, fields: Readonly<Record<string, unknown>>) => void
@@ -42,10 +43,16 @@ export class IdentityServices {
   readonly guard = new LoginGuard()
   /** Dummy hash for unknown emails. */
   readonly dummy = new DummyHash()
-  /** Sign-ups per email key: 5 per 15 minutes. */
-  readonly signupByEmail = new SlidingLimit(5, 15 * IdentityTime.minute)
-  /** Sign-ups per source address: 20 per hour. */
-  readonly signupBySource = new SlidingLimit(20, IdentityTime.hour)
+  /** Sign-ups per email key. */
+  readonly signupByEmail = new SlidingLimit(
+    SIGN_IN.signUp.perEmail,
+    SIGN_IN.signUp.emailTime * Time.minute
+  )
+  /** Sign-ups per source address. */
+  readonly signupBySource = new SlidingLimit(
+    SIGN_IN.signUp.perSource,
+    SIGN_IN.signUp.sourceTime * Time.minute
+  )
 
   /** Builds the services; the checker receives catalog-org's project facts port. */
   constructor(options: {

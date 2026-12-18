@@ -6,12 +6,13 @@ import type { IPresetShadcnConfig, IPresetTailwindConfig } from './presets/index
 import type { IProjectRef } from './project-core.ts'
 import type { ITreeChangeInput } from './project-tree/index.ts'
 import { ByteHeader, ENVIRONMENTS, OrgText, type IEnvironment } from './text.ts'
+import { LIMITS, Time } from './service-rules.ts'
 
 /** Valid shadcn base libraries accepted by preset creation. */
 const SHADCN_BASES = ['radix', 'base', 'aria'] as const
 
-/** Maximum caller-specified build timeout in milliseconds (10 minutes). */
-const MAX_BUILD_TIMEOUT_MS = 10 * 60 * 1000
+/** Maximum caller-specified build timeout in milliseconds. */
+const MAX_BUILD_TIMEOUT_MS = LIMITS.build.longest * Time.minute
 
 /** Parsed body of `PUT .../tree`. */
 export type IParsedTreePush = {

@@ -26,7 +26,7 @@ import type {
   IUserRecord
 } from '../identity/types.ts'
 import type { ICatalogKv } from '../store.ts'
-import { ByteHeader, IdentityText, StoreKey, WRITE_LIMIT_PER_MINUTE } from '../text.ts'
+import { ByteHeader, IdentityText, StoreKey } from '../text.ts'
 import type { WriteLimiter } from '../tokens.ts'
 import type {
   ICommandContext,
@@ -35,9 +35,10 @@ import type {
   ICommandScope
 } from './context.ts'
 import type { OrgCommands } from './org.ts'
+import { LIMITS, Time } from '../service-rules.ts'
 
 /** Most avatar bytes accepted. */
-const AVATAR_MAX_BYTES = 1024 * 1024
+const AVATAR_MAX_BYTES = LIMITS.avatar.size * 1024
 
 /** Accepted avatar types. */
 const AVATAR_TYPES: ReadonlySet<string> = new Set(['image/png', 'image/jpeg', 'image/webp'])
@@ -612,7 +613,7 @@ export class AccountCommands {
       context.principal.credentialHash !== undefined &&
       !limiter.admit(
         context.principal.credentialHash,
-        WRITE_LIMIT_PER_MINUTE,
+        LIMITS.rate.writes,
         Date.parse(context.now())
       )
     )
@@ -957,7 +958,7 @@ export class AccountCommands {
     /** Now. */
     const now = ms(context.now())
     /** Lifetime. */
-    const lifetimeMs = input.expiresInDays * 86400000
+    const lifetimeMs = input.expiresInDays * Time.day
     /** Token id. */
     const id = await freshPrincipalId(context.tx)
     /** Secret. */

@@ -72,8 +72,8 @@ function usable(record: IInviteRecord, now: number): boolean {
 
 /**
  * Invites of team tenants: records, one-time link tokens (only their hash is stored, with a global
- * lookup kept 30 days past expiry for link status), resend, revoke and accept. One pending invite
- * per tenant and email through the `invite-email` index.
+ * lookup kept for a while past expiry for link status), resend, revoke and accept. One pending
+ * invite per tenant and email through the `invite-email` index.
  */
 export class InviteBook {
   /** Workspace records for grant scope checks. */

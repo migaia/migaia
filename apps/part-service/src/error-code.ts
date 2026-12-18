@@ -81,7 +81,7 @@ export const PartCatalogErrorCode = {
   /** Sign-in failed: the email is unknown or the password is wrong; both answer alike (HTTP 401). */
   credentialsInvalid: 'CREDENTIALS_INVALID',
   /**
-   * Five failed sign-ins for one email within 15 minutes lock it; the body carries
+   * Too many failed sign-ins for one email (`sign-in` rules) lock it; the body carries
    * `retryAfterSeconds` (HTTP 429). Wait, or reset the password.
    */
   loginLocked: 'LOGIN_LOCKED',

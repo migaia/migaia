@@ -18,6 +18,7 @@ import type {
   IPreviewProblemsPage
 } from '@migaia/partom-cli'
 import { prefixOf, type IProjectRef } from './project-core.ts'
+import { LIMITS } from './service-rules.ts'
 
 /** Focus a person set: the primary address, every address it covers, an optional note. */
 export type IAgentFocus = {
@@ -37,10 +38,10 @@ export type IAgentActivityPage = {
 }
 
 /**
- * Calls kept per project. Fixed: the feed is a live view for an open editor, which reads it every
- * few seconds; older calls are in the audit trail.
+ * Calls kept per project. The feed is a live view for an open editor, which reads it every few
+ * seconds; older calls are in the audit trail.
  */
-const FEED_CAPACITY = 50
+const FEED_CAPACITY = LIMITS.agentFeed.shown
 
 /** Presence of one project: focus, view and a ring buffer of recent agent calls. */
 class ProjectPresence {
@@ -75,7 +76,7 @@ class ProjectPresence {
     const first = Math.max(after + 1, this.#seq - FEED_CAPACITY + 1, 1)
     /** Calls in order. */
     const items: IAgentActivityItem[] = []
-    // Bounded by FEED_CAPACITY (a module constant).
+    // Bounded by FEED_CAPACITY (a rule of the `service-limits` unit).
     for (let seq = first; seq <= this.#seq; seq += 1) {
       /** Held call. */
       const item = this.#ring[seq % FEED_CAPACITY]

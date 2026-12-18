@@ -6,9 +6,10 @@
  * `"Cloud"` per project and user (never a global flag).
  */
 import type { ICatalogKv } from './store.ts'
+import { LIMITS, Time } from './service-rules.ts'
 
-/** Default dev-session heartbeat TTL in milliseconds (90 seconds). */
-export const DEFAULT_DEV_SESSION_TTL_MS = 90_000
+/** Default dev-session heartbeat TTL in milliseconds. */
+export const DEFAULT_DEV_SESSION_TTL_MS = LIMITS.devSession.lasts * Time.second
 
 /** One active per-project, per-user local dev-server registration. */
 export type IDevSessionRecord = {

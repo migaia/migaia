@@ -4,9 +4,10 @@
  */
 import { mkdirSync, mkdtempSync, rmdirSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { LIMITS, Time } from './service-rules.ts'
 
 /** Maximum milliseconds a `partom` CLI child may run before termination. */
-const PARTOM_CHILD_TIMEOUT_MS = 60_000
+const PARTOM_CHILD_TIMEOUT_MS = LIMITS.build.checkLongest * Time.second
 
 /** Outcome of one `partom` child: its stdout, stderr, exit code, and whether it was stopped. */
 export type IChildRun = {

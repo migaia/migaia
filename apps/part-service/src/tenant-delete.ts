@@ -1,16 +1,21 @@
 import { PrincipalKind } from '@migaia/part-contract/commands'
-import { removeWorkspaceAssets } from './governance.ts'
-import { removeAgentTokens, removeAgentTokensIn } from './identity/agents.ts'
-import { removeWorkspaceGrants } from './identity/grants.ts'
-import { dropInvitedAccess } from './identity/invites.ts'
-import { removePersonalTokensIn } from './identity/personal-tokens.ts'
+import { CatalogFailure, Code } from './failure.ts'
+import { removeAgentTokens } from './identity/agents.ts'
+import { readUser } from './identity/principals.ts'
+import type { ITenantInfo } from './identity/tenants.ts'
 import type { IDeletedWorkspaceRecord, IInviteRecord } from './identity/types.ts'
-import { removeWorkspacePresets } from './presets/index.ts'
 import { type IProjectRef, prefixOf } from './project-core.ts'
-import { purgeProject } from './purge.ts'
+import { confirmFailure, purgeProject } from './purge.ts'
 import type { IProjectRecord } from './records.ts'
+import { type IStepTable, ORGANIZATION_REMOVAL, runSteps } from './service-rules.ts'
 import type { ICatalogKv } from './store.ts'
-import { StoreKey } from './text.ts'
+import { IdentityText, StoreKey } from './text.ts'
+
+/**
+ * Deleting an organization, and the project lookups that deleting a workspace shares with it. What
+ * a delete does, in which order, is listed in the `organization-removal` rules; this module holds
+ * one function per step.
+ */
 
 /** A project of a tenant with its stored record. */
 export type ITenantProject = { readonly ref: IProjectRef; readonly record: IProjectRecord }
@@ -73,22 +78,15 @@ export function liveCount(projects: readonly ITenantProject[]): number {
 }
 
 /**
- * Purges projects waiting for purge now and drops their purge queue entries. Returns the asset
- * hashes whose bytes may now be collectable.
+ * Purges projects waiting for purge now. Adds the asset hashes whose bytes may now be collectable
+ * to `hashes`.
  */
 export async function purgeDeletedProjects(
   tx: ICatalogKv,
-  projects: readonly ITenantProject[]
-): Promise<ReadonlySet<string>> {
-  /** Hashes to check. */
-  const hashes = new Set<string>()
-  for (const { ref, record } of projects) {
-    for (const hash of await purgeProject(tx, ref.tenant, ref.workspace, ref.project))
-      hashes.add(hash)
-    if (record.purgeAt !== undefined)
-      await tx.remove(StoreKey.purgeQueue(record.purgeAt, ref.tenant, ref.workspace, ref.project))
-  }
-  return hashes
+  projects: readonly ITenantProject[],
+  hashes: Set<string>
+): Promise<void> {
+  for (const { ref } of projects) for (const hash of await purgeProject(tx, ref)) hashes.add(hash)
 }
 
 /**
@@ -132,49 +130,81 @@ async function removeTenantBytes(tx: ICatalogKv, tenant: string): Promise<void> 
 }
 
 /** Removes the byte values indexed below `scope`. */
-async function removeIndexedBytes(tx: ICatalogKv, scope: string): Promise<void> {
+export async function removeIndexedBytes(tx: ICatalogKv, scope: string): Promise<void> {
   for (const entry of await tx.scan<string>(StoreKey.p.byteIndexPrefix(scope)))
     await tx.removeBytes(entry.value)
 }
 
-/**
- * Removes a workspace whose projects are gone: its grants, the tokens limited to it, the access
- * pending invitations promise on it, its governance assets, its presets, its materials with their
- * bytes and its record. The organization's audit log keeps its entries.
- */
-export async function removeWorkspaceData(
-  tx: ICatalogKv,
-  tenant: string,
-  workspace: string
-): Promise<void> {
-  /** Workspace key prefix. */
-  const scope = StoreKey.workspaceScope(tenant, workspace)
-  await removeWorkspaceGrants(tx, tenant, workspace)
-  await removeAgentTokensIn(tx, tenant, workspace)
-  await removePersonalTokensIn(tx, tenant, workspace)
-  await dropInvitedAccess(tx, tenant, workspace)
-  await removeWorkspaceAssets(tx, tenant, workspace)
-  await removeWorkspacePresets(tx, tenant, workspace)
-  await removeIndexedBytes(tx, scope)
-  await tx.removePrefix(`${scope}/`)
-  await tx.remove(StoreKey.tenant.deletedWorkspace(tenant, workspace))
-}
-
-/**
- * Removes everything of a tenant that its members' removal leaves: agents, invitation tokens, byte
- * values, every `t/<tenant>/` key and the org record. Members must be removed first.
- */
-export async function removeTenantData(tx: ICatalogKv, tenant: string): Promise<void> {
-  await removeAgents(tx, tenant)
-  await removeInviteTokens(tx, tenant)
-  await removeTenantBytes(tx, tenant)
+/** Removes the purge queue entries of the tenant's deleted workspaces. */
+async function cancelWorkspacePurges(tx: ICatalogKv, tenant: string): Promise<void> {
   for (const entry of await tx.scan<IDeletedWorkspaceRecord>(
     StoreKey.tenant.deletedWorkspacePrefix(tenant)
   ))
     await tx.remove(StoreKey.workspacePurgeQueue(entry.value.purgeAt, tenant, entry.value.id))
-  await tx.removePrefix(`${StoreKey.tenant.scope(tenant)}/`)
-  await tx.remove(StoreKey.identity.principal(PrincipalKind.org, tenant))
-  /** Dev Demo registry; dropped when it names this tenant. */
+}
+
+/** Drops the dev Demo registry when it names this tenant. */
+async function dropDemoOf(tx: ICatalogKv, tenant: string): Promise<void> {
+  /** Dev Demo registry. */
   const demo = await tx.json<{ readonly tenantId?: string }>(StoreKey.identity.demoTenant)
   if (demo?.tenantId === tenant) await tx.remove(StoreKey.identity.demoTenant)
+}
+
+/** An organization about to be deleted. */
+type ITenantDelete = {
+  readonly tx: ICatalogKv
+  readonly tenant: ITenantInfo
+  /** Name typed to confirm the delete. */
+  readonly confirm: string
+  /** Takes one member's access, sessions and tokens away. */
+  readonly removeMember: (member: string) => Promise<void>
+}
+
+/** What each refusal of an organization delete checks. */
+const DELETE_REFUSALS: IStepTable<
+  (typeof ORGANIZATION_REMOVAL)['delete']['refuse'][number],
+  ITenantDelete
+> = {
+  // A promoted personal organization keeps its user's id.
+  personal: async ({ tx, tenant }) => {
+    if (tenant.personal || (await readUser(tx, tenant.id)) !== undefined)
+      throw new CatalogFailure(Code.tenantPersonal)
+  },
+  'name-not-typed': ({ tenant, confirm }) => {
+    if (confirm !== tenant.name) throw confirmFailure(IdentityText.tenantConfirmMismatch)
+  },
+  'projects-left': async ({ tx, tenant }) => {
+    /** Live project count. */
+    const live = liveCount(await tenantProjects(tx, tenant.id))
+    if (live > 0) throw new CatalogFailure(Code.tenantNotEmpty, { extra: { projects: live } })
+  }
+}
+
+/** What each step of an organization delete does. */
+const DELETE_STEPS: IStepTable<
+  (typeof ORGANIZATION_REMOVAL)['delete']['steps'][number],
+  ITenantDelete
+> = {
+  // Every asset byte of the organization goes with the `files` step, so no hash is checked.
+  projects: async ({ tx, tenant }) =>
+    purgeDeletedProjects(tx, await tenantProjects(tx, tenant.id), new Set()),
+  members: async ({ tx, tenant, removeMember }) => {
+    /** Member key prefix. */
+    const prefix = StoreKey.tenant.memberPrefix(tenant.id)
+    for (const entry of await tx.scan(prefix))
+      await removeMember(decodeURIComponent(entry.key.slice(prefix.length)))
+  },
+  agents: ({ tx, tenant }) => removeAgents(tx, tenant.id),
+  invitations: ({ tx, tenant }) => removeInviteTokens(tx, tenant.id),
+  files: ({ tx, tenant }) => removeTenantBytes(tx, tenant.id),
+  'workspace-purges': ({ tx, tenant }) => cancelWorkspacePurges(tx, tenant.id),
+  'remaining-keys': ({ tx, tenant }) => tx.removePrefix(`${StoreKey.tenant.scope(tenant.id)}/`),
+  record: ({ tx, tenant }) => tx.remove(StoreKey.identity.principal(PrincipalKind.org, tenant.id)),
+  demo: ({ tx, tenant }) => dropDemoOf(tx, tenant.id)
+}
+
+/** Deletes an organization with everything it holds, unless a rule refuses it. */
+export async function deleteTenantData(request: ITenantDelete): Promise<void> {
+  await runSteps(ORGANIZATION_REMOVAL.delete.refuse, DELETE_REFUSALS, request)
+  await runSteps(ORGANIZATION_REMOVAL.delete.steps, DELETE_STEPS, request)
 }

@@ -3,7 +3,7 @@ import { defineEffect, normalizeUiLocale } from '@migaia/part-host'
 import { routeCoordsFromLocation, type IMutableStore } from '../helpers/action-utils.ts'
 import { localizeCatalogError, type ICatalogErrorEnvelope } from '../helpers/error-messages.ts'
 import { CONSOLE_DEFAULT_LOCALE } from '../helpers/preferences.ts'
-import { workspaceHoldings } from '../helpers/workspace-rows.ts'
+import { workspaceHoldings, workspaceKeepText } from '../helpers/workspace-rows.ts'
 
 type ICtx = {
   readonly detail?: { readonly value?: string }
@@ -34,6 +34,7 @@ export async function runOpenWorkspaceDelete(ctx: ICtx): Promise<void> {
   ui.setField('workspaceDeleteConfirmError', '')
   ui.setField('workspaceDeleteError', '')
   ui.setField('workspaceDeleteContents', [])
+  ui.setField('workspaceDeleteKeep', '')
   ui.setField('workspaceDeleteOpen', true)
   /** Session state. */
   const s = ctx.stores.session.get()
@@ -48,7 +49,10 @@ export async function runOpenWorkspaceDelete(ctx: ICtx): Promise<void> {
   /** Localized refusal, if any. */
   const refusal = localizeCatalogError(res, locale)
   if (refusal !== undefined) ui.setField('workspaceDeleteError', refusal)
-  else ui.setField('workspaceDeleteContents', workspaceHoldings(res?.output, locale))
+  else {
+    ui.setField('workspaceDeleteContents', workspaceHoldings(res?.output, locale))
+    ui.setField('workspaceDeleteKeep', workspaceKeepText(res?.output, locale))
+  }
 }
 
 export default defineEffect({

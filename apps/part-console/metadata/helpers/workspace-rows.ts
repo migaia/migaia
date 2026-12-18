@@ -65,4 +65,13 @@ export function workspaceHoldings(contents: unknown, locale: string) {
   }))
 }
 
+/** How long a deleted workspace can be restored; empty when the service does not say. */
+export function workspaceKeepText(contents: unknown, locale: string): string {
+  /** Days from the service's rules. */
+  const days = (contents as { readonly keepDays?: number } | undefined)?.keepDays
+  return days === undefined
+    ? ''
+    : tConsole(locale, 'workspace.deleteKeep').replace('{days}', String(days))
+}
+
 export default defineHelper({})

@@ -10,9 +10,10 @@ import { tenantRoleOf } from './identity/tenants.ts'
 import type { IResolvedPrincipal } from './identity/types.ts'
 import type { CatalogStore } from './store.ts'
 import { IdentityHeader } from './text.ts'
+import { SIGN_IN } from './service-rules.ts'
 
 /** Code points of a forwarded user agent kept on a session. */
-const DEVICE_MAX = 200
+const DEVICE_MAX = SIGN_IN.device.nameLength
 
 /** Forwarded client facts a request carries, before credentials are judged. */
 type IClientFacts = {

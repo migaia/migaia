@@ -96,8 +96,8 @@ function failureExpiry(failure: ILoginFailure): string {
 
 /**
  * Sign-in lockout per email key, counted whether or not the email exists, so neither the counter
- * nor the lock reveals registration. Five failures inside 15 minutes lock the key for 15 minutes
- * from the fifth; while locked nothing is verified or counted.
+ * nor the lock reveals registration. The `sign-in` rules say how many failures lock the key and for
+ * how long from the fifth; while locked nothing is verified or counted.
  */
 export class LoginGuard {
   /** Throws `LOGIN_LOCKED` with the remaining seconds while the key is locked. */

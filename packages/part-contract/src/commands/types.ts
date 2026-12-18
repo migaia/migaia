@@ -181,6 +181,8 @@ export type IDeletedWorkspace = {
 }
 /** What a workspace holds besides live projects; a delete takes all of it along. */
 export type IWorkspaceContents = {
+  /** Days a deleted workspace can be restored. */
+  readonly keepDays: number
   /** Projects waiting for purge. */
   readonly deletedProjects: number
   /** Materials and governance assets of the workspace itself. */

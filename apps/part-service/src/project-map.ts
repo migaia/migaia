@@ -30,9 +30,10 @@ import { CatalogFailure, Code } from './failure.ts'
 import { prefixOf, type IProjectRef } from './project-core.ts'
 import { ProjectTreeStore } from './project-tree/index.ts'
 import type { ICatalogKv } from './store.ts'
+import { LIMITS } from './service-rules.ts'
 
 /** Maximum cached host graph entries retained in memory (FIFO eviction). */
-const MAX_CACHE_ENTRIES = 64
+const MAX_CACHE_ENTRIES = LIMITS.map.cached
 
 /** Known deployment environments checked when assembling the live map overlay. */
 const ENVIRONMENTS = ['dev', 'staging', 'prod'] as const

@@ -47,6 +47,7 @@ import { ShadcnTooltip as Part_shadcn_tooltip } from '@migaia/part-plugin-shadcn
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_workspaceDeleteId = (s: IState_ui) => s.workspaceDeleteId
+const sel_ui_workspaceDeleteKeep = (s: IState_ui) => s.workspaceDeleteKeep
 const sel_ui_workspaceDeleteContents = (s: IState_ui) => s.workspaceDeleteContents
 const sel_ui_workspaceDeleteConfirm = (s: IState_ui) => s.workspaceDeleteConfirm
 const sel_ui_workspaceDeleteConfirmError = (s: IState_ui) => s.workspaceDeleteConfirmError
@@ -2295,6 +2296,17 @@ const Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_target 
 )
 
 /**
+ * Node "tenant-primary-col__workspace-delete-dialog__workspace-delete-keep" · part shadcn:text ·
+ * pages/tenants.json
+ */
+const Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_keep = memo(
+  function Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_keep() {
+    const bind_text = useSelect(store_ui, sel_ui_workspaceDeleteKeep)
+    return <Part_shadcn_text variant={'muted'} text={bind_text} />
+  }
+)
+
+/**
  * Node "tenant-primary-col__workspace-delete-dialog__workspace-delete-hold-label" · part
  * shadcn:text · pages/tenants.json
  */
@@ -2568,6 +2580,7 @@ const Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_form = 
     return (
       <Part_console_form_box attrs={attrs} className={'ts-form'} onSubmit={onSubmit}>
         <Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_target />
+        <Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_keep />
         <Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_holds />
         <Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_confirm_field />
         <Node_tenant_primary_col__workspace_delete_dialog__workspace_delete_error />

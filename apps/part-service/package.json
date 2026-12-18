@@ -10,14 +10,15 @@
   },
   "files": [
     "src",
+    "metadata",
     "README.md",
     "README.en.md"
   ],
   "scripts": {
-    "fmt": "oxfmt src test",
+    "fmt": "oxfmt src metadata test",
     "typecheck": "bun check -p tsconfig.json",
     "typecheck:test": "bun check -p tsconfig.test.json",
-    "lint": "oxlint src test",
+    "lint": "oxlint src metadata test",
     "test": "bun --bun x vitest run test",
     "serve": "bun src/main.ts serve"
   },

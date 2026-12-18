@@ -16,7 +16,13 @@ import {
   type ICatalogCore,
   type IProjectRef
 } from '../project-core.ts'
-import { PURGE_DAYS, purgeTimeFrom } from '../purge.ts'
+import {
+  purgeTimeFrom,
+  refuseProjectDelete,
+  restoreTrashedProject,
+  trashProject
+} from '../purge.ts'
+import { LIMITS, REMOVAL, Time } from '../service-rules.ts'
 import type { IProjectRecord } from '../records.ts'
 import { StoreKey, OrgText } from '../text.ts'
 import type { ICommandContext, ICommandHandlers, ICommandOutcome } from './context.ts'
@@ -30,11 +36,6 @@ export const WRITABLE_EXEMPT: ReadonlySet<string> = new Set([
   'org.restoreProject',
   'org.deleteProject'
 ])
-
-/** Days between a delete and the purge. */
-
-/** Default number of kept `save` checkpoints. */
-const DEFAULT_SAVE_RETENTION = 50
 
 /** Project audit scope of a reference. */
 function auditOf(ref: IProjectRef) {
@@ -199,7 +200,7 @@ export class ProjectCommands {
       title: input.title,
       ...(input.description === undefined ? {} : { description: input.description }),
       environments: input.environments ?? {},
-      settings: { saveRetention: DEFAULT_SAVE_RETENTION },
+      settings: { saveRetention: LIMITS.history.savesKept },
       createdBy: context.principal.id,
       createdAt: context.now(),
       version: 1,
@@ -301,32 +302,28 @@ export class ProjectCommands {
     context: ICommandContext,
     input: ICommandInput<'org.deleteProject'>
   ): Promise<ICommandOutcome> {
-    if (input.confirm !== input.project)
-      throw new CatalogFailure(Code.commandInputInvalid, {
-        extra: { issues: [{ path: 'confirm', message: OrgText.confirmMismatch }] }
-      })
+    await refuseProjectDelete(input.project, input.confirm)
     /** Reference. */
     const ref = projectRefOf(context, input)
     /** Record. */
     let record = await readProject(context.tx, prefixOf(ref))
     if (record.deletedAt === undefined) {
-      /** Purge time. */
-      const purgeAt = purgeTimeFrom(context.now())
-      record = {
-        ...record,
-        deletedAt: context.now(),
+      record = await trashProject({
+        tx: context.tx,
+        ref,
+        record,
         deletedBy: context.principal.id,
-        purgeAt,
-        version: record.version + 1
-      }
+        now: context.now(),
+        purgeAt: purgeTimeFrom(context.now()),
+        endSessions: () =>
+          this.#core.identity.sessions.revokeProject(
+            context.tx,
+            ref.tenant,
+            ref.workspace,
+            ref.project
+          )
+      })
       await writeProject(context.tx, ref, record)
-      await context.tx.put(StoreKey.purgeQueue(purgeAt, ref.tenant, ref.workspace, ref.project), {})
-      await this.#core.identity.sessions.revokeProject(
-        context.tx,
-        ref.tenant,
-        ref.workspace,
-        ref.project
-      )
     }
     /** Summary. */
     const outcome = await this.#output(context, ref, record)
@@ -334,7 +331,7 @@ export class ProjectCommands {
       ...outcome,
       output: {
         ...(outcome.output as object),
-        purgeInSeconds: PURGE_DAYS * 86400
+        purgeInSeconds: (REMOVAL.keepDays * Time.day) / Time.second
       }
     }
   }
@@ -349,14 +346,17 @@ export class ProjectCommands {
     /** Record. */
     const record = await readProject(context.tx, prefixOf(ref))
     if (record.deletedAt === undefined) return this.#output(context, ref, record)
-    /** Record without delete marks. */
-    const { deletedAt: _at, deletedBy: _by, purgeAt, ...rest } = record
     /** Restored record. */
-    const next: IProjectRecord = { ...rest, version: record.version + 1 }
+    const next = await restoreTrashedProject({
+      tx: context.tx,
+      ref,
+      record,
+      deletedBy: context.principal.id,
+      now: context.now(),
+      purgeAt: record.purgeAt as string,
+      endSessions: () => Promise.resolve()
+    })
     await writeProject(context.tx, ref, next)
-    await context.tx.remove(
-      StoreKey.purgeQueue(purgeAt as string, ref.tenant, ref.workspace, ref.project)
-    )
     return this.#output(context, ref, next)
   }
 

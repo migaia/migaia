@@ -19,6 +19,7 @@ import { prefixOf, type IProjectRef } from '../project-core.ts'
 import { dropStage, materializeTree, stageProject } from '../project-stage.ts'
 import { sha256Bytes } from '../project-tree/index.ts'
 import type { CatalogStore, ICatalogKv } from '../store.ts'
+import { LIMITS, Time } from '../service-rules.ts'
 
 /** Lifecycle status of one queued build. */
 export const BuildStatus = {
@@ -86,8 +87,8 @@ export type IEnqueueBuildOptions = {
   readonly runner?: IIsolatedBuildRunner
 }
 
-/** Default build timeout (10 minutes). */
-const DEFAULT_BUILD_TIMEOUT_MS = 10 * 60 * 1000
+/** Default build timeout. */
+const DEFAULT_BUILD_TIMEOUT_MS = LIMITS.build.longest * Time.minute
 
 /** Path to the standalone isolated child-process worker script. */
 const WORKER_SCRIPT_PATH = resolve(import.meta.dirname, './worker.ts')

@@ -1,3 +1,4 @@
+import { LIMITS } from './service-rules.ts'
 /** Hex SHA-256 of a token, the only form stored. */
 export function tokenHash(token: string): string {
   return new Bun.CryptoHasher('sha256').update(token).digest('hex')
@@ -9,7 +10,7 @@ export function newToken(): string {
 }
 
 /** Most credentials the write limiter tracks at once; the oldest entry is evicted when full. */
-const LIMITER_MAX_KEYS = 100000
+const LIMITER_MAX_KEYS = LIMITS.rate.tracked
 
 /**
  * Sliding one-minute write counter per credential hash. Bounded: each admission drops timestamps

@@ -48,19 +48,14 @@ import type {
 import { secondsUntil } from '../project-core.ts'
 import {
   deletedWorkspaces,
+  refuseWorkspaceDelete,
   restoreWorkspace,
   trashWorkspace,
   workspaceContents,
   workspaceQueueKeys
 } from '../workspace-trash.ts'
 import type { ICatalogKv } from '../store.ts'
-import {
-  liveCount,
-  purgeDeletedProjects,
-  removeTenantData,
-  tenantProjects,
-  workspaceProjects
-} from '../tenant-delete.ts'
+import { deleteTenantData } from '../tenant-delete.ts'
 import { IdentityText, StoreKey } from '../text.ts'
 import type {
   ICommandContext,
@@ -68,6 +63,7 @@ import type {
   ICommandOutcome,
   ICommandScope
 } from './context.ts'
+import { Time } from '../service-rules.ts'
 
 /** Milliseconds of an ISO time. */
 function ms(iso: string): number {
@@ -338,10 +334,8 @@ export class OrgCommands {
   }
 
   /**
-   * `org.deleteTenant`: an owner deletes a team tenant after typing its name. Refused for personal
-   * tenants (also promoted ones, whose id is a user's) and while any project is not deleted.
-   * Projects waiting for purge are purged now; every member loses access; agents, invitations,
-   * bytes and all tenant keys go. The tenant's audit trail goes with it, so nothing is audited.
+   * `org.deleteTenant`: an owner deletes a team tenant for good; the `organization-removal` rules
+   * list what refuses it and what goes. Its audit trail goes with it, so nothing is audited.
    */
   async deleteTenant(
     context: ICommandContext,
@@ -349,30 +343,13 @@ export class OrgCommands {
   ): Promise<ICommandOutcome> {
     /** Tenant. */
     const tenant = await resolveTenant(context.tx, tenantOf(context))
-    if (
-      tenant === undefined ||
-      tenant.personal ||
-      (await readUser(context.tx, tenant.id)) !== undefined
-    )
-      throw new CatalogFailure(Code.tenantPersonal)
-    if (input.confirm !== tenant.name)
-      throw new CatalogFailure(Code.commandInputInvalid, {
-        extra: { issues: [{ path: 'confirm', message: IdentityText.tenantConfirmMismatch }] }
-      })
-    /** Projects, live or waiting for purge. */
-    const projects = await tenantProjects(context.tx, tenant.id)
-    /** Live project count. */
-    const live = liveCount(projects)
-    if (live > 0) throw new CatalogFailure(Code.tenantNotEmpty, { extra: { projects: live } })
-    await purgeDeletedProjects(context.tx, projects)
-    for (const entry of await context.tx.scan(StoreKey.tenant.memberPrefix(tenant.id)))
-      await this.#removeFromTenant(
-        context.tx,
-        tenant.id,
-        decodeURIComponent(entry.key.slice(StoreKey.tenant.memberPrefix(tenant.id).length)),
-        'user'
-      )
-    await removeTenantData(context.tx, tenant.id)
+    if (tenant === undefined) throw new CatalogFailure(Code.tenantPersonal)
+    await deleteTenantData({
+      tx: context.tx,
+      tenant,
+      confirm: input.confirm,
+      removeMember: (member) => this.#removeFromTenant(context.tx, tenant.id, member, 'user')
+    })
     return { output: { ok: true }, audit: null }
   }
 
@@ -839,7 +816,7 @@ export class OrgCommands {
       if (!covered) throw new CatalogFailure(Code.grantInvalid)
     }
     /** Lifetime. */
-    const lifetimeMs = input.expiresInDays * 86400000
+    const lifetimeMs = input.expiresInDays * Time.day
     /** Token id. */
     const tokenId = await freshPrincipalId(context.tx)
     /** Issued token. */
@@ -1048,9 +1025,9 @@ export class OrgCommands {
   }
 
   /**
-   * `org.deleteWorkspace`: a workspace admin deletes the workspace after typing its id. Refused
-   * while any project is not deleted. The workspace is hidden now and purged after 30 days unless
-   * restored. Audited on the tenant, whose log outlives the workspace.
+   * `org.deleteWorkspace`: a workspace admin deletes the workspace; the `workspace-removal` rules
+   * list what refuses it and what happens. Audited on the tenant, whose log outlives the
+   * workspace.
    */
   async deleteWorkspace(
     context: ICommandContext,
@@ -1058,15 +1035,12 @@ export class OrgCommands {
   ): Promise<ICommandOutcome> {
     /** Scope. */
     const scope = context.scope as ICommandScope & { tenant: string; workspace: string }
-    if (input.confirm !== scope.workspace)
-      throw new CatalogFailure(Code.commandInputInvalid, {
-        extra: { issues: [{ path: 'confirm', message: IdentityText.workspaceConfirmMismatch }] }
-      })
-    /** Projects, live or waiting for purge. */
-    const projects = await workspaceProjects(context.tx, scope.tenant, scope.workspace)
-    /** Live project count. */
-    const live = liveCount(projects)
-    if (live > 0) throw new CatalogFailure(Code.workspaceNotEmpty, { extra: { projects: live } })
+    await refuseWorkspaceDelete({
+      tx: context.tx,
+      tenant: scope.tenant,
+      workspace: scope.workspace,
+      confirm: input.confirm
+    })
     /** Record. */
     const record = (await this.#services.workspaces.get(
       context.tx,

@@ -29,6 +29,7 @@ import { buildOpenApi, type IOpenApiCommand, type IOpenApiExit } from './openapi
 import { CatalogServer } from './server.ts'
 import type { CatalogStore } from './store.ts'
 import { IdentityText } from './text.ts'
+import { REMOVAL, Time } from './service-rules.ts'
 
 /** A handler table without the given names (the caller's tables replace them). */
 function withoutNames(table: ICommandHandlers, names: ReadonlySet<string>): ICommandHandlers {
@@ -254,7 +255,7 @@ export class CatalogService {
   /** Starts the hourly expiry sweep. */
   start(): void {
     this.sweeper.start(IdentityTime.sweepMs)
-    this.purge.start(IdentityTime.hour)
+    this.purge.start(REMOVAL.checkEvery * Time.minute)
   }
 
   /** Stops the sweep and the purge timer. */

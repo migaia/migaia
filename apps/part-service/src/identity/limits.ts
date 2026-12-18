@@ -1,5 +1,7 @@
+import { SIGN_IN } from '../service-rules.ts'
+
 /** Most keys one sign-up limit table holds; inserting into a full table evicts the oldest key. */
-export const SIGNUP_LIMIT_MAX_KEYS = 10000
+export const SIGNUP_LIMIT_MAX_KEYS = SIGN_IN.signUp.tracked
 
 /**
  * Sliding-window counter per key (sign-up per email key and per source address). Bounded: at most

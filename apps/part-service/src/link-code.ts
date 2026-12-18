@@ -10,9 +10,10 @@ import { CatalogFailure, Code } from './failure.ts'
 import type { IProjectRef } from './project-core.ts'
 import type { ICatalogKv } from './store.ts'
 import { StoreKey } from './text.ts'
+import { LIMITS, Time } from './service-rules.ts'
 
-/** Default lifetime of a minted CLI link code (5 minutes). */
-const LINK_CODE_TTL_MS = 5 * 60_000
+/** Default lifetime of a minted CLI link code. */
+const LINK_CODE_TTL_MS = LIMITS.link.codeLasts * Time.minute
 
 /** Stored record for one minted CLI link code under `id/link-code/<sha256>`. */
 export type ILinkCodeRecord = {

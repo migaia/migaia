@@ -21,7 +21,7 @@ import {
 import type { IPermissionResult, IProjectFacts, IResolvedPrincipal } from '../identity/types.ts'
 import { ScopeQueue } from '../scope-queue.ts'
 import type { CatalogStore, ICatalogKv } from '../store.ts'
-import { CommandText, OrgText, StoreKey, WRITE_LIMIT_PER_MINUTE } from '../text.ts'
+import { CommandText, OrgText, StoreKey } from '../text.ts'
 import { tokenHash, WriteLimiter } from '../tokens.ts'
 import type {
   ICommandContext,
@@ -32,6 +32,7 @@ import type {
   ISessionHeaders
 } from './context.ts'
 import { requireWorkspace } from '../identity/workspaces.ts'
+import { LIMITS, Time } from '../service-rules.ts'
 
 /** The permission gate identity provides; the engine calls `check` once per command. */
 export type IPermissionGate = {
@@ -114,11 +115,11 @@ type IIdempotencyRecord = {
   readonly at: string
 }
 
-/** Hours an idempotency record is kept. */
-const IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000
+/** Time an idempotency record is kept. */
+const IDEMPOTENCY_TTL_MS = LIMITS.command.repeatKept * Time.hour
 
 /** Default command deadline. */
-const DEFAULT_DEADLINE_MS = 30000
+const DEFAULT_DEADLINE_MS = LIMITS.command.longest * Time.second
 
 /**
  * Deadlines of commands that build or assemble: 60 seconds plus 30 for commands that run remote
@@ -660,11 +661,7 @@ export class CommandEngine {
       if (
         definition.kind === 'write' &&
         principal.credentialHash !== undefined &&
-        !this.#limiter.admit(
-          principal.credentialHash,
-          WRITE_LIMIT_PER_MINUTE,
-          this.#options.clock()
-        )
+        !this.#limiter.admit(principal.credentialHash, LIMITS.rate.writes, this.#options.clock())
       )
         throw new CatalogFailure(Code.rateLimited)
       /** Handler outcome, or a refusal whose writes are committed before it is answered. */

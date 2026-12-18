@@ -563,6 +563,7 @@ describe('org.workspaceContents', () => {
     const target = { session: owner.session, tenant, workspace: 'shop' }
     const contents = async () => (await h.call('org.workspaceContents', {}, target)).body.output
     expect(await contents()).toEqual({
+      keepDays: 30,
       deletedProjects: 0,
       materials: 0,
       presets: 0,
@@ -599,6 +600,7 @@ describe('org.workspaceContents', () => {
         { session: owner.session, tenant }
       )
     expect(await contents()).toEqual({
+      keepDays: 30,
       deletedProjects: 1,
       materials: 1,
       presets: 1,
