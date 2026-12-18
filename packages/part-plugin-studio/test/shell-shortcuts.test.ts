@@ -4,7 +4,7 @@
  * select list, a dialog) must not also clear the selection.
  */
 import { describe, expect, it } from 'vitest'
-import { shellShortcutOf } from '../src/parts/shell/index.tsx'
+import { shellShortcutOf } from '../src/studio-helpers/shell-shortcuts.ts'
 
 /** Key event fields the shell reads, with no modifiers, not handled yet, outside inputs. */
 function key(fields: Partial<Parameters<typeof shellShortcutOf>[0]>) {
