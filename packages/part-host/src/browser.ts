@@ -4,6 +4,7 @@
  * Node.js runtime imports.
  */
 export * from './define.ts'
+export * from './editor-target.ts'
 export * from './graph-query.ts'
 export * from './node-layout.ts'
 export * from './step-catalog.ts'
