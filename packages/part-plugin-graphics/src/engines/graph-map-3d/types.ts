@@ -1,6 +1,7 @@
 /** Types for the Three.js-backed 3D metadata relationship graph (`graphics:graph-map-3d`). */
 import type { ReactNode } from 'react'
 import type { IRootProps } from '@migaia/part-host'
+import type { IGraph3dRules } from './rules.ts'
 
 /** One metadata node in the 3D relationship graph. */
 export type IGraph3dNode = {
@@ -84,4 +85,5 @@ export type IGraphicsGraphMap3dProps = {
   readonly onHover?: (detail: IGraph3dEventDetail) => void
   readonly onSelect?: (detail: IGraph3dEventDetail) => void
   readonly onOpen?: (detail: IGraph3dEventDetail) => void
-} & IRootProps
+} & Partial<IGraph3dRules> &
+  IRootProps

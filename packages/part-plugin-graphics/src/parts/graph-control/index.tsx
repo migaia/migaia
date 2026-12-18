@@ -9,8 +9,8 @@ import { GraphMap3dContext } from '../../engines/graph-map-3d/chrome.ts'
 import type { GraphMap3dController } from '../../engines/graph-map-3d/controller.ts'
 
 /**
- * Camera actions a control runs: `zoom-in` and `zoom-out` move the camera by `ZOOM_STEP`, `reset`
- * returns it to the default view.
+ * Camera actions a control runs: `zoom-in` and `zoom-out` move the camera one step, `reset` returns
+ * it to the default view.
  */
 export const GraphControlAction = {
   'zoom-in': 'zoom-in',
@@ -19,9 +19,6 @@ export const GraphControlAction = {
 } as const
 
 export type GraphControlAction = keyof typeof GraphControlAction
-
-/** Camera distance change per zoom click; a negative change moves the camera closer. */
-const ZOOM_STEP = 32
 
 /** Props accepted by `GraphicsGraphControl`. */
 export type IGraphicsGraphControlProps = {
@@ -67,7 +64,7 @@ export default definePart({
 /** Runs `action` on `controller`. */
 function runGraphControl(controller: GraphMap3dController, action: GraphControlAction): void {
   if (action === GraphControlAction.reset) controller.resetView()
-  else controller.zoomBy(action === GraphControlAction['zoom-in'] ? -ZOOM_STEP : ZOOM_STEP)
+  else controller.zoomStep(action === GraphControlAction['zoom-in'] ? -1 : 1)
 }
 
 /** Button running one camera action of the enclosing 3D graph map. */

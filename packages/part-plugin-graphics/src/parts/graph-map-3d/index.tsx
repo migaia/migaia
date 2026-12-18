@@ -3,10 +3,9 @@
  * Canvas2D fallback, orbit/pan/zoom, fly-to selection and local-graph depth filtering. Its zoom and
  * reset buttons are `graphics:graph-control` children placed by metadata.
  */
-import { useEffect, useRef } from 'react'
 import { definePart } from '@migaia/part-host'
 import * as chrome from '../../engines/graph-map-3d/chrome.ts'
-import * as engine from '../../engines/graph-map-3d/controller.ts'
+import { useGraphMap3d } from '../../engines/graph-map-3d/use-graph-map.ts'
 import type { IGraphicsGraphMap3dProps } from '../../engines/graph-map-3d/types.ts'
 
 export default definePart({
@@ -25,6 +24,13 @@ export default definePart({
     kindFilters: 'array',
     agentTrail: 'array',
     humanFocus: 'array',
+    layers: { type: 'object', rules: 'graphics:map-layers' },
+    colors: { type: 'object', rules: 'graphics:map-colors' },
+    camera: { type: 'object', rules: 'graphics:map-camera' },
+    gestures: { type: 'object', rules: 'graphics:map-gestures' },
+    labels: { type: 'object', rules: 'graphics:map-labels' },
+    scene: { type: 'object', rules: 'graphics:map-scene' },
+    panels: { type: 'object', rules: 'graphics:map-panels' },
     width: 'number',
     height: 'number',
     testId: 'string',
@@ -84,37 +90,16 @@ export default definePart({
 
 /** Interactive 3D metadata graph with Three.js instancing and Canvas2D fallback. */
 export function GraphicsGraphMap3d(props: IGraphicsGraphMap3dProps) {
-  /** Wrapper element ref hosting `data-graph3d-*` attributes. */
-  const hostRef = useRef<HTMLDivElement | null>(null)
-  /** Target canvas ref rendered by Three.js or Canvas2D fallback. */
-  const canvasRef = useRef<HTMLCanvasElement | null>(null)
-  /** Transparent 2D overlay canvas ref for collision-avoided labels. */
-  const labelCanvasRef = useRef<HTMLCanvasElement | null>(null)
-  /** Compact top-down minimap canvas ref. */
-  const minimapCanvasRef = useRef<HTMLCanvasElement | null>(null)
-  /** Floating hover tooltip ref. */
-  const tooltipRef = useRef<HTMLDivElement | null>(null)
-  /** Active imperative `GraphMap3dController` ref, shared with control children. */
-  const controllerRef = useRef<engine.GraphMap3dController | null>(null)
-  /** Controller parameters; the size falls back until the container has laid out. */
-  const params = chrome.graph3dParams(props, props.width ?? 760, props.height ?? 520)
-
-  useEffect(
-    () =>
-      engine.mountGraphMap3dController(
-        hostRef.current,
-        canvasRef.current,
-        tooltipRef.current,
-        params,
-        controllerRef,
-        labelCanvasRef.current,
-        minimapCanvasRef.current
-      ),
-    []
-  )
-  useEffect(() => {
-    controllerRef.current?.update(params)
-  }, Object.values(params))
+  /** Elements the map draws into, its controller and the parameters in force. */
+  const {
+    hostRef,
+    canvasRef,
+    labelCanvasRef,
+    minimapCanvasRef,
+    tooltipRef,
+    controllerRef,
+    params
+  } = useGraphMap3d(props)
 
   return (
     <chrome.GraphMap3dContext.Provider value={controllerRef}>
@@ -137,12 +122,13 @@ export function GraphicsGraphMap3d(props: IGraphicsGraphMap3dProps) {
         <canvas
           ref={minimapCanvasRef}
           data-testid="graph3d-minimap"
-          {...chrome.MINIMAP_SIZE}
+          width={params.panels.overview.width}
+          height={params.panels.overview.height}
           aria-hidden="true"
-          style={chrome.MINIMAP_STYLE}
+          style={chrome.overviewStyle(params.panels)}
         />
         {props.children}
-        <div ref={tooltipRef} style={chrome.TOOLTIP_STYLE} />
+        <div ref={tooltipRef} style={chrome.hintStyle(params.panels)} />
       </div>
     </chrome.GraphMap3dContext.Provider>
   )

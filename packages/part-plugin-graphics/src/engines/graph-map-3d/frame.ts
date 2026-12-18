@@ -1,4 +1,5 @@
 /** Camera framing for the 3D graph map: where to look and how far back to stand. */
+import { GRAPH3D_RULES } from './rules.ts'
 import type { IGraph3dLayout } from './types.ts'
 
 /** Camera look-at point and orbit distance that frame the visible nodes. */
@@ -6,21 +7,6 @@ export type IGraph3dFrame = {
   readonly target: [number, number, number]
   readonly dist: number
 }
-
-/** Orbit distance of the default view, used when nothing is visible. */
-const DEFAULT_DIST = 220
-
-/** Closest orbit distance a frame uses, so a lone node is not filling the whole view. */
-const MIN_DIST = 115
-
-/** Vertical field of the map camera in degrees; framing, labels and clicks all use it. */
-export const GRAPH3D_FOV_DEG = 45
-
-/** Farthest orbit distance of the map, for framing and for zooming out; inside the camera far plane. */
-export const GRAPH3D_MAX_DIST = 1200
-
-/** Room kept around the farthest node for its glow and label, in world units. */
-const LABEL_MARGIN = 6
 
 /** Axes of a camera at the orbit angles `yaw` and `pitch`: to its right, up, and back toward it. */
 type ICameraAxes = {
@@ -63,9 +49,10 @@ export function fitGraph3dFrame(
   fovDeg: number,
   aspect: number,
   yaw = 0,
-  pitch = 0
+  pitch = 0,
+  camera = GRAPH3D_RULES.camera
 ): IGraph3dFrame {
-  if (visibleIds.size === 0) return { target: [0, 0, 0], dist: DEFAULT_DIST }
+  if (visibleIds.size === 0) return { target: [0, 0, 0], dist: camera.distance }
   /** Camera axes of the view. */
   const axes = cameraAxes(yaw, pitch)
   /** Look-at point of the frame. */
@@ -75,7 +62,7 @@ export function fitGraph3dFrame(
   /** Half of the view width at distance 1. */
   const tanH = tanV * Math.max(aspect, 0.01)
   /** Smallest camera distance that keeps every node so far inside the view. */
-  let fit = MIN_DIST
+  let fit = camera.nodeDistance
   for (const node of layout.nodes) {
     if (!visibleIds.has(node.id)) continue
     /** Offset of the node from the target. */
@@ -83,14 +70,14 @@ export function fitGraph3dFrame(
     /** Offset toward the camera; nearer nodes need the camera farther back. */
     const near = along(axes.back, dx, dy, dz)
     /** Room the node needs around its centre. */
-    const room = node.radius + LABEL_MARGIN
+    const room = node.radius + camera.margin
     fit = Math.max(
       fit,
       near + (Math.abs(along(axes.right, dx, dy, dz)) + room) / tanH,
       near + (Math.abs(along(axes.up, dx, dy, dz)) + room) / tanV
     )
   }
-  return { target, dist: Math.min(GRAPH3D_MAX_DIST, fit) }
+  return { target, dist: Math.min(camera.farthest, fit) }
 }
 
 /**
@@ -137,23 +124,22 @@ function frameTarget(
   ]
 }
 
-/** Gap between a node's centre and the near edge of its label, in CSS pixels. */
-const LABEL_GAP = 7
-
-/** Room kept between a label and the edge of the view, in CSS pixels. */
-const LABEL_EDGE = 4
-
 /**
  * Left edge of a `textW`-wide label for a node drawn at `sx` in a `viewW`-wide view. The label sits
  * right of the node when it fits there, left of it when only that side fits, and is otherwise
  * pulled back inside the view so no part of it is cut.
  */
-export function graph3dLabelLeft(sx: number, textW: number, viewW: number): number {
+export function graph3dLabelLeft(
+  sx: number,
+  textW: number,
+  viewW: number,
+  labels = GRAPH3D_RULES.labels
+): number {
   /** Left edge of a label drawn right of the node. */
-  const right = sx + LABEL_GAP
-  if (right + textW <= viewW - LABEL_EDGE) return right
+  const right = sx + labels.gap
+  if (right + textW <= viewW - labels.edge) return right
   /** Left edge of a label drawn left of the node. */
-  const left = sx - LABEL_GAP - textW
-  if (left >= LABEL_EDGE) return left
-  return Math.max(LABEL_EDGE, viewW - LABEL_EDGE - textW)
+  const left = sx - labels.gap - textW
+  if (left >= labels.edge) return left
+  return Math.max(labels.edge, viewW - labels.edge - textW)
 }

@@ -1,6 +1,7 @@
 {
   "name": "graphics",
   "partsDir": "./src/parts",
+  "rulesDir": "./src/rules",
   "requires": {
     "three": "integration:three"
   }

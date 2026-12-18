@@ -5,6 +5,7 @@
  */
 import { createContext, type CSSProperties, type RefObject } from 'react'
 import type { GraphMap3dController, IGraph3dControllerParams } from './controller.ts'
+import { GRAPH3D_RULES, type IGraph3dRules } from './rules.ts'
 import type { IGraphicsGraphMap3dProps } from './types.ts'
 
 /** Controller of the nearest 3D graph map; `undefined` outside one, so a control there does nothing. */
@@ -28,6 +29,13 @@ export function graph3dParams(
     humanFocus: props.humanFocus,
     width,
     height,
+    layers: props.layers ?? GRAPH3D_RULES.layers,
+    colors: props.colors ?? GRAPH3D_RULES.colors,
+    camera: props.camera ?? GRAPH3D_RULES.camera,
+    gestures: props.gestures ?? GRAPH3D_RULES.gestures,
+    labels: props.labels ?? GRAPH3D_RULES.labels,
+    scene: props.scene ?? GRAPH3D_RULES.scene,
+    panels: props.panels ?? GRAPH3D_RULES.panels,
     onHover: props.onHover,
     onSelect: props.onSelect,
     onOpen: props.onOpen
@@ -65,32 +73,13 @@ export const LABEL_CANVAS_STYLE: CSSProperties = {
   pointerEvents: 'none'
 }
 
-/** Pixel size of the top-down minimap canvas. */
-export const MINIMAP_SIZE = { width: 112, height: 76 } as const
-
-/** Bottom-left minimap canvas. */
-export const MINIMAP_STYLE: CSSProperties = {
-  position: 'absolute',
-  left: '10px',
-  bottom: '10px',
-  width: `${MINIMAP_SIZE.width}px`,
-  height: `${MINIMAP_SIZE.height}px`,
-  borderRadius: '6px',
-  background: 'color-mix(in oklch, var(--bg) 82%, transparent)',
-  border: '1px solid var(--line)',
-  pointerEvents: 'none'
+/** Overview canvas sized and styled by the panel rules. */
+export function overviewStyle(panels: IGraph3dRules['panels']): CSSProperties {
+  const { width, height, style } = panels.overview
+  return { ...(style as CSSProperties), width: `${width}px`, height: `${height}px` }
 }
 
-/** Hover tooltip the controller positions and fills; hidden until a node is hovered. */
-export const TOOLTIP_STYLE: CSSProperties = {
-  display: 'none',
-  position: 'absolute',
-  pointerEvents: 'none',
-  padding: '2px 8px',
-  borderRadius: '6px',
-  background: 'var(--bg)',
-  border: '1px solid var(--line)',
-  color: 'var(--text)',
-  fontSize: '12px',
-  whiteSpace: 'nowrap'
+/** Hover hint the controller positions and fills; hidden until a node is hovered. */
+export function hintStyle(panels: IGraph3dRules['panels']): CSSProperties {
+  return { ...(panels.hint.style as CSSProperties), display: 'none' }
 }
