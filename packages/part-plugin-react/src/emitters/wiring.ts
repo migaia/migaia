@@ -276,6 +276,21 @@ export function orderedUnits(project: IProject): readonly IUnit[] {
   return result
 }
 
+/** Ids of the rules units bound anywhere in the pages, layouts and fragments, in O(tree). */
+function boundRules(project: IProject): ReadonlySet<string> {
+  const ids = new Set<string>()
+  /** Values still to visit. */
+  const open: unknown[] = project.pages.map((page) => page.root)
+  for (const fragment of project.fragments.values()) open.push(fragment.definition.root)
+  while (open.length > 0) {
+    const value = open.pop()
+    if (typeof value !== 'object' || value === null) continue
+    if ('rules' in value && typeof value.rules === 'string') ids.add(value.rules)
+    for (const child of Object.values(value)) open.push(child)
+  }
+  return ids
+}
+
 /**
  * Emits `FormRuntime` factory bindings and `modelOptions_*` for `models/<id>.ts` units into
  * `wiring.ts`.
@@ -418,8 +433,10 @@ export function emitWiring(project: IProject, file: string, dev = false): string
     body
   )
 
+  /** Rules some node binds; a part reads the rules it follows by default on its own. */
+  const bound = boundRules(project)
   for (const unit of units)
-    if (unit.config.kind === 'rules')
+    if (unit.config.kind === 'rules' && bound.has(unit.id))
       body.push(
         `export const rules_${ident(unit.id)} = ${JSON.stringify(ruleValues(unit.config))} as const`
       )

@@ -251,6 +251,13 @@ function createWiringProject(http: string | undefined): string {
     'defineRules',
     `{ title: 'Map', rules: { camera: { distance: { title: 'Distance', value: 220 } } } }`
   )
+  putUnit(
+    root,
+    'rules',
+    'unbound',
+    'defineRules',
+    `{ title: 'Unbound', rules: { size: { title: 'Size', value: 1 } } }`
+  )
   putPage(root, {
     id: 'home',
     route: '/',
@@ -488,5 +495,6 @@ describe('model and error wiring', () => {
       'export const rules_map_look = {"camera":{"distance":220}} as const'
     )
     expect(file('pages/other.tsx')).toContain('rules_map_look["camera"]["distance"]')
+    expect(file('wiring.ts')).not.toContain('rules_unbound')
   })
 })
