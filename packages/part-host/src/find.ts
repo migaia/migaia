@@ -17,8 +17,10 @@ import {
 import {
   extractUnitDescription,
   extractUnitTitle,
+  isRule,
   resolveLocalizedText,
-  type ILocalizedText
+  type ILocalizedText,
+  type IRuleGroup
 } from './define.ts'
 import type { IGraph } from './graph-types.ts'
 import { toRepoRelativePath, type ILocation } from './loc.ts'
@@ -252,6 +254,37 @@ function indexFragment(project: IProject, fragment: IFragmentUnit, out: ISearchE
   if (page !== undefined) indexPageNodes(page, page.root, '/root', out)
 }
 
+/** Appends every rule of `group`, found by its path, its title in any language or its value. */
+function indexRules(
+  unit: IUnit,
+  group: IRuleGroup,
+  prefix: string,
+  loc: ILocation,
+  out: ISearchEntry[]
+): void {
+  for (const [name, entry] of Object.entries(group)) {
+    /** Dotted path of the entry. */
+    const path = `${prefix}${name}`
+    if (!isRule(entry)) {
+      indexRules(unit, entry, `${path}.`, loc, out)
+      continue
+    }
+    const id = `${unit.id}#${path}`
+    const value = JSON.stringify(entry.value)
+    out.push({
+      address: `rules:${id}`,
+      kind: 'rules',
+      id,
+      title: entry.title,
+      ...(entry.description === undefined ? {} : { description: entry.description }),
+      label: `${path} = ${value} — ${resolveLocalizedText(entry.title, 'en')}`,
+      haystack:
+        `rules:${id} ${localizedSearchTokens(entry.title)} ${localizedSearchTokens(entry.description)} ${value} ${entry.unit ?? ''}`.toLowerCase(),
+      loc
+    })
+  }
+}
+
 /**
  * How closely `entry` matches `query`: 0 when its id is the query, 1 when its id starts with it, 2
  * otherwise. The id counts without its library, page or owner prefix.
@@ -292,6 +325,8 @@ export function buildSearchIndex(project: IProject): readonly ISearchEntry[] {
         `${address} ${unit.id} ${unit.localId} ${unit.path} ${titleTokens} ${descTokens}`.toLowerCase(),
       loc
     })
+    if (unit.config.kind === 'rules')
+      indexRules(unit, unit.config.rules, '', locationOfUnit(project, unit, 'rules'), out)
     if (unit.config.kind === 'errors') {
       for (const [code, spec] of Object.entries(unit.config.codes)) {
         const errAddr = `${address}#${code}`
