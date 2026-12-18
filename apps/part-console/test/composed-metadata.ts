@@ -12,15 +12,28 @@ type INode = Readonly<Record<string, unknown>> & {
   readonly fragment?: string
 }
 
+/** True when every entry of `slots` only hands on the placeholder of the surrounding fragment. */
+function onlyHandsOnSlots(slots: unknown): boolean {
+  return Object.entries(
+    (slots ?? {}) as Readonly<Record<string, { readonly slot?: string }>>
+  ).every(([name, content]) => content.slot === name)
+}
+
 /**
  * Copy of `value` with the moved subtrees put back. A moved subtree left a node with its own id and
- * nothing but the fragment name; any other use of a fragment stays as it is.
+ * nothing but the fragment name, and the slots it hands on; any other use of a fragment stays as it
+ * is.
  */
 function compose(value: unknown, fragments: URL): unknown {
   if (Array.isArray(value)) return value.map((item) => compose(item, fragments))
   if (value === null || typeof value !== 'object') return value
   const node = value as INode
-  if (node.fragment !== undefined && Object.keys(node).length === 3 && node.part === '') {
+  if (
+    node.fragment !== undefined &&
+    node.part === '' &&
+    onlyHandsOnSlots(node.slots) &&
+    Object.keys(node).length === (node.slots === undefined ? 3 : 4)
+  ) {
     const file = new URL(`${node.fragment}.json`, fragments)
     const moved = existsSync(file)
       ? (JSON.parse(readFileSync(file, 'utf8')) as { readonly root: INode }).root
