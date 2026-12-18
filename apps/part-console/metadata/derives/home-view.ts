@@ -7,7 +7,7 @@ import { isActivityEntry } from '../helpers/audit-verbs.ts'
 import { deriveSlugFromTitle } from '../helpers/nav.ts'
 import { buildOrgMatrix, weekActivityStat, weekBuildsStat } from '../helpers/org-summary.ts'
 import { parseMe } from '../helpers/shell-parse.ts'
-import { buildWorkspaceRows } from '../helpers/workspace-rows.ts'
+import { buildDeletedWorkspaceRows, buildWorkspaceRows } from '../helpers/workspace-rows.ts'
 import { tConsole } from '../messages/console.ts'
 
 /** Computes Org Overview KPIs, Material Inheritance Matrix, Workspace health, and activity. */
@@ -100,6 +100,10 @@ export function computeHomeView(stores: {
 
   const matrix = buildOrgMatrix(c.orgSummary, locale, { tenant, workspaces, projects })
   const isEmptyWorkspaces = workspaces.length === 0
+  /** Deleted workspaces this account may bring back. */
+  const deletedWorkspaceRows = canWrite
+    ? buildDeletedWorkspaceRows(c.deletedWorkspaces, locale)
+    : []
   const previewWsSlug =
     String(f.newWorkspaceId ?? '').trim() ||
     (String(f.newWorkspaceTitle ?? '').trim() !== ''
@@ -125,7 +129,9 @@ export function computeHomeView(stores: {
     matrixRows: matrix.rows,
     previewWsSlug,
     effectiveTenantName,
-    workspaceRows: buildWorkspaceRows(workspaces, projects, tenant, canWrite)
+    workspaceRows: buildWorkspaceRows(workspaces, projects, tenant, canWrite),
+    deletedWorkspaceRows,
+    hasDeletedWorkspaces: deletedWorkspaceRows.length > 0
   }
 }
 

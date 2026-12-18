@@ -473,6 +473,211 @@
             ]
           },
           {
+            "id": "tenant-deleted-ws-panel",
+            "part": "shadcn:stack",
+            "className": "ts-table-card",
+            "when": {
+              "derive": "home-view",
+              "select": "hasDeletedWorkspaces"
+            },
+            "props": {
+              "gap": "0",
+              "direction": "column"
+            },
+            "aria": {
+              "role": "region",
+              "label": {
+                "$t": "console:workspace.deletedTitle"
+              }
+            },
+            "data": {
+              "testid": "tenant-deleted-ws-panel"
+            },
+            "children": [
+              {
+                "id": "tenant-deleted-ws-head",
+                "part": "shadcn:stack",
+                "className": "ts-table-card-head",
+                "props": {
+                  "direction": "row",
+                  "align": "center"
+                },
+                "children": [
+                  {
+                    "id": "tenant-deleted-ws-heading",
+                    "part": "shadcn:text",
+                    "className": "ts-table-card-title",
+                    "props": {
+                      "text": {
+                        "$t": "console:workspace.deletedTitle"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "tenant-deleted-ws-table",
+                "part": "shadcn:table",
+                "className": "ts-table",
+                "children": [
+                  {
+                    "id": "tenant-deleted-ws-table-header",
+                    "part": "shadcn:table-header",
+                    "children": [
+                      {
+                        "id": "tenant-deleted-ws-table-head-row",
+                        "part": "shadcn:table-row",
+                        "children": [
+                          {
+                            "id": "tenant-deleted-ws-h-title",
+                            "part": "shadcn:table-head",
+                            "props": {
+                              "text": {
+                                "$t": "console:common.name"
+                              }
+                            }
+                          },
+                          {
+                            "id": "tenant-deleted-ws-h-id",
+                            "part": "shadcn:table-head",
+                            "props": {
+                              "text": {
+                                "$t": "console:common.id"
+                              }
+                            }
+                          },
+                          {
+                            "id": "tenant-deleted-ws-h-purge",
+                            "part": "shadcn:table-head",
+                            "props": {
+                              "text": {
+                                "$t": "console:workspace.purgeColumn"
+                              }
+                            }
+                          },
+                          {
+                            "id": "tenant-deleted-ws-h-actions",
+                            "part": "shadcn:table-head",
+                            "className": "w-24",
+                            "aria": {
+                              "label": {
+                                "$t": "console:workspace.restore"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "tenant-deleted-ws-table-body",
+                    "part": "shadcn:table-body",
+                    "template": {
+                      "rows": {
+                        "derive": "home-view",
+                        "select": "deletedWorkspaceRows"
+                      },
+                      "itemKey": "id"
+                    },
+                    "children": [
+                      {
+                        "id": "tenant-deleted-ws-row",
+                        "part": "shadcn:table-row",
+                        "children": [
+                          {
+                            "id": "tenant-deleted-ws-c-title",
+                            "part": "shadcn:table-cell",
+                            "children": [
+                              {
+                                "id": "tenant-deleted-ws-c-title-text",
+                                "part": "shadcn:text",
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$item": "title"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "tenant-deleted-ws-c-id",
+                            "part": "shadcn:table-cell",
+                            "children": [
+                              {
+                                "id": "tenant-deleted-ws-c-id-text",
+                                "part": "shadcn:text",
+                                "className": "ts-mono",
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$item": "id"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "tenant-deleted-ws-c-purge",
+                            "part": "shadcn:table-cell",
+                            "children": [
+                              {
+                                "id": "tenant-deleted-ws-c-purge-text",
+                                "part": "shadcn:text",
+                                "props": {
+                                  "variant": "inherit",
+                                  "text": {
+                                    "$item": "status"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "tenant-deleted-ws-c-actions",
+                            "part": "shadcn:table-cell",
+                            "props": {
+                              "align": "right"
+                            },
+                            "children": [
+                              {
+                                "id": "tenant-deleted-ws-restore",
+                                "part": "console-action-btn",
+                                "props": {
+                                  "label": {
+                                    "$t": "console:workspace.restore"
+                                  },
+                                  "variant": "default",
+                                  "size": "sm",
+                                  "tabIndex": 0,
+                                  "testId": "tenant-deleted-ws-restore"
+                                },
+                                "on": {
+                                  "press": {
+                                    "steps": [
+                                      {
+                                        "effect": "restore-workspace",
+                                        "args": {
+                                          "value": {
+                                            "$item": "id"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
             "id": "org-matrix-section",
             "part": "shadcn:stack",
             "className": "ts-table-card",
@@ -1114,6 +1319,56 @@
                                 "select": "workspaceDeleteId"
                               }
                             }
+                          },
+                          {
+                            "id": "workspace-delete-holds",
+                            "part": "shadcn:stack",
+                            "className": "ts-holds",
+                            "props": {
+                              "gap": "2"
+                            },
+                            "template": {
+                              "rows": {
+                                "store": "ui",
+                                "select": "workspaceDeleteContents"
+                              },
+                              "itemKey": "id"
+                            },
+                            "children": [
+                              {
+                                "id": "workspace-delete-hold",
+                                "part": "shadcn:stack",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center",
+                                  "justify": "between",
+                                  "gap": "3"
+                                },
+                                "children": [
+                                  {
+                                    "id": "workspace-delete-hold-label",
+                                    "part": "shadcn:text",
+                                    "props": {
+                                      "variant": "muted",
+                                      "text": {
+                                        "$item": "label"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "workspace-delete-hold-count",
+                                    "part": "shadcn:text",
+                                    "className": "ts-num",
+                                    "props": {
+                                      "variant": "inherit",
+                                      "text": {
+                                        "$item": "count"
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
                           },
                           {
                             "id": "workspace-delete-confirm-field",

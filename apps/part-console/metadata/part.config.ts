@@ -33,6 +33,12 @@ export default defineProjectConfig({
         skipOnErrorResult: true
       },
       {
+        resource: 'catalog.deletedWorkspaces',
+        store: 'catalog',
+        field: 'deletedWorkspaces',
+        skipOnErrorResult: true
+      },
+      {
         resource: 'catalog.projects',
         store: 'catalog',
         field: 'projects',

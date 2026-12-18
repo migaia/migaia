@@ -9,6 +9,8 @@ export const initialCatalog = {
   copyTargetWorkspaces: [] as readonly unknown[],
   projects: [] as readonly unknown[],
   shelvedProjects: [] as readonly unknown[],
+  /** Deleted workspaces of the open organization that this account may restore. */
+  deletedWorkspaces: [] as readonly unknown[],
   members: [] as readonly unknown[],
   presets: [] as readonly unknown[],
   governance: [] as readonly unknown[],

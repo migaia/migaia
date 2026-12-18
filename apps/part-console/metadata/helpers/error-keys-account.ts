@@ -30,6 +30,7 @@ export const ACCOUNT_ERROR_KEYS: Readonly<Record<string, IConsoleMessageKey>> = 
   WORKSPACE_NOT_EMPTY: 'err.workspaceNotEmpty',
   TENANT_PERSONAL: 'err.tenantPersonal',
   WORKSPACE_EXISTS: 'err.workspaceExists',
+  WORKSPACE_DELETED: 'err.workspaceDeleted',
   SCOPE_NOT_FOUND: 'err.scopeNotFound',
   RATE_LIMITED: 'err.rateLimited'
 }

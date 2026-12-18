@@ -16,6 +16,7 @@ const AUDIT_VERB_KEYS: Readonly<Record<string, IConsoleMessageKey>> = {
   'org.createWorkspace': 'audit.verb.createWorkspace',
   'org.updateWorkspace': 'audit.verb.updateWorkspace',
   'org.deleteWorkspace': 'audit.verb.deleteWorkspace',
+  'org.restoreWorkspace': 'audit.verb.restoreWorkspace',
   'org.createProject': 'audit.verb.createProject',
   'org.deleteProject': 'audit.verb.deleteProject',
   'org.updateProject': 'audit.verb.updateProject',

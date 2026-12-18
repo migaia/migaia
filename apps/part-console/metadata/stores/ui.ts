@@ -117,6 +117,8 @@ export const initialUi = {
   workspaceDeleteOpen: false,
   /** Workspace the dialog is about. */
   workspaceDeleteId: '',
+  /** What that workspace holds, as `{ id, label, count }` rows; empty until counted. */
+  workspaceDeleteContents: [] as readonly unknown[],
   /** Workspace id typed to confirm the delete. */
   workspaceDeleteConfirm: '',
   /** Field error of that typed id. */

@@ -4,6 +4,7 @@ import { defineHelper } from '@migaia/part-host'
 /** Tenant-level catalog reader keys refreshed on tenant and platform routes. */
 export const TENANT_READER_KEYS: readonly string[] = [
   'workspaces',
+  'deletedWorkspaces',
   'projects',
   'shelvedProjects',
   'audit',

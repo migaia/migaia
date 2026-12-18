@@ -1,5 +1,6 @@
-/** Rows of the workspace table on the organization overview. */
+/** Rows about workspaces: the overview tables and the delete dialog. */
 import { defineHelper } from '@migaia/part-host'
+import { tConsole } from '../messages/console.ts'
 
 /**
  * One row per workspace with its address, project count and whether the reader may delete it;
@@ -24,6 +25,43 @@ export function buildWorkspaceRows(
     projectCount: String(counts.get(ws.id) ?? 0),
     canDelete: canWrite && ws.canAdmin === true,
     href: `/t/${encodeURIComponent(tenant)}/w/${encodeURIComponent(ws.id)}`
+  }))
+}
+
+/** Seconds in a day; purge delays are shown in whole days. */
+const DAY_SECONDS = 86400
+
+/** One row per deleted workspace with the whole days left to restore it. */
+export function buildDeletedWorkspaceRows(deleted: unknown, locale: string) {
+  return (
+    Array.isArray(deleted) ? (deleted as readonly Readonly<Record<string, unknown>>[]) : []
+  ).map((ws) => ({
+    id: String(ws.id),
+    title: typeof ws.title === 'string' && ws.title.trim() !== '' ? ws.title : String(ws.id),
+    status: tConsole(locale, 'workspace.purgeIn').replace(
+      '{days}',
+      String(Math.ceil(Number(ws.purgeInSeconds ?? 0) / DAY_SECONDS))
+    )
+  }))
+}
+
+/** Counts of `org.workspaceContents` in display order, each with the key of its label. */
+const HOLDINGS = [
+  ['deletedProjects', 'workspace.holdsDeletedProjects'],
+  ['materials', 'workspace.holdsMaterials'],
+  ['presets', 'workspace.holdsPresets'],
+  ['members', 'workspace.holdsMembers'],
+  ['tokens', 'workspace.holdsTokens']
+] as const
+
+/** Rows of what a workspace holds, without the kinds it has none of. */
+export function workspaceHoldings(contents: unknown, locale: string) {
+  /** Counts by name. */
+  const counts = (contents ?? {}) as Readonly<Record<string, unknown>>
+  return HOLDINGS.filter(([id]) => Number(counts[id] ?? 0) > 0).map(([id, key]) => ({
+    id,
+    label: tConsole(locale, key),
+    count: String(counts[id])
   }))
 }
 

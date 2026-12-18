@@ -3,6 +3,7 @@ import {
   store_catalog,
   read_catalog_me,
   read_catalog_workspaces,
+  read_catalog_deletedWorkspaces,
   read_catalog_projects,
   read_catalog_shelvedProjects,
   read_catalog_members,
@@ -47,6 +48,10 @@ export function bootApp(): void {
   mirrorResourceRead(store_catalog, read_catalog_me, { field: 'me', skipOnErrorResult: true })
   mirrorResourceRead(store_catalog, read_catalog_workspaces, {
     field: 'workspaces',
+    skipOnErrorResult: true
+  })
+  mirrorResourceRead(store_catalog, read_catalog_deletedWorkspaces, {
+    field: 'deletedWorkspaces',
     skipOnErrorResult: true
   })
   mirrorResourceRead(store_catalog, read_catalog_projects, {
@@ -136,6 +141,7 @@ export function bootApp(): void {
       catalog: {
         me: read_catalog_me,
         workspaces: read_catalog_workspaces,
+        deletedWorkspaces: read_catalog_deletedWorkspaces,
         projects: read_catalog_projects,
         shelvedProjects: read_catalog_shelvedProjects,
         members: read_catalog_members,

@@ -8,6 +8,7 @@ import {
   run_navigate,
   useDerive_shell_view,
   run_open_workspace_delete,
+  run_restore_workspace,
   run_open_governance_kind,
   store_ui,
   type IState_ui,
@@ -46,6 +47,7 @@ import { ShadcnTooltip as Part_shadcn_tooltip } from '@migaia/part-plugin-shadcn
 import { applyDocumentHead } from '@migaia/part-plugin-dom'
 
 const sel_ui_workspaceDeleteId = (s: IState_ui) => s.workspaceDeleteId
+const sel_ui_workspaceDeleteContents = (s: IState_ui) => s.workspaceDeleteContents
 const sel_ui_workspaceDeleteConfirm = (s: IState_ui) => s.workspaceDeleteConfirm
 const sel_ui_workspaceDeleteConfirmError = (s: IState_ui) => s.workspaceDeleteConfirmError
 const sel_ui_workspaceDeleting = (s: IState_ui) => s.workspaceDeleting
@@ -605,6 +607,286 @@ const Node_tenant_workspaces_panel = memo(function Node_tenant_workspaces_panel(
       <Node_tenant_workspaces_head />
       <Node_tenant_ws_table />
       <Node_tenant_ws_empty_note />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "tenant-deleted-ws-heading" · part shadcn:text · pages/tenants.json */
+const Node_tenant_deleted_ws_heading = memo(function Node_tenant_deleted_ws_heading() {
+  const t = useT(i18n)
+  return (
+    <Part_shadcn_text
+      text={t('console:workspace.deletedTitle')}
+      className={'ts-table-card-title'}
+    />
+  )
+})
+
+/** Node "tenant-deleted-ws-head" · part shadcn:stack · pages/tenants.json */
+const Node_tenant_deleted_ws_head = memo(function Node_tenant_deleted_ws_head() {
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} className={'ts-table-card-head'}>
+      <Node_tenant_deleted_ws_heading />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "tenant-deleted-ws-h-title" · part shadcn:table-head · pages/tenants.json */
+const Node_tenant_deleted_ws_h_title = memo(function Node_tenant_deleted_ws_h_title() {
+  const t = useT(i18n)
+  return <Part_shadcn_table_head text={t('console:common.name')} />
+})
+
+/** Node "tenant-deleted-ws-h-id" · part shadcn:table-head · pages/tenants.json */
+const Node_tenant_deleted_ws_h_id = memo(function Node_tenant_deleted_ws_h_id() {
+  const t = useT(i18n)
+  return <Part_shadcn_table_head text={t('console:common.id')} />
+})
+
+/** Node "tenant-deleted-ws-h-purge" · part shadcn:table-head · pages/tenants.json */
+const Node_tenant_deleted_ws_h_purge = memo(function Node_tenant_deleted_ws_h_purge() {
+  const t = useT(i18n)
+  return <Part_shadcn_table_head text={t('console:workspace.purgeColumn')} />
+})
+
+/** Node "tenant-deleted-ws-h-actions" · part shadcn:table-head · pages/tenants.json */
+const Node_tenant_deleted_ws_h_actions = memo(function Node_tenant_deleted_ws_h_actions() {
+  const t = useT(i18n)
+  const attr_aria_label = t('console:workspace.restore')
+  const attrs = useMemo(() => ({ 'aria-label': attr_aria_label }), [attr_aria_label])
+  return <Part_shadcn_table_head attrs={attrs} className={'w-24'} />
+})
+
+/** Node "tenant-deleted-ws-table-head-row" · part shadcn:table-row · pages/tenants.json */
+const Node_tenant_deleted_ws_table_head_row = memo(
+  function Node_tenant_deleted_ws_table_head_row() {
+    return (
+      <Part_shadcn_table_row>
+        <Node_tenant_deleted_ws_h_title />
+        <Node_tenant_deleted_ws_h_id />
+        <Node_tenant_deleted_ws_h_purge />
+        <Node_tenant_deleted_ws_h_actions />
+      </Part_shadcn_table_row>
+    )
+  }
+)
+
+/** Node "tenant-deleted-ws-table-header" · part shadcn:table-header · pages/tenants.json */
+const Node_tenant_deleted_ws_table_header = memo(function Node_tenant_deleted_ws_table_header() {
+  return (
+    <Part_shadcn_table_header>
+      <Node_tenant_deleted_ws_table_head_row />
+    </Part_shadcn_table_header>
+  )
+})
+
+/** Node "tenant-deleted-ws-c-title-text" · part shadcn:text · pages/tenants.json */
+const Node_tenant_deleted_ws_c_title_text = memo(
+  function Node_tenant_deleted_ws_c_title_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['title'] as any} />
+  }
+)
+
+/** Node "tenant-deleted-ws-c-title" · part shadcn:table-cell · pages/tenants.json */
+const Node_tenant_deleted_ws_c_title = memo(function Node_tenant_deleted_ws_c_title(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_table_cell>
+      <Node_tenant_deleted_ws_c_title_text item={item} itemIndex={itemIndex} />
+    </Part_shadcn_table_cell>
+  )
+})
+
+/** Node "tenant-deleted-ws-c-id-text" · part shadcn:text · pages/tenants.json */
+const Node_tenant_deleted_ws_c_id_text = memo(function Node_tenant_deleted_ws_c_id_text(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['id'] as any}
+      className={'ts-mono'}
+    />
+  )
+})
+
+/** Node "tenant-deleted-ws-c-id" · part shadcn:table-cell · pages/tenants.json */
+const Node_tenant_deleted_ws_c_id = memo(function Node_tenant_deleted_ws_c_id(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_table_cell>
+      <Node_tenant_deleted_ws_c_id_text item={item} itemIndex={itemIndex} />
+    </Part_shadcn_table_cell>
+  )
+})
+
+/** Node "tenant-deleted-ws-c-purge-text" · part shadcn:text · pages/tenants.json */
+const Node_tenant_deleted_ws_c_purge_text = memo(
+  function Node_tenant_deleted_ws_c_purge_text(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text variant={'inherit'} text={(item as any)?.['status'] as any} />
+  }
+)
+
+/** Node "tenant-deleted-ws-c-purge" · part shadcn:table-cell · pages/tenants.json */
+const Node_tenant_deleted_ws_c_purge = memo(function Node_tenant_deleted_ws_c_purge(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_table_cell>
+      <Node_tenant_deleted_ws_c_purge_text item={item} itemIndex={itemIndex} />
+    </Part_shadcn_table_cell>
+  )
+})
+
+/** Node "tenant-deleted-ws-restore" · part console-action-btn · pages/tenants.json */
+const Node_tenant_deleted_ws_restore = memo(function Node_tenant_deleted_ws_restore(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const t = useT(i18n)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  const genRef_press = useRef(0)
+  const onPress = useCallback(
+    async (_detail?: unknown) => {
+      const __gen = ++genRef_press.current
+      try {
+        await run_restore_workspace({ value: (item as any)?.['id'] })
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+      } catch (__unhandled) {
+        if (!mountedRef.current || genRef_press.current !== __gen) return
+        reportAppError(__unhandled, i18n)
+      }
+    },
+    [item, itemIndex]
+  )
+  return (
+    <Part_console_action_btn
+      label={t('console:workspace.restore')}
+      variant={'default'}
+      size={'sm'}
+      tabIndex={0}
+      testId={'tenant-deleted-ws-restore'}
+      onPress={onPress}
+    />
+  )
+})
+
+/** Node "tenant-deleted-ws-c-actions" · part shadcn:table-cell · pages/tenants.json */
+const Node_tenant_deleted_ws_c_actions = memo(function Node_tenant_deleted_ws_c_actions(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_table_cell align={'right'}>
+      <Node_tenant_deleted_ws_restore item={item} itemIndex={itemIndex} />
+    </Part_shadcn_table_cell>
+  )
+})
+
+/** Node "tenant-deleted-ws-row" · part shadcn:table-row · pages/tenants.json */
+const Node_tenant_deleted_ws_row = memo(function Node_tenant_deleted_ws_row(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_table_row>
+      <Node_tenant_deleted_ws_c_title item={item} itemIndex={itemIndex} />
+      <Node_tenant_deleted_ws_c_id item={item} itemIndex={itemIndex} />
+      <Node_tenant_deleted_ws_c_purge item={item} itemIndex={itemIndex} />
+      <Node_tenant_deleted_ws_c_actions item={item} itemIndex={itemIndex} />
+    </Part_shadcn_table_row>
+  )
+})
+
+/** Node "tenant-deleted-ws-table-body" · part shadcn:table-body · pages/tenants.json */
+const Node_tenant_deleted_ws_table_body = memo(function Node_tenant_deleted_ws_table_body() {
+  const tplRows = (useDerive_home_view() as any)?.['deletedWorkspaceRows']
+  return (
+    <Part_shadcn_table_body>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_tenant_deleted_ws_row
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_table_body>
+  )
+})
+
+/** Node "tenant-deleted-ws-table" · part shadcn:table · pages/tenants.json */
+const Node_tenant_deleted_ws_table = memo(function Node_tenant_deleted_ws_table() {
+  return (
+    <Part_shadcn_table className={'ts-table'}>
+      <Node_tenant_deleted_ws_table_header />
+      <Node_tenant_deleted_ws_table_body />
+    </Part_shadcn_table>
+  )
+})
+
+/** Node "tenant-deleted-ws-panel" · part shadcn:stack · pages/tenants.json */
+const Node_tenant_deleted_ws_panel = memo(function Node_tenant_deleted_ws_panel() {
+  const t = useT(i18n)
+  const cond_0 = (useDerive_home_view() as any)?.['hasDeletedWorkspaces']
+  const attr_aria_label = t('console:workspace.deletedTitle')
+  const attrs = useMemo(
+    () => ({
+      role: 'region',
+      'aria-label': attr_aria_label,
+      'data-testid': 'tenant-deleted-ws-panel'
+    }),
+    [attr_aria_label]
+  )
+  if (!cond_0) return null
+  return (
+    <Part_shadcn_stack gap={'0'} direction={'column'} attrs={attrs} className={'ts-table-card'}>
+      <Node_tenant_deleted_ws_head />
+      <Node_tenant_deleted_ws_table />
     </Part_shadcn_stack>
   )
 })
@@ -1459,6 +1741,66 @@ const Node_workspace_delete_target = memo(function Node_workspace_delete_target(
   return <Part_shadcn_text variant={'inherit'} text={bind_text} className={'ts-mono'} />
 })
 
+/** Node "workspace-delete-hold-label" · part shadcn:text · pages/tenants.json */
+const Node_workspace_delete_hold_label = memo(function Node_workspace_delete_hold_label(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return <Part_shadcn_text variant={'muted'} text={(item as any)?.['label'] as any} />
+})
+
+/** Node "workspace-delete-hold-count" · part shadcn:text · pages/tenants.json */
+const Node_workspace_delete_hold_count = memo(function Node_workspace_delete_hold_count(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_text
+      variant={'inherit'}
+      text={(item as any)?.['count'] as any}
+      className={'ts-num'}
+    />
+  )
+})
+
+/** Node "workspace-delete-hold" · part shadcn:stack · pages/tenants.json */
+const Node_workspace_delete_hold = memo(function Node_workspace_delete_hold(nodeProps: {
+  readonly item: any
+  readonly itemIndex: number
+}) {
+  const { item, itemIndex } = nodeProps
+  void item
+  void itemIndex
+  return (
+    <Part_shadcn_stack direction={'row'} align={'center'} justify={'between'} gap={'3'}>
+      <Node_workspace_delete_hold_label item={item} itemIndex={itemIndex} />
+      <Node_workspace_delete_hold_count item={item} itemIndex={itemIndex} />
+    </Part_shadcn_stack>
+  )
+})
+
+/** Node "workspace-delete-holds" · part shadcn:stack · pages/tenants.json */
+const Node_workspace_delete_holds = memo(function Node_workspace_delete_holds() {
+  const tplRows = useSelect(store_ui, sel_ui_workspaceDeleteContents)
+  return (
+    <Part_shadcn_stack gap={'2'} className={'ts-holds'}>
+      {((Array.isArray(tplRows) ? tplRows : []) as any[]).map((item, itemIndex) => (
+        <Node_workspace_delete_hold
+          key={String((item as any)?.['id'] ?? itemIndex)}
+          item={item}
+          itemIndex={itemIndex}
+        />
+      ))}
+    </Part_shadcn_stack>
+  )
+})
+
 /** Node "workspace-delete-confirm-field" · part console-auth-field · pages/tenants.json */
 const Node_workspace_delete_confirm_field = memo(function Node_workspace_delete_confirm_field() {
   const t = useT(i18n)
@@ -1603,6 +1945,7 @@ const Node_workspace_delete_form = memo(function Node_workspace_delete_form() {
   return (
     <Part_console_form_box attrs={attrs} className={'ts-form'} onSubmit={onSubmit}>
       <Node_workspace_delete_target />
+      <Node_workspace_delete_holds />
       <Node_workspace_delete_confirm_field />
       <Node_workspace_delete_error />
       <Node_workspace_delete_actions />
@@ -1665,6 +2008,7 @@ const Node_tenant_primary_col = memo(function Node_tenant_primary_col() {
     <Part_shadcn_stack gap={'6'} direction={'column'} className={'min-w-0 ts-overview-main'}>
       <Node_tenant_hero />
       <Node_tenant_workspaces_panel />
+      <Node_tenant_deleted_ws_panel />
       <Node_org_matrix_section />
       <Node_workspace_delete_dialog />
     </Part_shadcn_stack>

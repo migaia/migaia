@@ -76,6 +76,7 @@ export const IDEMPOTENT_COMMANDS: ReadonlySet<string> = new Set([
   'org.revoke',
   'org.createWorkspace',
   'org.updateWorkspace',
+  'org.restoreWorkspace',
   'org.createProject',
   'org.updateProject',
   'org.archiveProject',
@@ -323,6 +324,30 @@ export async function fetchShelvedProjects(params?: {
   for (const item of await fetchAllPages(path, { deleted: true }))
     shelved.push({ ...(item as object), shelf: ProjectShelf.deleted })
   return shelved
+}
+
+/** Lists the deleted workspaces the caller may restore (`org.listDeletedWorkspaces`). */
+export async function fetchDeletedWorkspaces(params?: {
+  readonly tenant?: string
+}): Promise<readonly unknown[]> {
+  /** Resolved tenant id. */
+  const tenant = params?.tenant || routeCoords().tenant || ''
+  if (tenant === '') return []
+  return unwrapArrayField(
+    await postCommand(`/api/t/${encodeURIComponent(tenant)}/cmd/org.listDeletedWorkspaces`, {}),
+    'items'
+  )
+}
+
+/** Counts what deleting a workspace takes along (`org.workspaceContents`). */
+export function fetchWorkspaceContents(params: {
+  readonly tenant: string
+  readonly workspace: string
+}): Promise<unknown> {
+  return postCommand(
+    `/api/t/${encodeURIComponent(params.tenant)}/w/${encodeURIComponent(params.workspace)}/cmd/org.workspaceContents`,
+    {}
+  )
 }
 
 /** Lists tenant members and pending invites (`org.members`). */
@@ -860,6 +885,8 @@ export default defineResource({
   operations: {
     me: 'fetchMe',
     workspaces: 'fetchWorkspaces',
+    deletedWorkspaces: 'fetchDeletedWorkspaces',
+    workspaceContents: 'fetchWorkspaceContents',
     projects: 'fetchProjects',
     shelvedProjects: 'fetchShelvedProjects',
     members: 'fetchMembers',
@@ -886,6 +913,8 @@ export default defineResource({
   io: {
     me: { input: 'catalog-scope-query', output: 'catalog-me-result' },
     workspaces: { input: 'catalog-scope-query', output: 'catalog-list-result' },
+    deletedWorkspaces: { input: 'catalog-scope-query', output: 'catalog-list-result' },
+    workspaceContents: { input: 'catalog-scope-query', output: 'catalog-mutation-result' },
     projects: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     shelvedProjects: { input: 'catalog-scope-query', output: 'catalog-list-result' },
     members: { input: 'catalog-scope-query', output: 'catalog-list-result' },
@@ -912,6 +941,7 @@ export default defineResource({
   reads: [
     'me',
     'workspaces',
+    'deletedWorkspaces',
     'projects',
     'shelvedProjects',
     'members',
@@ -936,6 +966,7 @@ export default defineResource({
     mutate: [
       'me',
       'workspaces',
+      'deletedWorkspaces',
       'projects',
       'shelvedProjects',
       'members',

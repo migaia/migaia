@@ -2797,6 +2797,15 @@
 .ts-table-card .ts-table td {
   height: 56px;
 }
+/* What a destructive action takes along, as name and count lines. */
+.ts-holds {
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-ctl);
+  background: var(--table-head);
+}
+.ts-holds:empty {
+  display: none;
+}
 .ts-overview-main {
   gap: var(--s10);
 }

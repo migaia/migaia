@@ -22,6 +22,7 @@ import { consoleMessages as messages_console } from '../../metadata/messages/con
 import {
   fetchMe as op_catalog_me,
   fetchWorkspaces as op_catalog_workspaces,
+  fetchDeletedWorkspaces as op_catalog_deletedWorkspaces,
   fetchProjects as op_catalog_projects,
   fetchShelvedProjects as op_catalog_shelvedProjects,
   fetchMembers as op_catalog_members,
@@ -40,6 +41,7 @@ import {
   fetchProjectMap as op_catalog_projectMap,
   fetchAssets as op_catalog_assets,
   fetchHistory as op_catalog_history,
+  fetchWorkspaceContents as op_catalog_workspaceContents,
   fetchDraftVersion as op_catalog_draftVersion,
   uploadAssetFile as op_catalog_upload,
   runCatalogMutation as op_catalog_mutate,
@@ -81,6 +83,7 @@ import { runAuthSignup as effect_auth_signup } from '../../metadata/effects/auth
 import { runNavigateDemo as effect_navigate_demo } from '../../metadata/effects/navigate-demo.ts'
 import { runNavigate as effect_navigate } from '../../metadata/effects/navigate.ts'
 import { runOpenWorkspaceDelete as effect_open_workspace_delete } from '../../metadata/effects/open-workspace-delete.ts'
+import { runRestoreWorkspace as effect_restore_workspace } from '../../metadata/effects/restore-workspace.ts'
 import { runOpenGovernanceKind as effect_open_governance_kind } from '../../metadata/effects/open-governance-kind.ts'
 import { runCloseDialog as effect_close_dialog } from '../../metadata/effects/close-dialog.ts'
 import { runDeleteWorkspace as effect_delete_workspace } from '../../metadata/effects/delete-workspace.ts'
@@ -200,6 +203,10 @@ export const read_catalog_me = new ResourceRead('catalog.me', (opCtx) =>
 export const read_catalog_workspaces = new ResourceRead('catalog.workspaces', (opCtx) =>
   callReadOp(op_catalog_workspaces, opCtx)
 )
+export const read_catalog_deletedWorkspaces = new ResourceRead(
+  'catalog.deletedWorkspaces',
+  (opCtx) => callReadOp(op_catalog_deletedWorkspaces, opCtx)
+)
 export const read_catalog_projects = new ResourceRead('catalog.projects', (opCtx) =>
   callReadOp(op_catalog_projects, opCtx)
 )
@@ -257,6 +264,35 @@ export const read_catalog_history = new ResourceRead('catalog.history', (opCtx) 
 export const resource_catalog = {
   me: () => callReadOp(op_catalog_me, createOpContext()),
   workspaces: () => callReadOp(op_catalog_workspaces, createOpContext()),
+  deletedWorkspaces: () => callReadOp(op_catalog_deletedWorkspaces, createOpContext()),
+  workspaceContents: (args?: unknown) =>
+    runResourceWrite(
+      [
+        read_catalog_me,
+        read_catalog_workspaces,
+        read_catalog_deletedWorkspaces,
+        read_catalog_projects,
+        read_catalog_shelvedProjects,
+        read_catalog_members,
+        read_catalog_invites,
+        read_catalog_presets,
+        read_catalog_governance,
+        read_catalog_materials,
+        read_catalog_monorepoFiles,
+        read_catalog_builds,
+        read_catalog_outbox,
+        read_catalog_sessions,
+        read_catalog_personalTokens,
+        read_catalog_audit,
+        read_catalog_weekBuilds,
+        read_catalog_weekActivity,
+        read_catalog_projectMap,
+        read_catalog_assets,
+        read_catalog_history
+      ],
+      op_catalog_workspaceContents,
+      args
+    ),
   projects: () => callReadOp(op_catalog_projects, createOpContext()),
   shelvedProjects: () => callReadOp(op_catalog_shelvedProjects, createOpContext()),
   members: () => callReadOp(op_catalog_members, createOpContext()),
@@ -280,6 +316,7 @@ export const resource_catalog = {
       [
         read_catalog_me,
         read_catalog_workspaces,
+        read_catalog_deletedWorkspaces,
         read_catalog_projects,
         read_catalog_shelvedProjects,
         read_catalog_members,
@@ -307,6 +344,7 @@ export const resource_catalog = {
       [
         read_catalog_me,
         read_catalog_workspaces,
+        read_catalog_deletedWorkspaces,
         read_catalog_projects,
         read_catalog_shelvedProjects,
         read_catalog_members,
@@ -337,6 +375,7 @@ export const resource_catalog = {
       [
         read_catalog_me,
         read_catalog_workspaces,
+        read_catalog_deletedWorkspaces,
         read_catalog_projects,
         read_catalog_shelvedProjects,
         read_catalog_members,
@@ -361,6 +400,7 @@ export const resource_catalog = {
     )
     void read_catalog_me.refetch()
     void read_catalog_workspaces.refetch()
+    void read_catalog_deletedWorkspaces.refetch()
     void read_catalog_projects.refetch()
     void read_catalog_shelvedProjects.refetch()
     void read_catalog_members.refetch()
@@ -384,6 +424,7 @@ export const resource_catalog = {
       [
         read_catalog_me,
         read_catalog_workspaces,
+        read_catalog_deletedWorkspaces,
         read_catalog_projects,
         read_catalog_shelvedProjects,
         read_catalog_members,
@@ -409,6 +450,7 @@ export const resource_catalog = {
   abort: async () => {
     read_catalog_me.abort()
     read_catalog_workspaces.abort()
+    read_catalog_deletedWorkspaces.abort()
     read_catalog_projects.abort()
     read_catalog_shelvedProjects.abort()
     read_catalog_members.abort()
@@ -1411,8 +1453,17 @@ export const run_navigate = (detail?: unknown, signal?: AbortSignal) => {
 export const run_open_workspace_delete = (detail?: unknown, signal?: AbortSignal) => {
   return effect_open_workspace_delete({
     detail: detail as never,
-    stores: { ui: store_ui },
-    resources: {} as never,
+    stores: { session: store_session, ui: store_ui },
+    resources: { catalog: resource_catalog } as never,
+    raise: raiseAppError,
+    signal
+  })
+}
+export const run_restore_workspace = (detail?: unknown, signal?: AbortSignal) => {
+  return effect_restore_workspace({
+    detail: detail as never,
+    stores: { session: store_session },
+    resources: { catalog: resource_catalog } as never,
     raise: raiseAppError,
     signal
   })

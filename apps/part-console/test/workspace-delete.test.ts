@@ -40,7 +40,7 @@ function open(ui: Record<string, unknown>, id: string, contents: unknown): Promi
 async function submit(typed: string, answer: unknown = { ok: true, output: { ok: true } }) {
   /** Dialog state as the row's button leaves it, with leftovers of an earlier dialog. */
   const ui: Record<string, unknown> = { workspaceDeleteError: 'old', workspaceDeleteConfirm: 'old' }
-  await open(ui, 'shop', undefined)
+  await open(ui, 'shop', { ok: true, output: {} })
   expect(ui).toMatchObject({
     workspaceDeleteOpen: true,
     workspaceDeleteId: 'shop',
