@@ -120,7 +120,7 @@
       "path": "derives/project-map-view.ts",
       "loc": {
         "file": "apps/part-console/metadata/derives/project-map-view.ts",
-        "line": 31,
+        "line": 32,
         "column": 8
       },
       "origin": "project",
@@ -2850,7 +2850,7 @@
       "path": "helpers/gov-labels.ts",
       "loc": {
         "file": "apps/part-console/metadata/helpers/gov-labels.ts",
-        "line": 79,
+        "line": 80,
         "column": 16
       },
       "origin": "project"
@@ -3319,7 +3319,7 @@
         "zh": "侧边导航",
         "en": "Side navigation"
       },
-      "description": "Side navigation (星图 rail): rows of `shadcn:nav-item` links and `shadcn:nav-toggle` group rows under small section headings. The current row gets a tinted fill and an accent tick on its edge; group rows turn their chevron when open; nested rows indent without a glyph.",
+      "description": "Side navigation (星图 rail): rows of the `shadcn:nav-row` and `shadcn:nav-group-row` fragments under small section headings. The current row gets a tinted fill and an accent tick on its edge; group rows turn their chevron when open; nested rows indent without a glyph.",
       "path": "plugins/shadcn/./src/styles/side-nav.ts",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/styles/side-nav.ts",
@@ -5170,59 +5170,21 @@
         "en": "Nav item"
       },
       "description": {
-        "zh": "侧边导航的一行链接：图标、名称和可选的数量，并标出当前页面",
-        "en": "One side-navigation link: glyph, name and an optional count; marks the current page."
+        "zh": "导航中一行的链接，内容由子节点组成，并标出当前页面",
+        "en": "Link of one navigation row, filled by its children; marks the current page."
       },
       "path": "packages/part-plugin-shadcn/src/parts/nav-item/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/nav-item/index.tsx",
-        "line": 105,
+        "line": 73,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnNavItem",
       "propSpec": {
-        "label": "string",
         "href": "string",
-        "icon": {
-          "type": "string",
-          "options": [
-            "search",
-            "chevrons",
-            "close",
-            "undo",
-            "redo",
-            "info",
-            "plus",
-            "trash",
-            "back",
-            "dashboard",
-            "users",
-            "sliders",
-            "palette",
-            "logic",
-            "layout",
-            "languages",
-            "audit",
-            "settings",
-            "projects",
-            "map",
-            "box",
-            "package",
-            "database",
-            "rocket",
-            "history",
-            "org",
-            "user",
-            "shield",
-            "logout",
-            "open",
-            "panel"
-          ]
-        },
         "current": "boolean",
-        "count": "string",
         "depth": "number",
         "ariaLabel": "string",
         "className": "string",
@@ -5238,56 +5200,19 @@
         "en": "Nav group"
       },
       "description": {
-        "zh": "侧边导航中展开收起一组子项的一行",
-        "en": "A side-navigation row that opens and closes a group of rows."
+        "zh": "导航中展开收起一组子项的按钮，内容由子节点组成",
+        "en": "Button that opens and closes a group of rows, filled by its children."
       },
       "path": "packages/part-plugin-shadcn/src/parts/nav-toggle/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/nav-toggle/index.tsx",
-        "line": 96,
+        "line": 55,
         "column": 8
       },
       "origin": "plugin",
       "source": "shadcn",
       "material": "ShadcnNavToggle",
       "propSpec": {
-        "label": "string",
-        "icon": {
-          "type": "string",
-          "options": [
-            "search",
-            "chevrons",
-            "close",
-            "undo",
-            "redo",
-            "info",
-            "plus",
-            "trash",
-            "back",
-            "dashboard",
-            "users",
-            "sliders",
-            "palette",
-            "logic",
-            "layout",
-            "languages",
-            "audit",
-            "settings",
-            "projects",
-            "map",
-            "box",
-            "package",
-            "database",
-            "rocket",
-            "history",
-            "org",
-            "user",
-            "shield",
-            "logout",
-            "open",
-            "panel"
-          ]
-        },
         "expanded": "boolean",
         "ariaLabel": "string",
         "className": "string",
@@ -6955,6 +6880,7 @@
           "options": [
             "search",
             "chevrons",
+            "chevron-right",
             "close",
             "undo",
             "redo",
@@ -8235,7 +8161,7 @@
       "path": "packages/part-plugin-shadcn/src/parts/icon/index.tsx",
       "loc": {
         "file": "packages/part-plugin-shadcn/src/parts/icon/index.tsx",
-        "line": 76,
+        "line": 77,
         "column": 8
       },
       "origin": "plugin",
@@ -8247,6 +8173,7 @@
           "options": [
             "search",
             "chevrons",
+            "chevron-right",
             "close",
             "undo",
             "redo",
@@ -8911,6 +8838,153 @@
       }
     },
     {
+      "key": "rules:graphics:map-gestures",
+      "kind": "rules",
+      "id": "graphics:map-gestures",
+      "title": {
+        "zh": "关系图手势",
+        "en": "Relation map gestures"
+      },
+      "description": {
+        "zh": "点、双击、拖动、滚轮各做什么；动作按顺序执行：select 选中并通知页面，fly 移近节点，neighbours 只留相邻节点，open 打开",
+        "en": "What a click, double click, drag and wheel do. Actions run in order: select marks the node and tells the page, fly moves in on it, neighbours keeps only its neighbours, open opens it"
+      },
+      "path": "plugins/graphics/./src/rules/map-gestures.ts",
+      "loc": {
+        "file": "packages/part-plugin-graphics/src/rules/map-gestures.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "graphics"
+    },
+    {
+      "key": "rules:graphics:map-scene",
+      "kind": "rules",
+      "id": "graphics:map-scene",
+      "title": {
+        "zh": "关系图画面",
+        "en": "Relation map scene"
+      },
+      "description": {
+        "zh": "灯光、雾、地面圆环、连线和箭头",
+        "en": "Lights, fog, ground rings, lines and arrows"
+      },
+      "path": "plugins/graphics/./src/rules/map-scene.ts",
+      "loc": {
+        "file": "packages/part-plugin-graphics/src/rules/map-scene.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "graphics"
+    },
+    {
+      "key": "rules:graphics:map-labels",
+      "kind": "rules",
+      "id": "graphics:map-labels",
+      "title": {
+        "zh": "关系图标签",
+        "en": "Relation map labels"
+      },
+      "description": {
+        "zh": "显示多少名称、多长、放在哪里",
+        "en": "How many names show, how long they are and where they sit"
+      },
+      "path": "plugins/graphics/./src/rules/map-labels.ts",
+      "loc": {
+        "file": "packages/part-plugin-graphics/src/rules/map-labels.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "graphics"
+    },
+    {
+      "key": "rules:graphics:map-panels",
+      "kind": "rules",
+      "id": "graphics:map-panels",
+      "title": {
+        "zh": "关系图浮层",
+        "en": "Relation map panels"
+      },
+      "description": {
+        "zh": "左下角小地图和悬停提示的大小、位置与外观",
+        "en": "Size, place and look of the overview map and the hover hint"
+      },
+      "path": "plugins/graphics/./src/rules/map-panels.ts",
+      "loc": {
+        "file": "packages/part-plugin-graphics/src/rules/map-panels.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "graphics"
+    },
+    {
+      "key": "rules:graphics:map-colors",
+      "kind": "rules",
+      "id": "graphics:map-colors",
+      "title": {
+        "zh": "关系图颜色",
+        "en": "Relation map colours"
+      },
+      "description": {
+        "zh": "深色、浅色外观下各类节点的颜色；项目和选中节点用主题强调色",
+        "en": "Colour of each node kind on dark and light backgrounds; the project and the selection use the theme accent"
+      },
+      "path": "plugins/graphics/./src/rules/map-colors.ts",
+      "loc": {
+        "file": "packages/part-plugin-graphics/src/rules/map-colors.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "graphics"
+    },
+    {
+      "key": "rules:graphics:map-layers",
+      "kind": "rules",
+      "id": "graphics:map-layers",
+      "title": {
+        "zh": "关系图层次",
+        "en": "Relation map layers"
+      },
+      "description": {
+        "zh": "每类节点放在第几层，各层多大、多扁，节点多大",
+        "en": "Which layer each kind of node sits on, how large and flat the layers are, and how large a node is"
+      },
+      "path": "plugins/graphics/./src/rules/map-layers.ts",
+      "loc": {
+        "file": "packages/part-plugin-graphics/src/rules/map-layers.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "graphics"
+    },
+    {
+      "key": "rules:graphics:map-camera",
+      "kind": "rules",
+      "id": "graphics:map-camera",
+      "title": {
+        "zh": "关系图镜头",
+        "en": "Relation map camera"
+      },
+      "description": {
+        "zh": "开始时从哪里看、能拉多近多远、移动多快",
+        "en": "Where the view starts, how near and far it may go, and how fast it moves"
+      },
+      "path": "plugins/graphics/./src/rules/map-camera.ts",
+      "loc": {
+        "file": "packages/part-plugin-graphics/src/rules/map-camera.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "graphics"
+    },
+    {
       "key": "part:graphics:transition",
       "kind": "part",
       "id": "graphics:transition",
@@ -9088,7 +9162,7 @@
       "path": "packages/part-plugin-graphics/src/parts/graph-map-3d/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/graph-map-3d/index.tsx",
-        "line": 86,
+        "line": 92,
         "column": 8
       },
       "origin": "plugin",
@@ -9102,6 +9176,34 @@
         "kindFilters": "array",
         "agentTrail": "array",
         "humanFocus": "array",
+        "layers": {
+          "type": "object",
+          "rules": "graphics:map-layers"
+        },
+        "colors": {
+          "type": "object",
+          "rules": "graphics:map-colors"
+        },
+        "camera": {
+          "type": "object",
+          "rules": "graphics:map-camera"
+        },
+        "gestures": {
+          "type": "object",
+          "rules": "graphics:map-gestures"
+        },
+        "labels": {
+          "type": "object",
+          "rules": "graphics:map-labels"
+        },
+        "scene": {
+          "type": "object",
+          "rules": "graphics:map-scene"
+        },
+        "panels": {
+          "type": "object",
+          "rules": "graphics:map-panels"
+        },
         "width": "number",
         "height": "number",
         "testId": "string",
@@ -9219,7 +9321,7 @@
       "path": "packages/part-plugin-graphics/src/parts/graph-control/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/graph-control/index.tsx",
-        "line": 74,
+        "line": 71,
         "column": 8
       },
       "origin": "plugin",
@@ -10138,14 +10240,15 @@
       "path": "packages/part-plugin-studio/src/parts/shell/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/shell/index.tsx",
-        "line": 43,
+        "line": 54,
         "column": 8
       },
       "origin": "plugin",
       "source": "studio",
       "material": "StudioShell",
       "propSpec": {
-        "nodeActions": "array"
+        "nodeActions": "array",
+        "keys": "object"
       }
     },
     {
@@ -11043,7 +11146,7 @@
       "path": "fragments/shell-avatar-menu-wrap.json",
       "loc": {
         "file": "fragments/shell-avatar-menu-wrap.json",
-        "line": 355,
+        "line": 354,
         "column": 11,
         "pointer": "/root/children/0/children/7"
       }
@@ -11055,7 +11158,7 @@
       "path": "fragments/shell-avatar-menu-wrap.json",
       "loc": {
         "file": "fragments/shell-avatar-menu-wrap.json",
-        "line": 380,
+        "line": 379,
         "column": 11,
         "pointer": "/root/children/0/children/8"
       }
@@ -11067,7 +11170,7 @@
       "path": "fragments/shell-avatar-menu-wrap.json",
       "loc": {
         "file": "fragments/shell-avatar-menu-wrap.json",
-        "line": 385,
+        "line": 384,
         "column": 11,
         "pointer": "/root/children/0/children/9"
       }
@@ -11079,7 +11182,7 @@
       "path": "fragments/shell-avatar-menu-wrap.json",
       "loc": {
         "file": "fragments/shell-avatar-menu-wrap.json",
-        "line": 412,
+        "line": 411,
         "column": 11,
         "pointer": "/root/children/0/children/10"
       }
@@ -11091,7 +11194,7 @@
       "path": "fragments/shell-avatar-menu-wrap.json",
       "loc": {
         "file": "fragments/shell-avatar-menu-wrap.json",
-        "line": 444,
+        "line": 443,
         "column": 11,
         "pointer": "/root/children/0/children/11"
       }
@@ -11799,7 +11902,7 @@
       "path": "fragments/shell-topbar-wrap.json",
       "loc": {
         "file": "fragments/shell-topbar-wrap.json",
-        "line": 94,
+        "line": 95,
         "column": 7,
         "pointer": "/root/children/2"
       }
@@ -11811,7 +11914,7 @@
       "path": "fragments/shell-topbar-wrap.json",
       "loc": {
         "file": "fragments/shell-topbar-wrap.json",
-        "line": 104,
+        "line": 105,
         "column": 11,
         "pointer": "/root/children/2/children/0"
       }
@@ -11823,7 +11926,7 @@
       "path": "fragments/shell-topbar-wrap.json",
       "loc": {
         "file": "fragments/shell-topbar-wrap.json",
-        "line": 127,
+        "line": 128,
         "column": 15,
         "pointer": "/root/children/2/children/0/children/0"
       }
@@ -11835,7 +11938,7 @@
       "path": "fragments/shell-topbar-wrap.json",
       "loc": {
         "file": "fragments/shell-topbar-wrap.json",
-        "line": 135,
+        "line": 136,
         "column": 15,
         "pointer": "/root/children/2/children/0/children/1"
       }
@@ -11847,7 +11950,7 @@
       "path": "fragments/shell-topbar-wrap.json",
       "loc": {
         "file": "fragments/shell-topbar-wrap.json",
-        "line": 146,
+        "line": 147,
         "column": 15,
         "pointer": "/root/children/2/children/0/children/2"
       }
@@ -11859,7 +11962,7 @@
       "path": "fragments/shell-topbar-wrap.json",
       "loc": {
         "file": "fragments/shell-topbar-wrap.json",
-        "line": 158,
+        "line": 159,
         "column": 11,
         "pointer": "/root/children/2/children/1"
       }
@@ -11871,7 +11974,7 @@
       "path": "fragments/shell-topbar-wrap.json",
       "loc": {
         "file": "fragments/shell-topbar-wrap.json",
-        "line": 187,
+        "line": 188,
         "column": 11,
         "pointer": "/root/children/2/children/2"
       }
@@ -12543,7 +12646,7 @@
       "path": "fragments/shell-header-left.json",
       "loc": {
         "file": "fragments/shell-header-left.json",
-        "line": 291,
+        "line": 290,
         "column": 19,
         "pointer": "/root/children/2/children/1/children/0/children/3"
       }
@@ -14194,7 +14297,7 @@
       "path": "fragments/shell-body.json",
       "loc": {
         "file": "fragments/shell-body.json",
-        "line": 147,
+        "line": 148,
         "column": 15,
         "pointer": "/root/children/1/children/1/children/1"
       }
@@ -27988,6 +28091,128 @@
       }
     },
     {
+      "key": "fragment:shadcn:nav-group-row",
+      "kind": "fragment",
+      "id": "shadcn:nav-group-row",
+      "path": "plugins/shadcn/./src/fragments/nav-group-row.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/nav-group-row.json",
+        "line": 1,
+        "pointer": "/"
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "node:fragment:shadcn:nav-group-row/nav-group-row-button",
+      "kind": "node",
+      "id": "fragment:shadcn:nav-group-row/nav-group-row-button",
+      "path": "plugins/shadcn/./src/fragments/nav-group-row.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/nav-group-row.json",
+        "line": 10,
+        "column": 3,
+        "pointer": "/root"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:nav-group-row/nav-group-row-icon",
+      "kind": "node",
+      "id": "fragment:shadcn:nav-group-row/nav-group-row-icon",
+      "path": "plugins/shadcn/./src/fragments/nav-group-row.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/nav-group-row.json",
+        "line": 25,
+        "column": 7,
+        "pointer": "/root/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:nav-group-row/nav-group-row-label",
+      "kind": "node",
+      "id": "fragment:shadcn:nav-group-row/nav-group-row-label",
+      "path": "plugins/shadcn/./src/fragments/nav-group-row.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/nav-group-row.json",
+        "line": 35,
+        "column": 7,
+        "pointer": "/root/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:nav-group-row/nav-group-row-chevron",
+      "kind": "node",
+      "id": "fragment:shadcn:nav-group-row/nav-group-row-chevron",
+      "path": "plugins/shadcn/./src/fragments/nav-group-row.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/nav-group-row.json",
+        "line": 46,
+        "column": 7,
+        "pointer": "/root/children/2"
+      }
+    },
+    {
+      "key": "fragment:shadcn:nav-row",
+      "kind": "fragment",
+      "id": "shadcn:nav-row",
+      "path": "plugins/shadcn/./src/fragments/nav-row.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/nav-row.json",
+        "line": 1,
+        "pointer": "/"
+      },
+      "origin": "plugin",
+      "source": "shadcn"
+    },
+    {
+      "key": "node:fragment:shadcn:nav-row/nav-row-link",
+      "kind": "node",
+      "id": "fragment:shadcn:nav-row/nav-row-link",
+      "path": "plugins/shadcn/./src/fragments/nav-row.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/nav-row.json",
+        "line": 13,
+        "column": 3,
+        "pointer": "/root"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:nav-row/nav-row-icon",
+      "kind": "node",
+      "id": "fragment:shadcn:nav-row/nav-row-icon",
+      "path": "plugins/shadcn/./src/fragments/nav-row.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/nav-row.json",
+        "line": 34,
+        "column": 7,
+        "pointer": "/root/children/0"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:nav-row/nav-row-label",
+      "kind": "node",
+      "id": "fragment:shadcn:nav-row/nav-row-label",
+      "path": "plugins/shadcn/./src/fragments/nav-row.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/nav-row.json",
+        "line": 44,
+        "column": 7,
+        "pointer": "/root/children/1"
+      }
+    },
+    {
+      "key": "node:fragment:shadcn:nav-row/nav-row-count",
+      "kind": "node",
+      "id": "fragment:shadcn:nav-row/nav-row-count",
+      "path": "plugins/shadcn/./src/fragments/nav-row.json",
+      "loc": {
+        "file": "plugins/shadcn/./src/fragments/nav-row.json",
+        "line": 55,
+        "column": 7,
+        "pointer": "/root/children/2"
+      }
+    },
+    {
       "key": "fragment:shadcn:download-button",
       "kind": "fragment",
       "id": "shadcn:download-button",
@@ -37364,6 +37589,48 @@
       "type": "styled-by"
     },
     {
+      "from": "part:graphics:graph-map-3d",
+      "to": "rules:graphics:map-layers",
+      "type": "reads",
+      "label": "layers"
+    },
+    {
+      "from": "part:graphics:graph-map-3d",
+      "to": "rules:graphics:map-colors",
+      "type": "reads",
+      "label": "colors"
+    },
+    {
+      "from": "part:graphics:graph-map-3d",
+      "to": "rules:graphics:map-camera",
+      "type": "reads",
+      "label": "camera"
+    },
+    {
+      "from": "part:graphics:graph-map-3d",
+      "to": "rules:graphics:map-gestures",
+      "type": "reads",
+      "label": "gestures"
+    },
+    {
+      "from": "part:graphics:graph-map-3d",
+      "to": "rules:graphics:map-labels",
+      "type": "reads",
+      "label": "labels"
+    },
+    {
+      "from": "part:graphics:graph-map-3d",
+      "to": "rules:graphics:map-scene",
+      "type": "reads",
+      "label": "scene"
+    },
+    {
+      "from": "part:graphics:graph-map-3d",
+      "to": "rules:graphics:map-panels",
+      "type": "reads",
+      "label": "panels"
+    },
+    {
       "from": "fragment:materials-table-scroll",
       "to": "node:fragment:materials-table-scroll/materials-table-scroll",
       "type": "contains"
@@ -37995,8 +38262,8 @@
     },
     {
       "from": "node:fragment:shell-avatar-menu-wrap/shell-avatar-org-row",
-      "to": "part:shadcn:nav-item",
-      "type": "instance-of"
+      "to": "fragment:shadcn:nav-row",
+      "type": "uses-fragment"
     },
     {
       "from": "node:fragment:shell-avatar-menu-wrap/shell-avatar-org-row",
@@ -38879,8 +39146,8 @@
     },
     {
       "from": "node:fragment:shell-topbar-wrap/shell-nav-item",
-      "to": "part:shadcn:nav-item",
-      "type": "instance-of"
+      "to": "fragment:shadcn:nav-row",
+      "type": "uses-fragment"
     },
     {
       "from": "node:fragment:shell-topbar-wrap/shell-nav-item",
@@ -39698,8 +39965,8 @@
     },
     {
       "from": "node:fragment:shell-header-left/shell-tenant-item",
-      "to": "part:shadcn:nav-item",
-      "type": "instance-of"
+      "to": "fragment:shadcn:nav-row",
+      "type": "uses-fragment"
     },
     {
       "from": "node:fragment:shell-header-left/shell-tenant-item",
@@ -41462,8 +41729,8 @@
     },
     {
       "from": "node:fragment:shell-body/shell-domain-nav-item",
-      "to": "part:shadcn:nav-toggle",
-      "type": "instance-of"
+      "to": "fragment:shadcn:nav-group-row",
+      "type": "uses-fragment"
     },
     {
       "from": "node:fragment:shell-body/shell-domain-nav-item",
@@ -41473,8 +41740,8 @@
     },
     {
       "from": "node:fragment:shell-body/shell-domain-subitem",
-      "to": "part:shadcn:nav-item",
-      "type": "instance-of"
+      "to": "fragment:shadcn:nav-row",
+      "type": "uses-fragment"
     },
     {
       "from": "node:fragment:shell-body/shell-domain-subitem",
@@ -55511,6 +55778,86 @@
       "from": "node:fragment:shadcn:multi-select/multi-select-summary-badge",
       "to": "part:shadcn:badge",
       "type": "instance-of"
+    },
+    {
+      "from": "fragment:shadcn:nav-group-row",
+      "to": "node:fragment:shadcn:nav-group-row/nav-group-row-button",
+      "type": "contains"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-group-row/nav-group-row-button",
+      "to": "part:shadcn:nav-toggle",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-group-row/nav-group-row-icon",
+      "to": "part:shadcn:icon",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-group-row/nav-group-row-icon",
+      "to": "style:shadcn:side-nav",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-group-row/nav-group-row-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-group-row/nav-group-row-label",
+      "to": "style:shadcn:side-nav",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-group-row/nav-group-row-chevron",
+      "to": "part:shadcn:icon",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-group-row/nav-group-row-chevron",
+      "to": "style:shadcn:side-nav",
+      "type": "styled-by"
+    },
+    {
+      "from": "fragment:shadcn:nav-row",
+      "to": "node:fragment:shadcn:nav-row/nav-row-link",
+      "type": "contains"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-row/nav-row-link",
+      "to": "part:shadcn:nav-item",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-row/nav-row-icon",
+      "to": "part:shadcn:icon",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-row/nav-row-icon",
+      "to": "style:shadcn:side-nav",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-row/nav-row-label",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-row/nav-row-label",
+      "to": "style:shadcn:side-nav",
+      "type": "styled-by"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-row/nav-row-count",
+      "to": "part:shadcn:text",
+      "type": "instance-of"
+    },
+    {
+      "from": "node:fragment:shadcn:nav-row/nav-row-count",
+      "to": "style:shadcn:side-nav",
+      "type": "styled-by"
     },
     {
       "from": "fragment:shadcn:download-button",

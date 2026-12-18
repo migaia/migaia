@@ -922,6 +922,60 @@ export type IProjectUnitExports = {
   readonly 'part:console-file-picker': 'ConsoleFilePicker'
   readonly 'part:console-theme-preview': 'ConsoleThemePreview'
   readonly 'part:console-code-editor': 'ConsoleCodeEditor'
+  readonly 'style:shadcn:system-preferences': never
+  readonly 'style:shadcn:side-panel': never
+  readonly 'style:shadcn:alert': never
+  readonly 'style:shadcn:preset-card': never
+  readonly 'style:shadcn:header-bar': never
+  readonly 'style:shadcn:token-swatch': never
+  readonly 'style:shadcn:page-links': never
+  readonly 'style:shadcn:panel': never
+  readonly 'style:shadcn:sign-in': never
+  readonly 'style:shadcn:table': never
+  readonly 'style:shadcn:side-nav': never
+  readonly 'style:shadcn:choice-card': never
+  readonly 'style:shadcn:menu-row': never
+  readonly 'style:shadcn:list-page': never
+  readonly 'style:shadcn:toast': never
+  readonly 'style:shadcn:stats': never
+  readonly 'style:shadcn:line-tabs': never
+  readonly 'style:shadcn:pipeline': never
+  readonly 'style:shadcn:editor-canvas': never
+  readonly 'style:shadcn:editor-bar': never
+  readonly 'style:shadcn:button': never
+  readonly 'style:shadcn:form': never
+  readonly 'style:shadcn:menu': never
+  readonly 'style:shadcn:wizard': never
+  readonly 'style:shadcn:tailwind': never
+  readonly 'style:shadcn:field-error': never
+  readonly 'style:shadcn:card': never
+  readonly 'style:shadcn:drawer-panel': never
+  readonly 'style:shadcn:tokens-light': never
+  readonly 'style:shadcn:map': never
+  readonly 'style:shadcn:status-mark': never
+  readonly 'style:shadcn:icon-target': never
+  readonly 'style:shadcn:inspector': never
+  readonly 'style:shadcn:side-panel-phone': never
+  readonly 'style:shadcn:choice-grid': never
+  readonly 'style:shadcn:overview-page': never
+  readonly 'style:shadcn:tokens-dark': never
+  readonly 'style:shadcn:field-control': never
+  readonly 'style:shadcn:elements': never
+  readonly 'style:shadcn:empty-state': never
+  readonly 'style:shadcn:tabs': never
+  readonly 'style:shadcn:dialog': never
+  readonly 'style:shadcn:rail': never
+  readonly 'style:shadcn:top-bar': never
+  readonly 'style:shadcn:settings-page': never
+  readonly 'style:shadcn:tokens-base': never
+  readonly 'style:shadcn:page-head': never
+  readonly 'style:shadcn:activity-feed': never
+  readonly 'style:shadcn:text-helpers': never
+  readonly 'style:shadcn:compact-choice': never
+  readonly 'style:shadcn:quick-link': never
+  readonly 'style:shadcn:rail-tree': never
+  readonly 'style:shadcn:top-bar-narrow': never
+  readonly 'style:shadcn:editor-panes': never
   readonly 'part:shadcn:command-empty': 'ShadcnCommandEmpty'
   readonly 'part:shadcn:calendar-heading': 'ShadcnCalendarHeading'
   readonly 'part:shadcn:carousel-next': 'ShadcnCarouselNext'
@@ -1078,6 +1132,13 @@ export type IProjectUnitExports = {
   readonly 'part:shadcn:toggle-group-item': 'ShadcnToggleGroupItem'
   readonly 'part:shadcn:tabs-content': 'ShadcnTabsContent'
   readonly 'part:shadcn:badge': 'ShadcnBadge'
+  readonly 'rules:graphics:map-gestures': never
+  readonly 'rules:graphics:map-scene': never
+  readonly 'rules:graphics:map-labels': never
+  readonly 'rules:graphics:map-panels': never
+  readonly 'rules:graphics:map-colors': never
+  readonly 'rules:graphics:map-layers': never
+  readonly 'rules:graphics:map-camera': never
   readonly 'part:graphics:transition': 'GraphicsTransition'
   readonly 'part:graphics:dot-grid': 'GraphicsDotGrid'
   readonly 'part:graphics:trail': 'GraphicsTrail'

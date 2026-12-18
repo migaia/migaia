@@ -124,6 +124,7 @@ import {
   run_set_graph_query,
   useDerive_binding_picker_view,
   useDerive_toast_view,
+  rules_editor_keys,
   run_load_studio
 } from '../wiring.ts'
 import { reportAppError } from '@migaia/part-runtime/shell'
@@ -30555,6 +30556,7 @@ const Node_studio_root = memo(function Node_studio_root() {
       mountedRef.current = false
     }
   }, [])
+  const bind_keys = rules_editor_keys
   const bind_nodeActions = (useDerive_canvas_view() as any)?.['nodeActions']
   const genRef_undo = useRef(0)
   const onUndo = useCallback(async (detail?: unknown) => {
@@ -30633,6 +30635,7 @@ const Node_studio_root = memo(function Node_studio_root() {
   }, [])
   return (
     <Part_studio_shell
+      keys={bind_keys}
       nodeActions={bind_nodeActions}
       onUndo={onUndo}
       onRedo={onRedo}

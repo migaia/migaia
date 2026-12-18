@@ -455,7 +455,7 @@
       "path": "derives/editor-bar-view.ts",
       "loc": {
         "file": "apps/part-editor/metadata/derives/editor-bar-view.ts",
-        "line": 36,
+        "line": 34,
         "column": 8
       },
       "origin": "project",
@@ -1833,6 +1833,18 @@
       "material": "useLiveTick"
     },
     {
+      "key": "helper:key-marks",
+      "kind": "helper",
+      "id": "key-marks",
+      "path": "helpers/key-marks.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/helpers/key-marks.ts",
+        "line": 47,
+        "column": 16
+      },
+      "origin": "project"
+    },
+    {
       "key": "helper:message-catalogs",
       "kind": "helper",
       "id": "message-catalogs",
@@ -1863,7 +1875,7 @@
       "path": "helpers/canvas-tool-specs.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/canvas-tool-specs.ts",
-        "line": 78,
+        "line": 71,
         "column": 16
       },
       "origin": "project"
@@ -2103,7 +2115,7 @@
       "path": "helpers/bar-segment-specs.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/bar-segment-specs.ts",
-        "line": 65,
+        "line": 57,
         "column": 16
       },
       "origin": "project"
@@ -2319,7 +2331,7 @@
       "path": "helpers/unit-kinds.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/unit-kinds.ts",
-        "line": 35,
+        "line": 36,
         "column": 16
       },
       "origin": "project"
@@ -2463,7 +2475,7 @@
       "path": "helpers/outline-menu.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/outline-menu.ts",
-        "line": 84,
+        "line": 82,
         "column": 16
       },
       "origin": "project"
@@ -2847,7 +2859,7 @@
       "path": "helpers/bar-segments.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/bar-segments.ts",
-        "line": 63,
+        "line": 64,
         "column": 16
       },
       "origin": "project"
@@ -3051,7 +3063,7 @@
       "path": "helpers/canvas-tools.ts",
       "loc": {
         "file": "apps/part-editor/metadata/helpers/canvas-tools.ts",
-        "line": 67,
+        "line": 70,
         "column": 16
       },
       "origin": "project"
@@ -3248,6 +3260,26 @@
       },
       "origin": "project",
       "material": "studioMessages"
+    },
+    {
+      "key": "rules:editor-keys",
+      "kind": "rules",
+      "id": "editor-keys",
+      "title": {
+        "zh": "编辑器快捷键",
+        "en": "Editor shortcuts"
+      },
+      "description": {
+        "zh": "哪个键做什么。写法如 mod+shift+z，mod 在苹果电脑上是 Command，其他电脑是 Control；同一动作可以有多个键，提示里显示第一个",
+        "en": "Which key does what. A key is written mod+shift+z; mod is Command on a Mac and Control elsewhere. An action may have several keys, and hints show the first"
+      },
+      "path": "rules/editor-keys.ts",
+      "loc": {
+        "file": "apps/part-editor/metadata/rules/editor-keys.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "project"
     },
     {
       "key": "style:shadcn:system-preferences",
@@ -9068,14 +9100,15 @@
       "path": "packages/part-plugin-studio/src/parts/shell/index.tsx",
       "loc": {
         "file": "packages/part-plugin-studio/src/parts/shell/index.tsx",
-        "line": 43,
+        "line": 54,
         "column": 8
       },
       "origin": "plugin",
       "source": "studio",
       "material": "StudioShell",
       "propSpec": {
-        "nodeActions": "array"
+        "nodeActions": "array",
+        "keys": "object"
       }
     },
     {
@@ -9362,6 +9395,153 @@
       }
     },
     {
+      "key": "rules:graphics:map-gestures",
+      "kind": "rules",
+      "id": "graphics:map-gestures",
+      "title": {
+        "zh": "关系图手势",
+        "en": "Relation map gestures"
+      },
+      "description": {
+        "zh": "点、双击、拖动、滚轮各做什么；动作按顺序执行：select 选中并通知页面，fly 移近节点，neighbours 只留相邻节点，open 打开",
+        "en": "What a click, double click, drag and wheel do. Actions run in order: select marks the node and tells the page, fly moves in on it, neighbours keeps only its neighbours, open opens it"
+      },
+      "path": "plugins/graphics/./src/rules/map-gestures.ts",
+      "loc": {
+        "file": "packages/part-plugin-graphics/src/rules/map-gestures.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "graphics"
+    },
+    {
+      "key": "rules:graphics:map-scene",
+      "kind": "rules",
+      "id": "graphics:map-scene",
+      "title": {
+        "zh": "关系图画面",
+        "en": "Relation map scene"
+      },
+      "description": {
+        "zh": "灯光、雾、地面圆环、连线和箭头",
+        "en": "Lights, fog, ground rings, lines and arrows"
+      },
+      "path": "plugins/graphics/./src/rules/map-scene.ts",
+      "loc": {
+        "file": "packages/part-plugin-graphics/src/rules/map-scene.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "graphics"
+    },
+    {
+      "key": "rules:graphics:map-labels",
+      "kind": "rules",
+      "id": "graphics:map-labels",
+      "title": {
+        "zh": "关系图标签",
+        "en": "Relation map labels"
+      },
+      "description": {
+        "zh": "显示多少名称、多长、放在哪里",
+        "en": "How many names show, how long they are and where they sit"
+      },
+      "path": "plugins/graphics/./src/rules/map-labels.ts",
+      "loc": {
+        "file": "packages/part-plugin-graphics/src/rules/map-labels.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "graphics"
+    },
+    {
+      "key": "rules:graphics:map-panels",
+      "kind": "rules",
+      "id": "graphics:map-panels",
+      "title": {
+        "zh": "关系图浮层",
+        "en": "Relation map panels"
+      },
+      "description": {
+        "zh": "左下角小地图和悬停提示的大小、位置与外观",
+        "en": "Size, place and look of the overview map and the hover hint"
+      },
+      "path": "plugins/graphics/./src/rules/map-panels.ts",
+      "loc": {
+        "file": "packages/part-plugin-graphics/src/rules/map-panels.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "graphics"
+    },
+    {
+      "key": "rules:graphics:map-colors",
+      "kind": "rules",
+      "id": "graphics:map-colors",
+      "title": {
+        "zh": "关系图颜色",
+        "en": "Relation map colours"
+      },
+      "description": {
+        "zh": "深色、浅色外观下各类节点的颜色；项目和选中节点用主题强调色",
+        "en": "Colour of each node kind on dark and light backgrounds; the project and the selection use the theme accent"
+      },
+      "path": "plugins/graphics/./src/rules/map-colors.ts",
+      "loc": {
+        "file": "packages/part-plugin-graphics/src/rules/map-colors.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "graphics"
+    },
+    {
+      "key": "rules:graphics:map-layers",
+      "kind": "rules",
+      "id": "graphics:map-layers",
+      "title": {
+        "zh": "关系图层次",
+        "en": "Relation map layers"
+      },
+      "description": {
+        "zh": "每类节点放在第几层，各层多大、多扁，节点多大",
+        "en": "Which layer each kind of node sits on, how large and flat the layers are, and how large a node is"
+      },
+      "path": "plugins/graphics/./src/rules/map-layers.ts",
+      "loc": {
+        "file": "packages/part-plugin-graphics/src/rules/map-layers.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "graphics"
+    },
+    {
+      "key": "rules:graphics:map-camera",
+      "kind": "rules",
+      "id": "graphics:map-camera",
+      "title": {
+        "zh": "关系图镜头",
+        "en": "Relation map camera"
+      },
+      "description": {
+        "zh": "开始时从哪里看、能拉多近多远、移动多快",
+        "en": "Where the view starts, how near and far it may go, and how fast it moves"
+      },
+      "path": "plugins/graphics/./src/rules/map-camera.ts",
+      "loc": {
+        "file": "packages/part-plugin-graphics/src/rules/map-camera.ts",
+        "line": 3,
+        "column": 16
+      },
+      "origin": "plugin",
+      "source": "graphics"
+    },
+    {
       "key": "part:graphics:transition",
       "kind": "part",
       "id": "graphics:transition",
@@ -9539,7 +9719,7 @@
       "path": "packages/part-plugin-graphics/src/parts/graph-map-3d/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/graph-map-3d/index.tsx",
-        "line": 86,
+        "line": 92,
         "column": 8
       },
       "origin": "plugin",
@@ -9553,6 +9733,34 @@
         "kindFilters": "array",
         "agentTrail": "array",
         "humanFocus": "array",
+        "layers": {
+          "type": "object",
+          "rules": "graphics:map-layers"
+        },
+        "colors": {
+          "type": "object",
+          "rules": "graphics:map-colors"
+        },
+        "camera": {
+          "type": "object",
+          "rules": "graphics:map-camera"
+        },
+        "gestures": {
+          "type": "object",
+          "rules": "graphics:map-gestures"
+        },
+        "labels": {
+          "type": "object",
+          "rules": "graphics:map-labels"
+        },
+        "scene": {
+          "type": "object",
+          "rules": "graphics:map-scene"
+        },
+        "panels": {
+          "type": "object",
+          "rules": "graphics:map-panels"
+        },
         "width": "number",
         "height": "number",
         "testId": "string",
@@ -9670,7 +9878,7 @@
       "path": "packages/part-plugin-graphics/src/parts/graph-control/index.tsx",
       "loc": {
         "file": "packages/part-plugin-graphics/src/parts/graph-control/index.tsx",
-        "line": 74,
+        "line": 71,
         "column": 8
       },
       "origin": "plugin",
@@ -26608,7 +26816,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 129,
+        "line": 132,
         "column": 7,
         "pointer": "/root/children/0"
       }
@@ -26620,7 +26828,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 151,
+        "line": 154,
         "column": 7,
         "pointer": "/root/children/1"
       }
@@ -26632,7 +26840,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 156,
+        "line": 159,
         "column": 7,
         "pointer": "/root/children/2"
       }
@@ -26644,7 +26852,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 164,
+        "line": 167,
         "column": 11,
         "pointer": "/root/children/2/children/0"
       }
@@ -26656,7 +26864,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 175,
+        "line": 178,
         "column": 15,
         "pointer": "/root/children/2/children/0/children/0"
       }
@@ -26668,7 +26876,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 183,
+        "line": 186,
         "column": 19,
         "pointer": "/root/children/2/children/0/children/0/children/0"
       }
@@ -26680,7 +26888,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 190,
+        "line": 193,
         "column": 15,
         "pointer": "/root/children/2/children/0/children/1"
       }
@@ -26692,7 +26900,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 204,
+        "line": 207,
         "column": 15,
         "pointer": "/root/children/2/children/0/children/2"
       }
@@ -26704,7 +26912,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 212,
+        "line": 215,
         "column": 19,
         "pointer": "/root/children/2/children/0/children/2/children/0"
       }
@@ -26716,7 +26924,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 223,
+        "line": 226,
         "column": 7,
         "pointer": "/root/children/3"
       }
@@ -26728,7 +26936,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 228,
+        "line": 231,
         "column": 7,
         "pointer": "/root/children/4"
       }
@@ -26740,7 +26948,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 233,
+        "line": 236,
         "column": 7,
         "pointer": "/root/children/5"
       }
@@ -26752,7 +26960,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 248,
+        "line": 251,
         "column": 11,
         "pointer": "/root/children/5/children/0"
       }
@@ -26764,7 +26972,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 281,
+        "line": 284,
         "column": 15,
         "pointer": "/root/children/5/children/0/children/0"
       }
@@ -26776,7 +26984,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 294,
+        "line": 297,
         "column": 15,
         "pointer": "/root/children/5/children/0/children/1"
       }
@@ -26788,7 +26996,7 @@
       "path": "pages/editor.json",
       "loc": {
         "file": "apps/part-editor/metadata/pages/editor.json",
-        "line": 305,
+        "line": 308,
         "column": 15,
         "pointer": "/root/children/5/children/0/children/2"
       }
@@ -28282,6 +28490,11 @@
     {
       "from": "derive:editor-bar-view",
       "to": "helper:bar-status",
+      "type": "uses-helper"
+    },
+    {
+      "from": "derive:editor-bar-view",
+      "to": "helper:key-marks",
       "type": "uses-helper"
     },
     {
@@ -30547,6 +30760,11 @@
       "type": "uses-helper"
     },
     {
+      "from": "helper:key-marks",
+      "to": "rules:editor-keys",
+      "type": "reads"
+    },
+    {
       "from": "helper:step-edit-ui",
       "to": "helper:step-resource-ops",
       "type": "uses-helper"
@@ -30767,6 +30985,11 @@
       "type": "uses-helper"
     },
     {
+      "from": "helper:outline-menu",
+      "to": "helper:key-marks",
+      "type": "uses-helper"
+    },
+    {
       "from": "helper:stored-text",
       "to": "helper:draft-ops",
       "type": "uses-helper"
@@ -30918,6 +31141,11 @@
     },
     {
       "from": "helper:bar-segments",
+      "to": "helper:key-marks",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:bar-segments",
       "to": "helper:bar-segment-specs",
       "type": "uses-helper"
     },
@@ -30999,6 +31227,11 @@
     {
       "from": "helper:canvas-tools",
       "to": "helper:canvas-tool-specs",
+      "type": "uses-helper"
+    },
+    {
+      "from": "helper:canvas-tools",
+      "to": "helper:key-marks",
       "type": "uses-helper"
     },
     {
@@ -31145,6 +31378,48 @@
       "from": "part:shadcn:tabs-content",
       "to": "style:shadcn:line-tabs",
       "type": "styled-by"
+    },
+    {
+      "from": "part:graphics:graph-map-3d",
+      "to": "rules:graphics:map-layers",
+      "type": "reads",
+      "label": "layers"
+    },
+    {
+      "from": "part:graphics:graph-map-3d",
+      "to": "rules:graphics:map-colors",
+      "type": "reads",
+      "label": "colors"
+    },
+    {
+      "from": "part:graphics:graph-map-3d",
+      "to": "rules:graphics:map-camera",
+      "type": "reads",
+      "label": "camera"
+    },
+    {
+      "from": "part:graphics:graph-map-3d",
+      "to": "rules:graphics:map-gestures",
+      "type": "reads",
+      "label": "gestures"
+    },
+    {
+      "from": "part:graphics:graph-map-3d",
+      "to": "rules:graphics:map-labels",
+      "type": "reads",
+      "label": "labels"
+    },
+    {
+      "from": "part:graphics:graph-map-3d",
+      "to": "rules:graphics:map-scene",
+      "type": "reads",
+      "label": "scene"
+    },
+    {
+      "from": "part:graphics:graph-map-3d",
+      "to": "rules:graphics:map-panels",
+      "type": "reads",
+      "label": "panels"
     },
     {
       "from": "fragment:palette-item-row",
@@ -46363,6 +46638,12 @@
       "from": "node:editor/studio-root",
       "to": "part:studio:shell",
       "type": "instance-of"
+    },
+    {
+      "from": "node:editor/studio-root",
+      "to": "rules:editor-keys",
+      "type": "reads",
+      "label": "keys"
     },
     {
       "from": "node:editor/studio-root",

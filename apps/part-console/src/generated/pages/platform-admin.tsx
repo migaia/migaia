@@ -341,6 +341,66 @@ const Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_wor
 )
 
 /**
+ * Node
+ * "platform-admin-shell__shell-topbar-wrap__shell-header-left__shell-tenant-item__nav-row-icon" ·
+ * part shadcn:icon · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_tenant_item__nav_row_icon =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_tenant_item__nav_row_icon(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return <Part_shadcn_icon name={'projects'} className={'ts-nav-icon'} />
+    }
+  )
+
+/**
+ * Node
+ * "platform-admin-shell__shell-topbar-wrap__shell-header-left__shell-tenant-item__nav-row-label" ·
+ * part shadcn:text · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_tenant_item__nav_row_label =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_tenant_item__nav_row_label(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_text
+          variant={'inherit'}
+          text={(item as any)?.['name'] as any}
+          className={'ts-nav-label'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "platform-admin-shell__shell-topbar-wrap__shell-header-left__shell-tenant-item__nav-row-count" ·
+ * part shadcn:text · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_tenant_item__nav_row_count =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_tenant_item__nav_row_count(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return <Part_shadcn_text variant={'inherit'} className={'ts-nav-count'} />
+    }
+  )
+
+/**
  * Node "platform-admin-shell__shell-topbar-wrap__shell-header-left__shell-tenant-item" · part
  * shadcn:nav-item · pages/platform-admin.json
  */
@@ -359,9 +419,6 @@ const Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_ten
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const bind_label = (item as any)?.['name']
-    const bind_href = (item as any)?.['href']
-    const bind_current = (item as any)?.['active']
     const genRef_press = useRef(0)
     const onPress = useCallback(
       async (detail?: unknown) => {
@@ -380,12 +437,23 @@ const Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_ten
     )
     return (
       <Part_shadcn_nav_item
-        icon={'projects'}
-        label={bind_label}
-        href={bind_href}
-        current={bind_current}
+        href={(item as any)?.['href'] as any}
+        current={(item as any)?.['active'] as any}
         onPress={onPress}
-      />
+      >
+        <Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_tenant_item__nav_row_icon
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_tenant_item__nav_row_label
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_platform_admin_shell__shell_topbar_wrap__shell_header_left__shell_tenant_item__nav_row_count
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_nav_item>
     )
   }
 )
@@ -565,6 +633,66 @@ const Node_platform_admin_shell__shell_topbar_wrap__shell_header_left = memo(
 )
 
 /**
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-nav-item__nav-row-icon" · part shadcn:icon ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_nav_item__nav_row_icon = memo(
+  function Node_platform_admin_shell__shell_topbar_wrap__shell_nav_item__nav_row_icon(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_icon className={'ts-nav-icon'} />
+  }
+)
+
+/**
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-nav-item__nav-row-label" · part shadcn:text
+ * · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_nav_item__nav_row_label = memo(
+  function Node_platform_admin_shell__shell_topbar_wrap__shell_nav_item__nav_row_label(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['label'] as any}
+        className={'ts-nav-label'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "platform-admin-shell__shell-topbar-wrap__shell-nav-item__nav-row-count" · part shadcn:text
+ * · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_nav_item__nav_row_count = memo(
+  function Node_platform_admin_shell__shell_topbar_wrap__shell_nav_item__nav_row_count(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['count'] as any}
+        className={'ts-nav-count'}
+      />
+    )
+  }
+)
+
+/**
  * Node "platform-admin-shell__shell-topbar-wrap__shell-nav-item" · part shadcn:nav-item ·
  * pages/platform-admin.json
  */
@@ -583,10 +711,6 @@ const Node_platform_admin_shell__shell_topbar_wrap__shell_nav_item = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const bind_label = (item as any)?.['label']
-    const bind_href = (item as any)?.['href']
-    const bind_current = (item as any)?.['active']
-    const bind_count = (item as any)?.['count']
     const genRef_press = useRef(0)
     const onPress = useCallback(
       async (_detail?: unknown) => {
@@ -603,12 +727,23 @@ const Node_platform_admin_shell__shell_topbar_wrap__shell_nav_item = memo(
     )
     return (
       <Part_shadcn_nav_item
-        label={bind_label}
-        href={bind_href}
-        current={bind_current}
-        count={bind_count}
+        href={(item as any)?.['href'] as any}
+        current={(item as any)?.['active'] as any}
         onPress={onPress}
-      />
+      >
+        <Node_platform_admin_shell__shell_topbar_wrap__shell_nav_item__nav_row_icon
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_platform_admin_shell__shell_topbar_wrap__shell_nav_item__nav_row_label
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_platform_admin_shell__shell_topbar_wrap__shell_nav_item__nav_row_count
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_nav_item>
     )
   }
 )
@@ -1137,6 +1272,66 @@ const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shel
   )
 
 /**
+ * Node
+ * "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-org-row__nav-row-icon"
+ * · part shadcn:icon · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_org_row__nav_row_icon =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_org_row__nav_row_icon(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return <Part_shadcn_icon name={'org'} className={'ts-nav-icon'} />
+    }
+  )
+
+/**
+ * Node
+ * "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-org-row__nav-row-label"
+ * · part shadcn:text · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_org_row__nav_row_label =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_org_row__nav_row_label(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return (
+        <Part_shadcn_text
+          variant={'inherit'}
+          text={(item as any)?.['menuLabel'] as any}
+          className={'ts-nav-label'}
+        />
+      )
+    }
+  )
+
+/**
+ * Node
+ * "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-org-row__nav-row-count"
+ * · part shadcn:text · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_org_row__nav_row_count =
+  memo(
+    function Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_org_row__nav_row_count(nodeProps: {
+      readonly item: any
+      readonly itemIndex: number
+    }) {
+      const { item, itemIndex } = nodeProps
+      void item
+      void itemIndex
+      return <Part_shadcn_text variant={'inherit'} className={'ts-nav-count'} />
+    }
+  )
+
+/**
  * Node "platform-admin-shell__shell-topbar-wrap__shell-avatar-menu-wrap__shell-avatar-org-row" ·
  * part shadcn:nav-item · pages/platform-admin.json
  */
@@ -1156,9 +1351,6 @@ const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shel
       const { item, itemIndex } = nodeProps
       void item
       void itemIndex
-      const bind_label = (item as any)?.['menuLabel']
-      const bind_href = (item as any)?.['href']
-      const bind_current = (item as any)?.['active']
       const genRef_press = useRef(0)
       const onPress = useCallback(
         async (detail?: unknown) => {
@@ -1177,12 +1369,23 @@ const Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shel
       )
       return (
         <Part_shadcn_nav_item
-          icon={'org'}
-          label={bind_label}
-          href={bind_href}
-          current={bind_current}
+          href={(item as any)?.['href'] as any}
+          current={(item as any)?.['active'] as any}
           onPress={onPress}
-        />
+        >
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_org_row__nav_row_icon
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_org_row__nav_row_label
+            item={item}
+            itemIndex={itemIndex}
+          />
+          <Node_platform_admin_shell__shell_topbar_wrap__shell_avatar_menu_wrap__shell_avatar_org_row__nav_row_count
+            item={item}
+            itemIndex={itemIndex}
+          />
+        </Part_shadcn_nav_item>
       )
     }
   )
@@ -1596,6 +1799,60 @@ const Node_platform_admin_shell__shell_body__shell_domain_nav_title = memo(
 )
 
 /**
+ * Node "platform-admin-shell__shell-body__shell-domain-nav-item__nav-group-row-icon" · part
+ * shadcn:icon · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_body__shell_domain_nav_item__nav_group_row_icon = memo(
+  function Node_platform_admin_shell__shell_body__shell_domain_nav_item__nav_group_row_icon(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_icon name={(item as any)?.['icon'] as any} className={'ts-nav-icon'} />
+  }
+)
+
+/**
+ * Node "platform-admin-shell__shell-body__shell-domain-nav-item__nav-group-row-label" · part
+ * shadcn:text · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_body__shell_domain_nav_item__nav_group_row_label = memo(
+  function Node_platform_admin_shell__shell_body__shell_domain_nav_item__nav_group_row_label(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['label'] as any}
+        className={'ts-nav-label'}
+      />
+    )
+  }
+)
+
+/**
+ * Node "platform-admin-shell__shell-body__shell-domain-nav-item__nav-group-row-chevron" · part
+ * shadcn:icon · pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_body__shell_domain_nav_item__nav_group_row_chevron = memo(
+  function Node_platform_admin_shell__shell_body__shell_domain_nav_item__nav_group_row_chevron(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_icon name={'chevron-right'} className={'ts-nav-chevron'} />
+  }
+)
+
+/**
  * Node "platform-admin-shell__shell-body__shell-domain-nav-item" · part shadcn:nav-toggle ·
  * pages/platform-admin.json
  */
@@ -1614,9 +1871,6 @@ const Node_platform_admin_shell__shell_body__shell_domain_nav_item = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const bind_label = (item as any)?.['label']
-    const bind_icon = (item as any)?.['icon']
-    const bind_expanded = (item as any)?.['expanded']
     const genRef_press = useRef(0)
     const onPress = useCallback(
       async (_detail?: unknown) => {
@@ -1633,13 +1887,75 @@ const Node_platform_admin_shell__shell_body__shell_domain_nav_item = memo(
     )
     if (!(item as any)?.['isParent']) return null
     return (
-      <Part_shadcn_nav_toggle
-        label={bind_label}
-        icon={bind_icon}
-        expanded={bind_expanded}
-        onPress={onPress}
+      <Part_shadcn_nav_toggle expanded={(item as any)?.['expanded'] as any} onPress={onPress}>
+        <Node_platform_admin_shell__shell_body__shell_domain_nav_item__nav_group_row_icon
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_platform_admin_shell__shell_body__shell_domain_nav_item__nav_group_row_label
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_platform_admin_shell__shell_body__shell_domain_nav_item__nav_group_row_chevron
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_nav_toggle>
+    )
+  }
+)
+
+/**
+ * Node "platform-admin-shell__shell-body__shell-domain-subitem__nav-row-icon" · part shadcn:icon ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_body__shell_domain_subitem__nav_row_icon = memo(
+  function Node_platform_admin_shell__shell_body__shell_domain_subitem__nav_row_icon(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_icon className={'ts-nav-icon'} />
+  }
+)
+
+/**
+ * Node "platform-admin-shell__shell-body__shell-domain-subitem__nav-row-label" · part shadcn:text ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_body__shell_domain_subitem__nav_row_label = memo(
+  function Node_platform_admin_shell__shell_body__shell_domain_subitem__nav_row_label(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return (
+      <Part_shadcn_text
+        variant={'inherit'}
+        text={(item as any)?.['label'] as any}
+        className={'ts-nav-label'}
       />
     )
+  }
+)
+
+/**
+ * Node "platform-admin-shell__shell-body__shell-domain-subitem__nav-row-count" · part shadcn:text ·
+ * pages/platform-admin.json
+ */
+const Node_platform_admin_shell__shell_body__shell_domain_subitem__nav_row_count = memo(
+  function Node_platform_admin_shell__shell_body__shell_domain_subitem__nav_row_count(nodeProps: {
+    readonly item: any
+    readonly itemIndex: number
+  }) {
+    const { item, itemIndex } = nodeProps
+    void item
+    void itemIndex
+    return <Part_shadcn_text variant={'inherit'} className={'ts-nav-count'} />
   }
 )
 
@@ -1662,9 +1978,6 @@ const Node_platform_admin_shell__shell_body__shell_domain_subitem = memo(
     const { item, itemIndex } = nodeProps
     void item
     void itemIndex
-    const bind_label = (item as any)?.['label']
-    const bind_href = (item as any)?.['href']
-    const bind_current = (item as any)?.['active']
     const genRef_press = useRef(0)
     const onPress = useCallback(
       async (_detail?: unknown) => {
@@ -1685,12 +1998,24 @@ const Node_platform_admin_shell__shell_body__shell_domain_subitem = memo(
     if (!(item as any)?.['isChild']) return null
     return (
       <Part_shadcn_nav_item
+        href={(item as any)?.['href'] as any}
+        current={(item as any)?.['active'] as any}
         depth={1}
-        label={bind_label}
-        href={bind_href}
-        current={bind_current}
         onPress={onPress}
-      />
+      >
+        <Node_platform_admin_shell__shell_body__shell_domain_subitem__nav_row_icon
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_platform_admin_shell__shell_body__shell_domain_subitem__nav_row_label
+          item={item}
+          itemIndex={itemIndex}
+        />
+        <Node_platform_admin_shell__shell_body__shell_domain_subitem__nav_row_count
+          item={item}
+          itemIndex={itemIndex}
+        />
+      </Part_shadcn_nav_item>
     )
   }
 )
